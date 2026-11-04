@@ -64,3 +64,7 @@ ART_PIPELINE_LAB/07_TEST_CHARACTER/2d/*_4x*.png
 ART_PIPELINE_LAB/07_TEST_CHARACTER/2d/_k4x_*.png
 ART_PIPELINE_LAB/07_TEST_CHARACTER/2d/*_upscale_compare*.png
 ART_PIPELINE_LAB/07_TEST_CHARACTER/2d/*_sheet.png
+
+# API listing caches used while auditing remote repos
+_fiz_tree.json
+_lllite_tree.json
