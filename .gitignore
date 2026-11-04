@@ -1,0 +1,66 @@
+# ============================================================
+#  GAMESTUDIO — 只把「文本 + 可复现的源」放进 git
+#  原则：能用一条命令重新生成的东西，不进仓库。
+#  例外：不可再生的手绘/分层/工程源文件（.psd / .blend）要进。
+# ============================================================
+
+# ---------- 操作系统 / 编辑器 ----------
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# ---------- Blender ----------
+*.blend1
+*.blend2
+
+# ---------- 大文件：安装包 / 模型权重 / 下载缓存 ----------
+# 02_DOWNLOADS 按定义就是缓存：来源与校验和记在 01_RESOURCES，不重复入库
+ART_PIPELINE_LAB/02_DOWNLOADS/
+ART_PIPELINE_LAB/_tmp_node/
+
+*.safetensors
+*.gguf
+*.pth
+*.ckpt
+*.onnx
+*.exe
+*.msi
+*.7z
+*.tar.gz
+
+# ---------- 运行日志 / 临时产物 ----------
+ART_PIPELINE_LAB/logs/
+ART_PIPELINE_LAB/00_ENVIRONMENT/*.log
+*.tmp
+
+# ---------- 可复现的出图 / 中间层 ----------
+# 人台渲染：一条 Blender 命令即可重出
+ART_PIPELINE_LAB/07_TEST_CHARACTER/pose_lab/renders/
+# 成品图：由 poses/*.json + 固定 seed 重出（每张 32–38 s）
+ART_PIPELINE_LAB/07_TEST_CHARACTER/pose_lab/restyle/
+ART_PIPELINE_LAB/03_PIPELINE_3D/renders/
+# 分层拆解的 .raw 中间数据（24 MB × 16 个），成品 PSD 已保留
+ART_PIPELINE_LAB/07_TEST_CHARACTER/2d/layers_apose/_raw/
+ART_PIPELINE_LAB/07_TEST_CHARACTER/2d/layers/
+ART_PIPELINE_LAB/07_TEST_CHARACTER/2d/miangles/
+ART_PIPELINE_LAB/07_TEST_CHARACTER/2d/anim/
+
+# ---------- Godot 导入缓存 / 导入副本 / 截图 ----------
+ART_PIPELINE_LAB/10_GODOT_TEST/.godot/
+ART_PIPELINE_LAB/10_GODOT_TEST/screenshots/
+# assets/ 由导入脚本从 02_DOWNLOADS 复制而来，可重建
+ART_PIPELINE_LAB/10_GODOT_TEST/assets/
+
+# ---------- 2D 中间产物：放大图与拼接质检表 ----------
+ART_PIPELINE_LAB/07_TEST_CHARACTER/2d/*_4x*.png
+ART_PIPELINE_LAB/07_TEST_CHARACTER/2d/_k4x_*.png
+ART_PIPELINE_LAB/07_TEST_CHARACTER/2d/*_upscale_compare*.png
+ART_PIPELINE_LAB/07_TEST_CHARACTER/2d/*_sheet.png
