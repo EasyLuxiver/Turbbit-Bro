@@ -29,6 +29,7 @@ ART_PIPELINE_LAB/_tmp_node/
 *.safetensors
 *.gguf
 *.pth
+*.pt
 *.ckpt
 *.onnx
 *.exe
@@ -68,3 +69,20 @@ ART_PIPELINE_LAB/07_TEST_CHARACTER/2d/*_sheet.png
 # API listing caches used while auditing remote repos
 _fiz_tree.json
 _lllite_tree.json
+
+# ---------- 一次性探针：运行日志、放大对照、调试图 ----------
+# 下划线开头 = 「这一轮为了量一个数临时画的」，结论写进了 09_RESEARCH 的文档，
+# 图本身一条命令就能重出。带 mtime 的日志更是没有任何价值。
+ART_PIPELINE_LAB/_*.log
+ART_PIPELINE_LAB/_*.png
+ART_PIPELINE_LAB/_dbg*
+# 仓库根上调试时 dump 的 JSON（ComfyUI 节点参数）
+/oi.json
+/h.json
+
+# ---------- 从游戏里解出来的第三方素材（Klei 版权，且可再解一次） ----------
+# 结论在 09_RESEARCH/DST_*.md，脚本在 _scripts/w90_ktex2png.py，
+# 素材本身留在工作区，不进仓库：278 MB lua + 84 MB 图集。
+ART_PIPELINE_LAB/09_RESEARCH/dst_anim/scripts_extracted/
+ART_PIPELINE_LAB/09_RESEARCH/dst_anim/raw/
+ART_PIPELINE_LAB/09_RESEARCH/dst_assets/
