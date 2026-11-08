@@ -45,6 +45,8 @@ ART_PIPELINE_LAB/00_ENVIRONMENT/*.log
 # ---------- 可复现的出图 / 中间层 ----------
 # 人台渲染：一条 Blender 命令即可重出
 ART_PIPELINE_LAB/07_TEST_CHARACTER/pose_lab/renders/
+# 少女白模的对照图与动画抽帧：w95 / w96 一条命令重出（结论见 08_REPORTS/R13）
+ART_PIPELINE_LAB/_tmp_girl/
 # 成品图：由 poses/*.json + 固定 seed 重出（每张 32–38 s）
 ART_PIPELINE_LAB/07_TEST_CHARACTER/pose_lab/restyle/
 ART_PIPELINE_LAB/03_PIPELINE_3D/renders/
@@ -80,9 +82,84 @@ ART_PIPELINE_LAB/_dbg*
 /oi.json
 /h.json
 
+# ---------- LESSONS 检查样本：由 make_fixtures.py 从真实产物重新生成 ----------
+# 4 × 6 MB，一条命令即可重出，结论在 REPORTS/2026-11-07-acceptance.md
+LESSONS/CHECKS/fixtures/*.glb
+
 # ---------- 从游戏里解出来的第三方素材（Klei 版权，且可再解一次） ----------
 # 结论在 09_RESEARCH/DST_*.md，脚本在 _scripts/w90_ktex2png.py，
 # 素材本身留在工作区，不进仓库：278 MB lua + 84 MB 图集。
 ART_PIPELINE_LAB/09_RESEARCH/dst_anim/scripts_extracted/
 ART_PIPELINE_LAB/09_RESEARCH/dst_anim/raw/
 ART_PIPELINE_LAB/09_RESEARCH/dst_assets/
+
+# ---------- 风格参考图：第三方作品截图，版权 + 体积 ----------
+# 只保留索引与说明；图本身留在工作区，可随时重新收
+# 说明见 ART_PIPELINE_LAB/05_STYLE_GUIDE/REFS/README.md
+ART_PIPELINE_LAB/05_STYLE_GUIDE/REFS/00_INBOX/*
+ART_PIPELINE_LAB/05_STYLE_GUIDE/REFS/10_CHARACTER/*
+ART_PIPELINE_LAB/05_STYLE_GUIDE/REFS/20_ENVIRONMENT/*
+ART_PIPELINE_LAB/05_STYLE_GUIDE/REFS/30_UI/*
+ART_PIPELINE_LAB/05_STYLE_GUIDE/REFS/40_PROP/*
+ART_PIPELINE_LAB/05_STYLE_GUIDE/REFS/50_TEXTURE/*
+ART_PIPELINE_LAB/05_STYLE_GUIDE/REFS/_thumb/
+ART_PIPELINE_LAB/05_STYLE_GUIDE/REFS/_contact_sheet.png
+!ART_PIPELINE_LAB/05_STYLE_GUIDE/REFS/*/.gitkeep
+!ART_PIPELINE_LAB/05_STYLE_GUIDE/REFS/README.md
+
+# ============================================================
+#  2026-11-09 工作树清空：以下都在磁盘上保留，只是不进 git
+#  判据仍然是本文件开头那条——一条命令能重出的，不进仓库。
+# ============================================================
+
+# ---------- 归档区：过程图与临时件搬到这儿，可原样搬回 ----------
+ART_PIPELINE_LAB/_attic/
+
+# ---------- 下载缓存 / 中间成品目录 ----------
+ART_PIPELINE_LAB/_dl/
+ART_PIPELINE_LAB/_out/
+ART_PIPELINE_LAB/_tmp/
+
+# ---------- 第三方素材包：375 MB，按 01_RESOURCES 的清单可重下 ----------
+ART_PIPELINE_LAB/01_RESOURCES/KAYKIT_PACKS/
+ART_PIPELINE_LAB/01_RESOURCES/QUATERNIUS_RPG_CHARACTERS/
+ART_PIPELINE_LAB/01_RESOURCES/_UNVERIFIED_*/
+
+# ---------- Godot 工程缓存 / 导入副本 / 截图 ----------
+# 场景与脚本进仓库；.godot/ 是导入缓存，assets/ 由导入脚本从素材包重建，
+# screenshots/ 是运行截图（结论写在 08_REPORTS，图可重拍）。
+ART_PIPELINE_LAB/11_GODOT_ANIM_LAB/.godot/
+ART_PIPELINE_LAB/11_GODOT_ANIM_LAB/assets/
+ART_PIPELINE_LAB/11_GODOT_ANIM_LAB/_tmp_heavy/
+ART_PIPELINE_LAB/11_GODOT_ANIM_LAB/screenshots/
+ART_PIPELINE_LAB/11_GODOT_ANIM_LAB/stage_saves/
+
+# ---------- 试炼工程（早期快照）的缓存与截图 ----------
+# docs/ 里的 Phase-0 调研记录是独一份的，进仓库；其余缓存/截图不进。
+FROSTTAIL/.godot/
+FROSTTAIL/_attic/
+FROSTTAIL/screenshots/
+
+# ---------- 运行日志 ----------
+ART_PIPELINE_LAB/00_ENVIRONMENT/logs/
+ART_PIPELINE_LAB/11_GODOT_ANIM_LAB/_*.log
+
+# ---------- 第三方画风参考截图：版权 + 7.9 MB ----------
+# 和 05_STYLE_GUIDE/REFS 同一条规矩：只留索引，图本身可重新收。
+ART_PIPELINE_LAB/04_PIPELINE_2D/references/
+
+# ---------- 人台的逐部件分解图：Blender 一条命令重出 ----------
+ART_PIPELINE_LAB/07_TEST_CHARACTER/mannequin/parts_front/
+ART_PIPELINE_LAB/07_TEST_CHARACTER/mannequin/parts_dbg/
+ART_PIPELINE_LAB/07_TEST_CHARACTER/mannequin/anim/dbg.gif
+
+# ---------- 引擎实验目录的对照渲染 / 编辑器备份 ----------
+# .blend 是工程源文件，进仓库；这些对照图是渲染产物，重拍即可。
+ART_PIPELINE_LAB/11_GODOT_ANIM_LAB/*.png
+ART_PIPELINE_LAB/11_GODOT_ANIM_LAB/*.png.import
+*.bak_*
+*.blend.bak*
+
+# ---------- 由脚本从 MERM_WALK_PAGE.html 生成的内联版（11 MB 图全塞进 base64）----------
+# 源页与生成脚本 _inline_page.py 都在，这条命令随时重出。
+ART_PIPELINE_LAB/09_RESEARCH/MERM_WALK_PAGE.inline.html
