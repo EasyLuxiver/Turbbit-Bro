@@ -140,6 +140,12 @@ FROSTTAIL/.godot/
 FROSTTAIL/_attic/
 FROSTTAIL/screenshots/
 
+# ---------- Turbbit Bro!（Game Off 2026）----------
+# 场景/脚本/文档进仓库；导入缓存与运行截图不进。
+TURBBIT/.godot/
+TURBBIT/_attic/
+TURBBIT/screenshots/
+
 # ---------- 运行日志 ----------
 ART_PIPELINE_LAB/00_ENVIRONMENT/logs/
 ART_PIPELINE_LAB/11_GODOT_ANIM_LAB/_*.log
@@ -163,3 +169,40 @@ ART_PIPELINE_LAB/11_GODOT_ANIM_LAB/*.png.import
 # ---------- 由脚本从 MERM_WALK_PAGE.html 生成的内联版（11 MB 图全塞进 base64）----------
 # 源页与生成脚本 _inline_page.py 都在，这条命令随时重出。
 ART_PIPELINE_LAB/09_RESEARCH/MERM_WALK_PAGE.inline.html
+
+TURBBIT/build/
+
+# ---------- TURBBIT 运行证据：图/日志/导入产物，重跑即可重出 ----------
+# 结论写在 docs/reports 的 md/json；截图、录屏、日志和 Godot 生成的
+# .import/.translation 不进仓库，磁盘上保留。
+TURBBIT/art_test/
+TURBBIT/_*.py
+TURBBIT/docs/reports/**/*.png
+TURBBIT/docs/reports/**/*.png.import
+TURBBIT/docs/reports/**/*.import
+TURBBIT/docs/reports/**/*.gif
+TURBBIT/docs/reports/**/*.zip
+TURBBIT/docs/reports/**/*.log
+TURBBIT/docs/reports/**/*.err
+TURBBIT/docs/reports/**/*.translation
+*.translation
+
+# ---------- 根目录一次性探针日志 / 归档 ----------
+/_*.log
+/_*.err
+/_*.txt
+/_*.json
+/_attic/
+/_base09/
+LESSONS/REPORTS/qc/_*.txt
+
+# ---------- .tools：脚本/说明进仓库，托管产物与下载缓存留在磁盘 ----------
+.tools/cloudbase-web/
+.tools/deploy-web/
+.tools/webtest/node_modules/
+.tools/godot_mcp_addon_dl/
+.tools/cloudflared.exe
+.tools/*.bin
+.tools/*.otf
+.tools/tunnel.log
+.tools/fonttest.png
