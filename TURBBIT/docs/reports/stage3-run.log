@@ -1,476 +1,456 @@
 STAGE 3 FULL RUN  time_scale=3.0  capture=false
 ---- RUN 1  (ENTER) ----
 SETTLE[travel] t=3.55 x=1291 y=334 tur=0.00 rab=0.00 target=1505 room=214
-t=   5.6  x=  1610 y=334 zone=1 control=rabbit mount=RIDING phase=travel rab=CROUCHING tur=CRUISING oxy=6.5 combo=0 show=0 passed=0
+t=   5.6  x=  1610 y=334 zone=1 control=rabbit mount=RIDING phase=travel rab=CROUCHING tur=CRUISING oxy=7.0 combo=0 show=0 passed=0
 CROUCH exit x=1709 y=334 tur=0.00 rab=0.00
 SETTLE[travel] t=6.50 x=1940 y=334 tur=0.00 rab=0.00 target=2240 room=300
-t=  10.7  x=  2732 y=484 zone=1 control=turtle mount=RIDING phase=travel rab=RIDING tur=DIVING oxy=4.3 combo=0 show=0 passed=2
+t=  10.7  x=  2732 y=484 zone=1 control=turtle mount=RIDING phase=travel rab=RIDING tur=DIVING oxy=7.0 combo=0 show=0 passed=2
 DIVE  exit x=3117 y=484 tur=0.00
 SETTLE[travel] t=11.85 x=3117 y=484 tur=0.00 rab=0.00 target=3085 room=-32
 WARN  settle deep x=3117 y=484 daze_t=0.00
-JUMP  x=3194 rock=3240-3380 y=385 spd=220 ctl=rabbit show=false
-JUMP  t=12.30 x=3216 rab_y=264 rab_vy=-525 tur=371 st=JUMPING
-JUMP  t=12.45 x=3249 rab_y=201 rab_vy=-368 tur=357 st=JUMPING
-JUMP  t=12.60 x=3282 rab_y=162 rab_vy=-210 tur=348 st=JUMPING
-JUMP  t=12.75 x=3315 rab_y=146 rab_vy=-53 tur=343 st=JUMPING
-JUMP  t=12.90 x=3348 rab_y=154 rab_vy=105 tur=339 st=FALLING
-JUMP  t=13.05 x=3381 rab_y=185 rab_vy=263 tur=337 st=FALLING
-SETTLE[travel] t=13.75 x=3535 y=334 tur=0.00 rab=0.00 target=3830 room=295
-t=  15.8  x=  3854 y=334 zone=1 control=rabbit mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=3
-COMBO exit x=4448 y=336 landed=true tur=0.00 rab=0.00
-SETTLE[travel] t=17.95 x=4459 y=336 tur=0.00 rab=0.00 target=4750 room=291
-t=  20.9  x=  4976 y=186 zone=1 control=turtle mount=RIDING phase=travel rab=RIDING tur=LEAPING oxy=6.5 combo=0 show=0 passed=4
-LEAP  exit x=5108 y=334 tur=0.00
-SETTLE[travel] t=21.80 x=5306 y=334 tur=0.00 rab=0.00 target=5605 room=299
-JUMP  x=5713 rock=5760-5880 y=334 spd=220 ctl=rabbit show=false
-JUMP  t=23.75 x=5735 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
-JUMP  t=23.90 x=5768 rab_y=158 rab_vy=-368 tur=334 st=JUMPING
-JUMP  t=24.05 x=5801 rab_y=119 rab_vy=-210 tur=334 st=JUMPING
-JUMP  t=24.20 x=5834 rab_y=103 rab_vy=-53 tur=334 st=JUMPING
-JUMP  t=24.35 x=5867 rab_y=111 rab_vy=105 tur=334 st=FALLING
-JUMP  t=24.50 x=5900 rab_y=142 rab_vy=263 tur=334 st=FALLING
-JUMP  t=24.65 x=5933 rab_y=197 rab_vy=420 tur=334 st=FALLING
-t=  25.9  x=  6076 y=334 zone=1 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=6
-SETTLE[travel] t=25.55 x=6131 y=334 tur=0.00 rab=0.00 target=6424 room=293
-OLLIE exit x=6780 y=334 ctl=rabbit tur=0.00 rab=0.00
-SETTLE[travel] t=29.45 x=6989 y=334 tur=0.00 rab=0.00 target=7280 room=291
-t=  31.0  x=  7198 y=334 zone=1 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=7
-DIVE  exit x=8166 y=484 tur=0.00
-SETTLE[travel] t=34.80 x=8166 y=484 tur=0.00 rab=0.00 target=8225 room=59
-WARN  settle deep x=8232 y=394 daze_t=0.00
-t=  36.0  x=  8298 y=357 zone=1 control=rabbit mount=RIDING phase=travel rab=CROUCHING tur=SURFACING oxy=2.7 combo=0 show=0 passed=8
-CROUCH exit x=8419 y=338 tur=0.00 rab=0.00
-SETTLE[travel] t=37.90 x=8848 y=334 tur=0.00 rab=0.00 target=9065 room=217
-CROUCH exit x=9321 y=334 tur=0.00 rab=0.00
-t=  41.1  x=  9420 y=334 zone=1 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=10
-t=  43.8  ZONE 2 DOCK CHAOS  x=10015
-SETTLE[travel] t=43.70 x=10135 y=334 tur=0.00 rab=0.00 target=10430 room=295
-t=  46.2  x= 10591 y=181 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=LEAPING oxy=6.5 combo=0 show=0 passed=10
-LEAP  exit x=10819 y=334 tur=0.00
-SETTLE[travel] t=46.85 x=10891 y=334 tur=0.00 rab=0.00 target=11109 room=218
-CROUCH exit x=11359 y=334 tur=0.00 rab=0.00
-t=  51.2  x= 11791 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=12
-SETTLE[travel] t=50.65 x=11803 y=334 tur=0.00 rab=0.00 target=12095 room=292
-JUMP  x=12199 rock=12250-12370 y=334 spd=240 ctl=rabbit show=false
-JUMP  t=52.40 x=12223 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
-JUMP  t=52.60 x=12271 rab_y=142 rab_vy=-315 tur=334 st=JUMPING
-JUMP  t=52.80 x=12319 rab_y=105 rab_vy=-105 tur=334 st=JUMPING
-JUMP  t=53.00 x=12367 rab_y=111 rab_vy=105 tur=334 st=FALLING
-JUMP  t=53.20 x=12414 rab_y=158 rab_vy=315 tur=352 st=FALLING
-JUMP  t=53.40 x=12462 rab_y=247 rab_vy=525 tur=370 st=FALLING
-SETTLE[travel] t=55.05 x=12858 y=378 tur=0.00 rab=0.00 target=13152 room=294
-t=  56.3  x= 13014 y=339 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=SURFACING oxy=6.5 combo=0 show=0 passed=13
-DIVE  exit x=14082 y=484 tur=0.00
-t=  61.4  x= 14238 y=353 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=SURFACING oxy=3.0 combo=0 show=0 passed=14
-SETTLE[travel] t=60.95 x=14274 y=346 tur=0.00 rab=0.00 target=14484 room=210
-CROUCH exit x=14694 y=334 tur=0.00 rab=0.00
-t=  64.5  ACCIDENT RABBIT_STUN  control=turtle x=14982 zone=2 phase=travel
-        turtle=(14982,334) rabbit=(14982,276) rab=STUNNED slide=0.20 showtime=false mount=RIDING
+JUMP  x=3194 rock=3240-3350 y=385 spd=220 ctl=rabbit show=false
+JUMP  t=12.30 x=3199 rab_y=264 rab_vy=-525 tur=371 st=JUMPING
+JUMP  t=12.45 x=3232 rab_y=230 rab_vy=0 tur=357 st=RIDING
+JUMP  t=12.60 x=3265 rab_y=230 rab_vy=0 tur=348 st=RIDING
+JUMP  t=12.75 x=3298 rab_y=233 rab_vy=0 tur=343 st=RIDING
+JUMP  t=12.90 x=3331 rab_y=230 rab_vy=180 tur=339 st=FALLING
+t=  13.6  ACCIDENT RABBIT_STUN  control=rabbit x=3350 zone=1 phase=travel
+        turtle=(3350,338) rabbit=(3336,227) rab=STUNNED slide=0.20 showtime=false mount=RIDING
         hits=none down=false up=false daze_r=3.20 daze_t=0.00
-t=  65.3  RECOVERED  control=turtle x=15111
-SETTLE[travel] t=65.50 x=15297 y=334 tur=0.00 rab=0.00 target=15587 room=290
-t=  66.5  x= 15393 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=15
-COMBO exit x=16233 y=336 landed=true tur=0.00 rab=0.00
-t=  71.6  x= 16617 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=16
-SETTLE[travel] t=71.60 x=16761 y=334 tur=0.00 rab=0.00 target=17057 room=296
-JUMP  x=17157 rock=17212-17342 y=334 spd=240 ctl=rabbit show=false
-JUMP  t=73.35 x=17181 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
-JUMP  t=73.55 x=17229 rab_y=142 rab_vy=-315 tur=334 st=JUMPING
-JUMP  t=73.75 x=17276 rab_y=105 rab_vy=-105 tur=348 st=JUMPING
-JUMP  t=73.95 x=17324 rab_y=111 rab_vy=105 tur=366 st=FALLING
-JUMP  t=74.15 x=17372 rab_y=158 rab_vy=315 tur=384 st=FALLING
-JUMP  t=74.35 x=17420 rab_y=247 rab_vy=525 tur=402 st=FALLING
-t=  76.6  x= 17816 y=348 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=SURFACING oxy=6.4 combo=0 show=0 passed=17
-SETTLE[travel] t=77.45 x=18164 y=334 tur=0.00 rab=0.00 target=18378 room=214
-CROUCH exit x=18644 y=334 tur=0.00 rab=0.00
-t=  81.7  x= 19040 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=18
-SETTLE[travel] t=81.35 x=19100 y=334 tur=0.00 rab=0.00 target=19397 room=297
-OLLIE exit x=19784 y=334 ctl=rabbit tur=0.00 rab=0.00
-SETTLE[travel] t=85.65 x=20132 y=334 tur=0.00 rab=0.00 target=20424 room=292
-t=  86.8  x= 20264 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=19
-JUMP  x=20528 rock=20579-20719 y=334 spd=240 ctl=rabbit show=false
-JUMP  t=87.40 x=20552 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
-JUMP  t=87.60 x=20600 rab_y=142 rab_vy=-315 tur=334 st=JUMPING
-JUMP  t=87.80 x=20648 rab_y=105 rab_vy=-105 tur=334 st=JUMPING
-JUMP  t=88.00 x=20696 rab_y=111 rab_vy=105 tur=334 st=FALLING
-JUMP  t=88.20 x=20744 rab_y=158 rab_vy=315 tur=334 st=FALLING
-SETTLE[travel] t=89.20 x=20992 y=334 tur=0.00 rab=0.00 target=21263 room=271
-t=  91.9  x= 21572 y=484 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=DIVING oxy=5.5 combo=0 show=0 passed=20
-DIVE  exit x=22202 y=484 tur=0.00
-SETTLE[travel] t=95.10 x=22514 y=336 tur=0.00 rab=0.00 target=22728 room=214
-t=  96.9  x= 22802 y=334 zone=2 control=rabbit mount=RIDING phase=travel rab=CROUCHING tur=CRUISING oxy=6.5 combo=0 show=0 passed=21
-CROUCH exit x=22922 y=334 tur=0.00 rab=0.00
-SETTLE[travel] t=100.05 x=23702 y=334 tur=0.00 rab=0.00 target=23991 room=289
-t= 101.9  x= 24002 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=22
-COMBO exit x=24614 y=336 landed=true tur=0.00 rab=0.00
-SETTLE[travel] t=105.10 x=24914 y=334 tur=0.00 rab=0.00 target=25213 room=299
-t= 106.9  x= 25202 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=23
-JUMP  x=25322 rock=25368-25488 y=334 spd=240 ctl=rabbit show=false
-JUMP  t=106.90 x=25345 rab_y=221 rab_vy=-525 tur=339 st=JUMPING
-JUMP  t=107.10 x=25393 rab_y=142 rab_vy=-315 tur=357 st=JUMPING
-JUMP  t=107.30 x=25441 rab_y=105 rab_vy=-105 tur=375 st=JUMPING
-JUMP  t=107.50 x=25489 rab_y=111 rab_vy=105 tur=393 st=FALLING
-JUMP  t=107.70 x=25537 rab_y=158 rab_vy=315 tur=411 st=FALLING
-JUMP  t=107.90 x=25585 rab_y=247 rab_vy=525 tur=428 st=FALLING
-SETTLE[travel] t=110.45 x=26197 y=334 tur=0.00 rab=0.00 target=26410 room=213
-t= 112.0  x= 26425 y=334 zone=2 control=rabbit mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=24
+t=  14.4  RECOVERED  control=turtle x=3480
+SETTLE[travel] t=14.05 x=3534 y=334 tur=0.00 rab=0.00 target=3830 room=296
+t=  15.8  x=  3765 y=334 zone=1 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=3
+COMBO exit x=4447 y=336 landed=true tur=0.00 rab=0.00
+SETTLE[travel] t=18.25 x=4458 y=336 tur=0.00 rab=0.00 target=4750 room=292
+t=  20.8  x=  4887 y=186 zone=1 control=turtle mount=RIDING phase=travel rab=RIDING tur=LEAPING oxy=7.0 combo=0 show=0 passed=4
+LEAP  exit x=5107 y=334 tur=0.00
+SETTLE[travel] t=22.15 x=5316 y=334 tur=0.00 rab=0.00 target=5605 room=289
+JUMP  x=5712 rock=5760-5880 y=334 spd=220 ctl=rabbit show=false
+JUMP  t=24.05 x=5734 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
+JUMP  t=24.20 x=5767 rab_y=185 rab_vy=0 tur=334 st=RIDING
+JUMP  t=24.35 x=5800 rab_y=197 rab_vy=0 tur=334 st=RIDING
+JUMP  t=24.50 x=5833 rab_y=215 rab_vy=0 tur=334 st=RIDING
+JUMP  t=24.65 x=5866 rab_y=221 rab_vy=180 tur=334 st=FALLING
+t=  25.8  x=  6007 y=334 zone=1 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=6
+SETTLE[travel] t=25.75 x=6128 y=334 tur=0.00 rab=0.00 target=6424 room=296
+OLLIE exit x=6777 y=334 ctl=rabbit tur=0.00 rab=0.00
+SETTLE[travel] t=29.65 x=6986 y=334 tur=0.00 rab=0.00 target=7280 room=294
+t=  30.8  x=  7107 y=334 zone=1 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=7
+DIVE  exit x=8163 y=484 tur=0.00
+SETTLE[travel] t=35.00 x=8163 y=484 tur=0.00 rab=0.00 target=8225 room=62
+t=  35.8  x=  8207 y=417 zone=1 control=turtle mount=RIDING phase=travel rab=RIDING tur=SURFACING oxy=7.0 combo=0 show=0 passed=8
+WARN  settle deep x=8229 y=394 daze_t=0.00
+CROUCH exit x=8416 y=338 tur=0.00 rab=0.00
+SETTLE[travel] t=38.10 x=8845 y=334 tur=0.00 rab=0.00 target=9065 room=220
+t=  40.8  x=  9307 y=334 zone=1 control=rabbit mount=RIDING phase=travel rab=CROUCHING tur=CRUISING oxy=7.0 combo=0 show=0 passed=9
+CROUCH exit x=9318 y=334 tur=0.00 rab=0.00
+t=  44.0  ZONE 2 DOCK CHAOS  x=10012
+SETTLE[travel] t=43.90 x=10132 y=334 tur=0.00 rab=0.00 target=10430 room=298
+t=  45.8  x= 10444 y=318 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=LEAPING oxy=7.0 combo=0 show=0 passed=10
+LEAP  exit x=10816 y=334 tur=0.00
+SETTLE[travel] t=47.10 x=10900 y=334 tur=0.00 rab=0.00 target=11109 room=209
+CROUCH exit x=11368 y=334 tur=0.00 rab=0.00
+t=  50.9  x= 11668 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=12
+SETTLE[travel] t=50.85 x=11800 y=334 tur=0.00 rab=0.00 target=12095 room=295
+JUMP  x=12196 rock=12250-12370 y=334 spd=240 ctl=rabbit show=false
+JUMP  t=52.60 x=12220 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
+JUMP  t=52.80 x=12268 rab_y=142 rab_vy=-315 tur=334 st=JUMPING
+JUMP  t=53.00 x=12421 rab_y=105 rab_vy=-105 tur=334 st=JUMPING
+JUMP  t=53.20 x=12469 rab_y=111 rab_vy=105 tur=334 st=FALLING
+JUMP  t=53.40 x=12517 rab_y=158 rab_vy=315 tur=334 st=FALLING
+SETTLE[travel] t=54.80 x=12853 y=334 tur=0.00 rab=0.00 target=13152 room=299
+t=  55.9  x= 12973 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=13
+DIVE  exit x=14077 y=484 tur=0.00
+t=  61.0  x= 14197 y=365 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=SURFACING oxy=7.0 combo=0 show=0 passed=14
+SETTLE[travel] t=60.70 x=14269 y=346 tur=0.00 rab=0.00 target=14484 room=216
+CROUCH exit x=14689 y=334 tur=0.00 rab=0.00
+SETTLE[travel] t=64.95 x=15289 y=334 tur=0.00 rab=0.00 target=15587 room=299
+t=  66.0  x= 15397 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=15
+COMBO exit x=16225 y=336 landed=true tur=0.00 rab=0.00
+t=  71.1  x= 16597 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=16
+SETTLE[travel] t=71.10 x=16765 y=334 tur=0.00 rab=0.00 target=17057 room=292
+JUMP  x=17161 rock=17212-17342 y=334 spd=240 ctl=rabbit show=false
+JUMP  t=72.85 x=17185 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
+JUMP  t=73.05 x=17233 rab_y=190 rab_vy=0 tur=334 st=RIDING
+JUMP  t=73.25 x=17281 rab_y=203 rab_vy=0 tur=334 st=RIDING
+JUMP  t=73.45 x=17329 rab_y=237 rab_vy=0 tur=334 st=RIDING
+t=  76.1  x= 17848 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=17
+SETTLE[travel] t=76.80 x=18160 y=334 tur=0.00 rab=0.00 target=18378 room=218
+CROUCH exit x=18640 y=334 tur=0.00 rab=0.00
+t=  81.2  x= 19072 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=18
+SETTLE[travel] t=80.75 x=19108 y=334 tur=0.00 rab=0.00 target=19397 room=289
+OLLIE exit x=19792 y=334 ctl=rabbit tur=0.00 rab=0.00
+SETTLE[travel] t=85.00 x=20128 y=334 tur=0.00 rab=0.00 target=20424 room=296
+t=  86.2  x= 20272 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=19
+JUMP  x=20536 rock=20579-20719 y=334 spd=240 ctl=rabbit show=false
+JUMP  t=86.80 x=20560 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
+JUMP  t=87.00 x=20608 rab_y=142 rab_vy=-315 tur=334 st=JUMPING
+JUMP  t=87.20 x=20656 rab_y=105 rab_vy=-105 tur=334 st=JUMPING
+JUMP  t=87.40 x=20704 rab_y=111 rab_vy=105 tur=334 st=FALLING
+JUMP  t=87.60 x=20752 rab_y=158 rab_vy=315 tur=334 st=FALLING
+SETTLE[travel] t=88.50 x=20974 y=334 tur=0.00 rab=0.00 target=21263 room=289
+t=  91.3  x= 21554 y=484 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=DIVING oxy=7.0 combo=0 show=0 passed=20
+DIVE  exit x=22210 y=484 tur=0.00
+SETTLE[travel] t=94.45 x=22510 y=337 tur=0.00 rab=0.00 target=22728 room=218
+t=  96.3  x= 22810 y=334 zone=2 control=rabbit mount=RIDING phase=travel rab=CROUCHING tur=CRUISING oxy=7.0 combo=0 show=0 passed=21
+CROUCH exit x=22918 y=334 tur=0.00 rab=0.00
+SETTLE[travel] t=99.40 x=23698 y=334 tur=0.00 rab=0.00 target=23991 room=293
+t= 101.4  x= 24010 y=334 zone=2 control=rabbit mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=22
+COMBO exit x=24634 y=336 landed=true tur=0.00 rab=0.00
+SETTLE[travel] t=104.50 x=24922 y=334 tur=0.00 rab=0.00 target=25213 room=291
+t= 106.4  x= 25234 y=334 zone=2 control=rabbit mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=23
+JUMP  x=25318 rock=25368-25488 y=334 spd=0 ctl=rabbit show=false
+JUMP  t=106.25 x=25199 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
+JUMP  t=106.45 x=25157 rab_y=142 rab_vy=-315 tur=334 st=JUMPING
+JUMP  t=106.65 x=25169 rab_y=105 rab_vy=-105 tur=334 st=JUMPING
+JUMP  t=106.85 x=25184 rab_y=111 rab_vy=105 tur=334 st=FALLING
+JUMP  t=107.05 x=25215 rab_y=158 rab_vy=315 tur=334 st=FALLING
+t= 111.4  x= 26113 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=24
+SETTLE[travel] t=111.15 x=26197 y=334 tur=0.00 rab=0.00 target=26410 room=212
 CROUCH exit x=26665 y=334 tur=0.00 rab=0.00
-SETTLE[travel] t=114.25 x=27109 y=334 tur=0.00 rab=0.00 target=27407 room=299
-t= 117.0  x= 27625 y=177 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=LEAPING oxy=6.5 combo=0 show=0 passed=25
+SETTLE[travel] t=114.95 x=27109 y=334 tur=0.00 rab=0.00 target=27407 room=298
+t= 116.5  x= 27337 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=25
 LEAP  exit x=27793 y=334 tur=0.00
-SETTLE[travel] t=119.80 x=28454 y=334 tur=0.00 rab=0.00 target=28664 room=210
-CROUCH exit x=28868 y=334 tur=0.00 rab=0.00
-t= 122.1  x= 28924 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=CROUCHING tur=BOOSTING oxy=6.5 combo=0 show=0 passed=27
-SETTLE[travel] t=123.75 x=29478 y=334 tur=0.00 rab=0.00 target=29769 room=292
-t= 127.2  x= 30162 y=391 zone=2 control=turtle mount=CARRYING phase=travel rab=FALLING tur=SURFACING oxy=6.5 combo=0 show=0 passed=28
+SETTLE[travel] t=120.50 x=28455 y=334 tur=0.00 rab=0.00 target=28664 room=210
+t= 121.5  x= 28565 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=BOOSTING oxy=7.0 combo=0 show=0 passed=26
+CROUCH exit x=28869 y=334 tur=0.00 rab=0.00
+SETTLE[travel] t=124.45 x=29478 y=334 tur=0.00 rab=0.00 target=29769 room=291
+t= 126.6  x= 29850 y=334 zone=2 control=rabbit mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=27
 COMBO exit x=30414 y=336 landed=true tur=0.00 rab=0.00
-SETTLE[travel] t=129.85 x=30942 y=334 tur=0.00 rab=0.00 target=31234 room=293
-t= 132.3  x= 31386 y=478 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=DIVING oxy=6.1 combo=0 show=0 passed=28
+SETTLE[travel] t=130.55 x=30942 y=334 tur=0.00 rab=0.00 target=31234 room=292
+t= 131.7  x= 31074 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=28
 DIVE  exit x=32154 y=484 tur=0.00
-t= 137.4  x= 32610 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=5.6 combo=0 show=0 passed=29
-SETTLE[travel] t=137.10 x=32682 y=334 tur=0.00 rab=0.00 target=32898 room=216
+t= 136.7  x= 32274 y=365 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=SURFACING oxy=7.0 combo=0 show=0 passed=29
+SETTLE[travel] t=137.80 x=32682 y=334 tur=0.00 rab=0.00 target=32898 room=216
 CROUCH exit x=33162 y=334 tur=0.00 rab=0.00
-SETTLE[travel] t=141.50 x=33738 y=334 tur=0.00 rab=0.00 target=34031 room=293
-t= 142.4  x= 33810 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=30
-t= 143.3  ZONE 3 MUSCLE MAYHEM  x=34028
+t= 141.8  x= 33474 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=30
+SETTLE[travel] t=142.20 x=33738 y=334 tur=0.00 rab=0.00 target=34031 room=293
+t= 144.0  ZONE 3 MUSCLE MAYHEM  x=34028
 LEAP  exit x=34457 y=334 tur=0.00
-SETTLE[travel] t=146.15 x=34914 y=444 tur=0.00 rab=0.00 target=35209 room=294
-t= 147.4  x= 35083 y=365 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=SURFACING oxy=5.9 combo=0 show=0 passed=31
-JUMP  x=35317 rock=35373-35503 y=336 spd=260 ctl=rabbit show=false
-JUMP  t=147.80 x=35343 rab_y=222 rab_vy=-525 tur=335 st=JUMPING
-JUMP  t=147.95 x=35382 rab_y=159 rab_vy=-368 tur=335 st=JUMPING
-JUMP  t=148.10 x=35421 rab_y=120 rab_vy=-210 tur=334 st=JUMPING
-JUMP  t=148.25 x=35460 rab_y=104 rab_vy=-53 tur=334 st=JUMPING
-JUMP  t=148.40 x=35499 rab_y=112 rab_vy=105 tur=334 st=FALLING
-JUMP  t=148.55 x=35538 rab_y=144 rab_vy=263 tur=334 st=FALLING
-JUMP  t=148.70 x=35577 rab_y=199 rab_vy=420 tur=334 st=FALLING
-SETTLE[travel] t=150.70 x=36097 y=334 tur=0.00 rab=0.00 target=36393 room=296
-t= 152.5  x= 36399 y=411 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=DUNKED oxy=6.5 combo=0 show=0 passed=32
-WARN  settle deep x=36399 y=411 daze_t=1.48
-DIVE  exit x=37348 y=484 tur=0.00
-SETTLE[travel] t=155.55 x=37348 y=484 tur=0.00 rab=0.00 target=37048 room=-300
-WARN  settle deep x=37348 y=484 daze_t=0.00
-t= 157.5  x= 37699 y=336 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=SURFACING oxy=4.8 combo=0 show=0 passed=34
-COMBO exit x=37725 y=336 landed=true tur=0.00 rab=0.00
-SETTLE[travel] t=157.00 x=37725 y=336 tur=0.00 rab=0.00 target=37891 room=166
-CROUCH exit x=38102 y=334 tur=0.00 rab=0.00
-SETTLE[travel] t=160.85 x=38726 y=334 tur=0.00 rab=0.00 target=39014 room=288
-t= 162.6  x= 39025 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=35
-OLLIE exit x=39441 y=334 ctl=rabbit tur=0.00 rab=0.00
-SETTLE[travel] t=163.60 x=39441 y=334 tur=0.00 rab=0.00 target=39651 room=210
-CROUCH exit x=39909 y=334 tur=0.00 rab=0.00
-t= 167.7  x= 40351 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=37
-SETTLE[travel] t=167.45 x=40442 y=334 tur=0.00 rab=0.00 target=40739 room=297
-JUMP  x=40845 rock=40894-41034 y=334 spd=260 ctl=rabbit show=false
-JUMP  t=169.10 x=40871 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
-JUMP  t=169.25 x=40910 rab_y=158 rab_vy=-368 tur=334 st=JUMPING
-JUMP  t=169.40 x=40949 rab_y=119 rab_vy=-210 tur=334 st=JUMPING
-JUMP  t=169.55 x=40988 rab_y=103 rab_vy=-53 tur=334 st=JUMPING
-JUMP  t=169.70 x=41027 rab_y=111 rab_vy=105 tur=334 st=FALLING
-JUMP  t=169.85 x=41066 rab_y=142 rab_vy=263 tur=334 st=FALLING
-JUMP  t=170.00 x=41105 rab_y=197 rab_vy=420 tur=334 st=FALLING
-SETTLE[travel] t=171.90 x=41599 y=334 tur=0.00 rab=0.00 target=41894 room=295
-t= 172.7  x= 41651 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=38
-t= 177.7  x= 42951 y=484 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=DIVING oxy=2.3 combo=0 show=0 passed=39
-DIVE  exit x=43276 y=484 tur=0.00
-SETTLE[travel] t=178.35 x=43276 y=484 tur=0.00 rab=0.00 target=43458 room=182
-COMBO exit x=44108 y=336 landed=true tur=0.00 rab=0.00
-t= 182.8  x= 44277 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=40
-SETTLE[travel] t=182.50 x=44355 y=334 tur=0.00 rab=0.00 target=44646 room=291
-LEAP  exit x=45070 y=334 tur=0.00
-t= 187.9  x= 45603 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=41
-SETTLE[travel] t=188.10 x=45811 y=334 tur=0.00 rab=0.00 target=46023 room=212
-CROUCH exit x=46214 y=334 tur=0.00 rab=0.00
-t= 192.9  x= 46903 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=42
-SETTLE[travel] t=192.55 x=46968 y=334 tur=0.00 rab=0.00 target=47187 room=219
-CROUCH exit x=47449 y=334 tur=0.00 rab=0.00
-SETTLE[travel] t=196.10 x=47891 y=334 tur=0.00 rab=0.00 target=48189 room=298
-t= 198.0  x= 48271 y=334 zone=3 control=rabbit mount=RIDING phase=travel rab=RIDING tur=BOOSTING oxy=6.5 combo=0 show=0 passed=43
-COMBO exit x=48856 y=336 landed=true tur=0.00 rab=0.00
-SETTLE[travel] t=199.45 x=48856 y=336 tur=0.00 rab=0.00 target=48826 room=-30
-JUMP  x=48934 rock=49000-49120 y=335 spd=260 ctl=rabbit show=false
-JUMP  t=199.85 x=48960 rab_y=222 rab_vy=-525 tur=335 st=JUMPING
-JUMP  t=200.00 x=48998 rab_y=159 rab_vy=-368 tur=348 st=JUMPING
-JUMP  t=200.15 x=49037 rab_y=119 rab_vy=-210 tur=362 st=JUMPING
-JUMP  t=200.30 x=49076 rab_y=103 rab_vy=-53 tur=375 st=JUMPING
-JUMP  t=200.45 x=49115 rab_y=111 rab_vy=105 tur=389 st=FALLING
-JUMP  t=200.60 x=49154 rab_y=143 rab_vy=263 tur=402 st=FALLING
-JUMP  t=200.75 x=49193 rab_y=198 rab_vy=420 tur=416 st=FALLING
-JUMP  t=200.90 x=49232 rab_y=277 rab_vy=578 tur=428 st=FALLING
-SETTLE[travel] t=202.20 x=49570 y=350 tur=0.00 rab=0.00 target=49858 room=288
-t= 203.0  x= 49629 y=343 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=SURFACING oxy=6.5 combo=0 show=0 passed=45
-LEAP  exit x=50284 y=334 tur=0.00
-SETTLE[travel] t=205.15 x=50381 y=334 tur=0.00 rab=0.00 target=50593 room=212
-CROUCH exit x=50810 y=334 tur=0.00 rab=0.00
-t= 208.0  x= 50966 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=47
-SETTLE[travel] t=210.10 x=51668 y=334 tur=0.00 rab=0.00 target=51878 room=209
-CROUCH exit x=52136 y=334 tur=0.00 rab=0.00
-t= 213.0  x= 52266 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=48
-SETTLE[travel] t=213.75 x=52617 y=334 tur=0.00 rab=0.00 target=52907 room=289
-t= 218.0  x= 53566 y=336 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=SURFACING oxy=6.5 combo=0 show=0 passed=49
-COMBO exit x=53579 y=336 landed=true tur=0.00 rab=0.00
-SETTLE[travel] t=218.85 x=53943 y=334 tur=0.00 rab=0.00 target=54151 room=208
-CROUCH exit x=54411 y=334 tur=0.00 rab=0.00
-t= 223.1  x= 54892 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=50
-SETTLE[travel] t=222.60 x=54918 y=334 tur=0.00 rab=0.00 target=55216 room=298
-DIVE  exit x=56166 y=484 tur=0.00
-SETTLE[travel] t=227.40 x=56166 y=484 tur=0.00 rab=0.00 target=56095 room=-71
-WARN  settle deep x=56166 y=484 daze_t=0.00
-t= 228.1  x= 56192 y=449 zone=3 control=rabbit mount=RIDING phase=travel rab=CROUCHING tur=SURFACING oxy=2.6 combo=0 show=0 passed=51
-CROUCH exit x=56296 y=365 tur=0.00 rab=0.00
-SETTLE[travel] t=227.95 x=56309 y=361 tur=0.00 rab=0.00 target=56526 room=217
-JUMP  x=56634 rock=56700-56820 y=334 spd=260 ctl=rabbit show=false
-JUMP  t=229.30 x=56660 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
-JUMP  t=229.45 x=56698 rab_y=158 rab_vy=-368 tur=348 st=JUMPING
-JUMP  t=229.60 x=56737 rab_y=119 rab_vy=-210 tur=361 st=JUMPING
-JUMP  t=229.75 x=56776 rab_y=103 rab_vy=-53 tur=375 st=JUMPING
-JUMP  t=229.90 x=56815 rab_y=111 rab_vy=105 tur=388 st=FALLING
-JUMP  t=230.05 x=56854 rab_y=143 rab_vy=263 tur=402 st=FALLING
-JUMP  t=230.20 x=56893 rab_y=198 rab_vy=420 tur=415 st=FALLING
-JUMP  t=230.35 x=56932 rab_y=276 rab_vy=578 tur=428 st=FALLING
-t= 233.2  x= 57517 y=335 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=53
-t= 238.3  x= 58843 y=334 zone=3 control=rabbit mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=53
-FINISH  run=1 time=238.3 score=9920 grade=B passed=53/53 casualties=0 engine=0 show=0 streak=21
-MISCHIEF_LOG []
-SHARK_PACK_LOG [{"event":"warn","t":143.9,"target":"turtle","who":"leader"},{"event":"attack","t":144.85,"target":"turtle","who":"leader","x":34456.6},{"event":"hit","t":145.15,"target":"turtle","who":"leader","x":34456.6},{"event":"end","t":145.15,"target":"turtle","who":"leader"},{"event":"warn","t":147.05,"target":"rabbit","who":"fat"},{"event":"attack","t":148.0,"target":"rabbit","who":"fat","x":35265.3},{"event":"end","t":149.5,"target":"rabbit","who":"fat"},{"event":"warn","t":150.2,"target":"turtle","who":"thin"},{"event":"attack","t":151.25,"target":"turtle","who":"thin","x":36110.3},{"event":"hit","t":151.55,"target":"turtle","who":"thin","x":36110.3},{"event":"end","t":151.55,"target":"turtle","who":"thin"}]
-SCORE   clean=1 precise=42 dive=7 ollie=3 snack=4 showtime=0 mistake=3 joint=0 -> 9920
+t= 146.8  x= 34756 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=31
+SETTLE[travel] t=146.80 x=34912 y=334 tur=0.00 rab=0.00 target=35209 room=297
+JUMP  x=35315 rock=35373-35503 y=334 spd=260 ctl=rabbit show=false
+JUMP  t=148.45 x=35341 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
+JUMP  t=148.60 x=35380 rab_y=158 rab_vy=-368 tur=334 st=JUMPING
+JUMP  t=148.75 x=35419 rab_y=119 rab_vy=-210 tur=334 st=JUMPING
+JUMP  t=148.90 x=35458 rab_y=103 rab_vy=-53 tur=334 st=JUMPING
+JUMP  t=149.05 x=35497 rab_y=111 rab_vy=105 tur=334 st=FALLING
+JUMP  t=149.20 x=35536 rab_y=142 rab_vy=263 tur=334 st=FALLING
+JUMP  t=149.35 x=35575 rab_y=197 rab_vy=420 tur=334 st=FALLING
+t= 151.9  x= 36056 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=32
+SETTLE[travel] t=151.35 x=36095 y=334 tur=0.00 rab=0.00 target=36393 room=298
+DIVE  exit x=37356 y=484 tur=0.00
+SETTLE[travel] t=156.20 x=37356 y=484 tur=0.00 rab=0.00 target=37048 room=-308
+WARN  settle deep x=37356 y=484 daze_t=0.00
+t= 157.0  x= 37408 y=417 zone=3 control=rabbit mount=AIRBORNE phase=travel rab=JUMPING tur=SURFACING oxy=7.0 combo=0 show=0 passed=33
+COMBO exit x=37733 y=336 landed=true tur=0.00 rab=0.00
+SETTLE[travel] t=157.65 x=37733 y=336 tur=0.00 rab=0.00 target=37891 room=158
+CROUCH exit x=38097 y=334 tur=0.00 rab=0.00
+SETTLE[travel] t=161.45 x=38721 y=334 tur=0.00 rab=0.00 target=39014 room=293
+t= 162.1  x= 38734 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=35
+OLLIE exit x=39449 y=334 ctl=rabbit tur=0.00 rab=0.00
+SETTLE[travel] t=164.25 x=39449 y=334 tur=0.00 rab=0.00 target=39651 room=202
+CROUCH exit x=39904 y=334 tur=0.00 rab=0.00
+t= 167.2  x= 40060 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=37
+SETTLE[travel] t=168.10 x=40450 y=334 tur=0.00 rab=0.00 target=40739 room=289
+JUMP  x=40840 rock=40894-41034 y=334 spd=260 ctl=rabbit show=false
+JUMP  t=169.70 x=40866 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
+JUMP  t=169.85 x=40905 rab_y=158 rab_vy=-368 tur=334 st=JUMPING
+JUMP  t=170.00 x=40944 rab_y=119 rab_vy=-210 tur=334 st=JUMPING
+JUMP  t=170.15 x=40983 rab_y=103 rab_vy=-53 tur=334 st=JUMPING
+JUMP  t=170.30 x=41022 rab_y=111 rab_vy=105 tur=334 st=FALLING
+JUMP  t=170.45 x=41061 rab_y=142 rab_vy=263 tur=334 st=FALLING
+JUMP  t=170.60 x=41100 rab_y=197 rab_vy=420 tur=334 st=FALLING
+t= 172.3  x= 41386 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=38
+SETTLE[travel] t=172.55 x=41607 y=334 tur=0.00 rab=0.00 target=41894 room=287
+t= 177.3  x= 42686 y=484 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=DIVING oxy=7.0 combo=0 show=0 passed=39
+DIVE  exit x=43089 y=484 tur=0.00
+SETTLE[travel] t=178.55 x=43167 y=394 tur=0.00 rab=0.00 target=43458 room=291
+t= 182.4  x= 43986 y=345 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=SURFACING oxy=7.0 combo=0 show=0 passed=40
+COMBO exit x=44129 y=336 landed=true tur=0.00 rab=0.00
+SETTLE[travel] t=183.10 x=44350 y=334 tur=0.00 rab=0.00 target=44646 room=296
+LEAP  exit x=45065 y=334 tur=0.00
+t= 187.4  x= 45312 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=41
+SETTLE[travel] t=188.70 x=45806 y=334 tur=0.00 rab=0.00 target=46023 room=217
+CROUCH exit x=46222 y=334 tur=0.00 rab=0.00
+t= 192.5  x= 46638 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=42
+SETTLE[travel] t=193.20 x=46976 y=334 tur=0.00 rab=0.00 target=47187 room=211
+CROUCH exit x=47457 y=334 tur=0.00 rab=0.00
+SETTLE[travel] t=196.75 x=47899 y=334 tur=0.00 rab=0.00 target=48189 room=290
+t= 197.6  x= 47965 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=BOOSTING oxy=7.0 combo=0 show=0 passed=43
+COMBO exit x=48849 y=336 landed=true tur=0.00 rab=0.00
+SETTLE[travel] t=200.05 x=48849 y=336 tur=0.00 rab=0.00 target=48826 room=-23
+JUMP  x=48927 rock=49000-49120 y=335 spd=260 ctl=rabbit show=false
+JUMP  t=200.45 x=48953 rab_y=222 rab_vy=-525 tur=335 st=JUMPING
+JUMP  t=200.60 x=48992 rab_y=159 rab_vy=-368 tur=334 st=JUMPING
+JUMP  t=200.75 x=49031 rab_y=119 rab_vy=-210 tur=334 st=JUMPING
+JUMP  t=200.90 x=49070 rab_y=190 rab_vy=0 tur=334 st=RIDING
+JUMP  t=201.05 x=49109 rab_y=184 rab_vy=0 tur=334 st=RIDING
+JUMP  t=201.20 x=49148 rab_y=207 rab_vy=285 tur=334 st=FALLING
+t= 202.6  x= 49356 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=45
+SETTLE[travel] t=202.80 x=49564 y=334 tur=0.00 rab=0.00 target=49858 room=294
+LEAP  exit x=50278 y=334 tur=0.00
+SETTLE[travel] t=205.75 x=50376 y=334 tur=0.00 rab=0.00 target=50593 room=217
+t= 207.6  x= 50701 y=334 zone=3 control=rabbit mount=RIDING phase=travel rab=CROUCHING tur=CRUISING oxy=7.0 combo=0 show=0 passed=46
+CROUCH exit x=50805 y=334 tur=0.00 rab=0.00
+SETTLE[travel] t=210.70 x=51663 y=334 tur=0.00 rab=0.00 target=51878 room=215
+t= 212.7  x= 52001 y=334 zone=3 control=rabbit mount=RIDING phase=travel rab=CROUCHING tur=CRUISING oxy=7.0 combo=0 show=0 passed=47
+CROUCH exit x=52131 y=334 tur=0.00 rab=0.00
+SETTLE[travel] t=214.35 x=52612 y=334 tur=0.00 rab=0.00 target=52907 room=295
+t= 217.8  x= 53327 y=371 zone=3 control=turtle mount=CARRYING phase=travel rab=FALLING tur=SURFACING oxy=7.0 combo=0 show=0 passed=49
+COMBO exit x=53561 y=336 landed=true tur=0.00 rab=0.00
+SETTLE[travel] t=219.45 x=53938 y=334 tur=0.00 rab=0.00 target=54151 room=213
+CROUCH exit x=54406 y=334 tur=0.00 rab=0.00
+t= 222.8  x= 54653 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=50
+SETTLE[travel] t=223.25 x=54926 y=334 tur=0.00 rab=0.00 target=55216 room=290
+t= 227.9  x= 55953 y=484 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=DIVING oxy=7.0 combo=0 show=0 passed=51
+DIVE  exit x=56174 y=484 tur=0.00
+SETTLE[travel] t=228.05 x=56174 y=484 tur=0.00 rab=0.00 target=56095 room=-79
+WARN  settle deep x=56174 y=484 daze_t=0.00
+CROUCH exit x=56304 y=365 tur=0.00 rab=0.00
+SETTLE[travel] t=228.60 x=56317 y=361 tur=0.00 rab=0.00 target=56526 room=209
+JUMP  x=56629 rock=56700-56820 y=335 spd=260 ctl=rabbit show=false
+JUMP  t=229.90 x=56655 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
+JUMP  t=230.05 x=56694 rab_y=158 rab_vy=-368 tur=334 st=JUMPING
+JUMP  t=230.20 x=56733 rab_y=119 rab_vy=-210 tur=334 st=JUMPING
+JUMP  t=230.35 x=56772 rab_y=183 rab_vy=0 tur=334 st=RIDING
+JUMP  t=230.50 x=56811 rab_y=181 rab_vy=0 tur=334 st=RIDING
+JUMP  t=230.65 x=56850 rab_y=204 rab_vy=285 tur=334 st=FALLING
+t= 232.9  x= 57279 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=53
+t= 237.9  x= 58579 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=53
+FINISH  run=1 time=238.9 score=9920 grade=A passed=53/53 casualties=0 engine=0 show=0 streak=50
+SHARK_PACK_LOG [{"accident_state":"NONE","event":"warn","phase":"WARN","skipped_reason":"","t":144.6,"target":"turtle","who":"leader"},{"accident_state":"NONE","event":"attack","phase":"RISE","skipped_reason":"","t":145.65,"target":"turtle","who":"leader","x":34483.0},{"accident_state":"NONE","event":"miss","phase":"END","skipped_reason":"no_contact","t":147.15,"target":"turtle","who":"leader"},{"accident_state":"NONE","event":"end","phase":"END","result":"miss","skipped_reason":"no_contact","t":147.15,"target":"turtle","who":"leader"},{"accident_state":"NONE","event":"warn","phase":"WARN","skipped_reason":"","t":147.85,"target":"rabbit","who":"fat"},{"accident_state":"NONE","event":"attack","phase":"RISE","skipped_reason":"","t":148.9,"target":"rabbit","who":"fat","x":35341.0},{"accident_state":"NONE","event":"miss","phase":"END","skipped_reason":"no_contact","t":150.4,"target":"rabbit","who":"fat"},{"accident_state":"NONE","event":"end","phase":"END","result":"miss","skipped_reason":"no_contact","t":150.4,"target":"rabbit","who":"fat"},{"accident_state":"NONE","event":"warn","phase":"WARN","skipped_reason":"","t":151.1,"target":"turtle","who":"thin"},{"accident_state":"NONE","event":"attack","phase":"RISE","skipped_reason":"","t":152.25,"target":"turtle","who":"thin","x":36199.0},{"accident_state":"NONE","event":"miss","phase":"END","skipped_reason":"no_contact","t":153.75,"target":"turtle","who":"thin"},{"accident_state":"NONE","event":"end","phase":"END","result":"miss","skipped_reason":"no_contact","t":153.75,"target":"turtle","who":"thin"}]
+SCORE   clean=2 precise=40 dive=7 ollie=3 snack=4 showtime=0 mistake=1 joint=0 -> 9920
 ---- RUN 2  (RETRY) ----
-SETTLE[travel] t=3.85 x=1291 y=334 tur=0.00 rab=0.00 target=1505 room=214
-t=   5.3  x=  1566 y=334 zone=1 control=rabbit mount=RIDING phase=travel rab=CROUCHING tur=CRUISING oxy=6.5 combo=0 show=0 passed=0
+SETTLE[travel] t=3.50 x=1291 y=334 tur=0.00 rab=0.00 target=1505 room=214
+t=   5.8  x=  1632 y=334 zone=1 control=rabbit mount=RIDING phase=travel rab=CROUCHING tur=CRUISING oxy=7.0 combo=0 show=0 passed=0
 CROUCH exit x=1709 y=334 tur=0.00 rab=0.00
-SETTLE[travel] t=6.80 x=1940 y=334 tur=0.00 rab=0.00 target=2240 room=300
-t=  10.4  x=  2688 y=484 zone=1 control=turtle mount=RIDING phase=travel rab=RIDING tur=DIVING oxy=4.5 combo=0 show=0 passed=2
+SETTLE[travel] t=6.45 x=1940 y=334 tur=0.00 rab=0.00 target=2240 room=300
+t=  10.9  x=  2754 y=484 zone=1 control=turtle mount=RIDING phase=travel rab=RIDING tur=DIVING oxy=7.0 combo=0 show=0 passed=2
 DIVE  exit x=3117 y=484 tur=0.00
-SETTLE[travel] t=12.15 x=3117 y=484 tur=0.00 rab=0.00 target=3085 room=-32
+SETTLE[travel] t=11.80 x=3117 y=484 tur=0.00 rab=0.00 target=3085 room=-32
 WARN  settle deep x=3117 y=484 daze_t=0.00
-JUMP  x=3194 rock=3240-3380 y=385 spd=220 ctl=rabbit show=false
-JUMP  t=12.60 x=3216 rab_y=264 rab_vy=-525 tur=371 st=JUMPING
-JUMP  t=12.75 x=3249 rab_y=201 rab_vy=-368 tur=357 st=JUMPING
-JUMP  t=12.90 x=3282 rab_y=162 rab_vy=-210 tur=348 st=JUMPING
-JUMP  t=13.05 x=3315 rab_y=146 rab_vy=-53 tur=343 st=JUMPING
-JUMP  t=13.20 x=3348 rab_y=154 rab_vy=105 tur=339 st=FALLING
-JUMP  t=13.35 x=3381 rab_y=185 rab_vy=263 tur=337 st=FALLING
-SETTLE[travel] t=14.05 x=3535 y=334 tur=0.00 rab=0.00 target=3830 room=295
-t=  15.4  x=  3788 y=334 zone=1 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=3
-COMBO exit x=4448 y=336 landed=true tur=0.00 rab=0.00
-SETTLE[travel] t=18.25 x=4459 y=336 tur=0.00 rab=0.00 target=4750 room=291
-t=  20.5  x=  4910 y=177 zone=1 control=turtle mount=RIDING phase=travel rab=RIDING tur=LEAPING oxy=6.5 combo=0 show=0 passed=4
-LEAP  exit x=5108 y=334 tur=0.00
-SETTLE[travel] t=22.10 x=5306 y=334 tur=0.00 rab=0.00 target=5605 room=299
-JUMP  x=5713 rock=5760-5880 y=334 spd=220 ctl=rabbit show=false
-JUMP  t=24.05 x=5735 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
-JUMP  t=24.20 x=5768 rab_y=158 rab_vy=-368 tur=334 st=JUMPING
-JUMP  t=24.35 x=5801 rab_y=119 rab_vy=-210 tur=334 st=JUMPING
-JUMP  t=24.50 x=5834 rab_y=103 rab_vy=-53 tur=334 st=JUMPING
-JUMP  t=24.65 x=5867 rab_y=111 rab_vy=105 tur=334 st=FALLING
-JUMP  t=24.80 x=5900 rab_y=142 rab_vy=263 tur=334 st=FALLING
-JUMP  t=24.95 x=5933 rab_y=197 rab_vy=420 tur=334 st=FALLING
-t=  25.6  x=  6032 y=334 zone=1 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=6
-SETTLE[travel] t=25.85 x=6131 y=334 tur=0.00 rab=0.00 target=6424 room=293
-OLLIE exit x=6780 y=334 ctl=rabbit tur=0.00 rab=0.00
-SETTLE[travel] t=29.75 x=6989 y=334 tur=0.00 rab=0.00 target=7280 room=291
-t=  30.7  x=  7154 y=334 zone=1 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=7
-DIVE  exit x=8166 y=484 tur=0.00
-SETTLE[travel] t=35.10 x=8166 y=484 tur=0.00 rab=0.00 target=8225 room=59
-WARN  settle deep x=8232 y=394 daze_t=0.00
-t=  35.7  x=  8254 y=377 zone=1 control=rabbit mount=RIDING phase=travel rab=CROUCHING tur=SURFACING oxy=2.3 combo=0 show=0 passed=8
-CROUCH exit x=8419 y=338 tur=0.00 rab=0.00
-SETTLE[travel] t=38.20 x=8848 y=334 tur=0.00 rab=0.00 target=9065 room=217
-CROUCH exit x=9321 y=334 tur=0.00 rab=0.00
-t=  40.8  x=  9376 y=334 zone=1 control=turtle mount=RIDING phase=travel rab=CROUCHING tur=CRUISING oxy=6.5 combo=0 show=0 passed=10
-t=  43.7  ZONE 2 DOCK CHAOS  x=10015
-SETTLE[travel] t=44.00 x=10135 y=334 tur=0.00 rab=0.00 target=10430 room=295
-t=  45.9  x= 10543 y=210 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=LEAPING oxy=6.5 combo=0 show=0 passed=10
-LEAP  exit x=10819 y=334 tur=0.00
-SETTLE[travel] t=47.15 x=10891 y=334 tur=0.00 rab=0.00 target=11109 room=218
-CROUCH exit x=11359 y=334 tur=0.00 rab=0.00
-t=  51.0  x= 11767 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=12
-SETTLE[travel] t=50.95 x=11803 y=334 tur=0.00 rab=0.00 target=12095 room=292
-JUMP  x=12199 rock=12250-12370 y=334 spd=240 ctl=rabbit show=false
-JUMP  t=52.70 x=12223 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
-JUMP  t=52.90 x=12271 rab_y=142 rab_vy=-315 tur=334 st=JUMPING
-JUMP  t=53.10 x=12319 rab_y=105 rab_vy=-105 tur=334 st=JUMPING
-JUMP  t=53.30 x=12367 rab_y=111 rab_vy=105 tur=334 st=FALLING
-JUMP  t=53.50 x=12414 rab_y=158 rab_vy=315 tur=352 st=FALLING
-JUMP  t=53.70 x=12462 rab_y=247 rab_vy=525 tur=370 st=FALLING
-SETTLE[travel] t=55.35 x=12858 y=378 tur=0.00 rab=0.00 target=13152 room=294
-t=  56.0  x= 12966 y=344 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=SURFACING oxy=6.5 combo=0 show=0 passed=13
-DIVE  exit x=14082 y=484 tur=0.00
-t=  61.1  x= 14190 y=371 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=SURFACING oxy=2.6 combo=0 show=0 passed=14
-SETTLE[travel] t=61.25 x=14274 y=346 tur=0.00 rab=0.00 target=14484 room=210
-CROUCH exit x=14694 y=334 tur=0.00 rab=0.00
-t=  64.4  ACCIDENT RABBIT_STUN  control=turtle x=14982 zone=2 phase=travel
-        turtle=(14982,334) rabbit=(14982,276) rab=STUNNED slide=0.20 showtime=false mount=RIDING
+JUMP  x=3194 rock=3240-3350 y=385 spd=220 ctl=rabbit show=false
+JUMP  t=12.25 x=3199 rab_y=264 rab_vy=-525 tur=371 st=JUMPING
+JUMP  t=12.40 x=3232 rab_y=230 rab_vy=0 tur=357 st=RIDING
+JUMP  t=12.55 x=3265 rab_y=230 rab_vy=0 tur=348 st=RIDING
+JUMP  t=12.70 x=3298 rab_y=233 rab_vy=0 tur=343 st=RIDING
+JUMP  t=12.85 x=3331 rab_y=230 rab_vy=180 tur=339 st=FALLING
+t=  13.7  ACCIDENT RABBIT_STUN  control=rabbit x=3350 zone=1 phase=travel
+        turtle=(3350,338) rabbit=(3336,227) rab=STUNNED slide=0.20 showtime=false mount=RIDING
         hits=none down=false up=false daze_r=3.20 daze_t=0.00
-t=  65.2  RECOVERED  control=turtle x=15111
-SETTLE[travel] t=65.80 x=15297 y=334 tur=0.00 rab=0.00 target=15587 room=290
-t=  66.2  x= 15333 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=15
-COMBO exit x=16233 y=336 landed=true tur=0.00 rab=0.00
-t=  71.2  x= 16545 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=16
-SETTLE[travel] t=71.90 x=16761 y=334 tur=0.00 rab=0.00 target=17057 room=296
-JUMP  x=17157 rock=17212-17342 y=334 spd=240 ctl=rabbit show=false
-JUMP  t=73.65 x=17181 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
-JUMP  t=73.85 x=17229 rab_y=142 rab_vy=-315 tur=334 st=JUMPING
-JUMP  t=74.05 x=17276 rab_y=105 rab_vy=-105 tur=348 st=JUMPING
-JUMP  t=74.25 x=17324 rab_y=111 rab_vy=105 tur=366 st=FALLING
-JUMP  t=74.45 x=17372 rab_y=158 rab_vy=315 tur=384 st=FALLING
-JUMP  t=74.65 x=17420 rab_y=247 rab_vy=525 tur=402 st=FALLING
-t=  76.3  x= 17768 y=361 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=SURFACING oxy=6.0 combo=0 show=0 passed=17
-SETTLE[travel] t=77.75 x=18164 y=334 tur=0.00 rab=0.00 target=18378 room=214
-CROUCH exit x=18644 y=334 tur=0.00 rab=0.00
-t=  81.3  x= 18968 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=18
-SETTLE[travel] t=81.65 x=19100 y=334 tur=0.00 rab=0.00 target=19397 room=297
-OLLIE exit x=19784 y=334 ctl=rabbit tur=0.00 rab=0.00
-SETTLE[travel] t=85.95 x=20132 y=334 tur=0.00 rab=0.00 target=20424 room=292
-t=  86.4  x= 20192 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=19
-JUMP  x=20528 rock=20579-20719 y=334 spd=240 ctl=rabbit show=false
-JUMP  t=87.70 x=20552 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
-JUMP  t=87.90 x=20600 rab_y=142 rab_vy=-315 tur=334 st=JUMPING
-JUMP  t=88.10 x=20648 rab_y=105 rab_vy=-105 tur=334 st=JUMPING
-JUMP  t=88.30 x=20696 rab_y=111 rab_vy=105 tur=334 st=FALLING
-JUMP  t=88.50 x=20744 rab_y=158 rab_vy=315 tur=334 st=FALLING
-SETTLE[travel] t=89.50 x=20992 y=334 tur=0.00 rab=0.00 target=21263 room=271
-t=  91.4  x= 21461 y=481 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=DIVING oxy=6.0 combo=0 show=0 passed=20
-DIVE  exit x=22202 y=484 tur=0.00
-SETTLE[travel] t=95.40 x=22514 y=336 tur=0.00 rab=0.00 target=22728 room=214
-t=  96.5  x= 22730 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.4 combo=0 show=0 passed=21
-CROUCH exit x=22922 y=334 tur=0.00 rab=0.00
-SETTLE[travel] t=100.35 x=23702 y=334 tur=0.00 rab=0.00 target=23991 room=289
-t= 101.5  x= 23930 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=22
-COMBO exit x=24614 y=336 landed=true tur=0.00 rab=0.00
-SETTLE[travel] t=105.40 x=24914 y=334 tur=0.00 rab=0.00 target=25213 room=299
-t= 106.6  x= 25154 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=23
-JUMP  x=25322 rock=25368-25488 y=334 spd=240 ctl=rabbit show=false
-JUMP  t=107.20 x=25345 rab_y=221 rab_vy=-525 tur=339 st=JUMPING
-JUMP  t=107.40 x=25393 rab_y=142 rab_vy=-315 tur=357 st=JUMPING
-JUMP  t=107.60 x=25441 rab_y=105 rab_vy=-105 tur=375 st=JUMPING
-JUMP  t=107.80 x=25489 rab_y=111 rab_vy=105 tur=393 st=FALLING
-JUMP  t=108.00 x=25537 rab_y=158 rab_vy=315 tur=411 st=FALLING
-JUMP  t=108.20 x=25585 rab_y=247 rab_vy=525 tur=428 st=FALLING
-SETTLE[travel] t=110.75 x=26197 y=334 tur=0.00 rab=0.00 target=26410 room=213
-t= 111.6  x= 26353 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=24
+t=  14.5  RECOVERED  control=turtle x=3480
+SETTLE[travel] t=14.00 x=3534 y=334 tur=0.00 rab=0.00 target=3830 room=296
+t=  16.0  x=  3809 y=334 zone=1 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=3
+COMBO exit x=4447 y=336 landed=true tur=0.00 rab=0.00
+SETTLE[travel] t=18.20 x=4458 y=336 tur=0.00 rab=0.00 target=4750 room=292
+t=  21.0  x=  4909 y=177 zone=1 control=turtle mount=RIDING phase=travel rab=RIDING tur=LEAPING oxy=7.0 combo=0 show=0 passed=4
+LEAP  exit x=5107 y=334 tur=0.00
+SETTLE[travel] t=22.10 x=5316 y=334 tur=0.00 rab=0.00 target=5605 room=289
+JUMP  x=5712 rock=5760-5880 y=334 spd=220 ctl=rabbit show=false
+JUMP  t=24.00 x=5734 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
+JUMP  t=24.15 x=5767 rab_y=185 rab_vy=0 tur=334 st=RIDING
+JUMP  t=24.30 x=5800 rab_y=197 rab_vy=0 tur=334 st=RIDING
+JUMP  t=24.45 x=5833 rab_y=215 rab_vy=0 tur=334 st=RIDING
+JUMP  t=24.60 x=5866 rab_y=221 rab_vy=180 tur=334 st=FALLING
+t=  26.1  x=  6051 y=334 zone=1 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=6
+SETTLE[travel] t=25.70 x=6128 y=334 tur=0.00 rab=0.00 target=6424 room=296
+OLLIE exit x=6777 y=334 ctl=rabbit tur=0.00 rab=0.00
+SETTLE[travel] t=29.60 x=6986 y=334 tur=0.00 rab=0.00 target=7280 room=294
+t=  31.1  x=  7151 y=334 zone=1 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=7
+DIVE  exit x=8163 y=484 tur=0.00
+SETTLE[travel] t=34.95 x=8163 y=484 tur=0.00 rab=0.00 target=8225 room=62
+WARN  settle deep x=8229 y=394 daze_t=0.00
+t=  36.2  x=  8273 y=365 zone=1 control=rabbit mount=RIDING phase=travel rab=CROUCHING tur=SURFACING oxy=7.0 combo=0 show=0 passed=8
+CROUCH exit x=8416 y=338 tur=0.00 rab=0.00
+SETTLE[travel] t=38.05 x=8845 y=334 tur=0.00 rab=0.00 target=9065 room=220
+CROUCH exit x=9318 y=334 tur=0.00 rab=0.00
+t=  41.2  x=  9373 y=334 zone=1 control=turtle mount=RIDING phase=travel rab=CROUCHING tur=CRUISING oxy=7.0 combo=0 show=0 passed=10
+t=  44.1  ZONE 2 DOCK CHAOS  x=10012
+SETTLE[travel] t=43.85 x=10132 y=334 tur=0.00 rab=0.00 target=10430 room=298
+t=  46.2  x= 10516 y=232 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=LEAPING oxy=7.0 combo=0 show=0 passed=10
+LEAP  exit x=10816 y=334 tur=0.00
+SETTLE[travel] t=47.05 x=10900 y=334 tur=0.00 rab=0.00 target=11109 room=209
+CROUCH exit x=11368 y=334 tur=0.00 rab=0.00
+t=  51.3  x= 11740 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=12
+SETTLE[travel] t=50.80 x=11800 y=334 tur=0.00 rab=0.00 target=12095 room=295
+JUMP  x=12196 rock=12250-12370 y=334 spd=240 ctl=rabbit show=false
+JUMP  t=52.55 x=12220 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
+JUMP  t=52.75 x=12268 rab_y=142 rab_vy=-315 tur=334 st=JUMPING
+JUMP  t=52.95 x=12421 rab_y=105 rab_vy=-105 tur=334 st=JUMPING
+JUMP  t=53.15 x=12469 rab_y=111 rab_vy=105 tur=334 st=FALLING
+JUMP  t=53.35 x=12517 rab_y=158 rab_vy=315 tur=334 st=FALLING
+SETTLE[travel] t=54.75 x=12853 y=334 tur=0.00 rab=0.00 target=13152 room=299
+t=  56.3  x= 13045 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=13
+DIVE  exit x=14077 y=484 tur=0.00
+t=  61.4  x= 14269 y=346 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=SURFACING oxy=7.0 combo=0 show=0 passed=14
+SETTLE[travel] t=60.65 x=14269 y=346 tur=0.00 rab=0.00 target=14484 room=216
+CROUCH exit x=14689 y=334 tur=0.00 rab=0.00
+SETTLE[travel] t=64.90 x=15289 y=334 tur=0.00 rab=0.00 target=15587 room=299
+t=  66.4  x= 15469 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=15
+COMBO exit x=16225 y=336 landed=true tur=0.00 rab=0.00
+t=  71.5  x= 16693 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=16
+SETTLE[travel] t=71.05 x=16765 y=334 tur=0.00 rab=0.00 target=17057 room=292
+JUMP  x=17161 rock=17212-17342 y=334 spd=240 ctl=rabbit show=false
+JUMP  t=72.80 x=17185 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
+JUMP  t=73.00 x=17233 rab_y=190 rab_vy=0 tur=334 st=RIDING
+JUMP  t=73.20 x=17281 rab_y=203 rab_vy=0 tur=334 st=RIDING
+JUMP  t=73.40 x=17329 rab_y=237 rab_vy=0 tur=334 st=RIDING
+t=  76.5  x= 17920 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=17
+SETTLE[travel] t=76.75 x=18160 y=334 tur=0.00 rab=0.00 target=18378 room=218
+CROUCH exit x=18640 y=334 tur=0.00 rab=0.00
+SETTLE[travel] t=80.70 x=19108 y=334 tur=0.00 rab=0.00 target=19397 room=289
+t=  81.5  x= 19120 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=18
+OLLIE exit x=19792 y=334 ctl=rabbit tur=0.00 rab=0.00
+SETTLE[travel] t=84.95 x=20128 y=334 tur=0.00 rab=0.00 target=20424 room=296
+t=  86.6  x= 20344 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=19
+JUMP  x=20536 rock=20579-20719 y=334 spd=240 ctl=rabbit show=false
+JUMP  t=86.75 x=20560 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
+JUMP  t=86.95 x=20608 rab_y=142 rab_vy=-315 tur=334 st=JUMPING
+JUMP  t=87.15 x=20656 rab_y=105 rab_vy=-105 tur=334 st=JUMPING
+JUMP  t=87.35 x=20704 rab_y=111 rab_vy=105 tur=334 st=FALLING
+JUMP  t=87.55 x=20752 rab_y=158 rab_vy=315 tur=334 st=FALLING
+SETTLE[travel] t=88.45 x=20974 y=334 tur=0.00 rab=0.00 target=21263 room=289
+t=  91.7  x= 21664 y=484 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=DIVING oxy=7.0 combo=0 show=0 passed=20
+DIVE  exit x=22210 y=484 tur=0.00
+SETTLE[travel] t=94.40 x=22510 y=337 tur=0.00 rab=0.00 target=22728 room=218
+t=  96.7  x= 22882 y=334 zone=2 control=rabbit mount=RIDING phase=travel rab=CROUCHING tur=CRUISING oxy=7.0 combo=0 show=0 passed=21
+CROUCH exit x=22918 y=334 tur=0.00 rab=0.00
+SETTLE[travel] t=99.35 x=23698 y=334 tur=0.00 rab=0.00 target=23991 room=293
+t= 101.8  x= 24106 y=349 zone=2 control=turtle mount=AIRBORNE phase=travel rab=JUMPING tur=DIVING oxy=7.0 combo=0 show=0 passed=22
+COMBO exit x=24634 y=336 landed=true tur=0.00 rab=0.00
+SETTLE[travel] t=104.45 x=24922 y=334 tur=0.00 rab=0.00 target=25213 room=291
+JUMP  x=25318 rock=25368-25488 y=334 spd=0 ctl=rabbit show=false
+t= 106.9  x= 25247 y=334 zone=2 control=rabbit mount=AIRBORNE phase=travel rab=JUMPING tur=CRUISING oxy=7.0 combo=0 show=0 passed=23
+JUMP  t=106.20 x=25199 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
+JUMP  t=106.40 x=25157 rab_y=142 rab_vy=-315 tur=334 st=JUMPING
+JUMP  t=106.60 x=25169 rab_y=105 rab_vy=-105 tur=334 st=JUMPING
+JUMP  t=106.80 x=25184 rab_y=111 rab_vy=105 tur=334 st=FALLING
+JUMP  t=107.00 x=25215 rab_y=158 rab_vy=315 tur=334 st=FALLING
+SETTLE[travel] t=111.10 x=26197 y=334 tur=0.00 rab=0.00 target=26410 room=212
+t= 112.0  x= 26233 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=24
 CROUCH exit x=26665 y=334 tur=0.00 rab=0.00
-SETTLE[travel] t=114.55 x=27109 y=334 tur=0.00 rab=0.00 target=27407 room=299
-t= 116.7  x= 27577 y=177 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=LEAPING oxy=6.5 combo=0 show=0 passed=25
+SETTLE[travel] t=114.90 x=27109 y=334 tur=0.00 rab=0.00 target=27407 room=298
+t= 117.0  x= 27433 y=303 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=LEAPING oxy=7.0 combo=0 show=0 passed=25
 LEAP  exit x=27793 y=334 tur=0.00
-SETTLE[travel] t=120.10 x=28454 y=334 tur=0.00 rab=0.00 target=28664 room=210
-t= 121.7  x= 28841 y=334 zone=2 control=rabbit mount=RIDING phase=travel rab=CROUCHING tur=BOOSTING oxy=6.5 combo=0 show=0 passed=26
-CROUCH exit x=28868 y=334 tur=0.00 rab=0.00
-SETTLE[travel] t=124.05 x=29478 y=334 tur=0.00 rab=0.00 target=29769 room=292
-t= 126.7  x= 30066 y=482 zone=2 control=turtle mount=AIRBORNE phase=travel rab=FALLING tur=DIVING oxy=6.5 combo=0 show=0 passed=27
+SETTLE[travel] t=120.45 x=28455 y=334 tur=0.00 rab=0.00 target=28664 room=210
+t= 122.0  x= 28676 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=BOOSTING oxy=7.0 combo=0 show=0 passed=26
+CROUCH exit x=28869 y=334 tur=0.00 rab=0.00
+SETTLE[travel] t=124.40 x=29478 y=334 tur=0.00 rab=0.00 target=29769 room=291
+t= 127.1  x= 29946 y=451 zone=2 control=turtle mount=AIRBORNE phase=travel rab=JUMPING tur=DIVING oxy=7.0 combo=0 show=0 passed=27
 COMBO exit x=30414 y=336 landed=true tur=0.00 rab=0.00
-SETTLE[travel] t=130.15 x=30942 y=334 tur=0.00 rab=0.00 target=31234 room=293
-t= 131.8  x= 31290 y=425 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=DIVING oxy=6.5 combo=0 show=0 passed=28
+SETTLE[travel] t=130.50 x=30942 y=334 tur=0.00 rab=0.00 target=31234 room=292
+t= 132.2  x= 31170 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=28
 DIVE  exit x=32154 y=484 tur=0.00
-t= 136.9  x= 32514 y=335 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=4.8 combo=0 show=0 passed=29
-SETTLE[travel] t=137.40 x=32682 y=334 tur=0.00 rab=0.00 target=32898 room=216
+t= 137.2  x= 32370 y=343 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=SURFACING oxy=7.0 combo=0 show=0 passed=29
+SETTLE[travel] t=137.75 x=32682 y=334 tur=0.00 rab=0.00 target=32898 room=216
 CROUCH exit x=33162 y=334 tur=0.00 rab=0.00
-t= 141.9  x= 33714 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=30
-SETTLE[travel] t=141.80 x=33738 y=334 tur=0.00 rab=0.00 target=34031 room=293
-t= 143.2  ZONE 3 MUSCLE MAYHEM  x=34028
+t= 142.2  x= 33570 y=334 zone=2 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=30
+SETTLE[travel] t=142.15 x=33738 y=334 tur=0.00 rab=0.00 target=34031 room=293
+t= 144.1  ZONE 3 MUSCLE MAYHEM  x=34028
 LEAP  exit x=34457 y=334 tur=0.00
-SETTLE[travel] t=146.45 x=34914 y=444 tur=0.00 rab=0.00 target=35209 room=294
-t= 147.0  x= 35005 y=417 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=SURFACING oxy=5.5 combo=0 show=0 passed=31
-JUMP  x=35317 rock=35373-35503 y=336 spd=260 ctl=rabbit show=false
-JUMP  t=148.10 x=35343 rab_y=222 rab_vy=-525 tur=335 st=JUMPING
-JUMP  t=148.25 x=35382 rab_y=159 rab_vy=-368 tur=335 st=JUMPING
-JUMP  t=148.40 x=35421 rab_y=120 rab_vy=-210 tur=334 st=JUMPING
-JUMP  t=148.55 x=35460 rab_y=104 rab_vy=-53 tur=334 st=JUMPING
-JUMP  t=148.70 x=35499 rab_y=112 rab_vy=105 tur=334 st=FALLING
-JUMP  t=148.85 x=35538 rab_y=144 rab_vy=263 tur=334 st=FALLING
-JUMP  t=149.00 x=35577 rab_y=199 rab_vy=420 tur=334 st=FALLING
-SETTLE[travel] t=151.00 x=36097 y=334 tur=0.00 rab=0.00 target=36393 room=296
-t= 152.1  x= 36321 y=384 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=DUNKED oxy=6.5 combo=0 show=0 passed=32
-WARN  settle deep x=36399 y=411 daze_t=1.48
-DIVE  exit x=37348 y=484 tur=0.00
-SETTLE[travel] t=155.85 x=37348 y=484 tur=0.00 rab=0.00 target=37048 room=-300
-WARN  settle deep x=37348 y=484 daze_t=0.00
-t= 157.1  x= 37621 y=340 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=SURFACING oxy=4.2 combo=0 show=0 passed=34
-COMBO exit x=37725 y=336 landed=true tur=0.00 rab=0.00
-SETTLE[travel] t=157.30 x=37725 y=336 tur=0.00 rab=0.00 target=37891 room=166
-CROUCH exit x=38102 y=334 tur=0.00 rab=0.00
-SETTLE[travel] t=161.15 x=38726 y=334 tur=0.00 rab=0.00 target=39014 room=288
-t= 162.2  x= 38947 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=35
-OLLIE exit x=39441 y=334 ctl=rabbit tur=0.00 rab=0.00
-SETTLE[travel] t=163.90 x=39441 y=334 tur=0.00 rab=0.00 target=39651 room=210
-CROUCH exit x=39909 y=334 tur=0.00 rab=0.00
-t= 167.2  x= 40247 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=37
-SETTLE[travel] t=167.75 x=40442 y=334 tur=0.00 rab=0.00 target=40739 room=297
-JUMP  x=40845 rock=40894-41034 y=334 spd=260 ctl=rabbit show=false
-JUMP  t=169.40 x=40871 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
-JUMP  t=169.55 x=40910 rab_y=158 rab_vy=-368 tur=334 st=JUMPING
-JUMP  t=169.70 x=40949 rab_y=119 rab_vy=-210 tur=334 st=JUMPING
-JUMP  t=169.85 x=40988 rab_y=103 rab_vy=-53 tur=334 st=JUMPING
-JUMP  t=170.00 x=41027 rab_y=111 rab_vy=105 tur=334 st=FALLING
-JUMP  t=170.15 x=41066 rab_y=142 rab_vy=263 tur=334 st=FALLING
-JUMP  t=170.30 x=41105 rab_y=197 rab_vy=420 tur=334 st=FALLING
-t= 172.3  x= 41573 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=38
-SETTLE[travel] t=172.20 x=41599 y=334 tur=0.00 rab=0.00 target=41894 room=295
-t= 177.4  x= 42899 y=484 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=DIVING oxy=2.5 combo=0 show=0 passed=39
-DIVE  exit x=43276 y=484 tur=0.00
-SETTLE[travel] t=178.65 x=43276 y=484 tur=0.00 rab=0.00 target=43458 room=182
-COMBO exit x=44108 y=336 landed=true tur=0.00 rab=0.00
-t= 182.4  x= 44199 y=335 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=40
-SETTLE[travel] t=182.80 x=44355 y=334 tur=0.00 rab=0.00 target=44646 room=291
-LEAP  exit x=45070 y=334 tur=0.00
-t= 187.5  x= 45525 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=41
-SETTLE[travel] t=188.40 x=45811 y=334 tur=0.00 rab=0.00 target=46023 room=212
-CROUCH exit x=46214 y=334 tur=0.00 rab=0.00
-t= 192.5  x= 46825 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=42
-SETTLE[travel] t=192.85 x=46968 y=334 tur=0.00 rab=0.00 target=47187 room=219
-CROUCH exit x=47449 y=334 tur=0.00 rab=0.00
-SETTLE[travel] t=196.40 x=47891 y=334 tur=0.00 rab=0.00 target=48189 room=298
-t= 197.5  x= 48151 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=BOOSTING oxy=6.5 combo=0 show=0 passed=43
-COMBO exit x=48856 y=336 landed=true tur=0.00 rab=0.00
-SETTLE[travel] t=199.75 x=48856 y=336 tur=0.00 rab=0.00 target=48826 room=-30
-JUMP  x=48934 rock=49000-49120 y=335 spd=260 ctl=rabbit show=false
-JUMP  t=200.15 x=48960 rab_y=222 rab_vy=-525 tur=335 st=JUMPING
-JUMP  t=200.30 x=48998 rab_y=159 rab_vy=-368 tur=348 st=JUMPING
-JUMP  t=200.45 x=49037 rab_y=119 rab_vy=-210 tur=362 st=JUMPING
-JUMP  t=200.60 x=49076 rab_y=103 rab_vy=-53 tur=375 st=JUMPING
-JUMP  t=200.75 x=49115 rab_y=111 rab_vy=105 tur=389 st=FALLING
-JUMP  t=200.90 x=49154 rab_y=143 rab_vy=263 tur=402 st=FALLING
-JUMP  t=201.05 x=49193 rab_y=198 rab_vy=420 tur=416 st=FALLING
-JUMP  t=201.20 x=49232 rab_y=277 rab_vy=578 tur=428 st=FALLING
-t= 202.6  x= 49544 y=357 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=SURFACING oxy=6.4 combo=0 show=0 passed=45
-SETTLE[travel] t=202.50 x=49570 y=350 tur=0.00 rab=0.00 target=49858 room=288
-LEAP  exit x=50284 y=334 tur=0.00
-SETTLE[travel] t=205.45 x=50381 y=334 tur=0.00 rab=0.00 target=50593 room=212
-CROUCH exit x=50810 y=334 tur=0.00 rab=0.00
-t= 207.6  x= 50888 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=CROUCHING tur=CRUISING oxy=6.5 combo=0 show=0 passed=47
-SETTLE[travel] t=210.40 x=51668 y=334 tur=0.00 rab=0.00 target=51878 room=209
-CROUCH exit x=52136 y=334 tur=0.00 rab=0.00
-t= 212.7  x= 52214 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=CROUCHING tur=CRUISING oxy=6.5 combo=0 show=0 passed=48
-SETTLE[travel] t=214.05 x=52617 y=334 tur=0.00 rab=0.00 target=52907 room=289
-t= 217.8  x= 53540 y=337 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=SURFACING oxy=6.5 combo=0 show=0 passed=49
-COMBO exit x=53579 y=336 landed=true tur=0.00 rab=0.00
-SETTLE[travel] t=219.15 x=53943 y=334 tur=0.00 rab=0.00 target=54151 room=208
-CROUCH exit x=54411 y=334 tur=0.00 rab=0.00
-t= 222.9  x= 54866 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=50
-SETTLE[travel] t=222.90 x=54918 y=334 tur=0.00 rab=0.00 target=55216 room=298
-DIVE  exit x=56166 y=484 tur=0.00
-SETTLE[travel] t=227.70 x=56166 y=484 tur=0.00 rab=0.00 target=56095 room=-71
-WARN  settle deep x=56166 y=484 daze_t=0.00
-t= 228.0  x= 56192 y=449 zone=3 control=rabbit mount=RIDING phase=travel rab=CROUCHING tur=SURFACING oxy=2.6 combo=0 show=0 passed=51
-CROUCH exit x=56296 y=365 tur=0.00 rab=0.00
-SETTLE[travel] t=228.25 x=56309 y=361 tur=0.00 rab=0.00 target=56526 room=217
-JUMP  x=56634 rock=56700-56820 y=334 spd=260 ctl=rabbit show=false
-JUMP  t=229.60 x=56660 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
-JUMP  t=229.75 x=56698 rab_y=158 rab_vy=-368 tur=348 st=JUMPING
-JUMP  t=229.90 x=56737 rab_y=119 rab_vy=-210 tur=361 st=JUMPING
-JUMP  t=230.05 x=56776 rab_y=103 rab_vy=-53 tur=375 st=JUMPING
-JUMP  t=230.20 x=56815 rab_y=111 rab_vy=105 tur=388 st=FALLING
-JUMP  t=230.35 x=56854 rab_y=143 rab_vy=263 tur=402 st=FALLING
-JUMP  t=230.50 x=56893 rab_y=198 rab_vy=420 tur=415 st=FALLING
-JUMP  t=230.65 x=56932 rab_y=276 rab_vy=578 tur=428 st=FALLING
-t= 233.1  x= 57517 y=335 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=53
-t= 238.2  x= 58843 y=334 zone=3 control=rabbit mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=6.5 combo=0 show=0 passed=53
-FINISH  run=2 time=238.2 score=9920 grade=B passed=53/53 casualties=0 engine=0 show=0 streak=21
-MISCHIEF_LOG []
-SHARK_PACK_LOG [{"event":"warn","t":143.9,"target":"turtle","who":"leader"},{"event":"attack","t":144.85,"target":"turtle","who":"leader","x":34456.6},{"event":"hit","t":145.15,"target":"turtle","who":"leader","x":34456.6},{"event":"end","t":145.15,"target":"turtle","who":"leader"},{"event":"warn","t":147.05,"target":"rabbit","who":"fat"},{"event":"attack","t":148.0,"target":"rabbit","who":"fat","x":35265.3},{"event":"end","t":149.5,"target":"rabbit","who":"fat"},{"event":"warn","t":150.2,"target":"turtle","who":"thin"},{"event":"attack","t":151.25,"target":"turtle","who":"thin","x":36110.3},{"event":"hit","t":151.55,"target":"turtle","who":"thin","x":36110.3},{"event":"end","t":151.55,"target":"turtle","who":"thin"}]
-SCORE   clean=1 precise=42 dive=7 ollie=3 snack=4 showtime=0 mistake=3 joint=0 -> 9920
-BEST  time=238.249995000001 accidents=0.0 score=9920.0 streak=54.0  -> C:/Users/26549/AppData/Roaming/Godot/app_userdata/Turbbit Bro!/best.json
+t= 147.3  x= 34860 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=31
+SETTLE[travel] t=146.75 x=34912 y=334 tur=0.00 rab=0.00 target=35209 room=297
+JUMP  x=35315 rock=35373-35503 y=334 spd=260 ctl=rabbit show=false
+JUMP  t=148.40 x=35341 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
+JUMP  t=148.55 x=35380 rab_y=158 rab_vy=-368 tur=334 st=JUMPING
+JUMP  t=148.70 x=35419 rab_y=119 rab_vy=-210 tur=334 st=JUMPING
+JUMP  t=148.85 x=35458 rab_y=103 rab_vy=-53 tur=334 st=JUMPING
+JUMP  t=149.00 x=35497 rab_y=111 rab_vy=105 tur=334 st=FALLING
+JUMP  t=149.15 x=35536 rab_y=142 rab_vy=263 tur=334 st=FALLING
+JUMP  t=149.30 x=35575 rab_y=197 rab_vy=420 tur=334 st=FALLING
+SETTLE[travel] t=151.30 x=36095 y=334 tur=0.00 rab=0.00 target=36393 room=298
+t= 152.4  x= 36186 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=32
+DIVE  exit x=37356 y=484 tur=0.00
+SETTLE[travel] t=156.15 x=37356 y=484 tur=0.00 rab=0.00 target=37048 room=-308
+WARN  settle deep x=37356 y=484 daze_t=0.00
+t= 157.4  x= 37486 y=372 zone=3 control=turtle mount=AIRBORNE phase=travel rab=JUMPING tur=SURFACING oxy=7.0 combo=0 show=0 passed=34
+COMBO exit x=37733 y=336 landed=true tur=0.00 rab=0.00
+SETTLE[travel] t=157.60 x=37733 y=336 tur=0.00 rab=0.00 target=37891 room=158
+CROUCH exit x=38097 y=334 tur=0.00 rab=0.00
+SETTLE[travel] t=161.40 x=38721 y=334 tur=0.00 rab=0.00 target=39014 room=293
+t= 162.5  x= 38812 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=35
+OLLIE exit x=39449 y=334 ctl=rabbit tur=0.00 rab=0.00
+SETTLE[travel] t=164.20 x=39449 y=334 tur=0.00 rab=0.00 target=39651 room=202
+CROUCH exit x=39904 y=334 tur=0.00 rab=0.00
+t= 167.5  x= 40112 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=37
+SETTLE[travel] t=168.05 x=40450 y=334 tur=0.00 rab=0.00 target=40739 room=289
+JUMP  x=40840 rock=40894-41034 y=334 spd=260 ctl=rabbit show=false
+JUMP  t=169.65 x=40866 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
+JUMP  t=169.80 x=40905 rab_y=158 rab_vy=-368 tur=334 st=JUMPING
+JUMP  t=169.95 x=40944 rab_y=119 rab_vy=-210 tur=334 st=JUMPING
+JUMP  t=170.10 x=40983 rab_y=103 rab_vy=-53 tur=334 st=JUMPING
+JUMP  t=170.25 x=41022 rab_y=111 rab_vy=105 tur=334 st=FALLING
+JUMP  t=170.40 x=41061 rab_y=142 rab_vy=263 tur=334 st=FALLING
+JUMP  t=170.55 x=41100 rab_y=197 rab_vy=420 tur=334 st=FALLING
+t= 172.6  x= 41438 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=38
+SETTLE[travel] t=172.50 x=41607 y=334 tur=0.00 rab=0.00 target=41894 room=287
+t= 177.6  x= 42738 y=484 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=DIVING oxy=7.0 combo=0 show=0 passed=39
+DIVE  exit x=43089 y=484 tur=0.00
+SETTLE[travel] t=178.50 x=43167 y=394 tur=0.00 rab=0.00 target=43458 room=291
+t= 182.7  x= 44064 y=338 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=SURFACING oxy=7.0 combo=0 show=0 passed=40
+COMBO exit x=44129 y=336 landed=true tur=0.00 rab=0.00
+SETTLE[travel] t=183.05 x=44350 y=334 tur=0.00 rab=0.00 target=44646 room=296
+LEAP  exit x=45065 y=334 tur=0.00
+t= 187.8  x= 45390 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=41
+SETTLE[travel] t=188.65 x=45806 y=334 tur=0.00 rab=0.00 target=46023 room=217
+CROUCH exit x=46222 y=334 tur=0.00 rab=0.00
+t= 192.9  x= 46716 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=42
+SETTLE[travel] t=193.15 x=46976 y=334 tur=0.00 rab=0.00 target=47187 room=211
+CROUCH exit x=47457 y=334 tur=0.00 rab=0.00
+SETTLE[travel] t=196.70 x=47899 y=334 tur=0.00 rab=0.00 target=48189 room=290
+t= 198.0  x= 48055 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=BOOSTING oxy=7.0 combo=0 show=0 passed=43
+COMBO exit x=48849 y=336 landed=true tur=0.00 rab=0.00
+SETTLE[travel] t=200.00 x=48849 y=336 tur=0.00 rab=0.00 target=48826 room=-23
+JUMP  x=48927 rock=49000-49120 y=335 spd=260 ctl=rabbit show=false
+JUMP  t=200.40 x=48953 rab_y=222 rab_vy=-525 tur=335 st=JUMPING
+JUMP  t=200.55 x=48992 rab_y=159 rab_vy=-368 tur=334 st=JUMPING
+JUMP  t=200.70 x=49031 rab_y=119 rab_vy=-210 tur=334 st=JUMPING
+JUMP  t=200.85 x=49070 rab_y=190 rab_vy=0 tur=334 st=RIDING
+JUMP  t=201.00 x=49109 rab_y=184 rab_vy=0 tur=334 st=RIDING
+JUMP  t=201.15 x=49148 rab_y=207 rab_vy=285 tur=334 st=FALLING
+t= 203.0  x= 49434 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=45
+SETTLE[travel] t=202.75 x=49564 y=334 tur=0.00 rab=0.00 target=49858 room=294
+LEAP  exit x=50278 y=334 tur=0.00
+SETTLE[travel] t=205.70 x=50376 y=334 tur=0.00 rab=0.00 target=50593 room=217
+t= 208.1  x= 50805 y=334 zone=3 control=rabbit mount=RIDING phase=travel rab=CROUCHING tur=CRUISING oxy=7.0 combo=0 show=0 passed=46
+CROUCH exit x=50805 y=334 tur=0.00 rab=0.00
+SETTLE[travel] t=210.65 x=51663 y=334 tur=0.00 rab=0.00 target=51878 room=215
+t= 213.1  x= 52105 y=334 zone=3 control=rabbit mount=RIDING phase=travel rab=CROUCHING tur=CRUISING oxy=7.0 combo=0 show=0 passed=47
+CROUCH exit x=52131 y=334 tur=0.00 rab=0.00
+SETTLE[travel] t=214.30 x=52612 y=334 tur=0.00 rab=0.00 target=52907 room=295
+t= 218.2  x= 53431 y=344 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=SURFACING oxy=7.0 combo=0 show=0 passed=49
+COMBO exit x=53561 y=336 landed=true tur=0.00 rab=0.00
+SETTLE[travel] t=219.40 x=53938 y=334 tur=0.00 rab=0.00 target=54151 room=213
+CROUCH exit x=54406 y=334 tur=0.00 rab=0.00
+t= 223.2  x= 54731 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=50
+SETTLE[travel] t=223.20 x=54926 y=334 tur=0.00 rab=0.00 target=55216 room=290
+t= 228.3  x= 56057 y=484 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=DIVING oxy=7.0 combo=0 show=0 passed=51
+DIVE  exit x=56174 y=484 tur=0.00
+SETTLE[travel] t=228.00 x=56174 y=484 tur=0.00 rab=0.00 target=56095 room=-79
+WARN  settle deep x=56174 y=484 daze_t=0.00
+CROUCH exit x=56304 y=365 tur=0.00 rab=0.00
+SETTLE[travel] t=228.55 x=56317 y=361 tur=0.00 rab=0.00 target=56526 room=209
+JUMP  x=56629 rock=56700-56820 y=335 spd=260 ctl=rabbit show=false
+JUMP  t=229.85 x=56655 rab_y=221 rab_vy=-525 tur=334 st=JUMPING
+JUMP  t=230.00 x=56694 rab_y=158 rab_vy=-368 tur=334 st=JUMPING
+JUMP  t=230.15 x=56733 rab_y=119 rab_vy=-210 tur=334 st=JUMPING
+JUMP  t=230.30 x=56772 rab_y=183 rab_vy=0 tur=334 st=RIDING
+JUMP  t=230.45 x=56811 rab_y=181 rab_vy=0 tur=334 st=RIDING
+JUMP  t=230.60 x=56850 rab_y=204 rab_vy=285 tur=334 st=FALLING
+t= 233.3  x= 57357 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=53
+t= 238.4  x= 58683 y=334 zone=3 control=turtle mount=RIDING phase=travel rab=RIDING tur=CRUISING oxy=7.0 combo=0 show=0 passed=53
+FINISH  run=2 time=239.0 score=9920 grade=A passed=53/53 casualties=0 engine=0 show=0 streak=50
+SHARK_PACK_LOG [{"accident_state":"NONE","event":"warn","phase":"WARN","skipped_reason":"","t":144.6,"target":"turtle","who":"leader"},{"accident_state":"NONE","event":"attack","phase":"RISE","skipped_reason":"","t":145.65,"target":"turtle","who":"leader","x":34483.0},{"accident_state":"NONE","event":"miss","phase":"END","skipped_reason":"no_contact","t":147.15,"target":"turtle","who":"leader"},{"accident_state":"NONE","event":"end","phase":"END","result":"miss","skipped_reason":"no_contact","t":147.15,"target":"turtle","who":"leader"},{"accident_state":"NONE","event":"warn","phase":"WARN","skipped_reason":"","t":147.85,"target":"rabbit","who":"fat"},{"accident_state":"NONE","event":"attack","phase":"RISE","skipped_reason":"","t":148.9,"target":"rabbit","who":"fat","x":35341.0},{"accident_state":"NONE","event":"miss","phase":"END","skipped_reason":"no_contact","t":150.4,"target":"rabbit","who":"fat"},{"accident_state":"NONE","event":"end","phase":"END","result":"miss","skipped_reason":"no_contact","t":150.4,"target":"rabbit","who":"fat"},{"accident_state":"NONE","event":"warn","phase":"WARN","skipped_reason":"","t":151.1,"target":"turtle","who":"thin"},{"accident_state":"NONE","event":"attack","phase":"RISE","skipped_reason":"","t":152.25,"target":"turtle","who":"thin","x":36199.0},{"accident_state":"NONE","event":"miss","phase":"END","skipped_reason":"no_contact","t":153.75,"target":"turtle","who":"thin"},{"accident_state":"NONE","event":"end","phase":"END","result":"miss","skipped_reason":"no_contact","t":153.75,"target":"turtle","who":"thin"}]
+SCORE   clean=2 precise=40 dive=7 ollie=3 snack=4 showtime=0 mistake=1 joint=0 -> 9920
+BEST  time=238.947166333384 accidents=0.0 score=9920.0 streak=54.0  -> C:/Users/26549/AppData/Roaming/Godot/app_userdata/Turbbit Bro!/best.json
 
-RESULT  run1 time=238.3 score=9920 grade=B passed=53 accidents=3
-RESULT  run2 time=238.2 score=9920 grade=B passed=53 accidents=3  (Retry)
-RESULT  zones=[1, 2, 3]  max_accident=0.80s  max_stuck=0.0s  failures=0
+RESULT  run1 time=238.9 score=9920 grade=A passed=53 accidents=1
+RESULT  run2 time=239.0 score=9920 grade=A passed=53 accidents=1  (Retry)
+RESULT  zones=[1, 2, 3]  max_accident=0.80s  max_stuck=0.0s  failures=6
+FAIL  run 1 every passed group is scored (passed=53 scored=52)
+FAIL  run 1 has no hazard contacts (["rock2"])
+FAIL  run 1 result shows time/mistakes/clean, no score
+FAIL  run 2 every passed group is scored (passed=53 scored=52)
+FAIL  run 2 has no hazard contacts (["rock2"])
+FAIL  run 2 result shows time/mistakes/clean, no score

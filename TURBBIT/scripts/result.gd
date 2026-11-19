@@ -7,8 +7,10 @@ const UiTheme = preload("res://scripts/ui/ui_theme.gd")
 
 var _title_label: Label
 var _grade_label: Label
+var _total_label: Label
 var _antidote_label: Label
 var _stats_label: Label
+var _breakdown_grid: GridContainer
 var _best_label: Label
 var _try_label: Label
 var _prompt_label: Label
@@ -66,9 +68,9 @@ func _draw() -> void:
 			Color(1.0, 0.45 + 0.2 * (i % 2), 0.3, 0.85))
 	# 中央半透明底：明亮的终点也要保证两种语言的成绩可读。
 	# FEEL-22：底框盖到快捷键行，避免白字压在沙地/木板上读不清。
-	draw_rect(Rect2(view.x * 0.11, view.y * 0.05, view.x * 0.78, view.y * 0.68),
+	draw_rect(Rect2(view.x * 0.11, view.y * 0.05, view.x * 0.78, view.y * 0.76),
 		Color(0.02, 0.08, 0.12, 0.62))
-	draw_rect(Rect2(view.x * 0.11, view.y * 0.05, view.x * 0.78, view.y * 0.68),
+	draw_rect(Rect2(view.x * 0.11, view.y * 0.05, view.x * 0.78, view.y * 0.76),
 		Color(1.0, 0.86, 0.35, 0.55), false, 2.0)
 	_draw_cousin(Vector2(view.x * 0.84, view.y * 0.82), 1.05)
 	# 大表哥手里的解药：绿色小瓶 + 软木塞 + 高光。
@@ -117,6 +119,12 @@ func _build_ui() -> void:
 	_grade_label.add_theme_color_override("font_color", _grade_color(GameManager.grade))
 	box.add_child(_grade_label)
 
+	_total_label = Label.new()
+	_total_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_total_label.add_theme_font_size_override("font_size", 28)
+	_total_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.55))
+	box.add_child(_total_label)
+
 	_cousin_line = Label.new()
 	_cousin_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_cousin_line.add_theme_font_size_override("font_size", 22)
@@ -143,6 +151,13 @@ func _build_ui() -> void:
 	_stats_label.add_theme_font_size_override("font_size", 22)
 	_stats_label.add_theme_color_override("font_color", Color(0.9, 0.96, 1.0))
 	box.add_child(_stats_label)
+
+	_breakdown_grid = GridContainer.new()
+	_breakdown_grid.name = "ScoreBreakdown"
+	_breakdown_grid.columns = 4
+	_breakdown_grid.add_theme_constant_override("h_separation", 26)
+	_breakdown_grid.add_theme_constant_override("v_separation", 3)
+	box.add_child(_breakdown_grid)
 
 	_best_label = Label.new()
 	_best_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -204,20 +219,14 @@ func _refresh() -> void:
 		var line_g := g if g in ["S", "B", "D"] else "B"
 		_bros_line.text = "%s   %s" % [Locale.t("result.tubo_" + line_g),
 			Locale.t("result.bitt_" + line_g)]
-	# FEEL-12：只留时间/事故/默契/组合四行；其余统计退出结算页。
-	_stats_label.text = "\n".join([
-		"      ".join([
-			Locale.t("result.time", ["%6.2f" % GameManager.finish_time]),
-			Locale.t("result.mistakes", ["%d" % GameManager.accident_count]),
-			Locale.t("result.clean", ["%d" % GameManager.clean_pass_count]),
-		]),
-		Locale.t("result.breakdown", [
-			"%d" % GameManager.clean_pass_count,
-			"%d" % GameManager.combo_dive_count,
-			"%d" % GameManager.combo_ollie_count,
-			"%d" % GameManager.snack_switch_count,
-		]),
+	# 顶部只放本局结果；逐项得分在下面的明细表里，不再重复“干净通过”。
+	_total_label.text = Locale.t("result.total", ["%d" % GameManager.total_score])
+	_stats_label.text = "      ".join([
+		Locale.t("result.time", ["%6.2f" % GameManager.finish_time]),
+		Locale.t("result.passes", ["%d" % GameManager.clean_pass_count]),
+		Locale.t("result.mistakes", ["%d" % GameManager.accident_count]),
 	])
+	_refresh_breakdown()
 	var best_time := "--"
 	if GameManager.best_time > 0.0:
 		best_time = "%.2f s" % GameManager.best_time
@@ -255,6 +264,78 @@ func _refresh() -> void:
 		_menu_button.text = Locale.t("result.menu")
 
 
+func _refresh_breakdown() -> void:
+	if _breakdown_grid == null:
+		return
+	for child in _breakdown_grid.get_children():
+		child.free()
+	_add_cell(Locale.t("result.table_item"), true)
+	_add_cell(Locale.t("result.table_count"), true)
+	_add_cell(Locale.t("result.table_points"), true)
+	_add_cell(Locale.t("result.table_subtotal"), true)
+	var counts := {}
+	var sums := {}
+	for e in GameManager.score_log:
+		var cat := _score_category(String(e.get("reason", "")))
+		if cat == "":
+			continue
+		counts[cat] = int(counts.get(cat, 0)) + 1
+		sums[cat] = int(sums.get(cat, 0)) + int(e.get("points", 0))
+	var order := ["clean", "precise", "bro_dive", "bro_ollie",
+		"relay_perfect", "relay_clever", "snack_switch", "rescue_switch",
+		"guard_precise", "showtime", "mistake", "joint"]
+	var sum := 0
+	for cat in order:
+		var n := int(counts.get(cat, 0))
+		if n <= 0:
+			continue
+		var pts := int(sums.get(cat, 0))
+		sum += pts
+		_add_cell(Locale.t("result.score_" + cat))
+		_add_cell("%d" % n)
+		_add_cell("%+d" % int(round(float(pts) / float(n))))
+		_add_cell("%+d" % pts)
+	if sum != GameManager.total_score:
+		# add_score 有 0 分保底；把差额单独列出来，保证明细与总分对账。
+		var diff := GameManager.total_score - sum
+		_add_cell(Locale.t("result.score_floor"))
+		_add_cell("-")
+		_add_cell("-")
+		_add_cell("%+d" % diff)
+	_add_cell(Locale.t("result.table_total"), true)
+	_add_cell("", true)
+	_add_cell("", true)
+	_add_cell("%d" % GameManager.total_score, true)
+
+
+func _score_category(reason: String) -> String:
+	if reason == "clean":
+		return "clean"
+	if reason.begins_with("precise:"):
+		return "precise"
+	if reason in ["bro_dive", "bro_ollie", "relay_perfect", "relay_clever",
+			"snack_switch", "rescue_switch", "guard_precise", "showtime"]:
+		return reason
+	if reason.begins_with("mistake:"):
+		return "mistake"
+	if reason == "joint":
+		return "joint"
+	return ""
+
+
+func _add_cell(text: String, header: bool = false) -> void:
+	var l := Label.new()
+	l.text = text
+	l.custom_minimum_size = Vector2(92, 0)
+	l.add_theme_font_size_override("font_size", 16 if header else 15)
+	l.add_theme_color_override("font_color",
+		Color(1.0, 0.86, 0.36) if header else Color(0.9, 0.96, 1.0))
+	if header:
+		l.add_theme_color_override("font_outline_color", Color(0.02, 0.08, 0.12, 0.9))
+		l.add_theme_constant_override("outline_size", 3)
+	_breakdown_grid.add_child(l)
+
+
 func _on_language_changed(_code: String) -> void:
 	_refresh()
 
@@ -275,7 +356,16 @@ func _focus_again() -> void:
 
 func _fill_sample() -> void:
 	GameManager.grade = "S"
-	GameManager.total_score = 12460
+	GameManager.total_score = 9500
+	GameManager.score_log.clear()
+	for i in 44:
+		GameManager.score_log.append({"reason": "clean", "points": 100})
+	for i in 3:
+		GameManager.score_log.append({"reason": "bro_ollie", "points": 300})
+	for i in 8:
+		GameManager.score_log.append({"reason": "bro_dive", "points": 250})
+	for i in 22:
+		GameManager.score_log.append({"reason": "relay_perfect", "points": 100})
 	GameManager.finish_time = 296.63
 	GameManager.rabbit_casualties = 0
 	GameManager.turtle_failures = 0

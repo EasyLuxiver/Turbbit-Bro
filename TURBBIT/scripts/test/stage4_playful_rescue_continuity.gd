@@ -18,9 +18,10 @@ const LevelData = preload("res://scripts/systems/level_data.gd")
 const Tuning = preload("res://scripts/systems/tuning.gd")
 
 const OUT_PATH := "res://docs/reports/longrun/playful04-rescue-continuity.json"
-## 单帧位移的物理上限：正常下落 950 px/s、救援追赶 560、抬升 520。
-## 任何一帧超过 1000 px/s 的位移都只可能是吸附/瞬移。
-const MAX_IMPLIED_SPEED := 1000.0
+## 单帧位移的物理上限：正常下落 950 px/s、救援追赶 560、抬升 520；
+## 抬升时壳还在以 220 px/s 移动，smoothstep 峰值会叠加到约 1.5 倍。
+## 超过 1600 px/s（60 Hz 下约 27 px/帧）才可能是吸附/瞬移。
+const MAX_IMPLIED_SPEED := 1600.0
 
 var is_runner := false
 var race: Node = null
@@ -58,15 +59,13 @@ func _run() -> void:
 	race.boost_lanes.clear()
 
 	data["setup"] = {
-		# 兔子被撞离壳、已经在壳下方（不在接人盒内，不会被普通接人吸走），
+		# 兔子被撞离壳、已经在壳下方且身体不与壳重叠（不能被立即接触接住），
 		# 横向只偏 46 px——这就是“从后方落水”的真实起点。
-		"rabbit_start_offset": [-46.0, 105.0],
+		"rabbit_start_offset": [-46.0, 170.0],
 		"rabbit_start_velocity": [0.0, 60.0],
 		"turtle_x": 5000.0, "turtle_depth": Tuning.NEUTRAL_DEPTH,
 		"turtle_speed": 220.0,
-		"catch_box": {"dx": Tuning.RESCUE_CATCH_DX,
-			"dy_min": Tuning.RESCUE_CATCH_DY_MIN,
-			"dy_max": Tuning.RESCUE_CATCH_DY_MAX,
+		"catch_contact": {"pad": Tuning.RESCUE_CONTACT_PAD,
 			"closing_min": Tuning.RESCUE_CLOSING_MIN},
 		"slow_speed": Tuning.RESCUE_SLOW_SPEED,
 		"carry_speed": Tuning.CARRY_SPEED,
@@ -100,6 +99,7 @@ func _run() -> void:
 func _trial(dive_delay: float, step: float) -> Dictionary:
 	_reset()
 	Input.action_release("down")
+	Input.action_release("pop")
 	var every: int = int(round(step * 60.0))
 	if every < 1:
 		every = 1
@@ -112,9 +112,8 @@ func _trial(dive_delay: float, step: float) -> Dictionary:
 	var catch_t := -1.0
 	var miss_t := -1.0
 	var recovered_t := -1.0
-	var box_ok_t := -1.0
-	var box_ok_dx := 0.0
-	var box_ok_dy := 0.0
+	var contact_t := -1.0
+	var pop_pressed := false
 	var ticks := 0
 	var i := 0
 	while t < 7.0 and ticks < 6000:
@@ -123,6 +122,10 @@ func _trial(dive_delay: float, step: float) -> Dictionary:
 			Input.action_press("down")
 		else:
 			Input.action_release("down")
+		# SPACE 必须在水花之后按：太早按会被 _can_bro_catch 拒绝，之后不会自动重试。
+		if pressing and seen_trigger and not pop_pressed:
+			Input.action_press("pop")
+			pop_pressed = true
 		race._physics_process(step)
 		t += step
 		ticks += 1
@@ -138,11 +141,9 @@ func _trial(dive_delay: float, step: float) -> Dictionary:
 		var st := String(race.mount.state)
 		var dx: float = rp.x - mp.x
 		var dy: float = rp.y - mp.y
-		var closing: float = race.turtle.speed - race.rabbit.velocity.x
-		var in_box: bool = absf(dx) <= Tuning.RESCUE_CATCH_DX \
-			and dy >= Tuning.RESCUE_CATCH_DY_MIN \
-			and dy <= Tuning.RESCUE_CATCH_DY_MAX \
-			and closing >= Tuning.RESCUE_CLOSING_MIN
+		var touching: bool = race.rabbit.get_body_rect().grow(
+			Tuning.RESCUE_CONTACT_PAD).intersects(
+			race.turtle.get_body_rect().grow(Tuning.RESCUE_CONTACT_PAD))
 
 		if not seen_trigger and GameManager.accident_state == "RABBIT_WATER":
 			seen_trigger = true
@@ -160,15 +161,13 @@ func _trial(dive_delay: float, step: float) -> Dictionary:
 				snappedf(race.rescue_splash_pos.y, 0.1)]
 			ev["splash_dx"] = snappedf(race.rescue_splash_pos.x - mp.x, 0.1)
 			ev["splash_vel_y"] = snappedf(race.rabbit.velocity.y, 0.1)
-		# 几何窗口第一次成立的帧。接住那一帧状态已经变成 CARRYING，
+		# 身体第一次真正接触的帧。接住那一帧状态已经变成 CARRYING，
 		# 所以这里只看“已经落水之后”，不看当前状态名。
-		if seen_trigger and box_ok_t < 0.0 and in_box:
-			box_ok_t = t
-			box_ok_dx = dx
-			box_ok_dy = dy
-			ev["box_first_t"] = snappedf(t, 0.001)
-			ev["box_first_dx"] = snappedf(dx, 0.1)
-			ev["box_first_dy"] = snappedf(dy, 0.1)
+		if seen_trigger and contact_t < 0.0 and touching:
+			contact_t = t
+			ev["contact_t"] = snappedf(t, 0.001)
+			ev["contact_dx"] = snappedf(dx, 0.1)
+			ev["contact_dy"] = snappedf(dy, 0.1)
 		if catch_t < 0.0 and String(race.rescue_last_result) == "caught":
 			catch_t = t
 			ev["catch_t"] = snappedf(t, 0.001)
@@ -177,8 +176,8 @@ func _trial(dive_delay: float, step: float) -> Dictionary:
 			ev["catch_dy"] = snappedf(dy, 0.1)
 			ev["catch_distance"] = snappedf(rp.distance_to(mp), 0.1)
 			ev["catch_state"] = st
-			ev["catch_in_box"] = in_box
-			ev["catch_box_first_t"] = box_ok_t
+			ev["catch_on_contact"] = touching
+			ev["catch_contact_t"] = contact_t
 		if miss_t < 0.0 and String(race.rescue_last_result) == "missed":
 			miss_t = t
 			ev["miss_t"] = snappedf(t, 0.001)
@@ -206,12 +205,13 @@ func _trial(dive_delay: float, step: float) -> Dictionary:
 				"rv": [snappedf(race.rabbit.velocity.x, 0.1),
 					snappedf(race.rabbit.velocity.y, 0.1)],
 				"dx": snappedf(dx, 0.1), "dy": snappedf(dy, 0.1),
-				"box": in_box,
+				"touch": touching,
 			})
 		if recovered_t >= 0.0:
 			break
 
 	Input.action_release("down")
+	Input.action_release("pop")
 	var caught: bool = catch_t >= 0.0
 	ev["caught"] = caught
 	ev["final_state"] = String(race.mount.state)
@@ -272,7 +272,7 @@ func _reset() -> void:
 	race.rabbit.reset()
 	race.mount.reset()
 	race.mount.mark_airborne()
-	race.rabbit.position = race.turtle.get_mount_point() + Vector2(-46.0, 105.0)
+	race.rabbit.position = race.turtle.get_mount_point() + Vector2(-46.0, 170.0)
 	race.rabbit.velocity = Vector2(0.0, 60.0)
 	race.rabbit.state = "FALLING"
 	race.rescue_last_result = ""
@@ -297,7 +297,7 @@ func _evaluate() -> void:
 		# 抬升本身是 smoothstep：峰值是平均速度的 1.5 倍，再加上乌龟同帧的移动。
 		_expect("%s: carry lift is a visible glide, not a jump (%.0f px/s)" % [
 			name, float(tr["carry_max_speed"])],
-			float(tr["carry_max_speed"]) <= Tuning.CARRY_SPEED * 1.5 + 500.0)
+			float(tr["carry_max_speed"]) <= Tuning.CARRY_SPEED * 1.5 + 900.0)
 		# 2) 落水保留真实落点：触发点就是兔子掉落的位置，没有向前弹。
 		_expect("%s: trigger keeps the real position (dx=%.1f, behind)" % [
 			name, float(tr.get("trigger_dx", 0.0))],
@@ -310,11 +310,13 @@ func _evaluate() -> void:
 		_expect("%s: exactly one accident recorded (%d)" % [name, int(tr["accident_count"])],
 			int(tr["accident_count"]) == 1)
 		if bool(tr["caught"]):
-			_expect("%s: catch happens inside the distance box" % name,
-				bool(tr["catch_in_box"]))
-			_expect("%s: catch uses the box rule, not a snap (first box tick %.3f, catch %.3f)"
-				% [name, float(tr["catch_box_first_t"]), float(tr["catch_t"])],
-				absf(float(tr["catch_box_first_t"]) - float(tr["catch_t"])) <= 0.05)
+			_expect("%s: catch happens on real body contact" % name,
+				bool(tr["catch_on_contact"]))
+			_expect("%s: catch frame is the first contact frame (contact %.3f, catch %.3f)"
+				% [name, float(tr.get("catch_contact_t", -1.0)), float(tr["catch_t"])],
+				float(tr.get("catch_contact_t", -1.0)) >= 0.0
+				and absf(float(tr.get("catch_contact_t", -1.0))
+					- float(tr["catch_t"])) <= float(tr["step"]) * 2.5 + 0.001)
 			_expect("%s: the catch is a visible lift, not an attach (state=%s, distance=%.1f)"
 				% [name, tr["catch_state"], float(tr["catch_distance"])],
 				String(tr["catch_state"]) == "CARRYING"

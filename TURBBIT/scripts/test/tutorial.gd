@@ -32,6 +32,7 @@ var _line: Label
 var _hint: Label
 var _fail: Label
 var _step_label: Label
+var _skip_label: Label
 var _overlay: CanvasLayer
 
 
@@ -70,7 +71,15 @@ func _ready() -> void:
 		_capture.call_deferred()
 
 
+const OpeningScript = preload("res://scripts/ui/opening.gd")
+var _intro_layer: CanvasLayer
+
+
 func _process(delta: float) -> void:
+	if _skip_label != null:
+		var vp: Vector2 = get_viewport().get_visible_rect().size
+		_skip_label.position = Vector2(0, vp.y - 40.0)
+		_skip_label.size = Vector2(vp.x, 26)
 	if _handoff_t > 0.0:
 		_handoff_t -= delta
 		if _handoff_t <= 0.0:
@@ -225,12 +234,11 @@ func _build_overlay() -> void:
 	_step_label = UiTheme.make_label("", 14, Color(0.62, 0.78, 0.86))
 	_step_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	box.add_child(_step_label)
-	var skip := UiTheme.make_label(Locale.t("tutorial.skip"), 15,
-		Color(0.75, 0.88, 0.96))
-	skip.position = Vector2(380, 172)
-	skip.size = Vector2(300, 24)
-	skip.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_overlay.add_child(skip)
+	# 2026-11-20：跳过提示从大表哥旁边挪到底部中央，和开场分镜/连环画一致。
+	_skip_label = UiTheme.make_label(Locale.t("intro.skip"), 16,
+		Color(0.8, 0.92, 1.0))
+	_skip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_overlay.add_child(_skip_label)
 	_fade_rect = ColorRect.new()
 	_fade_rect.color = Color(0, 0, 0, 0)
 	_fade_rect.visible = false
@@ -248,6 +256,21 @@ func _input(event: InputEvent) -> void:
 
 
 func _continue_to_race() -> void:
+	# 2026-11-20：教学结束后先播一次开场分镜（可 ESC 跳过），再正式开跑。
+	if not GameManager.intro_played and DisplayServer.get_name() != "headless":
+		race.opening_active = true
+		GameManager.state = GameManager.GameState.RUNNING
+		_intro_layer = CanvasLayer.new()
+		_intro_layer.layer = 40
+		add_child(_intro_layer)
+		var op = OpeningScript.new()
+		op.setup(race, _resume_race_now)
+		_intro_layer.add_child(op)
+		return
+	_resume_race_now()
+
+
+func _resume_race_now() -> void:
 	# 制作人质检：教学结束不再重载 race，也不把兔子和乌龟归位；
 	# 只收掉教学 UI、恢复正赛参数，从当前位置接着跑。
 	if _overlay != null and is_instance_valid(_overlay):
@@ -265,6 +288,9 @@ func _continue_to_race() -> void:
 	race.test_no_showtime = false
 	race.test_no_bounce = false
 	race.opening_active = false
+	if _intro_layer != null and is_instance_valid(_intro_layer):
+		_intro_layer.queue_free()
+		_intro_layer = null
 	race.world_end = LevelData.WORLD_END
 	# 关卡从一开始就是正式 Z1，全量 53 组；这里只恢复系统，不 load_level。
 	race.turtle.speed = float(race.current_zone.get("base_speed", SPEED))
@@ -285,7 +311,7 @@ func _finish() -> void:
 	# 先让大表哥说完，再进入正式训练。
 	GameManager.prompt.emit("")
 	GameManager.hint.emit("")
-	_line.text = Locale.t("tutorial.done")
+	_line.text = Locale.t("tutorial.outro")
 	_hint.text = ""
 	_step_label.text = ""
 	# 用 _process 计时，headless/手动步进也能稳定走完过渡。

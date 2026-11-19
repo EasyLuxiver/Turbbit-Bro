@@ -136,7 +136,7 @@ const GROUPS := [
 	# 食物仍锚在加速带右端 3250（clamp 生效，未移位），gate1→rock2 也不再拉长。
 	{"group": "gate1", "zone": 1, "kind": "DIVE_GATE", "x": 2400.0, "w": 180.0},
 	{"group": "rock2", "zone": 1, "kind": "SURFACE_ROCK", "x": 3240.0, "w": 110.0,
-		"combo": "gate1_rock2", "relay": true},
+		"combo": "gate1_rock2", "relay": true, "no_perch": true},
 	# FEEL-34：Z1 第一根浮木加高，乌龟单潜不再能从底部绕过；
 	# 必须兔子跳上沿 + 乌龟潜下沿（约 24 s，第一次真接力）。
 	{"group": "log1", "zone": 1, "kind": "FLOATING_LOG", "x": 4080.0, "w": 32.0, "h": 215.0},
@@ -155,6 +155,7 @@ const GROUPS := [
 	# 35–50 s 原来是 rock3→beam2→bird2 三连兔子（只跳、趴、趴），命名无聊段。
 	# 现在中段插进 wall1（跃起+蹬踏，BOTH）：47.5 s 必须两角色配合一次，
 	# 三连兔子拆成“两连 + 一次配合”，窗口里角色切换两次。间距全部 4.9~5.1 s。
+	{"group": "birdC", "zone": 1, "kind": "LOW_BIRD", "x": 6100.0, "w": 110.0},
 	{"group": "wall1", "zone": 1, "kind": "HIGH_WALL", "x": 6600.0, "w": 30.0},
 	{"group": "gate2", "zone": 1, "kind": "DIVE_GATE", "x": 7440.0, "w": 180.0},
 	# CORE-FEEL-07 P1-E：bird2 从 13300 收到 12850。原 gate2→bird2→beam1 是
@@ -181,8 +182,8 @@ const GROUPS := [
 		"combo": "shark3_beam3"},
 	# REBUILD-05 G：进 Z2 第一组岩也改成潮汐岩（同 52 px / 3.6 s）。
 	# 这样“进 Z2 就看得见东西在动”，不是先走五组静态再碰到第一块会动的岩。
-	{"group": "rock4", "zone": 2, "kind": "SURFACE_ROCK", "x": 12250.4, "w": 120.0, "identity": "dock_crate",
-		"motion": {"name": "tide_rock", "axis": "y", "amp": 52.0, "period": 3.6, "phase": 0.18}},
+	{"group": "rock4", "zone": 2, "kind": "SURFACE_ROCK", "x": 12250.4, "w": 120.0,
+		"identity": "sea_rock"},
 	{"group": "gate3", "zone": 2, "kind": "DIVE_GATE", "x": 13311.7, "w": 180.0,
 		"combo": "rock4_gate3", "relay": true},
 	{"group": "bird3", "zone": 2, "kind": "LOW_BIRD", "x": 14539.2, "w": 120.0,
@@ -196,8 +197,8 @@ const GROUPS := [
 	# REBUILD-05 F：Z2 也补一组潮汐岩（同 52 px / 3.6 s 规格）。Z1 只留 rock3
 	# 当样板——教学区不再加运动；Z2 从这里开始“同样的岩，有时在动”。
 	# 这组不是食物锚点（锚点是 rock6），动的是 y 轴，不影响食物位置。
-	{"group": "rock5", "zone": 2, "kind": "SURFACE_ROCK", "x": 17211.6, "w": 130.0, "identity": "dock_crate",
-		"motion": {"name": "tide_rock", "axis": "y", "amp": 52.0, "period": 3.6, "phase": 0.47}},
+	{"group": "rock5", "zone": 2, "kind": "SURFACE_ROCK", "x": 17211.6, "w": 130.0,
+		"identity": "sea_rock"},
 	{"group": "beam4", "zone": 2, "kind": "LOW_BEAM", "x": 18433.2, "w": 180.0,
 		"no_anti_dive": true, "dual": true, "combo": "beam4_dual"},
 	{"group": "wall2", "zone": 2, "kind": "HIGH_WALL", "x": 19588.7, "w": 30.0},
@@ -208,8 +209,7 @@ const GROUPS := [
 	{"group": "bird4", "zone": 2, "kind": "LOW_BIRD", "x": 22782.7, "w": 110.0,
 		"combo": "gate4_bird4", "relay": true, "dual": true},
 	{"group": "log3", "zone": 2, "kind": "FLOATING_LOG", "x": 24241.2, "w": 32.0},
-	{"group": "rock7", "zone": 2, "kind": "SURFACE_ROCK", "x": 25367.6, "w": 120.0, "identity": "dock_crate",
-		"motion": {"name": "tide_rock", "axis": "y", "amp": 52.0, "period": 3.6, "phase": 0.63}},
+	{"group": "rock7", "zone": 2, "kind": "LOW_BIRD", "x": 25367.6, "w": 150.0, "identity": "cargo_net"},
 	{"group": "beam5", "zone": 2, "kind": "LOW_BEAM", "x": 26464.7, "w": 170.0,
 		"no_anti_dive": true, "dual": true, "combo": "beam5_dual"},
 	# REBUILD-06 P3 原型：水下伏击鲨的样板组（Z2 第一只）。
@@ -239,7 +239,7 @@ const GROUPS := [
 	# P6（2026-11-13）：Z3 第三组岩加入潮汐（同 52 px / 3.6 s）。Z3 的高操作占比
 	# 原来被 Z2 压过（0.50 < 0.58），且这几个静态岩连着梁/拱做成整段“站着按键”。
 	# 它不在食物锚点链上（锚点是 shark8/beam8/shark9/gate8），动的是 y 轴，不影响食物。
-	{"group": "rock8", "zone": 3, "kind": "SURFACE_ROCK", "x": 35372.8, "w": 130.0,
+	{"group": "rock8", "zone": 3, "kind": "SURFACE_ROCK", "x": 35672.8, "w": 130.0,
 		"identity": "drift_crate", "dual": true,
 		"motion": {"name": "tide_rock", "axis": "y", "amp": 52.0, "period": 3.6, "phase": 0.31}},
 	{"group": "gate6", "zone": 3, "kind": "DIVE_GATE", "x": 36553.3, "w": 180.0,
@@ -279,7 +279,7 @@ const GROUPS := [
 			"bias": -18.0, "phase": 0.14}},
 	# shark8 仍是食物锚点；它现在直接接 bird7，不再让 beam8 紧贴加速尾巴。
 	{"group": "shark8", "zone": 3, "kind": "SHARK", "x": 44853.1, "w": 70.0,
-		"motion": {"name": "ambush_shark"}},
+		"motion": {"name": "ambush_shark", "style": "lunge", "warn": 0.42}},
 	{"group": "bird7", "zone": 3, "kind": "LOW_BIRD", "x": 46077.7, "w": 110.0},
 	{"group": "beam8", "zone": 3, "kind": "LOW_BEAM", "x": 47241.6, "w": 180.0},
 	{"group": "log7", "zone": 3, "kind": "FLOATING_LOG", "x": 48439.0, "w": 32.0},
@@ -288,7 +288,7 @@ const GROUPS := [
 		"identity": "drift_crate", "combo": "log7_rock10", "relay": true, "dual": true,
 		"motion": {"name": "tide_rock", "axis": "y", "amp": 52.0, "period": 3.6, "phase": 0.71}},
 	{"group": "shark9", "zone": 3, "kind": "SHARK", "x": 50065.0, "w": 70.0,
-		"motion": {"name": "ambush_shark"}},
+		"motion": {"name": "ambush_shark", "style": "lunge", "warn": 0.34}},
 	{"group": "bird8", "zone": 3, "kind": "LOW_BIRD", "x": 50648.1, "w": 130.0,
 		"combo": "shark9_bird8", "relay": true},
 	{"group": "beam9", "zone": 3, "kind": "LOW_BEAM", "x": 51932.7, "w": 170.0},
@@ -525,8 +525,9 @@ static func build_group(spec: Dictionary) -> Dictionary:
 	# 岩/梁的水下反下潜段：只罩住“下潜后的兔子”，壳从它上下两侧过（见文件头注释）。
 	# FEEL-22：浮标/吊装货箱/漂流货箱的水下碰撞段无法在画面上解释成同一个物体，
 	# 先删除这三类身份的反下潜段；碰撞只保留可见主物体。
-	if kind == "LOW_BEAM" or (kind == "SURFACE_ROCK"
-			and identity not in ["buoy", "dock_crate", "drift_crate"]):
+	# 2026-11-19：普通礁石不再追加水下反下潜段（制作人：上下两块石头很奇怪，也卡兔子）。
+	# 低梁仍保留，防止从横梁下面直接潜水穿过。
+	if kind == "LOW_BEAM":
 		if not bool(spec.get("no_anti_dive", false)):
 			rects.append(Rect2(gx, ANTI_DIVE_Y, w, ANTI_DIVE_H))
 	return {

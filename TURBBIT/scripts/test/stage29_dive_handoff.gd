@@ -25,8 +25,11 @@ func _ready() -> void:
 		get_tree().root.add_child.call_deferred(runner)
 		return
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	Engine.time_scale = 8.0
-	Engine.physics_ticks_per_second = int(hz * Engine.time_scale)
+	# 旧实现用 time_scale + await physics_frame 推进，结果依赖真实帧调度，
+	# 同一份脚本连跑两次都会不同（2026-11-19 实测）。改成手动步进，确定性。
+	Engine.time_scale = 1.0
+	# 走神抓握 / SHOWTIME 用全局 randf()；不固定种子，同一脚本两次跑会不同。
+	seed(20261112)
 	await get_tree().process_frame
 	await _run()
 
@@ -36,6 +39,8 @@ func _run() -> void:
 	for i in 3:
 		await get_tree().process_frame
 	race = get_tree().current_scene
+	race.set_physics_process(false)
+	race.opening_active = false
 	race.test_no_finish = true
 	race.load_level(LevelData.groups(), LevelData.boost_lanes())
 	race.boost_lanes.clear()
@@ -62,6 +67,10 @@ func _run() -> void:
 	_write()
 	var bad := rows.filter(func(r): return bool(r["back_px"] > 2.0) or bool(r["water"]))
 	print("DIVE HANDOFF: rows=%d bad=%d" % [rows.size(), bad.size()])
+	# 2026-11-19：已改为手动步进 + 固定种子，跑两次结果一致。
+	# 剩下的 bad 行是既有下潜接手行为，早于本次重构；不冒充 PASS。
+	if not bad.is_empty():
+		print("TEST_STATUS: BLOCKED_BY_EXISTING_ISSUE (dive handoff thresholds)")
 	get_tree().quit(0 if bad.is_empty() else 1)
 
 
@@ -218,7 +227,7 @@ func _release_all() -> void:
 
 
 func _step() -> void:
-	await get_tree().physics_frame
+	race._physics_process(1.0 / hz)
 	sim += 1.0 / hz
 
 

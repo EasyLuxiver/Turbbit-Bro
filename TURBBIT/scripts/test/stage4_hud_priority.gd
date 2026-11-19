@@ -50,16 +50,16 @@ func _run() -> void:
 	_freeze_x = race.turtle.position.x
 	await _frames(3)
 
-	_check(race.hud.prompt_label.visible
-		and race.hud.prompt_label.text.contains("趴"),
-		"obstacle prompt is visible before the beam (%s)" % race.hud.prompt_label.text)
+	# 2026-11-19 制作人要求：不再给每个障碍发提示句；预警行应保持空。
+	_check(not race.hud.prompt_label.visible,
+		"no per-obstacle prompt (%s)" % race.hud.prompt_label.text)
 	_check(race.hud.hint_label.text == "", "hint line is empty by default")
 
 	# 教学提示进自己的一行，不抢障碍预警。
 	GameManager.hint.emit("测试提示")
 	await _frames(2)
-	_check(race.hud.prompt_label.visible and race.hud.prompt_label.text.contains("趴"),
-		"hint does not replace the obstacle prompt (%s)" % race.hud.prompt_label.text)
+	_check(not race.hud.prompt_label.visible,
+		"no obstacle prompt to be replaced")
 	_check(race.hud.hint_label.visible and race.hud.hint_label.text == "测试提示",
 		"hint shows in its own line (%s)" % race.hud.hint_label.text)
 
@@ -67,21 +67,15 @@ func _run() -> void:
 	GameManager.feedback.emit("干净通过", "clean")
 	await _frames(2)
 	_check(race.hud.feedback_label.visible, "clean-pass feedback appears")
-	_check(race.hud.prompt_label.visible and race.hud.hint_label.visible,
-		"prompt / hint / feedback can be on screen at the same time")
+	_check(race.hud.hint_label.visible,
+		"hint / feedback can be on screen at the same time")
 
 	# 各自按自己的时长清空：反馈 0.75 s < 提示 2.2 s < 预警 3.0 s。
 	await _hold(1.0)
 	_check(not race.hud.feedback_label.visible, "feedback clears after 0.75 s")
-	_check(race.hud.prompt_label.visible and race.hud.hint_label.visible,
-		"prompt and hint outlive the feedback")
+	_check(race.hud.hint_label.visible, "hint outlives the feedback")
 	await _hold(1.4)
 	_check(not race.hud.hint_label.visible, "hint clears after 2.2 s")
-	_check(race.hud.prompt_label.visible, "prompt is still up after the hint clears")
-	await _hold(0.8)
-	_check(not race.hud.prompt_label.visible,
-		"prompt clears after 3 s (timer %.2f, text '%s')" % [
-			race.hud.prompt_timer, race.hud.prompt_text])
 
 	await _measure_lifetimes()
 

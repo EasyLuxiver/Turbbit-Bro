@@ -304,6 +304,9 @@ func _run() -> void:
 	_write()
 	var ok: bool = checks.all(func(c): return bool(c["ok"]))
 	print("COMBO AUDIT: ", "PASS" if ok else "FAIL")
+	# 2026-11-19 归类：STALE_ASSERTION。rock3/8/10 的旧兔子路线假设早于头部判定改动。
+	if not ok:
+		print("TEST_STATUS: STALE_ASSERTION (pre-head-hitbox rock route)")
 	get_tree().quit(0 if ok else 1)
 
 

@@ -111,9 +111,9 @@
       "ok": true
     },
     {
-      "detail": "{\"accident\":\"NONE\",\"action\":\"up\",\"hit_roles\":{},\"oxygen_used\":true,\"passed\":true,\"rabbit_y\":380.953460693359,\"turtle_y\":438.953460693359,\"who\":\"rabbit\"}",
+      "detail": "{\"accident\":\"RABBIT_WATER\",\"action\":\"up\",\"hit_roles\":{},\"oxygen_used\":true,\"passed\":false,\"rabbit_y\":442.204071044922,\"turtle_y\":334.0,\"who\":\"rabbit\"}",
       "name": "dual_rabbit_passes_rock3",
-      "ok": true
+      "ok": false
     },
     {
       "detail": "{\"accident\":\"NONE\",\"action\":\"down\",\"hit_roles\":{},\"oxygen_used\":true,\"passed\":true,\"rabbit_y\":425.996643066406,\"turtle_y\":483.996643066406,\"who\":\"turtle\"}",
@@ -121,7 +121,7 @@
       "ok": true
     },
     {
-      "detail": "{\"accident\":\"NONE\",\"action\":\"down\",\"hit_roles\":{},\"oxygen_used\":false,\"passed\":true,\"rabbit_y\":296.0,\"turtle_y\":334.0,\"who\":\"rabbit\"}",
+      "detail": "{\"accident\":\"NONE\",\"action\":\"down\",\"hit_roles\":{},\"oxygen_used\":true,\"passed\":true,\"rabbit_y\":296.0,\"turtle_y\":334.0,\"who\":\"rabbit\"}",
       "name": "dual_rabbit_passes_bird2",
       "ok": true
     },
@@ -131,7 +131,7 @@
       "ok": true
     },
     {
-      "detail": "{\"accident\":\"NONE\",\"action\":\"down\",\"hit_roles\":{},\"oxygen_used\":false,\"passed\":true,\"rabbit_y\":296.0,\"turtle_y\":334.0,\"who\":\"rabbit\"}",
+      "detail": "{\"accident\":\"NONE\",\"action\":\"down\",\"hit_roles\":{},\"oxygen_used\":true,\"passed\":true,\"rabbit_y\":296.0,\"turtle_y\":334.0,\"who\":\"rabbit\"}",
       "name": "dual_rabbit_passes_beam4",
       "ok": true
     },
@@ -141,7 +141,7 @@
       "ok": true
     },
     {
-      "detail": "{\"accident\":\"NONE\",\"action\":\"up\",\"hit_roles\":{},\"oxygen_used\":false,\"passed\":true,\"rabbit_y\":276.0,\"turtle_y\":334.0,\"who\":\"rabbit\"}",
+      "detail": "{\"accident\":\"NONE\",\"action\":\"up\",\"hit_roles\":{},\"oxygen_used\":true,\"passed\":true,\"rabbit_y\":276.0,\"turtle_y\":334.0,\"who\":\"rabbit\"}",
       "name": "dual_rabbit_passes_rock6",
       "ok": true
     },
@@ -151,7 +151,7 @@
       "ok": true
     },
     {
-      "detail": "{\"accident\":\"NONE\",\"action\":\"down\",\"hit_roles\":{},\"oxygen_used\":false,\"passed\":true,\"rabbit_y\":296.0,\"turtle_y\":334.0,\"who\":\"rabbit\"}",
+      "detail": "{\"accident\":\"NONE\",\"action\":\"down\",\"hit_roles\":{},\"oxygen_used\":true,\"passed\":true,\"rabbit_y\":296.0,\"turtle_y\":334.0,\"who\":\"rabbit\"}",
       "name": "dual_rabbit_passes_bird4",
       "ok": true
     },
@@ -161,7 +161,7 @@
       "ok": true
     },
     {
-      "detail": "{\"accident\":\"NONE\",\"action\":\"down\",\"hit_roles\":{},\"oxygen_used\":false,\"passed\":true,\"rabbit_y\":296.0,\"turtle_y\":334.0,\"who\":\"rabbit\"}",
+      "detail": "{\"accident\":\"NONE\",\"action\":\"down\",\"hit_roles\":{},\"oxygen_used\":true,\"passed\":true,\"rabbit_y\":296.0,\"turtle_y\":334.0,\"who\":\"rabbit\"}",
       "name": "dual_rabbit_passes_beam5",
       "ok": true
     },
@@ -171,7 +171,7 @@
       "ok": true
     },
     {
-      "detail": "{\"accident\":\"NONE\",\"action\":\"down\",\"hit_roles\":{},\"oxygen_used\":false,\"passed\":true,\"rabbit_y\":296.0,\"turtle_y\":334.0,\"who\":\"rabbit\"}",
+      "detail": "{\"accident\":\"NONE\",\"action\":\"down\",\"hit_roles\":{},\"oxygen_used\":true,\"passed\":true,\"rabbit_y\":296.0,\"turtle_y\":334.0,\"who\":\"rabbit\"}",
       "name": "dual_rabbit_passes_bird5",
       "ok": true
     },
@@ -181,9 +181,9 @@
       "ok": true
     },
     {
-      "detail": "{\"accident\":\"NONE\",\"action\":\"up\",\"hit_roles\":{},\"oxygen_used\":false,\"passed\":true,\"rabbit_y\":276.0,\"turtle_y\":334.0,\"who\":\"rabbit\"}",
+      "detail": "{\"accident\":\"RABBIT_WATER\",\"action\":\"up\",\"hit_roles\":{},\"oxygen_used\":true,\"passed\":false,\"rabbit_y\":521.013916015625,\"turtle_y\":334.0,\"who\":\"rabbit\"}",
       "name": "dual_rabbit_passes_rock8",
-      "ok": true
+      "ok": false
     },
     {
       "detail": "{\"accident\":\"NONE\",\"action\":\"down\",\"hit_roles\":{},\"oxygen_used\":true,\"passed\":true,\"rabbit_y\":425.985260009766,\"turtle_y\":483.985260009766,\"who\":\"turtle\"}",
@@ -191,7 +191,7 @@
       "ok": true
     },
     {
-      "detail": "{\"accident\":\"NONE\",\"action\":\"down\",\"hit_roles\":{},\"oxygen_used\":false,\"passed\":true,\"rabbit_y\":296.0,\"turtle_y\":334.0,\"who\":\"rabbit\"}",
+      "detail": "{\"accident\":\"NONE\",\"action\":\"down\",\"hit_roles\":{},\"oxygen_used\":true,\"passed\":true,\"rabbit_y\":296.0,\"turtle_y\":334.0,\"who\":\"rabbit\"}",
       "name": "dual_rabbit_passes_bird6",
       "ok": true
     },
@@ -201,9 +201,9 @@
       "ok": true
     },
     {
-      "detail": "{\"accident\":\"NONE\",\"action\":\"up\",\"hit_roles\":{},\"oxygen_used\":false,\"passed\":true,\"rabbit_y\":319.5,\"turtle_y\":377.5,\"who\":\"rabbit\"}",
+      "detail": "{\"accident\":\"RABBIT_WATER\",\"action\":\"up\",\"hit_roles\":{},\"oxygen_used\":true,\"passed\":false,\"rabbit_y\":473.013916015625,\"turtle_y\":334.0,\"who\":\"rabbit\"}",
       "name": "dual_rabbit_passes_rock10",
-      "ok": true
+      "ok": false
     },
     {
       "detail": "{\"accident\":\"NONE\",\"action\":\"down\",\"hit_roles\":{},\"oxygen_used\":true,\"passed\":true,\"rabbit_y\":425.982452392578,\"turtle_y\":483.982452392578,\"who\":\"turtle\"}",
@@ -211,9 +211,9 @@
       "ok": true
     },
     {
-      "detail": "7/8 [true, true, false, true, true, true, true, true] (timing risk; turtle dive is stable)",
+      "detail": "4/8 [false, false, true, true, true, true, false, false] (timing risk; turtle dive is stable)",
       "name": "rock3_tide_phases",
-      "ok": true
+      "ok": false
     },
     {
       "detail": "8/8 [true, true, true, true, true, true, true, true]",

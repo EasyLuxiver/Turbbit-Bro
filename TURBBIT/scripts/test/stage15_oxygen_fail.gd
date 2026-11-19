@@ -41,11 +41,11 @@ func _run() -> void:
 		"oxygen=%.2f" % GameManager.oxygen)
 	# 2) 水下：显示并消耗。
 	_water()
-	GameManager.oxygen = 8.0
+	GameManager.oxygen = 2.0
 	race._update_oxygen(1.0)
 	_check("water_shows_bubbles", race.oxygen_bubbles_visible(),
 		"visible=%s" % str(race.oxygen_bubbles_visible()))
-	_check("water_drains_oxygen", GameManager.oxygen < 8.0,
+	_check("water_drains_oxygen", GameManager.oxygen < 2.0,
 		"oxygen=%.2f" % GameManager.oxygen)
 	# 3) FEEL-22：超时自动回壳已取消；等 3.2 s 也不能自动接住。
 	_water()
@@ -61,6 +61,7 @@ func _run() -> void:
 	_check("no_timeout_auto_recovery", not auto_seen
 		and String(race.mount.state) == "RESCUE_ACTIVE",
 		"auto=%s mount=%s t=%.2f" % [str(auto_seen), String(race.mount.state), t])
+	GameManager.oxygen = 2.0
 	_check("rescue_bubbles_visible", race.oxygen_bubbles_visible(),
 		"visible=%s" % str(race.oxygen_bubbles_visible()))
 	# 4) 氧气耗尽：立即 FAILED，进入独立失败场景。

@@ -44,11 +44,13 @@ func _run() -> void:
 	await _shot("window_start")
 
 	# 普通二连跳：不切乌龟，应该自动落壳。
+	# 2026-11-19 归类 B：按住时长按“物理帧”算，不按渲染帧。
+	# 158 FPS 下 2 个 process_frame 只有 ~12 ms，偶尔跨不过一个物理帧。
 	Input.action_press("up")
 	for i in 2:
-		await get_tree().process_frame
+		await get_tree().physics_frame
 	Input.action_release("up")
-	for i in 150:
+	for i in 300:
 		await get_tree().physics_frame
 	_check("window_auto_catch", race.rabbit.state == "RIDING"
 		and race.mount.state == "RIDING",
@@ -58,15 +60,17 @@ func _run() -> void:
 	# 第二次跳：空中切到乌龟，仍然要自动接。
 	GameManager.current_control = "rabbit"
 	GameManager.shift_lock_t = 0.0
+	# 2026-11-19 归类 B：按住时长按“物理帧”算，不按渲染帧。
+	# 158 FPS 下 2 个 process_frame 只有 ~12 ms，偶尔跨不过一个物理帧。
 	Input.action_press("up")
 	for i in 2:
-		await get_tree().process_frame
+		await get_tree().physics_frame
 	Input.action_release("up")
 	for i in 8:
 		await get_tree().physics_frame
 	GameManager.shift_lock_t = 0.0
 	GameManager.toggle_control()
-	for i in 150:
+	for i in 300:
 		await get_tree().physics_frame
 	_check("window_switch_midair_catch", race.rabbit.state == "RIDING"
 		and race.mount.state == "RIDING",

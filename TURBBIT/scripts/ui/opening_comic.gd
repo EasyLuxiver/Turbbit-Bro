@@ -55,7 +55,7 @@ func _input(event: InputEvent) -> void:
 	var skip_all := false
 	if event is InputEventKey and event.pressed and not event.echo:
 		pressed = true
-		skip_all = event.physical_keycode == KEY_ESCAPE
+		skip_all = event.physical_keycode == KEY_K or event.keycode == KEY_K
 	elif event is InputEventMouseButton and event.pressed \
 			and event.button_index == MOUSE_BUTTON_LEFT:
 		pressed = true
@@ -82,6 +82,10 @@ func _finish() -> void:
 		return
 	_done = true
 	GameManager.story_seen = true
+	# 2026-11-20：连环画之后先播开场分镜，再进教学。
+	if not GameManager.intro_played:
+		get_tree().change_scene_to_file("res://scenes/intro.tscn")
+		return
 	GameManager.start_tutorial()
 
 
@@ -128,8 +132,10 @@ func _layout() -> void:
 	_narr.size = Vector2(vp.x * 0.84, 90)
 	_bubble.position = Vector2(vp.x * 0.30, vp.y * 0.70)
 	_bubble.size = Vector2(vp.x * 0.56, 110)
-	_skip.position = Vector2(left, vp.y - 52)
-	_skip.size = Vector2(vp.x * 0.5, 30)
+	# 2026-11-20：跳过提示统一放到底部中央，和开场分镜/教学一致。
+	_skip.position = Vector2(vp.x * 0.05, vp.y - 52)
+	_skip.size = Vector2(vp.x * 0.9, 30)
+	_skip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_index.position = Vector2(vp.x - 180, vp.y - 52)
 	_index.size = Vector2(140, 30)
 	queue_redraw()
@@ -150,7 +156,7 @@ func _set_panel(i: int) -> void:
 		3: bubble_key = "comic.4.cousin"
 		4: bubble_key = "comic.5.bros"
 		5: bubble_key = "comic.6.rabbit"
-		6: bubble_key = "comic.7.cousin"
+		6: bubble_key = ""  # 2026-11-20：那句“跑出兄弟默契”挪到教学结束。
 	if bubble_key == "":
 		_bubble.visible = false
 	else:

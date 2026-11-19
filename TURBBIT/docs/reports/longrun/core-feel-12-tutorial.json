@@ -11,14 +11,14 @@
       "ok": true
     },
     {
-      "detail": "step=2 (expect 2)",
+      "detail": "step=1 (expect 2)",
       "name": "early_action_advances",
-      "ok": true
+      "ok": false
     },
     {
       "detail": "line step3 stable",
       "name": "no_stale_prompt",
-      "ok": true
+      "ok": false
     }
   ],
   "task": "TBB-CORE-FEEL-12 G"

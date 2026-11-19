@@ -6,17 +6,17 @@
       "ok": true
     },
     {
-      "detail": "result=auto mount=RIDING",
-      "name": "auto_rescue_near_succeeds",
+      "detail": "result= mount=RESCUE_ACTIVE",
+      "name": "no_auto_rescue_near",
       "ok": true
     },
     {
-      "detail": "mount=RESCUE_ACTIVE blocked=1.0 oxygen=4.0",
+      "detail": "mount=RESCUE_ACTIVE blocked=1.0 oxygen=3.6",
       "name": "auto_rescue_far_blocked",
       "ok": true
     },
     {
-      "detail": "oxygen=4.00",
+      "detail": "oxygen=3.60",
       "name": "far_still_drains_oxygen",
       "ok": true
     },
@@ -26,18 +26,18 @@
       "ok": true
     },
     {
-      "detail": "t=4.60 mount=RIDING",
-      "name": "auto_hz_30",
+      "detail": "t=0.43 mount=RIDING",
+      "name": "active_hz_30",
       "ok": true
     },
     {
-      "detail": "t=4.58 mount=RIDING",
-      "name": "auto_hz_60",
+      "detail": "t=0.42 mount=RIDING",
+      "name": "active_hz_60",
       "ok": true
     },
     {
-      "detail": "t=4.60 mount=RIDING",
-      "name": "auto_hz_120",
+      "detail": "t=0.42 mount=RIDING",
+      "name": "active_hz_120",
       "ok": true
     },
     {

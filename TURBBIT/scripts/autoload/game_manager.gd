@@ -40,6 +40,8 @@ var producer_mode := ""
 var test_no_best := false
 ## FEEL-11：首次启动先看 7 格连环画，再进 60–90 s 教学；之后直接比赛。
 var story_seen := false
+## 开场分镜本次运行是否已经播过（重开不再强制看 5 秒）。
+var intro_played := false
 var tutorial_done := false
 ## PHASE-FIX：教学→正赛时让比赛场景从黑场淡入。
 var race_fade_in := false
@@ -47,9 +49,9 @@ var current_control: String = "rabbit"
 var has_shifted: bool = false
 var shift_count: int = 0
 ## FEEL-09 P0-C：成功换手后的短锁定。第一次换仍然立刻生效；
-## 0.20 s 内的第二次 SHIFT 直接忽略（不排队、不延迟补发）。
+## 0.35 s 内的第二次 SHIFT 直接忽略（不排队、不延迟补发）。
 ## 目的不是提高操作门槛，而是让“什么时候换”变成一次要提前做的决定。
-const SHIFT_LOCK_TIME := 0.20
+const SHIFT_LOCK_TIME := 0.35
 var shift_lock_t: float = 0.0
 var race_time: float = 0.0
 var rabbit_state: String = "RIDING"
@@ -383,6 +385,29 @@ func oxygen_capacity() -> float:
 
 func oxygen_drain_scale() -> float:
 	return 1.0 + 0.12 * float(waterlogged)
+
+
+## PHASE3：氧气数值只由这里写。其他模块提交“设定/抬高/增加”或调用消耗/恢复规则。
+func set_oxygen(value: float) -> void:
+	oxygen = maxf(value, 0.0)
+
+
+func raise_oxygen(value: float) -> void:
+	oxygen = maxf(oxygen, value)
+
+
+func add_oxygen(value: float) -> void:
+	oxygen = clampf(oxygen + value, 0.0, oxygen_capacity())
+
+
+## 消耗规则唯一入口：只由落水/救援调用，骑壳下潜不走这里。
+func drain_oxygen(dt: float) -> void:
+	oxygen = maxf(oxygen - dt * Tuning.OXYGEN_DRAIN * oxygen_drain_scale(), 0.0)
+
+
+## 恢复规则唯一入口。
+func recover_oxygen(dt: float) -> void:
+	oxygen = minf(oxygen + dt * Tuning.OXYGEN_RECOVER, oxygen_capacity())
 
 
 func note_fall() -> void:

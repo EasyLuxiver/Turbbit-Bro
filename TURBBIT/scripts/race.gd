@@ -13,6 +13,24 @@ const HUDScript = preload("res://scripts/ui/hud.gd")
 const PauseMenuScript = preload("res://scripts/ui/pause_menu.gd")
 const ShiftFXScript = preload("res://scripts/ui/shift_fx.gd")
 const OpeningScript = preload("res://scripts/ui/opening.gd")
+const InputResolverScript = preload("res://scripts/systems/input_resolver.gd")
+const CollisionResolverScript = preload("res://scripts/systems/collision_resolver.gd")
+
+## PHASE2：障碍 → 响应类别。新增障碍只要在这里描述几何/例外，碰撞核心不认 kind。
+var TURTLE_RESPONSE := {
+	"SURFACE_ROCK": {"response": "block_full", "head": true, "body": true,
+		"head_needs_leap": true, "belly_exit": true, "rabbit_solid": true,
+		"top_priority": true},
+	"DIVE_GATE": {"response": "block_full", "head": true, "body": true,
+		"belly_exit": true, "rabbit_solid": true},
+	"HIGH_WALL": {"response": "block_full", "head": true, "body": true,
+		"head_exempt_leap": true, "leap_exempt_body": true, "rabbit_solid": true},
+	"FLOATING_LOG": {"response": "block_bar", "head": true, "body": true},
+	"SHARK": {"response": "head_only", "head": true, "body": false},
+	"LOW_BEAM": {"response": "head_only", "head": true, "head_needs_leap": true,
+		"body": false},
+	"LOW_BIRD": {"response": "pass"},
+}
 
 const SURFACE_Y := 300.0
 ## PHASE-ART：Z1 用制作人提供的室外码头图；切掉平蓝水面，换成玩法水柱。
@@ -111,6 +129,12 @@ const CAMERA_PULSE_PX := 2.0
 ## 原生 Control 占位，不引入任何美术/音频素材。
 var opening
 var opening_active := false
+## 开场分镜用：隐藏 Z1 的旧码头图，改用分镜自己的实心跳台。
+var hide_dock_art := false
+var hide_control_ring := false
+## 受罚时两人短暂弹开（只改画法，不动真实位置）。
+var _knock_t := 0.0
+const KNOCK_TIME := 0.25
 ## 开场期间把 HUD 整层藏起来：占位画面不显示还在计时的读数。
 var _hud_layer: CanvasLayer
 
@@ -204,16 +228,15 @@ var _down_was_pressed := false
 var _drift_auton_t := 0.0
 var _drift_impair_clock := 0.0
 var _drift_lag_fb_t := {"rabbit": -99.0, "turtle": -99.0}
-var _bitt_autocrouch_t := 0.0
-var _bitt_autocrouch_left := 0.0
-var _bitt_autocrouch_fb_t := -99.0
 ## PHASE-SLEEP：走神度（电击蛋糕后遗症）。只做轻压力，不做硬惩罚。
 const SLEEP_MAX := 100.0
 const SLEEP_DOZE := 40.0
 const SLEEP_PRE := 70.0
 ## 制作人质检：满值从 16 s 拉到 20 s，受控恢复从 40 s 缩到 12 s；
 ## Zzz 只在 55+ 显示，避免长期两个 Z。
-const SLEEP_GROW := 100.0 / 20.0
+const SLEEP_GROW := 100.0 / 16.0
+## 制作人要求：乌龟是主控角色，走神条更短（10 s 满）。
+const SLEEP_GROW_TURTLE := 100.0 / 10.0
 const SLEEP_RECOVER := 100.0 / 12.0
 const SLEEP_ZZZ := 55.0
 const SLEEP_TELEGRAPH := 0.65
@@ -223,11 +246,11 @@ const SLEEP_NEAR_HAZARD := 160.0
 ## 漏电弹飞：兔子走真实抛物线；乌龟反向一顿。抓壳判定只掷一次。
 const SLEEP_LAUNCH_VY := -420.0
 const SLEEP_LAUNCH_VX := 120.0
-const SLEEP_GRAB_BASE := 0.60
-const SLEEP_GRAB_CROUCH_BONUS := 0.10
+const SLEEP_GRAB_BASE := 0.45
+const SLEEP_GRAB_CROUCH_BONUS := 0.08
 const SLEEP_GRAB_AIR_PENALTY := 0.10
-const SLEEP_GRAB_MIN := 0.35
-const SLEEP_GRAB_MAX := 0.80
+const SLEEP_GRAB_MIN := 0.30
+const SLEEP_GRAB_MAX := 0.60
 const SLEEP_GRAB_TIME := 0.12
 const SLEEP_TURTLE_DIP := 24.0
 var _sleep := {"rabbit": 0.0, "turtle": 0.0}
@@ -255,10 +278,11 @@ var _bonk_lock_t := 0.0
 var _showtime_cd := 0.0
 var _showtime_turtle_y := 0.0
 var _showtime_turtle_spin := 0.0
-const BONK_BACK := 220.0
+const BONK_BACK_LIGHT := 150.0
+const BONK_BACK_HEAVY := 200.0
 const BONK_CD := 0.8
 ## 碰撞状态锁：一次弹回后这段时间内不再重复判乌龟碰撞，让壳继续前进。
-const BONK_LOCK := 1.2
+const BONK_LOCK := 0.9
 const BONK_FAIL_COUNT := 6
 const BONK_KINDS := ["DIVE_GATE", "HIGH_WALL", "FLOATING_LOG", "SHARK", "LOW_BEAM",
 	"LOW_BIRD", "SURFACE_ROCK"]
@@ -327,7 +351,12 @@ const PACK_FOLLOW_TIME := 0.85
 const PACK_ACTOR_RISE := 0.30
 const PACK_ACTOR_HOLD := 0.60
 const PACK_ACTOR_RETREAT := 0.55
-const PACK_TRACK_MAX := 70.0
+## 预警期间跟踪目标：必须至少跟得上乌龟自动前进（Z3 约 240–260 px/s），
+## 否则三拍都会咬在壳后面，真正变成“不用躲也能过”。
+## 锁定圈/攻击矩形都画在 tx 上，所以“圈在哪、鱼咬哪”始终一致。
+## 躲避靠跃起/趴低/下潜，不靠乌龟横移；兔子仍可用跳跃短暂改变相对位置。
+const PACK_TRACK_MAX := 400.0
+const PACK_TRACK_SPEED := 300.0
 const PACK_DEEP_TOP := 760.0
 var turtle_repair := 0.0
 var turtle_grace := 0.0
@@ -362,6 +391,9 @@ var show_hitboxes := false
 ## F3 调试层：障碍 ID/类型/预期动作、判定框、触发距离、危险深度线。
 ## 关闭后世界里的开发文字、辅助线和碰撞框全部消失。
 var debug_mode := false
+## PHASE5：碰撞追踪只在专项测试/调试模式开启，正式游戏不持续记录。
+var test_collision_trace := false
+var collision_trace: Array = []
 var combo := 0
 var combo_max := 0
 var passed_groups := {}
@@ -497,6 +529,13 @@ const BURST_TIME := 0.70
 const BURST_COOLDOWN := 3.0
 const JOINT_WINDOW := 0.6
 const JOINT_RESET := 1.0
+var _input_resolver = InputResolverScript.new()
+var _input_frame := -1
+## PHASE2：影子模式只读记录；碰撞裁决层接管前，游戏仍由旧路径驱动。
+var _collision = CollisionResolverScript.new()
+var collision_shadow := false
+var collision_shadow_diffs: Array = []
+var _shadow_frame := 0
 var showtime_active := false
 var showtime_t := 0.0
 var showtime_prev_control := "rabbit"
@@ -747,9 +786,8 @@ func _opening_wanted() -> bool:
 		return true
 	if "--no-opening" in args:
 		return false
-	# FEEL-11：正式流程的 7 格连环画由 opening_comic 场景负责；
-	# race 里的旧 6 s 卡片只在 --force-opening 调试时使用。
-	if GameManager.story_seen:
+	# 2026-11-20：比赛开始播一次分镜（可跳过）；同一轮运行里重开不再强制。
+	if GameManager.intro_played:
 		return false
 	if DisplayServer.get_name() == "headless":
 		return false
@@ -975,9 +1013,6 @@ func reset_brains() -> void:
 	_drift_auton_t = 0.0
 	_drift_impair_clock = 0.0
 	_drift_lag_fb_t = {"rabbit": -99.0, "turtle": -99.0}
-	_bitt_autocrouch_t = 0.0
-	_bitt_autocrouch_left = 0.0
-	_bitt_autocrouch_fb_t = -99.0
 	drift_impair_log.clear()
 	_sleep = {"rabbit": 0.0, "turtle": 0.0}
 	_sleep_event_role = ""
@@ -1037,7 +1072,7 @@ func _arm_rescue_proto(air: bool = false) -> void:
 	GameManager.accident_state = "NONE"
 	GameManager.current_control = "turtle"
 	GameManager.has_shifted = true
-	GameManager.oxygen = Tuning.OXYGEN_MAX
+	GameManager.set_oxygen(Tuning.OXYGEN_MAX)
 	GameManager.pickup_window = false
 	GameManager.accident_count = 0
 	GameManager.total_score = 0
@@ -1062,7 +1097,7 @@ func _arm_rescue_proto(air: bool = false) -> void:
 	passed_groups.clear()
 	entered_groups.clear()
 	turtle.reset(Vector2(LevelDataScript.RACE_START_X, Tuning.NEUTRAL_DEPTH))
-	turtle.speed = 220.0
+	turtle.force_speed(220.0)
 	turtle.base_speed = 220.0
 	rabbit.reset()
 	# §6：原型也从真实离壳位置开始。兔子真的起跳、没人接，落点由这一跳决定；
@@ -1104,16 +1139,47 @@ func _start_emphasis() -> void:
 	_trigger_shake(false)
 
 
+func _input_held(action: String) -> bool:
+	if _input_frame == Engine.get_physics_frames():
+		return _input_resolver.is_held(action)
+	return Input.is_action_pressed(action)
+
+
+func _input_pressed(action: String) -> bool:
+	if _input_frame == Engine.get_physics_frames():
+		return _input_resolver.is_pressed(action)
+	return Input.is_action_just_pressed(action)
+
+
+func _input_released(action: String) -> bool:
+	if _input_frame == Engine.get_physics_frames():
+		return _input_resolver.is_released(action)
+	return Input.is_action_just_released(action)
+
+
+## 给 UI 的只读入口：和玩法读同一份快照，避免 HUD 和游戏看到不同的按键。
+func input_held(action: String) -> bool:
+	return _input_held(action)
+
+
+func _input_axis(negative: String, positive: String) -> float:
+	if _input_frame == Engine.get_physics_frames():
+		return _input_resolver.axis_value(negative, positive)
+	return Input.get_axis(negative, positive)
+
+
 func _physics_process(delta: float) -> void:
+	_input_resolver.tick()
+	_input_frame = Engine.get_physics_frames()
 	if GameManager.state != GameManager.GameState.RUNNING:
-		_up_was_pressed = Input.is_action_pressed("up")
+		_up_was_pressed = _input_held("up")
 		_update_camera()
 		queue_redraw()
 		return
 
 	if opening_active:
 		# P2-7：开场期间比赛不推进——不缓冲输入、不跑物理，只保持镜头和画面。
-		_up_was_pressed = Input.is_action_pressed("up")
+		_up_was_pressed = _input_held("up")
 		_update_camera()
 		queue_redraw()
 		return
@@ -1159,6 +1225,7 @@ func _physics_process(delta: float) -> void:
 	_camera_pulse_t = maxf(_camera_pulse_t - delta, 0.0)
 	_hitstop_t = maxf(_hitstop_t - delta, 0.0)
 	_shake_t = maxf(_shake_t - delta, 0.0)
+	_knock_t = maxf(_knock_t - delta, 0.0)
 	if land_splash_t >= 0.0:
 		land_splash_t += delta
 		if land_splash_t > LAND_SPLASH_TIME:
@@ -1233,9 +1300,9 @@ func _physics_process(delta: float) -> void:
 	_tick_visual_stress(delta)
 	rabbit.mischief_pose = false
 	# FEEL-22：切换后不继承旧的下潜尾/旧输入。下潜只来自玩家此刻按住的 ↓。
-	rabbit.input_down = Input.is_action_pressed("down") and rabbit_controlled
+	rabbit.input_down = _input_held("down") and rabbit_controlled
 	var vertical := 0.0
-	if turtle_controlled and Input.is_action_pressed("down") \
+	if turtle_controlled and _input_held("down") \
 			and not _catch_active and carry_kind != "rescue":
 		vertical = 1.0
 	if emergency_timer > 0.0:
@@ -1253,6 +1320,10 @@ func _physics_process(delta: float) -> void:
 		if turtle.start_leap():
 			_consume_buffered("up", "turtle_leap")
 			GameManager.feedback.emit(Locale.t("feedback.leap"), "pop")
+		elif turtle.request_leap():
+			# 在水下按跳：先浮上来，浮到水面后自动跃起。
+			_consume_buffered("up", "turtle_leap_wait")
+			GameManager.feedback.emit(Locale.t("feedback.leap_wait"), "pop")
 
 	_update_snack(delta)
 
@@ -1263,6 +1334,8 @@ func _physics_process(delta: float) -> void:
 		vertical = assist_vertical
 	turtle.tick(delta, turtle_controlled, boosting, vertical,
 		true, snack_boost_speed if boosting else Tuning.BOOST_SPEED)
+	if turtle.stamina_just_exhausted:
+		turtle.stamina_just_exhausted = false
 	_tick_bonk_anim(delta)
 	_tick_bro_catch(delta)
 
@@ -1330,7 +1403,7 @@ func _update_zone() -> void:
 		current_zone = zone
 		GameManager.note_zone(zone["id"], zone["name"])
 		GameManager.center_message.emit(
-			Locale.t("center.zone", [zone["id"], Locale.zone_name(zone["id"])]),
+			Locale.t("center.zone_num", [zone["id"]]),
 			zone["grade_color"])
 		GameManager.hint.emit(Locale.zone_lesson(zone["id"]))
 		queue_redraw()
@@ -1387,8 +1460,10 @@ func _update_lessons() -> void:
 				- turtle.position.x > frontier:
 			continue
 		lesson_seen[key] = true
-		GameManager.prompt.emit(_lesson_prompt(kind, String(g.get("identity", "")),
-			bool(g.get("dual", false)), String(g.get("combo", ""))))
+		var text := _lesson_prompt(kind, String(g.get("identity", "")),
+			bool(g.get("dual", false)), String(g.get("combo", "")))
+		if text != "":
+			GameManager.prompt.emit(text)
 		return
 
 
@@ -1453,8 +1528,8 @@ const MOTION_HINT_BY_IDENTITY := {
 }
 
 func _update_motion_lesson() -> void:
-	if quiet_lessons:
-		return
+	# 制作人要求：动态障碍的专门提示句全部取消。
+	return
 	for g in hazard_groups:
 		var moved: Dictionary = g.get("motion", {})
 		if moved.is_empty():
@@ -1475,45 +1550,9 @@ func _update_motion_lesson() -> void:
 ## 首次教学文案按“当前控的是谁”取：已经控乌龟时再叫玩家按 SHIFT，
 ## 会把人送到兔子身上，正好错过这一组。兔子专属障碍提示先换回来，
 ## 乌龟专属障碍去掉多余的 SHIFT。
-func _lesson_prompt(kind: String, identity: String = "", dual: bool = false,
-		combo: String = "") -> String:
-	var on_rabbit := GameManager.current_control == "rabbit"
-	# FEEL-37/40：连招先讲“上一组之后马上做什么”，比只讲当前障碍更有用。
-	if CHAIN_PROMPTS.has(combo):
-		return Locale.t(String(CHAIN_PROMPTS[combo]))
-	# FEEL-41：潮汐岩的兔子答案是“看浪谷跳”，风险是时机；乌龟答案仍是耗氧。
-	if dual and kind == "SURFACE_ROCK" and identity == "buoy":
-		return Locale.t("prompt.dual_tide_rock" if on_rabbit else "prompt.dual_tide_rock_on_turtle")
-	# FEEL-36/37：双解障碍要把两条路都讲清楚，否则玩家不知道乌龟下潜也成立。
-	if dual:
-		match kind:
-			"LOW_BEAM":
-				return Locale.t("prompt.dual_beam" if on_rabbit else "prompt.dual_beam_on_turtle")
-			"LOW_BIRD":
-				return Locale.t("prompt.dual_bird" if on_rabbit else "prompt.dual_bird_on_turtle")
-			"SURFACE_ROCK":
-				return Locale.t("prompt.dual_rock" if on_rabbit else "prompt.dual_rock_on_turtle")
-	# FEEL-09 P0-A：Z2 的吊网/鳗鱼/船闸有独立文案，说清“为什么这里要换人”。
-	match identity:
-		"cargo_net":
-			return Locale.t("prompt.net" if on_rabbit else "prompt.net_from_turtle")
-		"canal_eel":
-			return Locale.t("prompt.eel" if on_rabbit else "prompt.eel_on_turtle")
-		"sluice_gate":
-			return Locale.t("prompt.sluice" if on_rabbit else "prompt.sluice_on_turtle")
-	match kind:
-		"SURFACE_ROCK":
-			return Locale.t("prompt.jump" if on_rabbit else "prompt.jump_from_turtle")
-		"LOW_BEAM", "LOW_BIRD":
-			return Locale.t("prompt.crouch" if on_rabbit else "prompt.crouch_from_turtle")
-		"SHARK":
-			return Locale.t("prompt.leap" if on_rabbit else "prompt.leap_on_turtle")
-		"DIVE_GATE":
-			return Locale.t("prompt.dive" if on_rabbit else "prompt.dive_on_turtle")
-		"FLOATING_LOG":
-			return Locale.t("prompt.combo" if on_rabbit else "prompt.combo_from_turtle")
-		"HIGH_WALL":
-			return Locale.t("prompt.ollie" if on_rabbit else "prompt.ollie_on_turtle")
+func _lesson_prompt(_kind: String, _identity: String = "",
+		_dual: bool = false, _combo: String = "") -> String:
+	# 制作人要求：不再给每个障碍写提示句；遇到障碍只靠按键和角色反馈。
 	return ""
 
 
@@ -1714,7 +1753,9 @@ func _eat_snack(enc: Dictionary, by: String) -> void:
 			float(enc["x"]), String(enc["obstacle_group"]),
 			rabbit.jump_boost, rabbit_boost_until_x])
 		return
-	# 乌龟吃：原有 TURBO。食物是照顾乌龟的方式：饥饿/烦躁/神游明显恢复。
+	# 乌龟吃：TURBO + 体力回满。
+	turtle.refill_stamina()
+	# 食物是照顾乌龟的方式：饥饿/烦躁/神游明显恢复。
 	if turtle_brain != null:
 		turtle_brain.calm()
 	snack_boost_speed = float(current_zone["base_speed"]) * LevelDataScript.SNACK_BOOST_SCALE
@@ -1756,14 +1797,14 @@ func _buffer_input(delta: float) -> void:
 		_buf_action = ""
 	# 用“按下沿”而不是 is_action_just_pressed：手动步进测试里同一引擎帧内
 	# 连续调用 _physics_process 时 just_pressed 不会自己复位，会被反复记成新按下。
-	var up_now: bool = Input.is_action_pressed("up")
+	var up_now: bool = _input_held("up")
 	if up_now and not _up_was_pressed:
 		# 真实按键已在 _unhandled_input 里按事件顺序记过（含当时的 shift_count），
 		# 这里只补测试注入/没有事件的情况，避免覆盖掉更准确的记录。
 		if Time.get_ticks_msec() - _buf_event_msec > 5:
 			_note_up_input()
 	_up_was_pressed = up_now
-	var space_now := Input.is_action_pressed("pop")
+	var space_now := _input_held("pop")
 	if space_now and not _space_was_pressed:
 		_try_role_skill()
 	_space_was_pressed = space_now
@@ -1847,7 +1888,13 @@ func _tick_carry(delta: float) -> void:
 	var next: Vector2 = carry_from.lerp(target, ease)
 	# FEEL-29：兔子已经落在壳前面时，接应不再把它往左拽回壳心。
 	# x 只允许向前/保持，等壳自己追上来；y 仍按原曲线落到壳上。
-	next.x = maxf(next.x, rabbit.position.x)
+	if k < 1.0:
+		next.x = maxf(next.x, rabbit.position.x)
+	else:
+		# 但壳停下/被顶住时，兔子可能一直在壳前面，x 永远对不齐，
+		# 结果 CARRYING 永久卡住。到终点后允许最后一段可见回拉。
+		next.x = move_toward(rabbit.position.x, target.x,
+			Tuning.CARRY_SPEED * delta)
 	carry_max_step = maxf(carry_max_step, next.distance_to(rabbit.position))
 	rabbit.position = next
 	if k >= 1.0 and absf(rabbit.position.x - target.x) <= Tuning.CARRY_SNAP_DIST:
@@ -1885,7 +1932,7 @@ func _apply_carry_result(kind: String, real_catch := true) -> void:
 		# RESCUE_GRACE_TIME（1.2 s，和 rabbit_grace 同一档），
 		# 既不会“接应成功了还要背一段看不见的惩罚冷却”，也不会一落地就无缝再挨一下。
 		hazard_cooldown = minf(hazard_cooldown, Tuning.RESCUE_GRACE_TIME)
-		GameManager.oxygen = maxf(GameManager.oxygen, Tuning.OXYGEN_RECOVERED)
+		GameManager.raise_oxygen(Tuning.OXYGEN_RECOVERED)
 		rabbit_grace = Tuning.RESCUE_GRACE_TIME
 		GameManager.rescue_success_count += 1
 		# REBUILD-05 D2：重聚本身是正向的一拍，不只是“事故结束”。
@@ -1911,7 +1958,7 @@ func _finish_rescue_return() -> void:
 	rescue_auto_disabled = false
 	_sleep_fall_requires_space = false
 	GameManager.accident_state = "NONE"
-	GameManager.oxygen = maxf(GameManager.oxygen, Tuning.OXYGEN_RECOVERED)
+	GameManager.raise_oxygen(Tuning.OXYGEN_RECOVERED)
 	rabbit_grace = Tuning.GRACE_TIME
 	GameManager.rescue_done.emit()
 
@@ -1995,7 +2042,7 @@ func _tick_rabbit(delta: float, rabbit_controlled: bool, boosting: bool) -> void
 				not (GameManager.accident_state in ["RABBIT_SLIP", "RABBIT_WATER"]),
 				rabbit_grace > 0.0)
 	elif mount.state == "AIRBORNE":
-		rabbit.tick_air(delta, rabbit_controlled)
+		rabbit.tick_air(delta, rabbit_controlled, _input_axis("left", "right"))
 	elif mount.state == "CARRYING":
 		_tick_carry(delta)
 	elif mount.state == "RESCUING":
@@ -2056,8 +2103,6 @@ func _tick_rabbit(delta: float, rabbit_controlled: bool, boosting: bool) -> void
 			# REBUILD-05 G3：同样是“兔子落水”，但如果是壳一直停在水下、
 			# 兔子落壳时擦到水线（B3 实测的按住 ↓ 不放），只说“兔子落水”
 			# 等于不告诉玩家做错了什么。这里补一句具体原因；判定与扣分不变。
-			if turtle.diving:
-				GameManager.hint.emit(Locale.t("hint.dive_deep"))
 			# P0-B 补丁：壳刚被浮木顶住、兔子从那一跳直接落水时，这是同一笔失败
 			# 的下游后果——物理后果（落水/救援）照常，但不再记第二格 BRO METER。
 			var parent := _fall_consequence_event()
@@ -2116,11 +2161,12 @@ func _tick_recovery(delta: float) -> void:
 		rabbit.velocity.y = move_toward(rabbit.velocity.y, Tuning.RESCUE_RABBIT_SINK,
 			Tuning.RESCUE_WATER_VY_DRAG * delta)
 		rabbit.position.y = minf(rabbit.position.y + rabbit.velocity.y * delta, 760.0)
-		# 轻微吸附只在真实靠近时生效；漏电落水这一路必须等玩家主动按 SPACE。
-		if not _sleep_fall_requires_space:
-			rabbit.position += mount.rescue_suction_offset(rabbit.position, mp, delta)
-		var caught: bool = mount.can_rescue_catch(rabbit.position, mp,
-			rabbit.velocity, turtle.speed, prev)
+		# 水救援不做自动吸附：兔子必须等乌龟真的追到并碰到壳。
+		# 漏电落水这一路同样必须等玩家主动按 SPACE。
+		# 只有壳真的碰到兔子才算接住；位置框只表示“乌龟在接近”，
+		# 不能替玩家把水里的兔子提前吸上壳。
+		var caught: bool = mount.can_rescue_touch(rabbit.get_body_rect(),
+			turtle.get_body_rect(), rabbit.velocity, turtle.speed, prev)
 		rescue_prev_pos = rabbit.position
 		if caught:
 			_rescue_catch(mp)
@@ -2147,7 +2193,7 @@ func _tick_recovery(delta: float) -> void:
 	if rabbit_stun > 0.0:
 		rabbit_stun -= delta
 		# 撞一下的减速要看得见：硬直期间把速度压在 140。
-		turtle.speed = minf(turtle.speed, 140.0)
+		turtle.speed_ceiling(140.0)
 		if rabbit_stun <= 0.0:
 			rabbit_stun = 0.0
 			if GameManager.accident_state == "RABBIT_STUN":
@@ -2165,8 +2211,8 @@ func _tick_recovery(delta: float) -> void:
 			turtle.position.y = rescue_y
 			turtle.daze_time = 0.0
 			turtle.state = "CRUISING"
-			turtle.speed = 180.0
-			GameManager.oxygen = Tuning.OXYGEN_RECOVERED
+			turtle.force_speed(180.0)
+			GameManager.set_oxygen(Tuning.OXYGEN_RECOVERED)
 			GameManager.accident_state = "NONE"
 			rabbit.state = "RIDING"
 			rabbit.slide = 0.0
@@ -2180,7 +2226,7 @@ func _tick_recovery(delta: float) -> void:
 		if turtle_repair <= 0.0:
 			turtle.accident = false
 			turtle.position.y = surface_ref()
-			turtle.speed = 180.0
+			turtle.force_speed(180.0)
 			turtle.state = "CRUISING"
 			turtle.daze_time = 0.0
 			# 修好之后别再被残留的 dunk 拽回水下：复位必须包含它。
@@ -2198,7 +2244,7 @@ func _splash_water() -> void:
 	# FEEL-15：氧气现在是“TUBO 在水里”的资源。入水从满格开始，
 	# 正常骑乘时隐藏并回满。
 	GameManager.note_fall()
-	GameManager.oxygen = GameManager.oxygen_capacity()
+	GameManager.set_oxygen(GameManager.oxygen_capacity())
 	GameManager.oxygen_phase = "SAFE"
 	rescue_auto_disabled = false
 	rescue_auto_blocked_t = 0.0
@@ -2219,7 +2265,7 @@ func _rescue_catch(mp: Vector2) -> void:
 	_catch_t = 0.0
 	turtle.catch_target_y = -1.0
 	# 接住那一刻先补氧，避免兔子在 carry 抬升期间继续憋死。
-	GameManager.oxygen = maxf(GameManager.oxygen, Tuning.OXYGEN_RECOVERED)
+	GameManager.raise_oxygen(Tuning.OXYGEN_RECOVERED)
 	rescue_auto_blocked_t = 0.0
 	rescue_auto_disabled = false
 	_sleep_fall_requires_space = false
@@ -2291,15 +2337,17 @@ func _rescue_auto() -> void:
 		rescue_proto_reset_t = 1.6
 
 
-func _rescue_miss_reason(mp: Vector2) -> String:
-	var rp: Vector2 = rabbit.position
-	var dx := absf(rp.x - mp.x)
-	var dy := rp.y - mp.y
-	if dx > Tuning.RESCUE_CATCH_DX:
+func _rescue_miss_reason(_mp: Vector2) -> String:
+	# 用身体而不是旧的位置大框：现在接住要求壳真的碰到兔子，
+	# 失败原因也要跟着真实几何走。
+	var rr: Rect2 = rabbit.get_body_rect()
+	var tr: Rect2 = turtle.get_body_rect()
+	var dx: float = absf(rr.get_center().x - tr.get_center().x)
+	if dx > (rr.size.x + tr.size.x) * 0.5 + Tuning.RESCUE_CONTACT_PAD:
 		return "too_far_x"
-	if dy > Tuning.RESCUE_CATCH_DY_MAX:
+	if rr.get_center().y > tr.end.y:
 		return "turtle_too_shallow"
-	if dy < Tuning.RESCUE_CATCH_DY_MIN:
+	if rr.get_center().y < tr.position.y:
 		return "turtle_too_deep"
 	return "timeout"
 
@@ -2469,9 +2517,7 @@ func _trigger_accident(reason: String, charge: bool = true) -> bool:
 				_splash_water()
 			else:
 				mount.mark_rescue_falling()
-			GameManager.prompt.emit(Locale.t(
-				"prompt.rescue_shift" if GameManager.current_control == "rabbit"
-				else "prompt.rescue_dive"))
+			GameManager.prompt.emit(Locale.t("prompt.rescue_simple"))
 		"RABBIT_AIR":
 			# 方案 2 原型：兔子被抛到空中；玩家可以 SHIFT 到乌龟，再按 ↑ 跃起接住。
 			rabbit.state = "FALLING_WATER"
@@ -2480,9 +2526,7 @@ func _trigger_accident(reason: String, charge: bool = true) -> bool:
 				turtle.position.x + Tuning.RESCUE_AIR_AHEAD,
 				Tuning.RESCUE_AIR_START_Y)
 			mount.mark_rescue_air(Tuning.RESCUE_AIR_TIME)
-			GameManager.prompt.emit(Locale.t(
-				"prompt.rescue_leap_shift" if GameManager.current_control == "rabbit"
-				else "prompt.rescue_leap"))
+			GameManager.prompt.emit(Locale.t("prompt.rescue_simple"))
 		"RABBIT_STUN":
 			# 短硬直是碰撞后果，不是控制锁：不强制换人，玩家自己决定要不要换。
 			rabbit.state = "STUNNED"
@@ -2519,7 +2563,6 @@ func _turtle_dynamic_bump(key: String, group: Dictionary) -> void:
 	_trigger_shake(false)
 	# 和其他乌龟层障碍一致：弹开 + 状态锁，而不是原地下沉/推退抽搐。
 	_apply_bounce(key, "SURFACE_ROCK")
-	GameManager.feedback.emit(Locale.t("feedback.buoy_hit"), "hit")
 	GameManager.hint.emit(Locale.t("hint.buoy_hit"))
 
 
@@ -2538,10 +2581,6 @@ func _rabbit_contact(kind: String = "", charge: bool = true) -> bool:
 			and GameManager.current_control == "turtle" and not _wrong_role_hinted:
 		_wrong_role_hinted = true
 		GameManager.hint.emit(Locale.t("hint.take_rabbit"))
-	# PLAYFUL-04：撞浮木是“跳跃弧线”问题，和低梁/岩檐的提示分开。
-	if kind == "FLOATING_LOG":
-		GameManager.feedback.emit(Locale.t("feedback.log_jump"), "hit")
-		GameManager.hint.emit(Locale.t("hint.log_jump"))
 	# P1-5：先给一次 50 ms 的表现停顿 + 2–3 px 震动；物理判定完全不动。
 	_trigger_hitstop("rabbit")
 	if mount.state == "AIRBORNE" or rabbit.is_airborne():
@@ -2556,7 +2595,22 @@ func _rabbit_contact(kind: String = "", charge: bool = true) -> bool:
 ## 浪击：乌龟失衡 + 整组短暂没入水下 + 明显减速。
 ## Phase G：它是一次“失误”，当场记 1 格 BRO METER；失衡只做短硬直，
 ## 不再有“攒到 9.5 再补一次翻肚皮”的第二套惩罚。
+func _knock_apart() -> void:
+	_knock_t = KNOCK_TIME
+
+
+func _knock_offset(who: String) -> Vector2:
+	if _knock_t <= 0.0:
+		return Vector2.ZERO
+	var p := 1.0 - _knock_t / KNOCK_TIME
+	var e := sin(p * PI)
+	if who == "turtle":
+		return Vector2(-22.0 * e, 2.0 * e)
+	return Vector2(10.0 * e, -18.0 * e)
+
+
 func _turtle_contact(_key: String, kind: String = "", charge: bool = true) -> void:
+	_knock_apart()
 	# FEEL-17：自动回壳途中撞上真实障碍，属于高优先级中断；立即取消抬升，
 	# 回到“兔子还在水里、可 SPACE 接”的状态，不让自动回壳续命。
 	if mount.state == "RESCUING" or carry_kind == "rescue_return":
@@ -2577,29 +2631,18 @@ func _turtle_contact(_key: String, kind: String = "", charge: bool = true) -> vo
 	# PLAYFUL-04 §1/§2：浮木撞壳的提示必须说“下潜太晚”，
 	# 不能一律说“被浪拍到”——那会让玩家以为换个姿势就行。
 	# CORE-FEEL-07C：鲨鱼/拱岩/高墙同样各说各的；玩家撞上什么，屏幕就点名什么。
-	var fb := "feedback.wave_hit"
+	# 制作人要求：撞到只播一句短的（角色头像 + 结果），不再按障碍念解释。
 	var hn := "hint.wave_hit"
 	match kind:
-		"FLOATING_LOG":
-			fb = "feedback.dive_late"
-			hn = "hint.dive_late"
 		"SHARK":
-			fb = "feedback.shark_hit"
 			hn = "hint.shark_hit"
 		"DIVE_GATE":
-			fb = "feedback.gate_hit"
 			hn = "hint.gate_hit"
 		"HIGH_WALL":
-			fb = "feedback.wall_hit"
 			hn = "hint.wall_hit"
 		"SURFACE_ROCK":
-			fb = "feedback.buoy_hit"
 			hn = "hint.buoy_hit"
-		"LOW_BIRD":
-			fb = "feedback.bird_poop"
-			hn = "hint.bird_poop"
-	GameManager.feedback.emit(Locale.t(fb), "hit")
-	GameManager.hint.emit(Locale.t(hn))
+	GameManager.feedback.emit(Locale.t("feedback.wave_hit"), "hit")
 	# 记录仍然是一格 BRO METER（不新增惩罚系统）；原因标签按实际障碍区分。
 	# CORE-FEEL-07 P0-B：同一障碍的同一件事只记一次。第二次命中仍然播
 	# 停顿/震动/掀翻/减速，但不再扣分——表现不吞，账目不重复。
@@ -2626,19 +2669,20 @@ func _apply_bounce(key: String, kind: String) -> void:
 			if String(hazard_groups[i].get("group", "")) == key:
 				idx = i
 				break
-	# 后退 BONK_BACK；如果会退进上一组，就停在上一组末端 + 80。
+	# 头部撞击后退：普通 150，鲨鱼/高墙重击 200。
 	# 鲨群/海鸟的临时 key 不在 hazard_groups 里，也照样弹开。
 	var floor_x := 40.0
 	if idx > 0:
 		floor_x = _group_end(hazard_groups[idx - 1]) + 80.0
-	var target := maxf(turtle.position.x - BONK_BACK, floor_x)
+	var back: float = BONK_BACK_HEAVY if kind in ["SHARK", "HIGH_WALL"] 		else BONK_BACK_LIGHT
+	var target := maxf(turtle.position.x - back, floor_x)
 	_bonk_anim_from = turtle.position.x
 	_bonk_anim_to = target
 	_bonk_anim_t = 0.0
 	_bonk_anim_active = true
 	_bonk_key = key
 	_bonk_visual_t = BONK_VISUAL_TIME
-	turtle.speed = 0.0
+	turtle.halt()
 	# 弹回后允许玩家立刻用 ↑ 重试；否则上一个跳跃冷却会让高墙看起来“跳不起来”。
 	turtle.leap_cooldown = 0.0
 	turtle.dunk_timer = 0.0
@@ -2646,15 +2690,20 @@ func _apply_bounce(key: String, kind: String) -> void:
 	# 状态锁：这段时间内不再接受新的乌龟碰撞判定；
 	# 壳从弹回目标继续由 turtle.tick 向前加速，不会被同一次接触每帧重复触发。
 	_bonk_lock_t = BONK_LOCK
-	_bonk_streak += 1
-	_bonk_level = mini(_bonk_streak, BONK_FAIL_COUNT)
-	GameManager.feedback.emit(Locale.t("feedback.turtle_bonk",
-		[_bonk_level, BONK_FAIL_COUNT]), "hit")
-	if _bonk_streak == 2:
-		var speaker := "rabbit" if GameManager.current_control == "turtle" else "turtle"
-		GameManager.bro_say.emit(speaker, Locale.t("bro.bonk"))
-	if _bonk_streak >= BONK_FAIL_COUNT:
-		_bonk_fail()
+	# 力竭不是“连续撞墙”失误：没力气时撞 DIVE_GATE 仍然被挡回，
+	# 但不累计 BONK 连击，玩家可以松开 ↓ 浮回水面恢复后再试。
+	var low_stamina_gate: bool = kind == "DIVE_GATE" \
+		and (turtle.stamina_exhausted_t > 0.0 or turtle.stamina < 35.0)
+	if not low_stamina_gate:
+		_bonk_streak += 1
+		_bonk_level = mini(_bonk_streak, BONK_FAIL_COUNT)
+		GameManager.feedback.emit(Locale.t("feedback.turtle_bonk",
+			[_bonk_level, BONK_FAIL_COUNT]), "hit")
+		if _bonk_streak == 2:
+			var speaker := "rabbit" if GameManager.current_control == "turtle" else "turtle"
+			GameManager.bro_say.emit(speaker, Locale.t("bro.bonk"))
+		if _bonk_streak >= BONK_FAIL_COUNT:
+			_bonk_fail()
 
 
 func _tick_bonk_anim(delta: float) -> void:
@@ -2667,7 +2716,7 @@ func _tick_bonk_anim(delta: float) -> void:
 	var c3 := c1 + 1.0
 	var e := 1.0 + c3 * pow(p - 1.0, 3.0) + c1 * pow(p - 1.0, 2.0)
 	turtle.position.x = lerpf(_bonk_anim_from, _bonk_anim_to, e)
-	turtle.speed = 0.0
+	turtle.halt()
 	if p >= 1.0:
 		turtle.position.x = _bonk_anim_to
 		_bonk_anim_active = false
@@ -2685,11 +2734,186 @@ func undertow_active() -> bool:
 	return false
 
 
+func _trace_collision(stage: String, key: String, kind: String,
+		group: Dictionary, rect: Rect2, rabbit_hit: bool, turtle_hit: bool,
+		charged: bool = false) -> void:
+	if not (test_collision_trace or debug_mode):
+		return
+	if collision_trace.size() > 240:
+		collision_trace.pop_front()
+	collision_trace.append({
+		"stage": stage, "frame": Engine.get_physics_frames(),
+		"control": GameManager.current_control,
+		"group": key, "kind": kind,
+		"identity": String(group.get("identity", "")),
+		"hazard_rect": str(rect),
+		"rabbit_rect": str(rabbit.get_body_rect()),
+		"turtle_rect": str(turtle.get_body_rect()),
+		"rabbit_vel": str(rabbit.velocity), "turtle_speed": turtle.speed,
+		"rabbit_dir": signf(rabbit.velocity.x), "turtle_dir": signf(turtle.speed),
+		"rabbit_hit": rabbit_hit, "turtle_hit": turtle_hit,
+		"bonk_anim": _bonk_anim_active, "bonk_key": _bonk_key,
+		"bonk_lock": _bonk_lock_t, "bounce_cd": _bounce_cd,
+		"hitstop": _hitstop_t, "hitstop_who": _hitstop_who,
+		"hit_roles": str(hit_roles.get(key, {})),
+		"accident_state": GameManager.accident_state,
+		"charged": charged,
+		"rabbit_pos": str(rabbit.position), "turtle_pos": str(turtle.position),
+	})
+
+
+func _trace_solid(who: String, before: Vector2, after: Vector2,
+		kind: String, group: Dictionary) -> void:
+	if not (test_collision_trace or debug_mode):
+		return
+	if before.is_equal_approx(after):
+		return
+	if collision_trace.size() > 240:
+		collision_trace.pop_front()
+	collision_trace.append({
+		"stage": "solid_push", "who": who,
+		"frame": Engine.get_physics_frames(),
+		"group": String(group.get("group", "")), "kind": kind,
+		"hazard_rect": str(group.get("rects", [])),
+		"rabbit_rect": str(rabbit.get_body_rect()),
+		"turtle_rect": str(turtle.get_body_rect()),
+		"before": str(before), "after": str(after),
+		"delta": str(after - before),
+		"bonk_anim": _bonk_anim_active, "bonk_lock": _bonk_lock_t,
+		"bounce_cd": _bounce_cd,
+		"hitstop": _hitstop_t, "accident_state": GameManager.accident_state,
+		"rabbit_pos": str(rabbit.position), "turtle_pos": str(turtle.position),
+	})
+
+
+## 乌龟撞击判定点：头/前脸。壳仍由 _resolve_turtle_solid 负责实体阻挡。
+func _turtle_head_rect() -> Rect2:
+	var facing: float = _turtle_facing if absf(_turtle_facing) > 0.01 else 1.0
+	var c: Vector2 = turtle.position + Vector2(40.0 * facing, -6.0)
+	return Rect2(c - Vector2(14.0, 12.0), Vector2(28.0, 24.0))
+
+
+## PHASE2：头部 HIT 索引（key:index），事件层只查表。
+func _turtle_head_hit_index() -> Dictionary:
+	var out := {}
+	for c in turtle_contacts():
+		if int(c["type"]) == CollisionResolverScript.HIT:
+			out["%s:%d" % [String(c["key"]), int(c["index"])]] = true
+	return out
+
+
+func _contact_hit(index: Dictionary, key: String, i: int) -> bool:
+	return bool(index.get("%s:%d" % [key, i], false))
+
+
+## PHASE2：把这一帧的障碍翻成裁决层认的数据。过滤/策略留在事件层。
+func _collect_collision_obstacles() -> Array:
+	var out: Array = []
+	for g in hazard_groups:
+		var key := String(g.get("group", ""))
+		# 鲨群专场期间附近的普通障碍“不出现、不判”，裁决层也不该看到它们。
+		if destroyed_groups.has(key) or _pack_owns(key) or _shark_arena_hides(g):
+			continue
+		var kind := String(g.get("kind", ""))
+		var resp: Dictionary = TURTLE_RESPONSE.get(kind, {})
+		if resp.is_empty():
+			continue
+		var exhausted: bool = turtle.stamina_exhausted_t > 0.0 			or turtle.stamina <= 0.01
+		for i in g["rects"].size():
+			out.append({
+				"key": key, "kind": kind,
+				"identity": String(g.get("identity", "")),
+				"rect": hazard_rect_live(g, i), "index": i,
+				"response": String(resp.get("response", "pass")),
+				"head": bool(resp.get("head", false)),
+				"body": bool(resp.get("body", false)),
+				"head_needs_leap": bool(resp.get("head_needs_leap", false)),
+				"head_exempt_leap": bool(resp.get("head_exempt_leap", false)),
+				"leap_exempt_body": bool(resp.get("leap_exempt_body", false)),
+				"belly_exit": exhausted and bool(resp.get("belly_exit", false)),
+				"rabbit_solid": bool(resp.get("rabbit_solid", false)),
+				"top_priority": bool(resp.get("top_priority", false)),
+			})
+	return out
+
+
+func _turtle_collision_ctx() -> Dictionary:
+	return {
+		"body": turtle.get_body_rect(),
+		"head": _turtle_head_rect(),
+		"leap_active": turtle.leap_active,
+		"body_inset": 3.0,
+		"head_inset": 2.0,
+	}
+
+
+## 只读：这一帧的乌龟接触（HIT/BLOCK/SLIDE 全在其中）。
+func turtle_contacts() -> Array:
+	return _collision.detect_turtle(_collect_collision_obstacles(),
+		_turtle_collision_ctx())
+
+
+func _shadow_note(field: String, key: String, legacy: bool,
+		resolver: bool, pos: Vector2) -> void:
+	if collision_shadow_diffs.size() >= 200:
+		return
+	collision_shadow_diffs.append({
+		"field": field, "key": key, "legacy": legacy, "resolver": resolver,
+		"x": pos.x, "y": pos.y, "frame": _shadow_frame,
+	})
+
+
+## 旧几何：只看“头是否压在判定框里 + 该类型要不要跃起”，不含 roles/锁。
+func _legacy_turtle_head_geom(group: Dictionary, rect: Rect2) -> bool:
+	if not _inset(_turtle_head_rect(), 2.0).intersects(rect):
+		return false
+	match String(group.get("kind", "")):
+		"LOW_BEAM", "SURFACE_ROCK":
+			return turtle.leap_active
+		"HIGH_WALL":
+			return not turtle.leap_active
+		"LOW_BIRD":
+			return false
+	return true
+
+
+## 影子对照（头部）：逐个障碍比较“旧几何判定”和“裁决层 HIT”。
+func _shadow_head() -> void:
+	if not collision_shadow:
+		return
+	var legacy := {}
+	for g in hazard_groups:
+		var key := String(g.get("group", ""))
+		if destroyed_groups.has(key) or _pack_owns(key) or _shark_arena_hides(g):
+			continue
+		if _bonk_anim_active and key == _bonk_key:
+			continue
+		for i in g["rects"].size():
+			legacy["%s:%d" % [key, i]] = _legacy_turtle_head_geom(
+				g, hazard_rect_live(g, i))
+	var fresh := {}
+	for c in turtle_contacts():
+		if int(c["type"]) == CollisionResolverScript.HIT:
+			fresh["%s:%d" % [String(c["key"]), int(c["index"])]] = true
+	for k in legacy.keys():
+		if bool(legacy[k]) != bool(fresh.get(k, false)):
+			var parts := String(k).split(":")
+			_shadow_note("hit", parts[0], bool(legacy[k]),
+				bool(fresh.get(k, false)), turtle.position)
+	for k in fresh.keys():
+		if bool(legacy.get(k, false)):
+			continue
+		var parts2 := String(k).split(":")
+		_shadow_note("hit", parts2[0], false, true, turtle.position)
+
+
 func _check_hazards() -> void:
 	if test_disable_hazards or _sleep_phase == "ACTION":
 		return
-	var t_rect := _inset(turtle.get_body_rect(), 3.0)
+	var t_rect := _inset(_turtle_head_rect(), 2.0)
 	var r_rect := _inset(rabbit.get_body_rect(), 3.0)
+	# PHASE2：乌龟头部的几何判定交给裁决层；这里只做事件策略。
+	var head_hits := _turtle_head_hit_index()
 	# REBUILD-05 B2：两个角色各记各的。
 	# - 兔子在落水/硬直/缺氧过程中不是自由操控角色，由落水流程自己记账；
 	#   此时它的身体（还在空中飘）不应该再触发一次落水事故。
@@ -2724,7 +2948,7 @@ func _check_hazards() -> void:
 					rabbit_hit = rabbit_can_hit and not roles.has("rabbit") \
 						and rabbit.state != "CROUCHING" and r_rect.intersects(rect)
 					turtle_hit = turtle_can_hit and not roles.has("turtle") \
-						and turtle.leap_active and t_rect.intersects(rect)
+						and _contact_hit(head_hits, key, i)
 				"LOW_BIRD":
 					# FEEL-49：只有鸟真正扎到攻击窗口时才判。
 					# 鸟已经飞过/拉起（RECOVER/CIRCLE）时，固定判定带不再伤人。
@@ -2739,6 +2963,7 @@ func _check_hazards() -> void:
 				"SURFACE_ROCK":
 					# A 类（跳跃）：上升帧允许越过岩檐；下落时先尝试落在顶面。
 					if rabbit_can_hit and not roles.has("rabbit") \
+							and not bool(group.get("no_perch", false)) \
 							and _try_rock_landing(key, rect, r_rect):
 						continue
 					rabbit_hit = rabbit_can_hit and not roles.has("rabbit") \
@@ -2746,32 +2971,29 @@ func _check_hazards() -> void:
 						and not (rabbit.state == "JUMPING" and rabbit.velocity.y < 0.0)
 					turtle_hit = turtle_can_hit \
 						and (not roles.has("turtle") or kind in BONK_KINDS) \
-						and turtle.leap_active and t_rect.intersects(rect)
+						and _contact_hit(head_hits, key, i)
 				"SHARK":
 					# C 类：只判乌龟。弹回类允许同一组重复触发，用于连续 6 次。
 					turtle_hit = turtle_can_hit \
 						and (not roles.has("turtle") or kind in BONK_KINDS) \
-						and t_rect.intersects(rect)
+						and _contact_hit(head_hits, key, i)
 				"DIVE_GATE":
 					# D 类：只判乌龟。下潜到位后整个壳（连同壳上的兔子）从下方过。
 					turtle_hit = turtle_can_hit \
 						and (not roles.has("turtle") or kind in BONK_KINDS) \
-						and t_rect.intersects(rect)
+						and _contact_hit(head_hits, key, i)
 				"FLOATING_LOG":
 					# B 类（组合）：上沿是兔子路线，下沿是乌龟路线，两条路径分别判。
 					# 同一帧两边都撞也要各记一次，不能再 return 掉后者。
 					# FEEL-44：BRO DIVE 已经完成“兔子跳 + 乌龟潜”时，兔子的骑乘体
 					# 在深水下会与浮木水下段擦边；这不应把玩家卡在木前。
 					# 只对“本次已跳过的兔子 + 当前乌龟正在下潜”放行兔子侧。
-					var acts: Dictionary = group_actions.get(key, {})
-					var bro_dive_tuck: bool = GameManager.current_control == "turtle" \
-						and turtle.diving and (bool(acts.get("jumped", false))
-							or (dive_assist != "OFF" and dive_assist_key == key))
+					# 2026-11-19：不再放行骑乘兔子从木下直接钻过；碎木机制需要真实撞击。
 					rabbit_hit = rabbit_can_hit and not roles.has("rabbit") \
-						and r_rect.intersects(rect) and not bro_dive_tuck
+						and r_rect.intersects(rect)
 					turtle_hit = turtle_can_hit \
 						and (not roles.has("turtle") or kind in BONK_KINDS) \
-						and t_rect.intersects(rect)
+						and _contact_hit(head_hits, key, i)
 				"HIGH_WALL":
 					# E 类（BRO OLLIE）：墙楣只压骑乘兔，墙身压巡航壳。
 					# 跃起只把壳送进窗口；壳上的兔子会撞墙楣，必须玩家补一次蹬踏。
@@ -2779,10 +3001,8 @@ func _check_hazards() -> void:
 						and r_rect.intersects(rect)
 					turtle_hit = turtle_can_hit \
 						and (not roles.has("turtle") or kind in BONK_KINDS) \
-						and t_rect.intersects(rect)
-			# 已经起跳就是高墙的正确解：这次跃起期间不再被墙身顶住。
-			if turtle_hit and kind == "HIGH_WALL" and turtle.leap_active:
-				turtle_hit = false
+						and _contact_hit(head_hits, key, i)
+			# 高墙的“跃起即放行”由裁决层的 head_exempt_leap 表达。
 			# 弹回状态锁：一次碰撞后 1.2 s 内不再判乌龟碰撞；
 			# 壳继续前进，避免贴墙时每帧重复触发/卡死。
 			if turtle_hit and _bonk_lock_t > 0.0:
@@ -2805,6 +3025,8 @@ func _check_hazards() -> void:
 				continue
 			if not (rabbit_hit or turtle_hit):
 				continue
+			_trace_collision("candidate", key, kind, group, rect,
+				rabbit_hit, turtle_hit)
 			# 兔子被冷却/别的事故挡住、而乌龟这一帧没有真实碰撞：不登记事实，
 			# 下一帧重新看（旧行为：被挡下的碰撞不算“已处理”）。
 			if rabbit_hit and not turtle_hit and not _can_accident():
@@ -2817,6 +3039,7 @@ func _check_hazards() -> void:
 			if rabbit_hit:
 				_note_role(ev, "rabbit")
 				if _rabbit_contact(kind, charge):
+					_knock_apart()
 					# 真的记了账才标脏：冷却/事故期间被挡下的碰撞不算“已处理”，
 					# 否则这组障碍会永远静默失效（B1 的一个来源）。
 					charged = charge
@@ -2834,10 +3057,12 @@ func _check_hazards() -> void:
 					_settle_event(ev, "rabbit" if rabbit_hit else "turtle")
 				hit_roles[key] = roles
 				hit_groups[key] = true
+				_trace_collision("settled", key, kind, group, rect,
+					rabbit_hit, turtle_hit, charged)
 				# FEEL-37：紧连招撞了，除了“撞到哪种障碍”，再点名“断在哪一拍”。
 				var chain := String(group.get("combo", ""))
 				if chain in CHAIN_FAIL_COMBOS:
-					GameManager.hint.emit(Locale.t("hint.relay_fail_" + chain))
+					pass
 				# 只有真正做成 BRO DIVE 尝试后才允许撞碎；乌龟单独擦到浮木
 				# 是可恢复的碰撞，不能直接跳过整组。
 				var both_failed: bool = roles.has("rabbit") and roles.has("turtle")
@@ -2918,121 +3143,88 @@ func _tick_rock_perch(delta: float) -> void:
 func _resolve_rabbit_solid() -> void:
 	if test_disable_hazards or _rock_perch_active or _sleep_phase == "ACTION":
 		return
-	for g in hazard_groups:
-		var group: Dictionary = g
-		var rkind := String(group.get("kind", ""))
-		if rkind not in ["SURFACE_ROCK", "DIVE_GATE", "HIGH_WALL"]:
+	var before_pos: Vector2 = rabbit.position
+	var last_group: Dictionary = {}
+	var last_kind := ""
+	for o in _collect_collision_obstacles():
+		if not bool(o.get("rabbit_solid", false)):
 			continue
-		if destroyed_groups.has(String(group.get("group", ""))):
-			continue
-		for i in group["rects"].size():
-			var rect := hazard_rect_live(group, i)
-			var rr := _inset(rabbit.get_body_rect(), 2.0)
-			if not rr.intersects(rect):
+		for c in _collision.detect_rabbit_solid([o], _rabbit_collision_ctx()):
+			var corr: Vector2 = c["correction"]
+			if corr == Vector2.ZERO:
 				continue
-			var c := rr.get_center()
-			var full: Rect2 = rabbit.get_body_rect()
-			var dl := absf(c.x - rect.position.x)
-			var dr := absf(rect.end.x - c.x)
-			var dt := absf(c.y - rect.position.y)
-			var db := absf(rect.end.y - c.y)
-			# 长礁石：身体中心在石头中线上方时优先吸到顶面，
-			# 而不是被“最近边”往下/往侧推。
-			if c.y <= rect.get_center().y + 8.0 and rabbit.velocity.y >= -80.0:
-				rabbit.position.y = rect.position.y - full.size.y * 0.5 - 3.0
-			elif rabbit.velocity.y > 40.0 and c.y < rect.end.y \
-					and rabbit.velocity.y > absf(rabbit.velocity.x) * 0.5:
-				rabbit.position.y = rect.position.y - full.size.y * 0.5 - 3.0
-			elif rabbit.velocity.x > 20.0 and c.x < rect.get_center().x:
-				rabbit.position.x = rect.position.x - full.size.x * 0.5 - 3.0
-			elif rabbit.velocity.x < -20.0 and c.x > rect.get_center().x:
-				rabbit.position.x = rect.end.x + full.size.x * 0.5 + 3.0
-			elif dt <= dl and dt <= dr and dt <= db:
-				rabbit.position.y = rect.position.y - full.size.y * 0.5 - 3.0
-			elif db <= dl and db <= dr:
-				rabbit.position.y = rect.end.y + full.size.y * 0.5 + 3.0
-			elif dl <= dr:
-				rabbit.position.x = rect.position.x - full.size.x * 0.5 - 3.0
-			else:
-				rabbit.position.x = rect.end.x + full.size.x * 0.5 + 3.0
+			rabbit.position += corr
+			last_kind = String(c["kind"])
+			last_group = _group_by_name(String(c["key"]))
+			break
+	_trace_solid("rabbit", before_pos, rabbit.position, last_kind, last_group)
 
 
+func _rabbit_collision_ctx() -> Dictionary:
+	return {
+		"body": rabbit.get_body_rect(),
+		"velocity": rabbit.velocity,
+		"body_inset": 2.0,
+	}
+
+
+## REBUILD-06 P0 / PHASE2：乌龟对实心障碍是“硬”的。
+## 裁决层只给接触与修正建议；位置修正在这里统一落地（唯一所有者）。
 func _resolve_turtle_solid() -> void:
+	turtle.shell_blocked = false
 	if test_disable_hazards or _bonk_anim_active:
 		# 弹回动画自己在移动壳；这时再按位置推回会互相拉扯成抽搐。
 		return
-	var tr := _inset(turtle.get_body_rect(), 3.0)
 	var before_x: float = turtle.position.x
+	var before_pos: Vector2 = turtle.position
 	var pushed := false
-	for g in hazard_groups:
-		var group: Dictionary = g
-		if _pack_owns(String(group["group"])):
-			continue
-		if destroyed_groups.has(String(group["group"])):
-			continue
-		var kind := String(group["kind"])
-		if kind in ["LOW_BEAM", "LOW_BIRD"]:
-			continue
-		# DIVE_GATE 不再整体跳过：没下潜时闸体必须把壳挡住；
-		# 真正潜到闸底以下后两者不相交，自然会通过。
-		if kind == "HIGH_WALL" and turtle.leap_active:
-			continue
-		for i in group["rects"].size():
-			var rect := hazard_rect_live(group, i)
-			if not tr.intersects(rect):
+	var last_group: Dictionary = {}
+	var last_kind := ""
+	# 逐个障碍重新取当前几何：前一个修正移动了壳之后，后一个仍按新位置判。
+	for o in _collect_collision_obstacles():
+		var contacts := _collision.detect_turtle([o], _turtle_collision_ctx())
+		for c in contacts:
+			var t := int(c["type"])
+			if t != CollisionResolverScript.BLOCK 					and t != CollisionResolverScript.SLIDE:
 				continue
-			# 只往“来的那一侧”（左边）推：推回、顶住可以是真实碰撞反馈，
-			# 往前推过障碍就是替玩家过关——这里绝不那样做。
-			# 壳已经完全越过障碍右沿时不再回拉，避免又出现一次瞬移；
-			# 但此时它可能正从障碍底下浮上来，后半截还压在浮木下沿——
-			# 于是沿 y 轴把它推回最近的那条水平边，不允许从背后穿上来。
-			var full_t: Rect2 = turtle.get_body_rect()
-			if kind in ["HIGH_WALL", "DIVE_GATE", "SURFACE_ROCK"]:
-				# 墙/闸/礁石只做水平推出。礁石下面上浮时如果按最近边往下推，
-				# 会和浮力每帧对抗，形成抽搐；横着推出礁石下方才是稳定解。
-				turtle.position.x = minf(turtle.position.x,
-					rect.position.x - full_t.size.x * 0.5 - 3.0)
-			else:
-				# 其他实心障碍按最近边推出；不往右推（不能替玩家过关）。
-				var c := tr.get_center()
-				var dl := absf(c.x - rect.position.x)
-				var dt := absf(c.y - rect.position.y)
-				var db := absf(rect.end.y - c.y)
-				if dt <= dl and dt <= db:
-					turtle.position.y = rect.position.y - full_t.size.y * 0.5 - 3.0
-				elif db <= dl:
-					turtle.position.y = rect.end.y + full_t.size.y * 0.5 + 3.0
-				else:
-					turtle.position.x = rect.position.x - full_t.size.x * 0.5 - 3.0
-			tr = _inset(turtle.get_body_rect(), 3.0)
-			pushed = true
-	# 壳被顶住时，坐在上面的兔子跟着一起退，不能自己留在墙里。
+			var corr: Vector2 = c["correction"]
+			if corr == Vector2.ZERO:
+				continue
+			turtle.position += corr
+			last_kind = String(c["kind"])
+			last_group = _group_by_name(String(c["key"]))
+			# 只有“顶住”才归零速度；腹部沿下表面滑出保持前进。
+			if bool(c.get("solid_lock", false)):
+				pushed = true
+			break
+	# 壳被顶住时：只标记状态；速度目标由 turtle.tick 统一归零。
 	if pushed:
+		turtle.shell_blocked = true
 		_turtle_blocked_t = 0.3
+	# 坐在壳上的兔子跟着退，不能自己留在墙里。
 	var dx: float = turtle.position.x - before_x
 	if dx != 0.0 and mount.state == "RIDING":
 		rabbit.position.x += dx
 		rescue_prev_pos.x += dx
+	_trace_solid("turtle", before_pos, turtle.position, last_kind, last_group)
+	if collision_shadow:
+		_shadow_head()
 
 
 func _update_oxygen(delta: float) -> void:
 	if GameManager.state != GameManager.GameState.RUNNING:
 		return
-	# FEEL-15：只有 TUBO 真正在水下（救援窗口）才消耗氧气。
-	# 正常骑乘不显示气泡，也不再用“龟壳潜深”扣氧。
-	# 氧气跟“兔子实际是否被水没过”走：骑壳潜水也算。
-	# 接住后的救援抬升不再扣氧：兔子已经在回到壳上的路径里，
-	# 不能因为 carry 的 0.3–0.8 s 把最后一口气耗光。
-	var underwater: bool = _rabbit_underwater() and carry_kind != "rescue"
+	# 氧气只服务“兔子真的落水/正在被救援”；正常骑壳下潜不再扣氧。
+	# 乌龟的下潜成本改由 stamina 力竭值承担，避免双重惩罚。
+	# 接住后的救援抬升不再扣氧：兔子已经在回到壳上的路径里。
+	var underwater: bool = _should_drain_oxygen() and carry_kind != "rescue"
 	if underwater:
-		GameManager.oxygen = maxf(GameManager.oxygen
-			- delta * Tuning.OXYGEN_DRAIN * GameManager.oxygen_drain_scale(), 0.0)
+		GameManager.drain_oxygen(delta)
 		if GameManager.oxygen <= 0.0:
 			GameManager.finish_failure("OXYGEN_OUT")
 			return
 	else:
-		GameManager.oxygen = minf(GameManager.oxygen
-			+ delta * Tuning.OXYGEN_RECOVER, GameManager.oxygen_capacity())
+		GameManager.recover_oxygen(delta)
 	var phase := oxygen_phase()
 	if phase != _oxygen_phase:
 		if phase == "LOW":
@@ -3043,14 +3235,37 @@ func _update_oxygen(delta: float) -> void:
 	GameManager.oxygen_phase = phase
 
 
+func _oxygen_active() -> bool:
+	if mount.state in ["RESCUE_FALLING", "RESCUE_ACTIVE", "RESCUE_AIR"]:
+		return true
+	return GameManager.accident_state in ["RABBIT_WATER", "RABBIT_AIR"] \
+		and rabbit.position.y > surface_ref() + 20.0
+
+
 func _rabbit_underwater() -> bool:
 	if rabbit.position.y > surface_ref() + 20.0:
 		return true
 	return mount.state == "RESCUE_ACTIVE" 		or (mount.state == "RESCUING" and GameManager.accident_state == "RABBIT_WATER") 		or (mount.state == "CARRYING" and carry_kind == "rescue_return") 		or (GameManager.accident_state == "RABBIT_WATER" and rabbit.position.y > surface_ref() + 20.0)
 
 
+func _should_show_oxygen_bubbles() -> bool:
+	# 2026-11-20：气泡搬到 HUD；角色头顶只在氧气低时保留警告。
+	if GameManager.accident_state == "OXYGEN_OUT":
+		return true
+	if GameManager.oxygen > Tuning.OXYGEN_CRITICAL + 1.0:
+		return false
+	return _rabbit_underwater()
+
+
+func _should_drain_oxygen() -> bool:
+	# 扣氧只看落水/救援；透支下潜时兔子替乌龟付氧。
+	if turtle != null and turtle.diving and turtle.stamina_debt > 0.0:
+		return true
+	return _oxygen_active()
+
+
 func oxygen_bubbles_visible() -> bool:
-	return _rabbit_underwater() or GameManager.accident_state == "OXYGEN_OUT"
+	return _should_show_oxygen_bubbles()
 
 func oxygen_phase() -> String:
 	if GameManager.oxygen <= 0.01:
@@ -3223,13 +3438,15 @@ func _tick_bro_catch(delta: float) -> void:
 		turtle.position.x = minf(turtle.position.x, target.x)
 	elif step < 0.0:
 		turtle.position.x = maxf(turtle.position.x, target.x)
-	if absf(Input.get_axis("up", "down")) < 0.1:
-		turtle.catch_target_y = clampf(target.y + 70.0, surface_ref(), 720.0)
+	if absf(_input_axis("up", "down")) < 0.1:
+		turtle.catch_target_y = clampf(target.y + Tuning.RESCUE_CHASE_DY,
+			surface_ref(), 720.0)
 	else:
 		# FEEL-46：SPACE 主动救援必须以兔子为目标同时追 x/y。
 		# 旧逻辑在玩家按住 ↓（最常见）时把垂直追索关掉，结果横向贴住了但
-		# 高度差过大，can_rescue_catch 永远不成立，兔子随后憋死。
-		turtle.catch_target_y = clampf(target.y + 70.0, surface_ref(), 720.0)
+		# 高度差过大，救援永远不成立，兔子随后憋死。
+		turtle.catch_target_y = clampf(target.y + Tuning.RESCUE_CHASE_DY,
+			surface_ref(), 720.0)
 	_catch_fx_t = maxf(_catch_fx_t, 0.08)
 
 
@@ -3338,9 +3555,8 @@ func _spring_overdrive() -> void:
 ## BITT：壳发光旋转，真正提速向前冲一段；不是自动下潜。
 func _shell_overdrive() -> void:
 	_od_shell_t = OD_ACTIVE
-	turtle.diving = false
-	turtle.standby_dive_t = 0.0
-	turtle.speed = maxf(turtle.speed, turtle.base_speed + 160.0)
+	turtle.cancel_dive()
+	turtle.speed_floor(turtle.base_speed + 160.0)
 	turtle.overdrive_spin_t = OD_ACTIVE
 	# 壳的旋转只改画法和速度，不改碰撞体/深度。
 
@@ -3443,9 +3659,8 @@ func _start_joint_show() -> void:
 	GameManager.accident_state = "BRO_BREAK"
 	hazard_cooldown = JOINT_SHOW_TIME + 1.2
 	accident_flash = 0.8
-	turtle.speed = 0.0
-	GameManager.center_message.emit(Locale.t("center.bro_full"),
-		Color(1.0, 0.35, 0.3))
+	turtle.halt()
+	pass
 	# 第三格的反馈就是联合惩罚本身；底部的旧碰撞提示/海浪建议会变成干扰
 	# （玩家这时读到的会是“换回乌龟稳住”，和正在播的联合惩罚互相矛盾）。
 	GameManager.prompt.emit("")
@@ -3455,12 +3670,12 @@ func _start_joint_show() -> void:
 func _hold_joint_pose() -> void:
 	# 制作人质检：联合判罚只冻结/抖动，不把兔子重新钉到壳上；
 	# 否则“兔子已经跳过鲨鱼”会被瞬移回来，看起来像凭空获救。
-	turtle.speed = 0.0
+	turtle.halt()
 
 
 func _end_joint_show() -> void:
 	joint_show_t = 0.0
-	turtle.speed = current_zone["base_speed"]
+	turtle.force_speed(current_zone["base_speed"])
 	GameManager.accident_state = "NONE"
 	GameManager.clear_bro_meter()
 	rabbit_grace = 1.5
@@ -3518,7 +3733,7 @@ func _tick_showtime(delta: float) -> void:
 	var offset := 0.0
 	var spin := 0.0
 	# 小幅度：兔子小跳 + 一圈后空翻；乌龟一起小 ollie + 转一下。
-	offset = -sin(p * PI) * 26.0
+	offset = -sin(p * PI) * 56.0
 	spin = p * TAU
 	rabbit.state = "SHOWTIME"
 	rabbit.showtime_spin = spin
@@ -3544,8 +3759,7 @@ func _end_showtime(completed: bool) -> void:
 	if completed:
 		# Showtime 不再瞬间回满氧气，只给小幅回复；氧气不能被表演白送。
 		var oxy_before := GameManager.oxygen
-		GameManager.oxygen = minf(GameManager.oxygen + Tuning.SHOWTIME_OXYGEN,
-			GameManager.oxygen_capacity())
+		GameManager.add_oxygen(Tuning.SHOWTIME_OXYGEN)
 		var oxy_gain := GameManager.oxygen - oxy_before
 		GameManager.oxygen_phase = oxygen_phase()
 		GameManager.showtime_count += 1
@@ -3638,6 +3852,9 @@ func _update_ambush_sharks(delta: float) -> void:
 		var is_pack := key == "shark6"
 		# FEEL-32：小头目的第一段也必须给足 0.9 s 预警；普通鲨鱼保持原 0.55 s。
 		var telegraph_time := PACK_LEAD_WARN if is_pack else Tuning.SHARK_TELEGRAPH_TIME
+		var motion: Dictionary = g.get("motion", {})
+		if float(motion.get("warn", 0.0)) > 0.0:
+			telegraph_time = float(motion["warn"])
 		match phase:
 			"LUNGE":
 				if t >= Tuning.SHARK_LUNGE_TIME:
@@ -3660,13 +3877,37 @@ func _update_ambush_sharks(delta: float) -> void:
 			if phase == "TELEGRAPH":
 				_shark_pack_log.append({"event": "warn", "who": "leader",
 					"target": "turtle", "t": snappedf(hazard_clock, 0.01)})
-				GameManager.feedback.emit(Locale.t("feedback.shark_boss_ready"), "hit")
+				GameManager.feedback.emit("", "shark")
 			elif phase == "LUNGE":
 				_shark_pack_log.append({"event": "attack", "who": "leader",
 					"target": "turtle", "t": snappedf(hazard_clock, 0.01)})
 			elif phase == "DOWN":
 				_shark_pack_log.append({"event": "end", "who": "leader",
 					"t": snappedf(hazard_clock, 0.01)})
+
+
+## 横向冲撞鲨：预警时从前方浮起，冲撞时横扫过赛道，再沉回去。
+## 判定框仍是同一块，所以碰撞、绘制、探针读的是同一个位移。
+const LUNGE_ENTRY := 560.0
+const LUNGE_EXIT := 460.0
+
+func _ambush_lunge_offset(key: String) -> Vector2:
+	var st: Dictionary = _ambush.get(key, {})
+	if st.is_empty():
+		return Vector2(LUNGE_ENTRY, Tuning.SHARK_DOWN_OFFSET)
+	var t := float(st.get("t", 0.0))
+	match String(st.get("phase", "DOWN")):
+		"TELEGRAPH":
+			var p := clampf(t / Tuning.SHARK_TELEGRAPH_TIME, 0.0, 1.0)
+			return Vector2(LUNGE_ENTRY,
+				lerpf(Tuning.SHARK_DOWN_OFFSET, 0.0, p))
+		"LUNGE":
+			var p2 := clampf(t / Tuning.SHARK_RISE_TIME, 0.0, 1.0)
+			return Vector2(lerpf(LUNGE_ENTRY, -LUNGE_EXIT, p2), 0.0)
+		"RETREAT":
+			return Vector2(-LUNGE_EXIT, 0.0)
+		_:
+			return Vector2(LUNGE_ENTRY, Tuning.SHARK_DOWN_OFFSET)
 
 
 ## 当前相位对应的纵向位移。画、判定、顶住三处都只从这里取位移。
@@ -3696,6 +3937,8 @@ func hazard_offset(group: Dictionary) -> Vector2:
 	if motion.is_empty():
 		return Vector2.ZERO
 	if String(motion.get("name", "")) == "ambush_shark":
+		if String(motion.get("style", "")) == "lunge":
+			return _ambush_lunge_offset(String(group["group"]))
 		return Vector2(0.0, _ambush_offset(String(group["group"])))
 	var amp := float(motion.get("amp", 0.0))
 	var bias := float(motion.get("bias", 0.0))
@@ -3724,13 +3967,15 @@ func hazard_motion_state(group: Dictionary) -> Dictionary:
 	if String(motion.get("name", "")) == "ambush_shark":
 		var key := String(group["group"])
 		var st: Dictionary = _ambush.get(key, {})
+		var style := String(motion.get("style", ""))
 		return {
 			"name": "ambush_shark",
 			"phase": String(st.get("phase", "DOWN")),
 			"t": float(st.get("t", 0.0)),
 			"offset": hazard_offset(group),
 			"wake_px": shark_wake_px(),
-			"axis": "y",
+			"axis": "x" if style == "lunge" else "y",
+			"style": style,
 		}
 	var period := maxf(float(motion.get("period", 1.0)), 0.2)
 	var phase := TAU * (hazard_clock / period + float(motion.get("phase", 0.0)))
@@ -4086,7 +4331,7 @@ func _on_shift_take(from: String, to: String) -> void:
 	# 以前这里无条件清掉，玩家只能靠手速把乌龟按到足够深，晚半拍就卡在木前。
 	var armed_dive := dive_assist == "ARMED"
 	dive_assist = "OFF"
-	turtle.standby_dive_t = 0.0
+	turtle.clear_standby_dive()
 	if to == "turtle" and armed_dive:
 		dive_assist = "ACTIVE"
 		dive_assist_t = 0.0
@@ -4327,7 +4572,7 @@ func _note_drift_lag(who: String, channel: String) -> void:
 
 ## 这一刻真正被“听见”的 ↓。按下沿的延迟由 race 统一算，控制器只读结果。
 func _gated_down() -> bool:
-	return Input.is_action_pressed("down") and _down_delay <= 0.0
+	return _input_held("down") and _down_delay <= 0.0
 
 
 ## CORE-FEEL-08 P0-A：每帧推进神游干扰时钟。
@@ -4338,7 +4583,7 @@ func _tick_drift_impair(delta: float) -> void:
 	_drift_auton_t += delta
 	_buf_delay = maxf(_buf_delay - delta, 0.0)
 	_down_delay = maxf(_down_delay - delta, 0.0)
-	var down_now: bool = Input.is_action_pressed("down")
+	var down_now: bool = _input_held("down")
 	if down_now and not _down_was_pressed:
 		var who: String = GameManager.current_control
 		var react := _drift_react_delay(who)
@@ -4347,13 +4592,6 @@ func _tick_drift_impair(delta: float) -> void:
 			if react >= 0.10:
 				_note_drift_lag(who, "down")
 	_down_was_pressed = down_now
-
-
-## FEEL-12 C：旧“自己趴一下”的恶作剧动作已移除；高阶段只做电流走火预兆，
-## 不再让 TUBO 自动趴低。低阶段的小延迟仍由 _tick_drift_impair 负责。
-func _tick_drift_autonomy(_delta: float) -> void:
-	_bitt_autocrouch_left = 0.0
-	_bitt_autocrouch_t = 0.0
 
 
 ## TUBO 的自主动作：恶作剧时壳围着巡航水深自己漂 ±14 px（慢，看得见）。
@@ -4379,7 +4617,8 @@ func _tick_sleep(delta: float) -> void:
 		if who == control:
 			_sleep[who] = maxf(float(_sleep[who]) - SLEEP_RECOVER * delta, 0.0)
 		else:
-			_sleep[who] = minf(float(_sleep[who]) + SLEEP_GROW * delta, SLEEP_MAX)
+			var grow := SLEEP_GROW if who == "rabbit" else SLEEP_GROW_TURTLE
+			_sleep[who] = minf(float(_sleep[who]) + grow * delta, SLEEP_MAX)
 	if _sleep_event_role != "":
 		# 只有“预兆里切回放电身体”才是取消；ACTION 已经放电，必须让弹飞/落水演完。
 		if _sleep_phase == "TELEGRAPH" \
@@ -4410,6 +4649,9 @@ func _tick_sleep(delta: float) -> void:
 	_sleep_t = 0.0
 	_sleep_fx_t = SLEEP_TELEGRAPH
 	GameManager.feedback.emit(Locale.t("sleep.telegraph_" + other), "hit")
+	# 满条这一下要看得见：大字 + 头像，别让玩家觉得是凭空换人。
+	GameManager.center_message.emit(
+		Locale.t("sleep.full_" + other), Color(1.0, 0.65, 0.3))
 	sleep_log.append({"event": "telegraph", "who": other, "t": accident_event_time})
 
 
@@ -4422,6 +4664,9 @@ func _apply_sleep_event() -> void:
 		_end_sleep_event("priority")
 		return
 	GameManager.set_control(zapper)
+	# 被电一下等于惊醒：乌龟低体力时回 20（不透支、不清债）。
+	if turtle.stamina < 60.0:
+		turtle.stamina = minf(turtle.stamina + 20.0, 100.0)
 	# 弹飞/落水这 0.3–0.5 s 内不让玩家再 SHIFT 打断演出；落水后的救援交接用 set_control。
 	GameManager.shift_lock_t = 0.50
 	_sleep[zapper] = maxf(float(_sleep[zapper]) - 55.0, 0.0)
@@ -4438,12 +4683,14 @@ func _apply_sleep_event() -> void:
 	rabbit.launch(turtle.get_mount_point(), turtle.speed, SLEEP_LAUNCH_VY, 1.0)
 	rabbit.velocity.x = turtle.speed + SLEEP_LAUNCH_VX
 	mount.mark_airborne()
-	# 控制乌龟时兔子失控：乌龟下潜一小段，兔子仍被弹飞。
-	if zapper == "rabbit":
-		turtle.start_dunk()
+	# 强制切回放电者，并给有头像的明确反馈；两个人视觉上都被弹开。
+	GameManager.bro_say.emit(zapper, Locale.t("sleep.zap_switch"))
+	turtle.start_dunk()
 	_sleep_phase = "ACTION"
 	_sleep_t = 0.0
 	_sleep_fx_t = 0.35
+	accident_flash = maxf(accident_flash, 0.45)
+	_trigger_shake(true)
 	GameManager.feedback.emit(Locale.t("sleep.zap_short"), "hit")
 	sleep_log.append({"event": "zap", "who": zapper, "victim": victim,
 		"grab": _sleep_grab_success, "chance": _sleep_grab_chance,
@@ -4469,6 +4716,7 @@ func _tick_sleep_shove(delta: float) -> void:
 			mount.mark_riding()
 			_sleep_phase = "END"
 			_sleep_t = 0.0
+			GameManager.feedback.emit(Locale.t("sleep.grab_ok"), "bro")
 		return
 	# 抓壳失败：锁住接住/救援，直到兔子真的入水。
 	if _sleep_splash_done:
@@ -4550,7 +4798,30 @@ func sleep_sway_px(who: String) -> float:
 		return 0.0
 	var p := clampf((v - SLEEP_DOZE) / (SLEEP_MAX - SLEEP_DOZE), 0.0, 1.0)
 	var phase := 0.0 if who == "rabbit" else 1.7
-	return sin(Time.get_ticks_msec() * 0.006 + phase) * (0.8 + 4.0 * p)
+	# 只改绘制幅度：40 时已经能看出晃，70+ 明显走神，但真实位置不动。
+	return sin(Time.get_ticks_msec() * 0.006 + phase) * (2.0 + 10.0 * p)
+
+
+## 走神姿态进度：0（正常）到 1（满值）。给绘制层和未来拆件共用。
+func sleep_pose_progress(who: String) -> float:
+	var v := sleep_value(who)
+	if v < SLEEP_DOZE:
+		return 0.0
+	return clampf((v - SLEEP_DOZE) / (SLEEP_MAX - SLEEP_DOZE), 0.0, 1.0)
+
+
+func sleep_body_tilt(who: String) -> float:
+	var p := sleep_pose_progress(who)
+	if p <= 0.0:
+		return 0.0
+	return 0.04 + 0.18 * p
+
+
+func sleep_ear_droop(who: String) -> float:
+	var p := sleep_pose_progress(who)
+	if p <= 0.0:
+		return 0.0
+	return 0.22 + 0.62 * p
 
 
 func _draw_sleep_fx() -> void:
@@ -4749,9 +5020,7 @@ func _draw() -> void:
 		if zone["id"] > 1:
 			draw_line(Vector2(zone["start"], -200), Vector2(zone["start"], 940),
 				Color(1, 1, 1, 0.25), 3.0)
-		draw_string(ThemeDB.fallback_font, Vector2(zone["start"] + 40, 80),
-			Locale.t("world.zone_header", [zone["id"], Locale.zone_name(zone["id"])]),
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 22, zone["grade_color"])
+		# 2026-11-20：制作人要求背景上不再写区域名，区域只在切区横幅里出现。
 
 	# FEEL-10 P0-D：Z1 平色背景在 15000 硬切，Z2 的六层从 15000 开始画，
 	# 两段之间会留下一条竖直的“图层跳变”。这里用 800 px 的 Z1→透明渐变带
@@ -4762,7 +5031,7 @@ func _draw() -> void:
 	_draw_zone3_layers(cam_x)
 	_draw_zone2_blend()
 	# PHASE-ART：只铺一次码头图，叠在原有海岸背景上；700–1400 px 淡出回海岸。
-	if USE_Z1_ART:
+	if USE_Z1_ART and not hide_dock_art:
 		_draw_z1_water_base(cam_x)
 		_draw_z1_reflection(cam_x)
 		_draw_z1_art(cam_x)
@@ -4782,8 +5051,8 @@ func _draw() -> void:
 
 	for g in hazard_groups:
 		var group: Dictionary = g
-		if _shark_arena_hides(group):
-			continue
+		# 2026-11-19：鲨群期间障碍只是不判碰撞，仍然画出来。
+		# 否则三拍结束时会“凭空出现”，改为玩家自然接近。
 		# 只画镜头附近的障碍，别让整条 58k 赛道每帧都进绘制。
 		var gs := LevelDataScript.group_start(group)
 		var ge := _group_end(group)
@@ -4800,6 +5069,7 @@ func _draw() -> void:
 	_draw_relay_fx()
 	_draw_overdrive_fx()
 	_draw_turtle()
+	_draw_stamina_follow()
 	# 吞食反馈画在乌龟之后：食物被“吸进嘴里”，不是糊在壳后面。
 	if snack_gulp_t > 0.0:
 		_draw_gulp_fx()
@@ -5015,7 +5285,7 @@ func _draw_zone3_layers(cam_x: float) -> void:
 func _draw_zone2_blend() -> void:
 	var z1: Dictionary = LevelDataScript.ZONES[0]
 	# PHASE-5 压缩后 Z1 平色在 9600 结束、Z2 从 10000 开始。
-	var x0 := 9600.0
+	var x0 := 9000.0
 	var x1 := 10200.0
 	var bands := [
 		[-200.0, 300.0, z1["sky"]],
@@ -5542,6 +5812,7 @@ func _make_pack_actor(mode: String, target: String, offset: float,
 		"phase": "SWIM", "t": 0.0,
 		"x": x, "y": 620.0,
 		"tx": x, "hit_logged": false, "end_logged": false,
+		"skipped_reason": "",
 		"rect": Rect2(x - size.x * 0.5, deep_top, size.x, size.y),
 		"strike_rect": Rect2(x - size.x * 0.5, attack_top, size.x, size.y),
 		"deep_rect": Rect2(x - size.x * 0.5, deep_top, size.x, size.y),
@@ -5604,7 +5875,7 @@ func _tick_shark_pack(delta: float) -> void:
 	if phase == "CIRCLE" and absf(turtle.position.x - _group_start(g)) < 1100.0 \
 			and not _shark_pack_entry_seen:
 		_shark_pack_entry_seen = true
-		GameManager.feedback.emit(Locale.t("feedback.shark_pack"), "hit")
+		GameManager.feedback.emit("", "shark")
 	# 救援/落水优先级高于鲨群；普通撞击硬直（RABBIT_STUN）不算救援。
 	var interrupted: bool = mount.state in ["RESCUING", "RESCUE_FALLING",
 			"RESCUE_ACTIVE", "RESCUE_AIR"] \
@@ -5613,6 +5884,13 @@ func _tick_shark_pack(delta: float) -> void:
 			"TURTLE_REEF", "OXYGEN_OUT"]
 	if interrupted:
 		# 救援期间只清攻击，不把整组永久判 DONE；恢复后还能重新进入三拍。
+		# 记录一次中断，避免“第三拍被静默跳过”无法从日志看出。
+		if String(st.get("phase", "")) != "CIRCLE":
+			_shark_pack_log.append({"event": "skip", "phase": "PACK",
+				"who": "pack", "target": "",
+				"accident_state": GameManager.accident_state,
+				"skipped_reason": "rescue_or_accident",
+				"t": snappedf(hazard_clock, 0.01)})
 		_pack_reset_actors()
 		st["phase"] = "CIRCLE"
 		st["t"] = 0.0
@@ -5638,7 +5916,7 @@ func _tick_shark_pack(delta: float) -> void:
 		elif String(la.get("phase", "")) == "WARN" and not bool(st.get("now_cued", false)) \
 				and hazard_clock - float(st.get("lead_warn_t", -1.0)) >= 0.35:
 			st["now_cued"] = true
-			GameManager.feedback.emit(Locale.t("feedback.shark_boss_now"), "pop")
+			GameManager.feedback.emit("", "shark")
 	match phase:
 		"CIRCLE":
 			if _shark_pack_entry_seen and float(st["t"]) >= PACK_FOLLOW_TIME:
@@ -5713,7 +5991,17 @@ func _update_pack_swimmers(delta: float) -> void:
 func _pack_target_x(a: Dictionary) -> float:
 	if String(a.get("target", "")) == "rabbit":
 		return rabbit.position.x
+	# 鲨鱼是水下实体攻击，目标取乌龟身体中心；障碍碰撞仍只认头部。
 	return turtle.position.x
+
+
+## 锁定圈/攻击矩形共用的咬点：横向是跟踪后的 tx，纵向跟角色当前高度。
+## 横向必须用 tx，才能和真正的攻击矩形对齐；纵向跟角色，方便看出
+## “跃起/下潜后已经离开攻击带”。薄鲨是纵向长条，用矩形中心会画到人头顶。
+func _pack_strike_point(a: Dictionary) -> Vector2:
+	var target_y: float = rabbit.position.y if String(a.get("target", "")) == "rabbit" \
+		else turtle.position.y
+	return Vector2(float(a.get("tx", 0.0)), target_y)
 
 
 func _pack_begin_warn(mode: String, duration: float) -> void:
@@ -5724,23 +6012,29 @@ func _pack_begin_warn(mode: String, duration: float) -> void:
 	a["t"] = 0.0
 	a["warn"] = duration
 	a["x0"] = float(a.get("x", 0.0))
+	# 预警只报“要来了”，咬点在出手那一刻才锁定（不预判、不追踪）。
 	a["tx"] = _pack_target_x(a)
 	a["warn_tx"] = a["tx"]
 	a["hit_logged"] = false
 	a["end_logged"] = false
+	a["skipped_reason"] = ""
+	# 每一拍重新开始：上一拍躲过不代表这一拍也躲过。
+	a["dodged"] = false
 	if mode == "leader":
 		_ambush["shark6"] = {"phase": "TELEGRAPH", "t": 0.0}
-	_shark_pack_log.append({"event": "warn", "who": mode,
-		"target": String(a["target"]), "t": snappedf(hazard_clock, 0.01)})
+	_shark_pack_log.append({"event": "warn", "phase": "WARN", "who": mode,
+		"target": String(a["target"]), "accident_state": GameManager.accident_state,
+		"skipped_reason": "", "t": snappedf(hazard_clock, 0.01)})
 	match mode:
 		"leader":
-			GameManager.feedback.emit(Locale.t("feedback.shark_boss_ready"), "hit")
+			GameManager.feedback.emit("", "shark")
 			GameManager.bro_say.emit("rabbit", Locale.t("bro.leap"))
 		"fat":
-			GameManager.feedback.emit(Locale.t("feedback.shark_fat"), "hit")
+			# 鲨鱼类提醒统一用图标，不再念“胖鲨盯上兔子了”这种句子。
+			GameManager.feedback.emit("", "shark")
 			GameManager.bro_say.emit("turtle", Locale.t("bro.crouch"))
 		"thin":
-			GameManager.feedback.emit(Locale.t("feedback.shark_thin"), "hit")
+			GameManager.feedback.emit("", "shark")
 			GameManager.bro_say.emit("rabbit", Locale.t("bro.down"))
 
 
@@ -5752,14 +6046,24 @@ func _advance_pack_actor(a: Dictionary, delta: float) -> void:
 	var phase := String(a.get("phase", "SWIM"))
 	var t := float(a.get("t", 0.0)) + delta
 	a["t"] = t
+	# 躲避窗口：从预警到攻击结束，只要出现正确动作就记一次躲开。
+	# 乌龟目标＝跃起；胖鲨目标＝趴低。
+	var tgt := String(a.get("target", ""))
+	if tgt == "turtle" and turtle.leap_active:
+		a["dodged"] = true
+	elif tgt == "rabbit" and rabbit.state == "CROUCHING":
+		a["dodged"] = true
 	var size: Vector2 = a["size"]
 	match phase:
 		"WARN":
+			# 锁定后不再改 tx：圈和判定都钉在预警开始时那个点。
 			var wp := clampf(t / maxf(float(a.get("warn", 1.0)), 0.01), 0.0, 1.0)
 			a["x"] = lerpf(float(a.get("x0", a["x"])), float(a["tx"]), wp)
 			a["rect"] = Rect2(float(a["x"]) - size.x * 0.5,
 				PACK_DEEP_TOP, size.x, size.y)
-			if t >= float(a.get("warn", 1.0)):
+			# 玩家走到咬点附近（或预警超时）就上冲：位置是锁的，时机看距离。
+			var near: bool = absf(_pack_target_x(a) - float(a["tx"])) <= size.x * 0.5
+			if near or t >= float(a.get("warn", 1.0)):
 				_begin_pack_attack(a)
 		"RISE":
 			if t >= PACK_ACTOR_RISE:
@@ -5804,20 +6108,20 @@ func _begin_pack_attack(a: Dictionary) -> void:
 	a["t"] = 0.0
 	a["phase"] = "RISE"
 	a["hit_logged"] = false
-	# 制作人：WARN 锁定的位置是基准；起手只允许 ±70 px 的有限修正，
-	# 让咬点更贴近角色，但玩家横移超过这个范围仍然能躲。
-	var base_x := float(a.get("warn_tx", a["tx"]))
-	var cur_x := _pack_target_x(a)
-	a["tx"] = clampf(cur_x, base_x - PACK_TRACK_MAX, base_x + PACK_TRACK_MAX)
+	a["skipped_reason"] = ""
+	# 出手瞬间锁定一次当前位置：之后不再跟随（不追踪）。
+	a["tx"] = _pack_target_x(a)
 	a["strike_rect"] = Rect2(float(a["tx"]) - (a["size"] as Vector2).x * 0.5,
 		float(a["attack_top"]), (a["size"] as Vector2).x, (a["size"] as Vector2).y)
 	if not _shark_attacks.has(a):
 		_shark_attacks.append(a)
 	if String(a["mode"]) == "leader":
 		_ambush["shark6"] = {"phase": "LUNGE", "t": 0.0}
-	_shark_pack_log.append({"event": "attack", "who": String(a["mode"]),
-		"target": String(a["target"]), "x": snappedf(float(a["tx"]), 0.1),
-		"t": snappedf(hazard_clock, 0.01)})
+	_shark_pack_log.append({"event": "attack", "phase": "RISE",
+		"who": String(a["mode"]), "target": String(a["target"]),
+		"x": snappedf(float(a["tx"]), 0.1),
+		"accident_state": GameManager.accident_state,
+		"skipped_reason": "", "t": snappedf(hazard_clock, 0.01)})
 
 
 func _end_pack_attack(a: Dictionary) -> void:
@@ -5828,8 +6132,23 @@ func _end_pack_attack(a: Dictionary) -> void:
 			_shark_attacks.remove_at(i)
 	if not bool(a.get("end_logged", false)):
 		a["end_logged"] = true
-		_shark_pack_log.append({"event": "end", "who": String(a["mode"]),
-			"target": String(a["target"]), "t": snappedf(hazard_clock, 0.01)})
+		var did_hit := bool(a.get("hit_logged", false))
+		var skipped := String(a.get("skipped_reason", ""))
+		if not did_hit:
+			if skipped == "":
+				skipped = "no_contact"
+			a["skipped_reason"] = skipped
+			_shark_pack_log.append({"event": "miss", "phase": "END",
+				"who": String(a["mode"]), "target": String(a["target"]),
+				"accident_state": GameManager.accident_state,
+				"skipped_reason": skipped,
+				"t": snappedf(hazard_clock, 0.01)})
+			GameManager.feedback.emit(Locale.t("feedback.shark_miss"), "clean")
+		_shark_pack_log.append({"event": "end", "phase": "END",
+			"who": String(a["mode"]), "target": String(a["target"]),
+			"result": "hit" if did_hit else "miss",
+			"accident_state": GameManager.accident_state,
+			"skipped_reason": skipped, "t": snappedf(hazard_clock, 0.01)})
 	if String(a["mode"]) == "leader":
 		_ambush["shark6"] = {"phase": "DOWN", "t": 0.0}
 
@@ -5845,14 +6164,31 @@ func _pack_reset_actors() -> void:
 		a["rect"] = Rect2(float(a["x"]) - size.x * 0.5, PACK_DEEP_TOP, size.x, size.y)
 		a["hit_logged"] = false
 		a["end_logged"] = false
+		a["skipped_reason"] = ""
 
 
 ## 攻击判定只读三只实体自己的 rect。rect 在 _advance_pack_actor 里随
 ## 上冲/压顶/下潜一起移动，所以画到哪就判到哪，不存在第二套攻击体。
 func _check_shark_attacks(_delta: float) -> void:
-	if test_disable_hazards or _shark_attacks.is_empty() or _bonk_lock_t > 0.0:
+	# 这里不能用全局 `_bonk_lock_t`：那是乌龟对普通障碍的弹开锁。
+	# 它若在此生效，会把下一只鲨鱼（包括打兔子的胖鲨）一起吞掉。
+	if test_disable_hazards or _shark_attacks.is_empty():
 		return
-	if _rescue_context() != "NONE" or rabbit.state in ["FALLING_WATER", "PASSED_OUT"]:
+	# 只跳过救援/严重事故；RABBIT_STUN 是上一拍的结果，不能吞掉下一拍。
+	# 鲨鱼三拍各自独立判定，上一拍造成硬直也要让下一拍正常执行。
+	var rescue_state: bool = mount.state in ["RESCUING", "RESCUE_FALLING",
+		"RESCUE_ACTIVE", "RESCUE_AIR"]
+	var severe: bool = GameManager.accident_state in ["RABBIT_WATER",
+		"RABBIT_AIR", "TURTLE_REEF", "OXYGEN_OUT"]
+	if rescue_state or severe \
+			or rabbit.state in ["FALLING_WATER", "PASSED_OUT"]:
+		for a in _shark_attacks:
+			var reason := "rescue" if rescue_state else "severe"
+			a["skipped_reason"] = reason
+			_shark_pack_log.append({"event": "skip", "phase": String(a.get("phase", "")),
+				"who": String(a.get("mode", "")), "target": String(a.get("target", "")),
+				"accident_state": GameManager.accident_state,
+				"skipped_reason": reason, "t": snappedf(hazard_clock, 0.01)})
 		_shark_attacks.clear()
 		return
 	for i in range(_shark_attacks.size() - 1, -1, -1):
@@ -5864,20 +6200,42 @@ func _check_shark_attacks(_delta: float) -> void:
 			continue
 		var target := String(a.get("target", ""))
 		var rect: Rect2 = a["rect"]
+		if bool(a.get("dodged", false)):
+			a["skipped_reason"] = "dodged"
+			continue
 		var hit := false
-		if target == "turtle" and GameManager.accident_state == "NONE" \
+		if target == "turtle" \
 				and _inset(turtle.get_body_rect(), 3.0).intersects(rect):
+			# 乌龟目标不受兔子硬直影响；两拍之间各自结算。
 			_turtle_contact("pack_" + String(a.get("mode", "")), "SHARK", true)
 			hit = true
-		elif target == "rabbit" and GameManager.accident_state == "NONE" \
+		elif target == "rabbit" \
 				and _inset(rabbit.get_body_rect(), 3.0).intersects(rect):
 			# 胖鲨压站立/跳跃兔；趴低从肚子下过。
-			if String(a.get("mode", "")) != "fat" or rabbit.state != "CROUCHING":
+			if String(a.get("mode", "")) == "fat" and rabbit.state == "CROUCHING":
+				a["skipped_reason"] = "crouched"
+			elif String(a.get("mode", "")) == "fat":
+				# PHASE2：胖鲨是重击拍，把兔子打落水；走现有落水/救援链。
+				_trigger_hitstop("rabbit")
+				_trigger_shake(true)
+				hit = _trigger_accident("RABBIT_WATER", true)
+				if hit:
+					GameManager.feedback.emit("", "shark")
+				else:
+					a["skipped_reason"] = "rabbit_" + GameManager.accident_state
+			else:
 				hit = _rabbit_contact("SHARK", true)
+				if not hit:
+					if GameManager.accident_state != "NONE":
+						a["skipped_reason"] = "rabbit_" + GameManager.accident_state
+					else:
+						a["skipped_reason"] = "contact_blocked"
 		if hit:
-			_shark_pack_log.append({"event": "hit", "who": String(a.get("mode", "")),
-				"target": target, "x": snappedf(float(a.get("x", 0.0)), 0.1),
-				"t": snappedf(hazard_clock, 0.01)})
+			_shark_pack_log.append({"event": "hit", "phase": "HOLD",
+				"who": String(a.get("mode", "")), "target": target,
+				"x": snappedf(float(a.get("x", 0.0)), 0.1),
+				"accident_state": GameManager.accident_state,
+				"skipped_reason": "", "t": snappedf(hazard_clock, 0.01)})
 			a["hit_logged"] = true
 			_end_pack_attack(a)
 
@@ -5917,8 +6275,9 @@ func _draw_shark_pack_fx() -> void:
 			_draw_pack_shark(p, scale, bool(a.get("fat", false)))
 			if aphase == "WARN":
 				# 同一只鱼在水下抬头：水面背鳍 + 目标圈 + 上冲气泡。
-				var target: Vector2 = rabbit.position if String(a["target"]) == "rabbit" \
-					else turtle.position
+				# 圈画在实际咬点 tx 上，而不是角色实时位置；后者会与
+				# 锁定的攻击矩形错位，看起来像“圈在人身上、鱼咬旁边”。
+				var target: Vector2 = _pack_strike_point(a)
 				draw_colored_polygon(PackedVector2Array([
 					Vector2(p.x - 24, SURFACE_Y + 4),
 					Vector2(p.x + 2, SURFACE_Y - 28),
@@ -5931,8 +6290,7 @@ func _draw_shark_pack_fx() -> void:
 						Color(0.85, 0.96, 1.0, 0.65 * (1.0 - bt)))
 				draw_line(Vector2(p.x, SURFACE_Y), target + Vector2(0, -18),
 					Color(1.0, 0.5, 0.25, 0.38), 3.0)
-				_draw_lock_reticle(target, Color(1.0, 0.5, 0.25),
-					false, String(a["target"]))
+				# 预警阶段不画锁定圈，避免看起来像在“预判”玩家前方。
 				draw_string(ThemeDB.fallback_font, target + Vector2(-8, -96), "!",
 					HORIZONTAL_ALIGNMENT_LEFT, -1, 28,
 					Color(1.0, 0.55, 0.25, 0.95))
@@ -5968,8 +6326,7 @@ func _draw_lock_reticle(target: Vector2, col: Color, locked: bool,
 	for d in [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]:
 		draw_line(target + d * (r + 7.0), target + d * 12.0, col, 3.0)
 	draw_circle(target, 3.0, col)
-	draw_string(ThemeDB.fallback_font, target + Vector2(-18, r + 22),
-		Locale.t("who." + who), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, col)
+	# 制作人要求：圈下面不再写“兔子/乌龟”文字，圈和颜色已经说明目标。
 
 
 func _draw_pack_lock() -> void:
@@ -5978,7 +6335,7 @@ func _draw_pack_lock() -> void:
 		if ap not in ["RISE", "HOLD"]:
 			continue
 		var who := String(a.get("target", "turtle"))
-		var target: Vector2 = rabbit.position if who == "rabbit" else turtle.position
+		var target: Vector2 = _pack_strike_point(a)
 		_draw_lock_reticle(target, Color(1.0, 0.32, 0.2), ap == "HOLD", who)
 
 
@@ -6284,7 +6641,7 @@ func _check_bird_attacks(delta: float) -> void:
 		_bird_attacks.clear()
 		return
 	var r_rect := _inset(rabbit.get_body_rect(), 3.0)
-	var t_rect := _inset(turtle.get_body_rect(), 3.0)
+	var t_rect := _inset(_turtle_head_rect(), 2.0)
 	for i in range(_bird_attacks.size() - 1, -1, -1):
 		var a: Dictionary = _bird_attacks[i]
 		var ga := _group_by_name(String(a.get("group", "")))
@@ -7403,9 +7760,33 @@ func _update_turtle_facing(x: float) -> void:
 	_turtle_last_draw_x = x
 
 
+## 力竭跟随显示：只在下潜/恢复/力竭时出现在乌龟下方，不改变位置与判定。
+func _draw_stamina_follow() -> void:
+	# 2026-11-20：体力改到左上角方格里的条，旧的龟壳下三只拳头不再画。
+	return
+	var v: float = float(turtle.stamina)
+	# 上浮恢复期间显示；满格且不再下潜时隐藏。
+	if not (turtle.diving or v < 179.5):
+		return
+	var p: Vector2 = turtle.position + Vector2(0.0, 54.0)
+	var lit: int = int(ceil(v / 60.0 - 0.001))
+	for i in 3:
+		var q := p + Vector2(-28.0 + i * 28.0, 0.0)
+		var on := i < lit
+		var skin := Color(1.0, 0.74, 0.54) if on else Color(0.30, 0.28, 0.25, 0.9)
+		var edge := Color(1.0, 0.35, 0.28, 0.8) 			if (turtle.stamina_exhausted_t > 0.0 and on) 			else Color(0.10, 0.08, 0.07, 0.95)
+		draw_circle(q, 10.0, edge)
+		draw_circle(q, 8.5, skin)
+		for k in 3:
+			draw_line(q + Vector2(-4.0 + k * 4.0, -5.0),
+				q + Vector2(-4.0 + k * 4.0, -1.0), edge, 1.5)
+		draw_line(q + Vector2(-6.0, 2.0), q + Vector2(6.0, 2.0), edge, 1.5)
+		draw_line(q + Vector2(-6.0, 4.0), q + Vector2(-2.0, 7.0), edge, 1.5)
+
+
 func _draw_turtle() -> void:
 	# 受激动作只偏移画法；撞击框/落点仍用 turtle.position。
-	var pos: Vector2 = turtle.position + _shift_jolt_offset("turtle")
+	var pos: Vector2 = turtle.position + _shift_jolt_offset("turtle") 		+ _knock_offset("turtle")
 	pos.x += sleep_sway_px("turtle")
 	# P1-5：撞击的 90 ms 里把“画出来的壳”按在撞击点，物理照常走。
 	if _hitstop_t > 0.0 and _hitstop_who == "turtle":
@@ -7429,7 +7810,9 @@ func _draw_turtle() -> void:
 	# 壳画成 92x56 的椭圆，和 96x56 的碰撞体对齐，避免“看着撞了却没判”。
 	# 失控时整只侧倾 + 缓慢左右摇：前两段只有一点倾斜，看得到“不太稳”，
 	# 临界时倾到 0.22 rad 并来回摇，读到“要翻了”。
-	var tilt: float = turtle_tilt() + _showtime_turtle_spin 		+ sin(Time.get_ticks_msec() * 0.005) * vtstress * 0.035
+	var tilt: float = turtle_tilt() + sleep_body_tilt("turtle") \
+		+ _showtime_turtle_spin \
+		+ sin(Time.get_ticks_msec() * 0.005) * vtstress * 0.035
 	if tilt > 0.0:
 		tilt += sin(Time.get_ticks_msec() * 0.0024) * tilt * 0.5
 	if turtle.accident:
@@ -7471,6 +7854,16 @@ func _draw_turtle() -> void:
 	draw_circle(pos + Vector2(0, -6).rotated(tilt), 27.0, Color(0.55, 0.8, 0.35))
 	draw_circle(head_base, 14.0, Color(0.4, 0.7, 0.3))
 	draw_circle(head_base + Vector2(4.0 * _turtle_facing, -4), 3.0, Color(0.05, 0.1, 0.08))
+	# 走神：眼睑慢慢压下来；只改画法，眼睛位置/碰撞都不动。
+	var sleep_eye := sleep_pose_progress("turtle")
+	if sleep_eye > 0.0 and not turtle.accident:
+		var eye := head_base + Vector2(4.0 * _turtle_facing, -4)
+		var lid := eye + Vector2(-4.0 * _turtle_facing, -2.0 + 3.0 * sleep_eye)
+		draw_line(lid + Vector2(-3.0, 0.0), lid + Vector2(3.0, 0.0),
+			Color(0.12, 0.22, 0.12, 0.9), 2.0)
+		if sleep_eye > 0.75:
+			draw_line(eye + Vector2(-4.0, 0.0), eye + Vector2(4.0, 0.0),
+				Color(0.12, 0.22, 0.12, 0.95), 2.0)
 	_draw_bonk_face(head_base, tilt)
 	_draw_bonk_fx(pos)
 	if turtle.accident:
@@ -7702,9 +8095,10 @@ func _draw_rabbit() -> void:
 			Color(0.9, 0.9, 0.9))
 		draw_rect(Rect2(pos + Vector2(2, -radius - 4), Vector2(14, 6)),
 			Color(0.9, 0.9, 0.9))
-	elif lean <= 0.01 and rabbit_ears_droop() > 0.0:
-		# CORE-FEEL-07 P1-D：满值神游时耳朵垂下来（姿态本身说明它没在听）。
-		var droop := rabbit_ears_droop()
+	elif lean <= 0.01 and (rabbit_ears_droop() > 0.0
+			or sleep_ear_droop("rabbit") > 0.0):
+		# CORE-FEEL-07 P1-D / PHASE4：走神时耳朵垂下来；只改绘制，不改位置。
+		var droop: float = maxf(rabbit_ears_droop(), sleep_ear_droop("rabbit"))
 		var tt := Time.get_ticks_msec() * 0.003
 		for side in [-1.0, 1.0]:
 			var ear_base := pos + Vector2(side * 9.0, -radius + 2.0)
@@ -7930,6 +8324,8 @@ func _drift_level_for(state: String) -> int:
 
 
 func _draw_control_ring() -> void:
+	if hide_control_ring:
+		return
 	var color := Color(1.0, 0.9, 0.25, 0.9)
 	if GameManager.current_control == "turtle":
 		draw_arc(turtle.position, 62.0, 0, TAU, 48, color, 5.0)
@@ -8021,7 +8417,7 @@ func _capture_showtime() -> void:
 	# 截图工具先关判定，再挪到 rock2 组尾（5240）之后的空档，拍到的才是表演本身。
 	test_disable_hazards = true
 	turtle.position = Vector2(5300.0, surface_ref())
-	turtle.speed = 220.0
+	turtle.force_speed(220.0)
 	await get_tree().create_timer(0.2).timeout
 	start_showtime()
 	await get_tree().create_timer(0.45).timeout
@@ -8032,7 +8428,7 @@ func _capture_showtime() -> void:
 func _capture_boost() -> void:
 	await get_tree().create_timer(0.3).timeout
 	turtle.position = Vector2(2700.0, surface_ref())
-	turtle.speed = 380.0
+	turtle.force_speed(380.0)
 	await get_tree().create_timer(0.4).timeout
 	# REBUILD-05 G14：原来写死 "stage2_boost.png"，不认命令行文件名——跑一次取证
 	# 就把 Phase 2 的历史证据覆盖了（2026-11-13 实际发生过一次，已从 .ctex 恢复）。
@@ -8059,7 +8455,7 @@ func _capture_snack() -> void:
 	GameManager.current_control = "turtle"
 	GameManager.has_shifted = true
 	turtle.position = Vector2(float(enc["x"]) - 320.0, Tuning.NEUTRAL_DEPTH)
-	turtle.speed = float(current_zone["base_speed"])
+	turtle.force_speed(float(current_zone["base_speed"]))
 	await get_tree().create_timer(0.35).timeout
 	_save_shot(shot)
 	# 等真正吃下（而不是猜时间），拍吞食那一瞬。
@@ -8080,7 +8476,7 @@ func _capture_accident() -> void:
 	# 只够走 88 px，根本到不了鸟——截出来是“鸟在飞、没有事故横幅”，文件名却写着
 	# accident。改成传送到鸟前 160 px，然后等真的发生一次事故再拍（最多 3 s）。
 	turtle.position = Vector2(1400.0, surface_ref())
-	turtle.speed = 220.0
+	turtle.force_speed(220.0)
 	var frames := 0
 	while GameManager.accident_state == "NONE" and frames < 180:
 		await get_tree().physics_frame
@@ -8153,7 +8549,7 @@ func _capture_proto(prefix: String) -> void:
 	]
 	for s in shots:
 		turtle.position = s[1]
-		turtle.speed = 0.0
+		turtle.halt()
 		await get_tree().create_timer(0.3).timeout
 		_save_shot("%s_%s.png" % [prefix, s[0]])
 	# 同一位置再拍一张 F3：每类障碍的兔子/乌龟判定框与上下安全通道。
@@ -8161,14 +8557,14 @@ func _capture_proto(prefix: String) -> void:
 	show_hitboxes = true
 	for s in shots:
 		turtle.position = s[1]
-		turtle.speed = 0.0
+		turtle.halt()
 		await get_tree().create_timer(0.3).timeout
 		_save_shot("%s_debug_%s.png" % [prefix, s[0]])
 	debug_mode = false
 	show_hitboxes = false
 	# 组合漂浮物的完整序列：先跳、再换乌龟、再下潜、最后接回。
 	test_disable_hazards = true
-	turtle.speed = 220.0
+	turtle.force_speed(220.0)
 	GameManager.set_control("rabbit")
 	turtle.position = Vector2(7400.0, surface_ref())
 	await get_tree().create_timer(0.1).timeout
@@ -8415,11 +8811,11 @@ func _capture_showtime_reward(prefix: String) -> void:
 	await get_tree().create_timer(0.4).timeout
 	test_disable_hazards = true
 	GameManager.set_control("rabbit")
-	GameManager.oxygen = 4.0
+	GameManager.set_oxygen(4.0)
 	start_showtime()
 	# 表演结束前把氧气压低，截图才能看到“实际 +1.5”而不是“氧气已满”。
 	await get_tree().create_timer(1.65).timeout
-	GameManager.oxygen = 0.5
+	GameManager.set_oxygen(0.5)
 	await get_tree().create_timer(0.55).timeout
 	await _capture_still(prefix + ".png")
 	get_tree().quit(0)
@@ -8560,7 +8956,7 @@ func _capture_penalty(prefix: String) -> void:
 	test_disable_hazards = true
 	GameManager.total_score = 1000
 	turtle.position = Vector2(4700.0, surface_ref())
-	turtle.speed = 0.0
+	turtle.halt()
 	await get_tree().create_timer(0.2).timeout
 	_turtle_contact("demo_wave")
 	await get_tree().create_timer(0.25).timeout

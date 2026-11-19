@@ -41,12 +41,12 @@
       "ok": true
     },
     {
-      "detail": "result=caught mount=CARRYING turtle=(1221.5, 496.6972) rabbit=(1220.079, 479.9104) active=false target_y=-1 dist=17",
+      "detail": "result=caught mount=CARRYING turtle=(910.9167, 334.0) rabbit=(1220.0, 447.6198) active=false target_y=-1 dist=329",
       "name": "8_catch_success",
       "ok": true
     }
   ],
-  "generated_at": "2026-11-16T01:13:28",
+  "generated_at": "2026-11-19T20:33:10",
   "rows": [
     {
       "case": "guard_removed"
@@ -62,7 +62,7 @@
     },
     {
       "case": "catch_forward",
-      "dx": 121.750305175781
+      "dx": 121.205993652344
     },
     {
       "case": "catch_backward",

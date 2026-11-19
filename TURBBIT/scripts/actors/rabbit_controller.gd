@@ -271,9 +271,10 @@ func launch(mount_point: Vector2, turtle_speed: float,
 	air_speed_cap = INF
 
 
-func tick_air(delta: float, controlled: bool) -> void:
+func tick_air(delta: float, controlled: bool, steer: float = NAN) -> void:
 	if controlled:
-		var dir := Input.get_axis("left", "right")
+		# PHASE1：方向由 race 的输入快照传入；测试直接调用时退回读设备。
+		var dir := steer if not is_nan(steer) else Input.get_axis("left", "right")
 		var maxv := AIR_MAX * air_scale
 		var target := air_base + dir * maxv
 		if air_speed_cap < INF:

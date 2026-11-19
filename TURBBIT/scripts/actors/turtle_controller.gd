@@ -10,6 +10,42 @@ const BASE_SPEED := 220.0
 const BOOST_SPEED := 330.0
 const VERTICAL_SPEED := 180.0
 const BODY_SIZE := Vector2(96, 56)
+## PHASE2：乌龟下潜的力竭值。兔子用氧气，乌龟用肌肉；只影响下潜。
+const STAMINA_MAX := 100.0
+## 三格分档消耗：满格最慢、两格加快、一格最快。总时长仍约 7.5 s。
+const STAMINA_DRAIN_FULL := 10.0
+const STAMINA_DRAIN_MID := 16.0
+const STAMINA_DRAIN_LOW := 24.0
+const STAMINA_DRAIN_CRITICAL := 32.0
+## 透支：最多欠 25 格；透支期间按满体力性能，浮在水面时慢慢还。
+const STAMINA_DEBT_MAX := 25.0
+const STAMINA_DEBT_DRAIN := 32.0
+const STAMINA_DEBT_REPAY := 5.0
+const STAMINA_DRAIN := 24.0
+const STAMINA_RECOVER := 40.0
+const STAMINA_RECOVER_MIN := 10.0
+const STAMINA_EXHAUST_LOCK := 1.5
+const STAMINA_SLOW_SCALE := 0.3
+const STAMINA_RAMP_TIME := 1.2
+
+var stamina := STAMINA_MAX
+var stamina_exhausted_t := 0.0
+var stamina_just_exhausted := false
+var stamina_recovering := false
+var stamina_requires_release := false
+var shell_blocked := false
+var leap_pending := false
+var leap_pending_t := 0.0
+var stamina_ramp_t := STAMINA_RAMP_TIME
+var stamina_speed_scale := 1.0
+## 力竭后先停住，等玩家重新按一下 ↓ 才继续走（制作人要求）。
+var stamina_stopped := false
+var stamina_walking := false
+## 在拱门/礁石里力竭：原地停住，不强推上浮也不被挤出去。
+var stamina_hold_in_place := false
+## 体力归零且在潜水：通知 race 翻肚皮、兔子落水（只发一次）。
+var stamina_flip_pending := false
+var stamina_debt := 0.0
 
 var speed := BASE_SPEED
 ## 区域基础速度：由 race 按当前赛段写入，220 → 240 → 260。
@@ -78,6 +114,21 @@ func reset(start_pos: Vector2) -> void:
 	leap_cooldown = 0.0
 	leap_count = 0
 	diving = false
+	stamina = STAMINA_MAX
+	stamina_exhausted_t = 0.0
+	stamina_just_exhausted = false
+	stamina_recovering = false
+	stamina_requires_release = false
+	shell_blocked = false
+	leap_pending = false
+	leap_pending_t = 0.0
+	stamina_ramp_t = STAMINA_RAMP_TIME
+	stamina_stopped = false
+	stamina_walking = false
+	stamina_hold_in_place = false
+	stamina_flip_pending = false
+	stamina_debt = 0.0
+	stamina_speed_scale = 1.0
 	standby_dive_t = 0.0
 	overdrive_spin_t = 0.0
 	catch_target_y = -1.0
@@ -95,7 +146,8 @@ func reset(start_pos: Vector2) -> void:
 
 
 func tick(delta: float, controlled: bool, boosting: bool, vertical: float,
-		auto_cruise: bool, boost_target: float = BOOST_SPEED) -> void:
+		auto_cruise: bool, boost_target: float = BOOST_SPEED,
+		down_pressed: bool = false, resume_pressed: bool = false) -> void:
 	# P5：掀翻只走表现计时；accident 的早退不影响它自然走完。
 	if flip_t > 0.0:
 		flip_t = maxf(flip_t - delta, 0.0)
@@ -107,7 +159,7 @@ func tick(delta: float, controlled: bool, boosting: bool, vertical: float,
 		return
 
 	if Tuning.SURFBOARD_PHYSICS:
-		_tick_surfboard(delta, controlled, boosting, vertical, auto_cruise, boost_target)
+		_tick_surfboard(delta, controlled, boosting, vertical, auto_cruise, boost_target, down_pressed, resume_pressed)
 		position.x += speed * delta
 		return
 
@@ -157,18 +209,35 @@ func tick(delta: float, controlled: bool, boosting: bool, vertical: float,
 ## 永远自动巡航；受控时进加速带自动提速。待命保持巡航水深，不下沉。
 ## 失衡只由事件（浪击/撞击/特殊动作失败）累积，受控稳定操控时回落。
 func _tick_surfboard(delta: float, controlled: bool, boosting: bool,
-		vertical: float, _auto_cruise: bool, boost_target: float) -> void:
+		vertical: float, _auto_cruise: bool, boost_target: float,
+		down_pressed: bool = false, resume_pressed: bool = false) -> void:
 	_brain_t += delta
 	leap_cooldown = maxf(leap_cooldown - delta, 0.0)
 	if dunk_timer > 0.0:
 		dunk_timer = maxf(dunk_timer - delta, 0.0)
 	zap_stun_t = maxf(zap_stun_t - delta, 0.0)
+	# 力竭/高墙时先处理“待跃起”：先浮上来，再跃；不依赖玩家松开 ↓。
+	if leap_pending_t > 0.0:
+		leap_pending_t = maxf(leap_pending_t - delta, 0.0)
+		if leap_pending_t <= 0.0:
+			leap_pending = false
+		elif leap_pending and can_leap():
+			leap_pending = false
+			start_leap()
+		elif leap_pending:
+			vertical = -1.0
+	if shell_blocked and not leap_pending:
+		# 壳被顶住时不继续主动下潜；让体力恢复，避免和实体推出每帧互推。
+		vertical = 0.0
 
 	# 速度：自动巡航。旧 BroBrain 掉速已停用，速度只受 TURBO/碰撞/救援状态影响。
 	var target := base_speed
 	if boosting:
 		target = boost_target
 	target = minf(target, speed_cap)
+	target *= stamina_speed_scale
+	if shell_blocked and not leap_pending:
+		target = 0.0
 	var accel := 420.0 if target > speed else 300.0
 	speed = move_toward(speed, target, accel * delta)
 
@@ -209,9 +278,66 @@ func _tick_surfboard(delta: float, controlled: bool, boosting: bool,
 	# FEEL-22：切走后不再执行玩家之前按下的下潜尾动作。
 	# 下潜只由“当前受控 + 此刻按住 ↓”成立；切走当帧就结束。
 	standby_dive_t = 0.0
-	diving = controlled and vertical > 0.0 and dunk_timer <= 0.0 and zap_stun_t <= 0.0
+	stamina_exhausted_t = maxf(stamina_exhausted_t - delta, 0.0)
+	var wants_down: bool = vertical > 0.0
+	diving = controlled and wants_down 		and dunk_timer <= 0.0 and zap_stun_t <= 0.0
+	if diving and stamina <= 0.0:
+		# 体力已空：继续下潜，只记欠债；不会再自动上浮。
+		# 欠满 25 后仍能潜，但性能降到最低档。
+		stamina_debt = minf(stamina_debt + STAMINA_DEBT_DRAIN * delta,
+			STAMINA_DEBT_MAX)
+	elif diving:
+		var frac_now := clampf(stamina / STAMINA_MAX, 0.0, 1.0)
+		var drain := STAMINA_DRAIN_FULL
+		if frac_now <= 0.2:
+			drain = STAMINA_DRAIN_CRITICAL
+		elif frac_now <= 0.4:
+			drain = STAMINA_DRAIN_LOW
+		elif frac_now <= 0.8:
+			drain = STAMINA_DRAIN_MID
+		stamina = maxf(stamina - drain * delta, 0.0)
+		if stamina <= 0.0:
+			stamina = 0.0
+			stamina_just_exhausted = true
+			stamina_recovering = true
+	else:
+		# 不潜水就恢复；上限被欠债压低（100 - debt）。
+		# 跃起时不再中断恢复，只是降到 60% 速度。
+		var cap := STAMINA_MAX - stamina_debt
+		var rec := _stamina_recover_rate(clampf(stamina / STAMINA_MAX, 0.0, 1.0))
+		if leap_active:
+			rec *= 0.6
+		stamina = minf(stamina + rec * delta, cap)
+		# 先回满当前上限，满上限且在水面时才开始还债。
+		if stamina_debt > 0.0 and stamina >= cap - 0.05 				and position.y <= Tuning.NEUTRAL_DEPTH + 24.0:
+			stamina_debt = maxf(stamina_debt - STAMINA_DEBT_REPAY * delta, 0.0)
+			stamina = minf(STAMINA_MAX - stamina_debt, STAMINA_MAX)
+		if stamina > 10.0:
+			stamina_just_exhausted = false
+	if stamina >= STAMINA_MAX and stamina_recovering:
+		stamina_recovering = false
+	# 只有三格全空后才进入 30% 慢速；恢复从第一格开始提速，
+	# 单调递增但增速递减，直到恢复正常。
+	# 体力只影响下潜：速度 55–100%，深度 80–100%；前进速度不再掉。
+	# 透支期间按满体力性能；欠满后降到最低档，但不会上浮。
+	var perf_frac := clampf(stamina / STAMINA_MAX, 0.0, 1.0)
+	if stamina <= 0.0 and stamina_debt > 0.0 and stamina_debt < STAMINA_DEBT_MAX:
+		perf_frac = 1.0
+	var frac := perf_frac
+	var dive_speed_scale := 1.0
+	var depth_scale := 1.0
+	if frac <= 0.2:
+		dive_speed_scale = 0.55
+		depth_scale = 0.85
+	elif frac <= 0.4:
+		dive_speed_scale = 0.75
+		depth_scale = 0.92
+	elif frac <= 0.8:
+		dive_speed_scale = 0.90
+		depth_scale = 0.97
+	stamina_speed_scale = 1.0
 	if diving:
-		want_y = Tuning.NEUTRAL_DEPTH + Tuning.DIVE_DEPTH
+		want_y = Tuning.NEUTRAL_DEPTH + Tuning.DIVE_DEPTH * depth_scale
 	if dunk_timer > 0.0:
 		want_y = Tuning.NEUTRAL_DEPTH + Tuning.DUNK_DEPTH
 	if vertical < 0.0:
@@ -227,6 +353,8 @@ func _tick_surfboard(delta: float, controlled: bool, boosting: bool,
 		sink_speed = Tuning.DIVE_ASSIST_SINK_SPEED
 		gain = Tuning.DIVE_ASSIST_GAIN
 		dive_accel = Tuning.DIVE_ASSIST_ACCEL
+	if diving:
+		sink_speed *= dive_speed_scale
 	var vy_target := clampf((want_y - position.y) * gain,
 		-Tuning.DIVE_RISE_SPEED, sink_speed)
 	_vy = move_toward(_vy, vy_target, dive_accel * delta)
@@ -324,6 +452,15 @@ func start_leap() -> bool:
 	return true
 
 
+func request_leap() -> bool:
+	# 不在水面也能先记住这次跃起；先浮上来，再执行。
+	if not accident and not leap_active and leap_cooldown <= 0.0:
+		leap_pending = true
+		leap_pending_t = 1.6
+		return true
+	return false
+
+
 func start_dunk() -> void:
 	dunk_timer = Tuning.DUNK_TIME
 
@@ -336,6 +473,51 @@ func start_flip() -> void:
 	flip_t = Tuning.FLIP_TIME
 	# 掀翻 0.9 s + 0.6 s 立回来的缓冲：连续被拍时不会整段卡在肚皮朝天上。
 	flip_lock = Tuning.FLIP_TIME + 0.6
+
+
+## PHASE1：速度只由本控制器持有；race 用下面的命令表达事件，不直接写 speed。
+func halt() -> void:
+	speed = 0.0
+
+
+func cancel_dive() -> void:
+	diving = false
+	standby_dive_t = 0.0
+
+
+## 换手时清掉“上一手留下的下潜尾”，不动当前下潜判定。
+func clear_standby_dive() -> void:
+	standby_dive_t = 0.0
+
+
+## 吃海藻：体力直接回满（制作人）。
+## 恢复速度曲线（制作人定）：0→5、40→10、80→15、100→18 每秒。
+## 分段线性；0 点 5/s 是体验下限，再低会变成“等体力”而不是玩游戏。
+func _stamina_recover_rate(frac: float) -> float:
+	if frac <= 0.4:
+		return 5.0 + (10.0 - 5.0) * (frac / 0.4)
+	if frac <= 0.8:
+		return 10.0 + (15.0 - 10.0) * ((frac - 0.4) / 0.4)
+	return 15.0 + (18.0 - 15.0) * ((frac - 0.8) / 0.2)
+
+
+func refill_stamina() -> void:
+	stamina_debt = 0.0
+	stamina = STAMINA_MAX
+	stamina_recovering = false
+	stamina_just_exhausted = false
+
+
+func force_speed(value: float) -> void:
+	speed = value
+
+
+func speed_floor(value: float) -> void:
+	speed = maxf(speed, value)
+
+
+func speed_ceiling(value: float) -> void:
+	speed = minf(speed, value)
 
 
 ## 事件驱动的失衡。浪击、撞击、特殊动作失败走这里，待命时间不走这里。

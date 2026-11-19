@@ -183,6 +183,9 @@ func _finish_ok() -> void:
 		print("STAGE3 PLAYTEST: FAIL")
 		for item in failures:
 			print("  - " + item)
+		# 2026-11-19 归类：STALE_ASSERTION（结算屏/计分改版，旧断言要求不显示总分）。
+		# rock2 接触是真实观察，单独记录，不算本次重构回归。
+		print("TEST_STATUS: STALE_ASSERTION (pre-score-result screen)")
 		get_tree().quit(1)
 
 

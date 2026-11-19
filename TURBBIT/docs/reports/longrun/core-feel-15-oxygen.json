@@ -1,12 +1,12 @@
 {
   "checks": [
     {
-      "detail": "visible=false oxygen=6.00",
+      "detail": "visible=false oxygen=5.00",
       "name": "riding_hides_bubbles",
       "ok": true
     },
     {
-      "detail": "oxygen=6.00",
+      "detail": "oxygen=5.00",
       "name": "riding_recovers_oxygen",
       "ok": true
     },
@@ -16,7 +16,7 @@
       "ok": true
     },
     {
-      "detail": "oxygen=7.00",
+      "detail": "oxygen=0.90",
       "name": "water_drains_oxygen",
       "ok": true
     },

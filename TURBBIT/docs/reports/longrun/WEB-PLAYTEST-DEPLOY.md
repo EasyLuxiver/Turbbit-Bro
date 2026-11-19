@@ -2,7 +2,48 @@
 
 ## 国内链接（CloudBase）
 
-- 地址：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/**
+- 最新版（HUD 气泡/拳头图标 + 先回满再还债）：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/20261120x/**
+  （2026-11-20，氧气/体力改 HUD 三图标；欠债在满上限后还；低氧才显示头顶气泡）
+- 上一版（水面还债 + 跃起 60% 恢复）：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/20261120w/**
+  （2026-11-20，欠债在巡航水面 5/s 还；跃起时恢复降到 60%）
+- 上一版（透支扣氧 + 欠债段）：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/20261120v/**
+  （2026-11-20，透支不再自动上浮；透支时氧气下降；体力条末端显示暗红欠债段）
+- 上一版（透支欠债 + 切换锁）：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/20261120t/**
+  （2026-11-20，0 格可透支 25；欠债压低上限、水面还、海藻清；不再翻肚）
+- 上一版（消耗 10/16/24/32）：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/20261120s/**
+  （2026-11-20，消耗按 80/40/20 分档，满条潜到底约 6 秒）
+- 上一版（恢复 5/10/15/18）：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/20261120r/**
+  （2026-11-20，0→5、40→10、80→15、100→18；空回满约 9.7 秒）
+- 上一版（5/10/20/25）：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/20261120q/**
+  （2026-11-20，0→5、40→10、80→20、100→25；空回满约 9 秒）
+- 上一版（10/15/25/30）：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/20261120p/**
+  （2026-11-20，0→10、40→15、80→25、100→30 每秒；空回满约 6 秒）
+- 上一版（线性回速 10→40）：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/20261120o/**
+  （2026-11-20，恢复 10→40/s 随当前体力；海藻回满）
+- 上一版（体力 0–100 四档 + 翻肚）：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/20261120n/**
+  （2026-11-20，80/40/20 三档减速减深；0 格翻肚；HUD 双方格）
+- 上一版（双方格 HUD + 下潜档位）：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/20261120m/**
+  （2026-11-20，两块方格：兔子失控/氧气，乌龟失控/体力；力竭不停；鲨鱼 220/240/260 速度不操作必中、做对必躲）
+- 上一版（整块甲板 + 输入锁）：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/20261120k/**
+  （2026-11-20，甲板一条实心板、木桩世界坐标固定；开头顶住 K 重复事件）
+- 上一版（角色真正跳水）：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/20261120j/**
+  （2026-11-20，根因：intro 重写后漏了 race.queue_redraw，角色位置在动但画面停在第一帧）
+- 上一版：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/20261120i/**
+  （2026-11-20，intro delta 上限 1/30 + 甲板整像素）
+- 上一版（只加 delta 上限）：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/20261120h/**
+  （2026-11-20，intro delta 上限 1/30；加载 race 场景的大 delta 不再跳过跳水表演）
+- 上一版（K 跳过、去区域名）：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/20261120g/**
+  （2026-11-20，Z1/Z2/Z3 背景、HUD、切区横幅都不再写区域名）
+- 上一版（K 跳过）：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/20261120f/**
+  （2026-11-20，K 跳过；ESC 留给暂停菜单；背景不再写区域名）
+- 上一版（真实场景开场分镜 + 卡通入水）：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/20261120e/**
+  （2026-11-20，开场直接用 race 真实角色与码头；同源加载，不再走 jsDelivr）
+- 上一版（开场分镜 + 体力/走神/鲨鱼）：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/20261120a/**
+  （2026-11-20，index.pck 3,935,664 B；开场分镜、乌龟三档体力/力竭停住+SPACE、乌龟走神 10s、鲨鱼锁点与躲避窗口、第 20 障碍换吊网、浮木收身修复、Z1→Z2 渐变加长）
+- 上一版（救援 + 鲨群）：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/20261119k/**
+  （2026-11-19，接触判定 + 鲨群咬点修复；CloudBase 版本目录，`index.pck` 3,816,920 B）
+- 上一版救援修复：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/20261119j/**
+- 根地址：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/**
 - 环境：`turbbit-bro-d9g2a2xh1229108f2`（腾讯云开发国内站，体验版，静态托管 Online）
 - 当前部署：FEEL-48 构建（2026-11-17，index.pck 2.81 MB / index.wasm 39.5 MB；CloudBase 同源加载）
 - 首次打开会看到 CloudBase 测试域名风险提示：等 3 秒点 **“确定访问”**，之后进入游戏；同一浏览器之后不再提示。

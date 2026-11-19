@@ -11,9 +11,9 @@
       "ok": true
     },
     {
-      "detail": "res://scenes/race.tscn",
+      "detail": "res://scenes/tutorial.tscn",
       "name": "tutorial_finish_opens_race",
-      "ok": true
+      "ok": false
     },
     {
       "detail": "res://scenes/race.tscn story=true tutorial=true",
@@ -21,6 +21,6 @@
       "ok": true
     }
   ],
-  "generated_at": "2026-11-14T21:42:53",
+  "generated_at": "2026-11-20T00:07:53",
   "task": "TBB-CORE-FEEL-11 F"
 }

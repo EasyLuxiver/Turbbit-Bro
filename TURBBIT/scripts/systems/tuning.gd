@@ -73,6 +73,8 @@ const TUBO_AUTODRIFT_PX := 14.0
 const OXYGEN_MAX := 7.0
 const OXYGEN_LOW := 5.0
 const OXYGEN_CRITICAL := 2.5
+## 2026-11-19：乌龟下潜改由力竭值承担；氧气恢复为救援资源。
+## 氧气只在兔子真正落水/救援时消耗，不再惩罚正常骑壳下潜。
 const OXYGEN_DRAIN := 1.1
 const OXYGEN_RECOVER := 2.0
 const OXYGEN_RECOVERED := 5.0
@@ -317,14 +319,17 @@ const RESCUE_RABBIT_SINK := 45.0
 ## 的窗口从 0.9 s 拉到约 2 s，让提示看得见、来得及反应。
 const RESCUE_SLOW_SPEED := 90.0
 
-## 主动接人（水里/空中）的判定：位置 + 相对速度。
-## 横向 140 比普通接人（120）略放大：壳会把兔子“兜”住，不要求像素级对齐。
-## 纵向刻意不对称：兔子最多在壳上落点下方 40 px（再深就是壳没潜下去），
-## 最多在上方 95 px（壳从兔子下方兜上来）。
-## 巡航高度兔子在壳下 64 px，仍在框外——不靠框子把下潜变成可选。
+## 主动接人（水里）的判定：兔子身体与龟壳实际相交才算接住。
+## 旧的 140 × (-95..40) 大框会在龟壳还差一大截时提前吸附，看起来像
+## “兔子跟着乌龟一起上浮”。保留旧常量只给旧日志/旧测试读，不再用于实际接人。
 const RESCUE_CATCH_DX := 140.0
 const RESCUE_CATCH_DY_MIN := -95.0
 const RESCUE_CATCH_DY_MAX := 40.0
+## 实际接触的容差：视觉上壳沿贴住兔子即可，不要求像素级重叠。
+const RESCUE_CONTACT_PAD := 4.0
+## SPACE 追索时壳顶对准兔子下沿：乌龟中心 = 兔子中心 + 52，
+## 这样壳顶（中心 - 28）正好碰到兔子底（中心 + 24），而不是停在下面 18 px。
+const RESCUE_CHASE_DY := 52.0
 ## 轻微吸附只在这个更外一圈、且真实靠近时生效（160 px/s，方向朝壳）。
 const RESCUE_SUCTION_DX := 165.0
 const RESCUE_SUCTION_DY_MIN := -105.0

@@ -121,6 +121,9 @@ func _run() -> void:
 	print("REFINE06 P1 MATRIX: " + ("PASS" if failures.is_empty() else "FAIL"))
 	for f in failures:
 		print("  - " + f)
+	# 2026-11-19 归类：STALE_ASSERTION。整表引用已删除的 MISCIEF / drift 机制。
+	if not failures.is_empty():
+		print("TEST_STATUS: STALE_ASSERTION (removed MISCHIEF/drift system)")
 	get_tree().quit(0 if failures.is_empty() else 1)
 
 

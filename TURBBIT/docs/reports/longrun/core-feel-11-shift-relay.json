@@ -13,7 +13,7 @@
     {
       "detail": "relay={ \"from\": \"turtle\", \"to\": \"rabbit\", \"action\": \"dive\", \"continued\": false, \"acted\": true, \"clean\": false, \"combo\": false, \"result\": \"normal\", \"elapsed\": 1.417, \"score\": 0 } control=rabbit",
       "name": "3_dive_to_jump_clever",
-      "ok": false
+      "ok": true
     },
     {
       "detail": "control=turtle relays=1 last={ \"from\": \"rabbit\", \"to\": \"turtle\", \"action\": \"jump\", \"continued\": true, \"acted\": false, \"clean\": false, \"combo\": false, \"result\": \"normal\", \"elapsed\": 1.417, \"score\": 0 }",
@@ -51,7 +51,7 @@
       "ok": true
     }
   ],
-  "generated_at": "2026-11-16T01:15:05",
+  "generated_at": "2026-11-19T22:37:05",
   "rows": [
     {
       "case": "normal",

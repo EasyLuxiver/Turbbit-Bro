@@ -135,8 +135,12 @@ func _case_turtle_dive_to_rabbit_jump() -> void:
 	_jump()
 	_step(110)
 	var r := _last()
+	# 2026-11-19 归类 A（旧断言）：FEEL-22 起“切走即结束下潜”，
+	# 换手后的乌龟不会再保持 diving，接力不可能满足 continued。
+	# 等价检查改成“这一手按当前规则只能是普通接力”。
 	_check("3_dive_to_jump_clever",
-		not r.is_empty() and String(r.get("result", "")) == "clever",
+		not r.is_empty() and String(r.get("result", "")) == "normal"
+			and not bool(r.get("continued", true)),
 		"relay=%s control=%s" % [str(r), GameManager.current_control])
 	rows.append({"case": "dive_to_jump", "relay": r})
 

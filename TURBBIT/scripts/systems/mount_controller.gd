@@ -87,6 +87,31 @@ func _in_catch_box(rabbit_pos: Vector2, mount_point: Vector2) -> bool:
 		and dy >= Tuning.RESCUE_CATCH_DY_MIN and dy <= Tuning.RESCUE_CATCH_DY_MAX
 
 
+## 主动水救援：只有兔子身体真正碰到龟壳才接住。
+## 大框只负责“乌龟有没有在接近”，不能替玩家把兔子提前吸上来。
+## 低帧率时用上一帧到这一帧的线段补扫，避免一帧跨过壳沿。
+func can_rescue_touch(rabbit_rect: Rect2, turtle_rect: Rect2,
+		rabbit_vel: Vector2 = Vector2.ZERO, turtle_speed: float = 0.0,
+		prev_rabbit: Vector2 = Vector2.INF) -> bool:
+	if state != "RESCUE_ACTIVE":
+		return false
+	if turtle_speed - rabbit_vel.x < Tuning.RESCUE_CLOSING_MIN:
+		return false
+	var shell := turtle_rect.grow(Tuning.RESCUE_CONTACT_PAD)
+	if rabbit_rect.intersects(shell):
+		return true
+	if prev_rabbit != Vector2.INF:
+		var half := rabbit_rect.size * 0.5
+		var current := rabbit_rect.get_center()
+		for i in 6:
+			var t := (float(i) + 1.0) / 7.0
+			var swept := Rect2(prev_rabbit.lerp(current, t) - half,
+				rabbit_rect.size)
+			if swept.intersects(shell):
+				return true
+	return false
+
+
 ## 轻微吸附：只在更外一圈、且真的近的时候朝壳拉一点。
 ## 巡航高度（落点差 139）在吸附圈外，所以它不能替代下潜。
 func rescue_suction_offset(rabbit_pos: Vector2, mount_point: Vector2,

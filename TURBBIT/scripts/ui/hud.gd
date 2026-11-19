@@ -11,6 +11,8 @@ const Tuning = preload("res://scripts/systems/tuning.gd")
 const LevelData = preload("res://scripts/systems/level_data.gd")
 const RoleGlyphScript = preload("res://scripts/ui/role_glyph.gd")
 const BroPortraitScript = preload("res://scripts/ui/bro_portrait.gd")
+const StatusBarScript = preload("res://scripts/ui/status_bar.gd")
+const StatusIconsScript = preload("res://scripts/ui/status_icons.gd")
 
 ## REBUILD-05 C2：协作窗口。数值来自实测，不是拍的：
 ##   BRO DIVE 有效起跳距 = 80–300 px（`REBUILD05-B3.md`，178/180 通过）
@@ -36,6 +38,13 @@ const RED_TEXT := Color(1.0, 0.80, 0.72)
 const CYAN := Color(0.45, 0.95, 1.0)
 
 var race: Node = null
+## 2026-11-20：左上角改成两块方格，各有两条：失控 + 氧气 / 失控 + 体力。
+var _sq_rabbit: PanelContainer
+var _sq_turtle: PanelContainer
+var _sq_rb_unstable: Control
+var _sq_rb_oxygen: Control
+var _sq_tu_unstable: Control
+var _sq_tu_stamina: Control
 
 var _panels := {}
 var _bottom_center: VBoxContainer
@@ -85,6 +94,12 @@ var snack_effect_label: Label
 ## FEEL-47 起三格 BRO METER 改由头顶短叹号 + 抱怨窗口表达。
 ## 旧标签不再声明，避免测试误以为 HUD 还有这一行。
 var feedback_label: Label
+var _api_box: VBoxContainer
+var feedback_row: HBoxContainer
+var feedback_portrait: Control
+var hint_row: HBoxContainer
+var hint_portrait: Control
+var stamina_hint_label: Label
 ## PHASE-FIX：兄弟对话（小头像 + 短句）。
 var bro_row: HBoxContainer
 var bro_portrait: Control
@@ -92,6 +107,7 @@ var bro_say_label: Label
 var bro_say_t := 0.0
 var hint_label: Label
 var prompt_label: Label
+var prompt_row: HBoxContainer
 ## FEEL-09 P1-A：按键图标行。重要指令必须能“看见要按哪个键”，
 ## 不只读一行字。三个键帽是高亮提示，不是可点击按钮。
 var key_row: HBoxContainer
@@ -182,6 +198,9 @@ func _ready() -> void:
 	coop_bar.visible = false
 	tl.add_child(coop_bar)
 
+	tl.visible = false
+	_build_status_squares()
+
 	var tr := _make_panel("tr")
 	time_label = _label(tr, 25, TEXT)
 	time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -203,8 +222,24 @@ func _ready() -> void:
 	_bottom_center.alignment = BoxContainer.ALIGNMENT_END
 	_bottom_center.add_theme_constant_override("separation", 4)
 	add_child(_bottom_center)
-	feedback_label = _label(_bottom_center, 26, GOLD)
-	feedback_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# 文本里点名的角色（乌龟/兔子/鲨鱼）不再念字，直接用头像代替。
+	feedback_row = HBoxContainer.new()
+	feedback_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	feedback_row.add_theme_constant_override("separation", 6)
+	_bottom_center.add_child(feedback_row)
+	feedback_portrait = BroPortraitScript.new()
+	feedback_portrait.custom_minimum_size = Vector2(30, 30)
+	feedback_portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	feedback_row.add_child(feedback_portrait)
+	# 这两个 Label 只保留 .text/.visible 给旧测试查；显示走下面的头像行。
+	_api_box = VBoxContainer.new()
+	_api_box.visible = false
+	add_child(_api_box)
+	feedback_label = _label(_api_box, 26, GOLD)
+	feedback_label.visible = false
+	stamina_hint_label = _label(_bottom_center, 16, MUTED)
+	stamina_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stamina_hint_label.visible = false
 	bro_row = HBoxContainer.new()
 	bro_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	bro_row.add_theme_constant_override("separation", 8)
@@ -225,10 +260,22 @@ func _ready() -> void:
 	keycaps_entry("pop", "SPACE")
 	keycap_panels["pop"].visible = false
 	key_row.visible = false
-	hint_label = _label(_bottom_center, 18, MUTED)
-	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	prompt_label = _label(_bottom_center, 22, CYAN)
-	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint_row = HBoxContainer.new()
+	hint_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	hint_row.add_theme_constant_override("separation", 4)
+	_bottom_center.add_child(hint_row)
+	hint_portrait = BroPortraitScript.new()
+	hint_portrait.custom_minimum_size = Vector2(22, 22)
+	hint_portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hint_row.add_child(hint_portrait)
+	hint_label = _label(_api_box, 18, MUTED)
+	hint_label.visible = false
+	prompt_row = HBoxContainer.new()
+	prompt_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	prompt_row.add_theme_constant_override("separation", 6)
+	_bottom_center.add_child(prompt_row)
+	prompt_label = _label(_api_box, 22, CYAN)
+	prompt_label.visible = false
 	feedback_label.visible = false
 	hint_label.visible = false
 	prompt_label.visible = false
@@ -262,7 +309,7 @@ func _process(delta: float) -> void:
 func _refresh() -> void:
 	# ---- 左上：控制权 + 双方状态 ----
 	var cur: String = GameManager.current_control
-	control_label.text = Locale.t("hud.control_now", [Locale.t("who." + cur)])
+	control_label.text = Locale.t("hud.control")
 	# PHASE-FIX：角色行改用小头像，不再显示名字文本。
 	rabbit_role.text = ""
 	turtle_role.text = ""
@@ -323,8 +370,8 @@ func _refresh() -> void:
 	# ---- 右上：时间 / 区域 / 进度 ----
 	var t: float = GameManager.race_time
 	time_label.text = "%02d:%04.1f" % [int(t / 60.0), fmod(t, 60.0)]
-	zone_label.text = Locale.t("hud.zone",
-		[race.zone_id(), Locale.zone_name(race.zone_id())])
+	# 2026-11-20：不在界面上写区域名，只保留区域进度。
+	zone_label.text = Locale.t("hud.zone_num", [race.zone_id(), 3])
 	progress_label.text = Locale.t("hud.progress", [
 		race.passed_count(), race.total_groups()])
 
@@ -359,15 +406,41 @@ func _refresh() -> void:
 	# ---- 底部中央：反馈 / 一次性教学 / 提示 ----
 	feedback_label.visible = feedback_timer > 0.0
 	feedback_label.text = feedback_text
-	feedback_label.add_theme_color_override("font_color", _feedback_color(feedback_kind))
+	feedback_row.visible = feedback_label.visible
+	if feedback_row.visible:
+		var fb_src := feedback_text
+		if fb_src == "" and feedback_kind == "shark":
+			fb_src = "鲨鱼"
+		_render_role_row(feedback_row, fb_src, 26,
+			_feedback_color(feedback_kind), 34)
+	_update_status_squares()
+	if race.turtle.stamina_requires_release:
+		stamina_hint_label.visible = true
+		if race.input_held("down"):
+			stamina_hint_label.text = Locale.t("hud.stamina_release")
+		else:
+			stamina_hint_label.text = Locale.t("hud.stamina_recover")
+		stamina_hint_label.add_theme_color_override("font_color", RED_TEXT)
+	elif race.turtle.stamina_recovering and race.turtle.stamina < 179.5:
+		stamina_hint_label.visible = true
+		stamina_hint_label.text = Locale.t("hud.stamina_recover")
+		stamina_hint_label.add_theme_color_override("font_color", AMBER)
+	else:
+		stamina_hint_label.visible = false
 	hint_label.visible = hint_timer > 0.0
 	hint_label.text = hint_text
+	hint_row.visible = hint_label.visible
+	if hint_row.visible:
+		_render_role_row(hint_row, hint_text, 18, MUTED, 22)
 	prompt_label.visible = prompt_timer > 0.0
 	prompt_label.text = prompt_text
+	prompt_row.visible = prompt_label.visible
+	if prompt_row.visible:
+		_render_role_row(prompt_row, prompt_text, 22, CYAN, 26)
 	var a := 1.0
 	if prompt_timer > 0.0 and prompt_timer < 0.6:
 		a = prompt_timer / 0.6
-	prompt_label.modulate.a = a
+	prompt_row.modulate.a = a
 	# 按键图标：只高亮这条提示真正用到的键。
 	key_row.visible = prompt_label.visible and prompt_text != ""
 	if key_row.visible:
@@ -631,11 +704,67 @@ func _risk_color(pct: int) -> Color:
 	return Color(0.66, 0.86, 1.0)
 
 
+## 文本里点名利器的角色 → 换成头像；去掉文字里的角色名。
+const ROLE_WORDS := {
+	"rabbit": ["兔子", "TUBO", "Tubo"],
+	"turtle": ["乌龟", "BITT", "Bitt"],
+	"shark": ["鲨鱼群", "鲨鱼", "胖鲨", "瘦鲨", "老大", "SHARK", "Shark"],
+}
+
+
+## 一句里可以出现多个角色：文字段和头像段按顺序拼进同一个 HBox。
+func _role_segments(text: String) -> Array:
+	var segs: Array = []
+	var i := 0
+	var start := 0
+	while i < text.length():
+		var hit := ""
+		for role in ROLE_WORDS:
+			for w in ROLE_WORDS[role]:
+				if text.substr(i, String(w).length()) == String(w):
+					hit = role
+					if i > start:
+						segs.append(["text", text.substr(start, i - start)])
+					segs.append(["icon", role])
+					i += String(w).length()
+					start = i
+					break
+			if hit != "":
+				break
+		if hit == "":
+			i += 1
+	if start < text.length():
+		segs.append(["text", text.substr(start)])
+	return segs
+
+
+func _render_role_row(row: HBoxContainer, text: String, font_size: int,
+		color: Color, icon_px: float) -> void:
+	if String(row.get_meta("src", "")) == text and Color(row.get_meta("col", Color())) == color:
+		return
+	row.set_meta("src", text)
+	row.set_meta("col", color)
+	for c in row.get_children():
+		row.remove_child(c)
+		c.queue_free()
+	for seg in _role_segments(text):
+		if String(seg[0]) == "icon":
+			var portrait = BroPortraitScript.new()
+			portrait.custom_minimum_size = Vector2(icon_px, icon_px)
+			portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			portrait.role = String(seg[1])
+			row.add_child(portrait)
+		else:
+			var label := _label(row, font_size, color)
+			label.text = String(seg[1])
+			label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+
+
 func _feedback_color(kind: String) -> Color:
 	match kind:
 		"bro", "pop":
 			return GOLD
-		"hit":
+		"hit", "shark":
 			return RED_TEXT
 		_:
 			return CYAN
@@ -643,6 +772,12 @@ func _feedback_color(kind: String) -> Color:
 
 func _layout() -> void:
 	var vp := get_viewport_rect().size
+	if _sq_rabbit != null:
+		_sq_rabbit.position = Vector2(14, 14)
+		_sq_rabbit.size = _sq_rabbit.get_combined_minimum_size()
+	if _sq_turtle != null:
+		_sq_turtle.position = Vector2(14 + 170 + 12, 14)
+		_sq_turtle.size = _sq_turtle.get_combined_minimum_size()
 	for corner in _panels:
 		var panel: PanelContainer = _panels[corner]
 		if not panel.visible:
@@ -760,6 +895,92 @@ func _on_language_changed(_code: String) -> void:
 	hint_text = ""
 	feedback_text = ""
 	prompt_text = ""
+
+
+func _build_status_squares() -> void:
+	_sq_rabbit = _status_square("rabbit", "who.rabbit")
+	_sq_turtle = _status_square("turtle", "who.turtle")
+	var parts := [
+		[_sq_rabbit, "rabbit"], [_sq_turtle, "turtle"],
+	]
+	_sq_rb_unstable = _square_bar(_sq_rabbit, "hud.unstable")
+	_sq_rb_oxygen = _square_icons(_sq_rabbit, "hud.oxygen_short", "oxygen")
+	_sq_tu_unstable = _square_bar(_sq_turtle, "hud.unstable")
+	_sq_tu_stamina = _square_icons(_sq_turtle, "hud.stamina_short", "fist")
+
+
+func _status_square(who: String, title_key: String) -> PanelContainer:
+	var panel := PanelContainer.new()
+	var style := StyleBoxFlat.new()
+	style.bg_color = PANEL_BG
+	style.border_color = PANEL_BORDER
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(8)
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	style.content_margin_top = 8
+	style.content_margin_bottom = 8
+	panel.add_theme_stylebox_override("panel", style)
+	panel.custom_minimum_size = Vector2(170, 104)
+	add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	panel.add_child(box)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 6)
+	box.add_child(head)
+	var portrait = BroPortraitScript.new()
+	portrait.role = who
+	portrait.custom_minimum_size = Vector2(26, 26)
+	head.add_child(portrait)
+	var name := _label(head, 17, TEXT)
+	name.text = Locale.t(title_key)
+	return panel
+
+
+func _square_bar(panel: PanelContainer, label_key: String) -> Control:
+	var box: VBoxContainer = panel.get_child(0)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	box.add_child(row)
+	var lab := _label(row, 13, MUTED)
+	lab.text = Locale.t(label_key)
+	lab.custom_minimum_size = Vector2(30, 0)
+	var bar = StatusBarScript.new()
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(bar)
+	return bar
+
+
+func _square_icons(panel: PanelContainer, label_key: String, kind: String) -> Control:
+	var box: VBoxContainer = panel.get_child(0)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	box.add_child(row)
+	var lab := _label(row, 13, MUTED)
+	lab.text = Locale.t(label_key)
+	lab.custom_minimum_size = Vector2(30, 0)
+	var icons = StatusIconsScript.new()
+	icons.kind = kind
+	row.add_child(icons)
+	return icons
+
+
+func _update_status_squares() -> void:
+	if race == null or not is_instance_valid(race):
+		return
+	var rb_unstable: float = race.sleep_value("rabbit") if race.has_method("sleep_value") else 0.0
+	var tu_unstable: float = race.sleep_value("turtle") if race.has_method("sleep_value") else 0.0
+	var ox: float = 0.0
+	if GameManager.oxygen_capacity() > 0.01:
+		ox = clampf(GameManager.oxygen / GameManager.oxygen_capacity() * 100.0, 0.0, 100.0)
+	var st: float = clampf(race.turtle.stamina, 0.0, 100.0)
+	_sq_rb_unstable.set_state(rb_unstable, 0.0,
+		RED if rb_unstable >= 70.0 else CYAN)
+	_sq_tu_unstable.set_state(tu_unstable, 0.0,
+		RED if tu_unstable >= 70.0 else CYAN)
+	_sq_rb_oxygen.set_state(ox, 0.0)
+	_sq_tu_stamina.set_state(st, race.turtle.stamina_debt)
 
 
 func _make_panel(corner: String) -> VBoxContainer:

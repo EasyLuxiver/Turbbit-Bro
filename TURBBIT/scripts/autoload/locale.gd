@@ -202,8 +202,8 @@ const STRINGS := {
 	# CORE-FEEL-07 P1-C：第一次讲食物放在开场画面（没有任何障碍，不是高压链中间）。
 	# 已经跳过开场的人，在食物接近时还会看到 HUD 的持续预告。
 	"opening.food": {
-		"zh": "海藻别浪费：乌龟 吃＝加速，兔子 吃＝下一跳更高。不吃也行。",
-		"en": "SEAWEED IS FREE POWER: BITT EATS = SPEED, TUBO EATS = HIGHER JUMP. SKIP IT IF YOU LIKE."},
+		"zh": "海藻：乌龟吃＝加速，兔子吃＝跳得更高。",
+		"en": "SEAWEED: BITT EATS = SPEED, TUBO EATS = HIGHER JUMP."},
 	"opening.skip": {"zh": "任意键跳过", "en": "PRESS ANY KEY TO SKIP"},
 	"menu.start": {"zh": "回车  -  开始比赛", "en": "ENTER  -  START RACE"},
 	"menu.settings": {"zh": "S  -  设置", "en": "S  -  SETTINGS"},
@@ -228,10 +228,10 @@ const STRINGS := {
 		"zh": "↑↓ 选择   Enter 确认",
 		"en": "↑↓ SELECT   ENTER CONFIRM"},
 	# FEEL-11：开场连环画 / 教学。
-	"comic.skip": {"zh": "任意键跳过", "en": "PRESS ANY KEY TO SKIP"},
+	"comic.skip": {"zh": "K 跳过", "en": "K SKIP"},
 	"comic.skip_next": {
-		"zh": "任意键下一格   ·   ESC 跳过",
-		"en": "ANY KEY NEXT   ·   ESC SKIP"},
+		"zh": "K 跳过   ·   任意键下一格",
+		"en": "K SKIP   ·   ANY KEY NEXT"},
 	"comic.1.narr": {"zh": "上一次比赛，兄弟俩本来有机会赢。", "en": "LAST RACE, THE BROS COULD HAVE WON."},
 	"comic.1.rabbit": {"zh": "我就闭眼休息一下……", "en": "JUST GONNA REST MY EYES..."},
 	"comic.2.turtle": {"zh": "你倒是醒醒啊！", "en": "WAKE UP, MAN!"},
@@ -242,8 +242,8 @@ const STRINGS := {
 	"comic.6.narr": {"zh": "从那天起，他们偶尔会……换着来？", "en": "SINCE THEN, THEY SOMETIMES... SWAP?"},
 	"comic.6.rabbit": {"zh": "等等，刚刚是我在动吗？", "en": "WAIT. WAS THAT ME MOVING?"},
 	"comic.7.cousin": {"zh": "很好！现在，给我跑出兄弟默契！", "en": "GOOD! NOW SHOW ME THAT BRO SYNC!"},
-	"comic.7.narr": {"zh": "一场混乱又刺激的训练，正式开始。", "en": "A CHAOTIC, WILD TRAINING STARTS NOW."},
-	"tutorial.title": {"zh": "大表哥的训练", "en": "COUSIN'S TRAINING"},
+	"comic.7.narr": {"zh": "一场混乱又刺激的训练，就此开始。", "en": "A CHAOTIC, WILD TRAINING STARTS NOW."},
+	"tutorial.title": {"zh": "大表哥的教导", "en": "COUSIN'S TRAINING"},
 	"tutorial.step1": {"zh": "兔子！看前面！", "en": "TUBO! STOP DAYDREAMING. WATCH AHEAD!"},
 	"tutorial.step1_hint": {"zh": "兔子：↑ 跳 / ↓ 趴低", "en": "TUBO: ↑ JUMP / ↓ CROUCH"},
 	"tutorial.step1_hint_on_turtle": {"zh": "SHIFT 回 兔子：↑ 跳 / ↓ 趴低", "en": "SHIFT TO TUBO: ↑ JUMP / ↓ CROUCH"},
@@ -255,6 +255,8 @@ const STRINGS := {
 	"tutorial.step3_hint_on_turtle": {"zh": "SHIFT 回兔子：跳→换→潜", "en": "SHIFT TO TUBO: JUMP → SWAP → DIVE"},
 	"tutorial.step4": {"zh": "这次你们自己来！", "en": "THIS ONE IS ALL YOURS!"},
 	"tutorial.step4_hint": {"zh": "用你刚学会的交接，自己过", "en": "USE THE RELAY YOU JUST LEARNED"},
+	"intro.skip": {"zh": "K 跳过", "en": "K SKIP"},
+	"tutorial.outro": {"zh": "很好！现在，给我跑出兄弟默契！", "en": "GOOD! NOW GO RUN OUT SOME BROTHERHOOD!"},
 	"tutorial.done": {"zh": "接下来，看你们的了。", "en": "NEXT UP: SHOW ME WHAT YOU'VE GOT."},
 	"tutorial.skip": {"zh": "K 跳过教学", "en": "K SKIP TUTORIAL"},
 	"tutorial.fail": {"zh": "别急，看看下一步该谁动。", "en": "EASY. CHECK WHO MOVES NEXT."},
@@ -292,7 +294,6 @@ const STRINGS := {
 		"en": "↑↓ SELECT   ENTER CONFIRM"},
 
 	# ---- HUD ----
-	"hud.control": {"zh": "控制    {0}", "en": "CONTROL   {0}"},
 	"who.rabbit": {"zh": "兔子", "en": "TUBO"},
 	"who.turtle": {"zh": "乌龟", "en": "BITT"},
 	"hud.speed": {"zh": "速度    {0}", "en": "SPEED   {0}"},
@@ -300,7 +301,7 @@ const STRINGS := {
 	"hud.boost": {"zh": "加速", "en": "BOOST"},
 	"hud.turbo": {"zh": "乌龟 加速中！", "en": "BITT TURBO!"},
 	"hud.rabbit_boost": {
-		"zh": "兔子！下一跳更高",
+		"zh": "兔子：跳得更高",
 		"en": "TUBO! HIGHER JUMP"},
 	# CORE-FEEL-07 P1-C：接近食物时 HUD 同时预告两种效果，并明确“现在谁吃”。
 	# {0} 是当前操控者的角色名（兔子 / 乌龟）。
@@ -313,6 +314,8 @@ const STRINGS := {
 	"hud.snack_preview": {
 		"zh": "海藻：兔子 ↑ 跳更高 / 乌龟 » 加速",
 		"en": "SNACK: TUBO ↑ HIGHER / BITT » SPEED"},
+	"hud.zone_num": {"zh": "区域 {0}/3", "en": "ZONE {0}/3"},
+	"center.zone_num": {"zh": "区域 {0}", "en": "ZONE {0}"},
 	"hud.zone": {"zh": "区域 {0}/3  {1}", "en": "ZONE {0}/3  {1}"},
 	"hud.progress": {
 		"zh": "赛程 {0}/{1}",
@@ -324,7 +327,6 @@ const STRINGS := {
 	"hud.rescuing_air": {"zh": "救援中 {0}s - 跃起接住", "en": "RESCUE {0}s - LEAP TO CATCH"},
 	"hud.rescue_return": {"zh": "兔子回壳中 {0}s", "en": "TUBO RETURNING {0}s"},
 	"hud.underwater": {"zh": "水下——氧气在掉", "en": "UNDERWATER - DRAINING"},
-	"hud.undertow": {"zh": "暗流 - 壳沉太深，换给乌龟抬起来", "en": "UNDERTOW - TOO DEEP, GIVE IT TO THE BITT"},
 	# 中断方式由表演横幅说明，这里只留剩余时间。
 	"hud.showtime": {"zh": "配合 {0}s", "en": "SHOWTIME {0}s"},
 	"hud.showtime_ready": {"zh": "兄弟俩对上眼了", "en": "BROS LOCKED IN"},
@@ -334,28 +336,33 @@ const STRINGS := {
 	# 阶段 4 紧凑 HUD：控制权 + 各自状态 + 只在硬直/滑移时出现的晃动条。
 	# Phase G：daze 已封顶且不再判事故，所以这里量的是“现在晃得多厉害”，
 	# 不是“离掉下去还有多远”——旧文案“倾覆风险”会承诺一个不存在的结果。
+	"hud.control": {"zh": "操控", "en": "CONTROL"},
+	"hud.stamina": {"zh": "力气 {0}", "en": "STRENGTH {0}"},
+	"hud.unstable": {"zh": "失控", "en": "UNSTABLE"},
+	"hud.oxygen_short": {"zh": "氧气", "en": "AIR"},
+	"hud.stamina_short": {"zh": "体力", "en": "STAMINA"},
+	"hud.stamina_release": {"zh": "松开 ↓ 恢复体力", "en": "RELEASE ↓ TO RECOVER"},
+	"hud.stamina_recover": {"zh": "体力恢复中", "en": "RECOVERING"},
+
 	"hud.control_now": {"zh": "操控 {0} · SHIFT 换人", "en": "DRIVING {0} · SHIFT TO SWAP"},
 	"hud.acting": {"zh": "{0}", "en": "{0}"},
 	"hud.standby_stable": {"zh": "待命", "en": "STANDBY"},
 	"hud.standby_risk": {"zh": "待命 · 在晃", "en": "STANDBY · WOBBLY"},
 	# 神游一旦开始就不再加“待命”前缀：行本身就在角色名下，前缀只是占宽度；
 	# 省下来的位置留给后面的“具体后果”。
-	"hud.drift_distracted": {"zh": "电流不稳", "en": "CURRENT UNSTABLE"},
-	"hud.drift_restless": {"zh": "电流发麻", "en": "CURRENT BUZZ"},
-	"hud.drift_mischief": {"zh": "电流过载！", "en": "OVERLOAD!"},
 	# CORE-FEEL-07 P1-D：只写“它现在在想别的”不够——用户试玩时看不出神游满值
 	# 到底会怎样。状态行后面直接跟这一刻真正生效的代价（读控制器当前值）。
 	"hud.drift_effect_rabbit": {
 		"zh": "空中修正 {0}% · 落点偏",
 		"en": "AIR {0}% · LANDING OFF"},
 	"hud.drift_effect_rabbit_light": {
-		"zh": "空中修正 {0}% · 开始走神",
+		"zh": "空中修正 {0}% · 开始失控",
 		"en": "AIR {0}% · DRIFTING"},
 	"hud.drift_effect_turtle": {
 		"zh": "速度 {0}% · 壳在晃",
 		"en": "SPEED {0}% · SHELL WOBBLY"},
 	"hud.drift_effect_turtle_light": {
-		"zh": "速度 {0}% · 开始走神",
+		"zh": "速度 {0}% · 开始失控",
 		"en": "SPEED {0}% · DRIFTING"},
 	# 受控恢复中只报主代价（百分比），并把“回神中”放在数字前：恢复的核心读数
 	# 是“数字在变好”，同时英文面板也塞得下（满值 + 两行状态时面积仍 <= 8%）。
@@ -365,7 +372,6 @@ const STRINGS := {
 	"hud.drift_recover_turtle": {
 		"zh": "回神中 · 速度 {0}%",
 		"en": "RECOVER · SPEED {0}%"},
-	"hud.drift_recovering": {"zh": "回神中", "en": "RECOVER"},
 	"hud.rabbit_risk": {"zh": "兔子 在晃 {0}%", "en": "TUBO WOBBLE {0}%"},
 	"hud.turtle_risk": {"zh": "乌龟 在晃 {0}%", "en": "BITT WOBBLE {0}%"},
 	# REBUILD-05 C2：协作时机提示。只在障碍进入 520 px 预警圈时出现，
@@ -380,10 +386,6 @@ const STRINGS := {
 	# 这条提示只在“兔子还在空中 + 壳还在浮木右侧下潜”时出现，松手就消失。
 	"hud.coop_release": {"zh": "松开 ↓ 上浮接人！", "en": "RELEASE ↓ - SURFACE & CATCH!"},
 	"feedback.waterlogged": {"zh": "兔子 呛水了，气短——别再频繁掉水", "en": "TUBO IS WATERLOGGED - DON'T KEEP FALLING IN"},
-	"hud.oxygen": {"zh": "氧气 {0}s", "en": "AIR {0}s"},
-	"hud.oxygen_recovering": {"zh": "浮上来了，正在回气", "en": "SURFACE - RECOVERING"},
-	"hud.oxygen_low": {"zh": "氧气偏低", "en": "AIR LOW"},
-	"hud.oxygen_critical": {"zh": "氧气告急", "en": "AIR CRITICAL"},
 	# 兄弟情和干净通过合并成一个三格计数。
 	"hud.bond": {"zh": "兄弟配合 {0}/{1}", "en": "BRO COMBO {0}/{1}"},
 	"hud.showtime_t": {"zh": "配合 {0}s", "en": "SHOWTIME {0}s"},
@@ -440,24 +442,24 @@ const STRINGS := {
 	"accident.RABBIT_STUN": {"zh": "兔子硬直", "en": "TUBO STUN"},
 
 	# ---- 等级 ----
-	"grade.S": {"zh": "绝对好兄弟！", "en": "ABSOLUTE BROS!"},
+	"grade.S": {"zh": "绝世好兄弟！", "en": "ABSOLUTE BROS!"},
 	"grade.A": {"zh": "肌肉兄弟！", "en": "MUSCLE BROTHERS!"},
-	"grade.B": {"zh": "还算铁的哥们！", "en": "PRETTY GOOD BUDDIES!"},
+	"grade.B": {"zh": "铁哥们！", "en": "PRETTY GOOD BUDDIES!"},
 	"grade.C": {"zh": "塑料兄弟情！", "en": "PLASTIC FRIENDSHIP!"},
 	"grade.D": {"zh": "两个脑细胞，零配合！", "en": "TWO BRAIN CELLS, ZERO COORDINATION!"},
 
 	# ---- 区域 ----
 	"zone.1.name": {"zh": "阳光海岸", "en": "SUNNY COAST"},
-	"zone.2.name": {"zh": "码头乱流", "en": "DOCK CHAOS"},
-	"zone.3.name": {"zh": "肌肉狂潮", "en": "MUSCLE MAYHEM"},
+	"zone.2.name": {"zh": "码头水渠", "en": "DOCK CHAOS"},
+	"zone.3.name": {"zh": "鲨鱼领地", "en": "MUSCLE MAYHEM"},
 	"zone.1.lesson": {
 		"zh": "区域 1 阳光海岸 - 学会跳、趴低、乌龟跃起和下潜",
 		"en": "ZONE 1  SUNNY COAST - LEARN JUMP, CROUCH, BITT LEAP AND DIVE"},
 	"zone.2.lesson": {
-		"zh": "区域 2 码头乱流 - 吊网、鳗鱼、船闸，换对人才过得去",
+		"zh": "区域 2 码头水渠 - 吊网、鳗鱼、船闸，换对人才过得去",
 		"en": "ZONE 2  DOCK CHAOS - NETS, EELS, SLUICES: PICK THE RIGHT BRO"},
 	"zone.3.lesson": {
-		"zh": "区域 3 肌肉狂潮 - 龟兔各走一条路，别靠连点",
+		"zh": "区域 3 鲨鱼领地 - 龟兔各走一条路，别靠连点",
 		"en": "ZONE 3  MUSCLE MAYHEM - TWO ROUTES, NO MASHING"},
 
 	# ---- 障碍提示 ----
@@ -569,8 +571,8 @@ const STRINGS := {
 		"en": "ESC RESUME   R RESTART   M MENU"},
 	# CORE-FEEL-07 P1-C：暂停是玩家唯一能停下来读规则的地方，食物规则写在暂停页。
 	"pause.food": {
-		"zh": "能量海藻：SHIFT 决定谁吃 — 乌龟吃 = 加速，兔子吃 = 下一跳更高；不吃不扣分",
-		"en": "SNACK: SHIFT PICKS WHO EATS - BITT = TURBO, TUBO = HIGHER JUMP; SKIPPING COSTS NOTHING"},
+		"zh": "能量海藻：SHIFT 决定谁吃 — 乌龟吃 = 加速，兔子吃 = 跳得更高",
+		"en": "SNACK: SHIFT PICKS WHO EATS - BITT = TURBO, TUBO = HIGHER JUMP"},
 	# FEEL-09 P1-A：暂停页可重新打开的帮助。按“谁 + 为什么 + 按什么”写，
 	# 每条一行，最多两行；不新增美术素材。
 	"pause.help": {"zh": "帮助 / 操作说明", "en": "HELP / CONTROLS"},
@@ -585,10 +587,10 @@ const STRINGS := {
 		"zh": "兔子 头顶的气泡是氧气；氧气低时切换乌龟上浮，或让兔子吃海藻",
 		"en": "THE BUBBLES OVER TUBO ARE AIR; WHEN LOW, SWITCH TO BITT TO SURFACE, OR LET TUBO EAT KELP"},
 	"pause.help_page_4": {
-		"zh": "走神：没被控制的身体会走神；拖太久会漏电，把你电回它。切回去可叫醒",
+		"zh": "失控：没被控制的身体会失控；拖太久会漏电，把你电回它。切回去可叫醒",
 		"en": "DRIFT: THE BODY YOU'RE NOT DRIVING DRIFTS OFF; LEAVE IT TOO LONG AND IT LEAKS, ZAPPING YOU BACK INTO IT - SWITCH BACK TO WAKE IT"},
 	"pause.help_page_5": {
-		"zh": "海藻：SHIFT 切换谁吃——乌龟加速，兔子下一跳更高",
+		"zh": "海藻：SHIFT 切换谁吃——乌龟加速，兔子跳得更高",
 		"en": "SEAWEED: SHIFT SWITCHES WHO EATS - BITT SPEEDS UP, TUBO JUMPS HIGHER"},
 	"pause.help_page_6": {
 		"zh": "接力/连击：干净通过和精准动作会积累兄弟配合；有时会触发 SHOWTIME",
@@ -610,9 +612,6 @@ const STRINGS := {
 	"center.finish": {"zh": "冲线！  {0}  {1}", "en": "FINISH!  {0}  {1}"},
 	# CORE-FEEL-07D：满格是“命运绑定 → 两个人一起遭殃”，不是“两个人都有错”。
 	# 旧文案“联合惩罚”会让只失误一次的玩家觉得被冤枉，改说后果、不指认谁犯错。
-	"center.bro_full": {
-		"zh": "两人同时出事 —— 一起翻船！",
-		"en": "BOTH IN TROUBLE - CAPSIZED!"},
 	"center.bro_recover": {
 		"zh": "重新出发！",
 		"en": "BACK IN ACTION!"},
@@ -627,17 +626,17 @@ const STRINGS := {
 		"zh": "加速带 - 操控乌龟时自动提速",
 		"en": "BOOST LANE - AUTOMATIC WHILE DRIVING THE BITT"},
 	"hint.snack": {
-		"zh": "海藻：SHIFT 决定谁吃；不吃不扣分",
+		"zh": "海藻：SHIFT 决定谁吃",
 		"en": "SNACK: SHIFT PICKS WHO EATS; SKIPPING IS FREE"},
 	"hint.wave_hit": {
 		"zh": "壳翻了 - 稳住，等它自己翻回来",
 		"en": "SHELL FLIPPED - STEADY, IT ROLLS BACK"},
 	"hint.buoy_hit": {
-		"zh": "乌龟 撞上浮标/木箱 - 等它落下或跃起",
+		"zh": "浮标会晃 - 踩低点再跳",
 		"en": "BITT HIT THE BUOY/CRATE - WAIT OR LEAP"},
 	# CORE-FEEL-07C：乌龟的失败提示要说“这个障碍该做什么”，不再一律喊换人。
 	"hint.shark_hit": {
-		"zh": "鲨鱼只咬壳 - 按 ↑ 跃起躲开",
+		"zh": "老大和瘦鲨咬壳，胖鲨撞兔子",
 		"en": "THE SHARK BITES THE SHELL - PRESS ↑ TO LEAP"},
 	"hint.gate_hit": {
 		"zh": "拱岩：按住 ↓ 潜到它下面再松",
@@ -653,25 +652,30 @@ const STRINGS := {
 	"feedback.bro_ollie": {"zh": "兄弟蹬墙！", "en": "BRO OLLIE!"},
 	"feedback.bro_combo": {"zh": "兄弟配合！", "en": "BRO COMBO!"},
 	"feedback.leap": {"zh": "跃起！", "en": "LEAP!"},
-	"feedback.leap_underwater": {"zh": "先浮上水面再跃起", "en": "SURFACE FIRST, THEN LEAP"},
+	"feedback.leap_wait": {"zh": "先浮上来再跃起", "en": "SURFACE FIRST, THEN LEAP"},
 	"feedback.turbo": {"zh": "乌龟 加速！吞下去了！", "en": "BITT TURBO! GULP!"},
 	# REBUILD-06 P4：兔子吃到海藻的专属反馈（跳跃强化）。
 	"feedback.snack_rabbit": {
-		"zh": "兔子 吃了！下一跳更高！",
+		"zh": "兔子 吃了！跳得更高！",
 		"en": "TUBO ATE! HIGHER JUMP!"},
 	# PLAYFUL-04 §4：切到乌龟亲手喂到的正向反馈（不切也照样吃，只是没这一下）。
 	"feedback.turbo_switch": {
-		"zh": "乌龟 加速！这口喂得漂亮！",
+		"zh": "乌龟 吃了！一段小加速！",
 		"en": "BITT TURBO! HAND-FED!"},
 	"feedback.wave_hit": {"zh": "壳被浪掀翻了！", "en": "WAVE HIT - SHELL FLIPPED!"},
 	"bro.crouch": {"zh": "趴下！", "en": "GET DOWN!"},
 	"bro.down": {"zh": "往下！", "en": "GO DOWN!"},
 	"bro.leap": {"zh": "跃起来！", "en": "LEAP!"},
 	"bro.bonk": {"zh": "别硬顶！先换人！", "en": "STOP HEADBUTTING IT - SWITCH!"},
+	"sleep.full_rabbit": {"zh": "兔子漏电了！", "en": "TUBO SHORT-CIRCUITED!"},
+	"sleep.full_turtle": {"zh": "乌龟漏电了！", "en": "BITT SHORT-CIRCUITED!"},
+	"sleep.grab_ok": {"zh": "抓住了！", "en": "CAUGHT THE SHELL!"},
+	"sleep.grab_fail": {"zh": "掉水里了！", "en": "INTO THE WATER!"},
 	"sleep.telegraph_rabbit": {
-		"zh": "兔子开始走神……", "en": "TUBO IS DRIFTING OFF..."},
+		"zh": "兔子开始失控……", "en": "TUBO IS DRIFTING OFF..."},
 	"sleep.telegraph_turtle": {
-		"zh": "乌龟开始走神……", "en": "BITT IS DRIFTING OFF..."},
+		"zh": "乌龟开始失控……", "en": "BITT IS DRIFTING OFF..."},
+	"sleep.zap_switch": {"zh": "我被电回来了！", "en": "I'M BACK!"},
 	"sleep.zap_short": {
 		"zh": "漏电！意识被电回来了！", "en": "LEAK! MIND SNAPPED BACK!"},
 	"feedback.turtle_bonk": {
@@ -680,69 +684,14 @@ const STRINGS := {
 	"cousin.bonk_hint": {
 		"zh": "大表哥：别硬顶！先换人，再看清楚再按。",
 		"en": "COUSIN: STOP HEADBUTTING IT - SWITCH, THEN READ IT."},
-	"feedback.shark_pack": {"zh": "鲨鱼群围上来了！", "en": "THE SHARK PACK IS CIRCLING!"},
-	"feedback.shark_fat": {"zh": "胖鲨盯上兔子了！", "en": "THE FAT SHARK WANTS TUBO!"},
-	"feedback.shark_boss": {
-		"zh": "老大来了——SHIFT 乌龟，等它冲上来再跃起",
-		"en": "THE BOSS - SHIFT BITT, LEAP AS IT RISES"},
-	"feedback.shark_boss_ready": {
-		"zh": "老大要冲了——SHIFT 乌龟，准备跃起",
-		"en": "BOSS INCOMING - SHIFT BITT, GET READY TO LEAP"},
-	"feedback.shark_boss_now": {
-		"zh": "现在——跃起！",
-		"en": "NOW - LEAP!"},
-	"feedback.shark_thin": {"zh": "瘦鲨压过来了！", "en": "THE THIN SHARK IS OVERHEAD!"},
-	"feedback.shark_intervention": {"zh": "鲨群撞碎障碍！前面换成胖鲨低扑——趴低！", "en": "THE PACK SMASHES THROUGH - FAT SHARK AHEAD, CROUCH!"},
-	"feedback.bird_attack": {"zh": "海鸟变招了——看预兆！", "en": "THE GULL CHANGED ATTACK - WATCH THE TELL!"},
-	"feedback.bird_poop": {"zh": "乌龟 被海鸟排泄物砸到！", "en": "BITT GOT HIT BY GULL DROPPINGS!"},
 	"hint.bird_poop": {"zh": "看落点预兆 - 潜开或换 兔子", "en": "WATCH THE DROP MARKER - DIVE OR SWITCH TO TUBO"},
-	"feedback.buoy_hit": {"zh": "乌龟 撞上浮标/木箱！", "en": "BITT HIT THE BUOY/CRATE!"},
 	# CORE-FEEL-07C：乌龟撞的不一定是浪。鲨鱼、拱岩、高墙各有自己的失败说法，
 	# 否则玩家看到的字和刚撞上的东西对不上。
-	"feedback.shark_hit": {
-		"zh": "鲨鱼从下面来的 - 壳翻了！",
-		"en": "SHARK FROM BELOW - SHELL FLIPPED!"},
-	"feedback.gate_hit": {
-		"zh": "没潜到位 - 壳撞上拱岩！",
-		"en": "NOT DEEP ENOUGH - HIT THE REEF ARCH!"},
-	"feedback.wall_hit": {
-		"zh": "没跃过墙 - 壳撞上去了！",
-		"en": "MISSED THE OLLIE - SHELL HIT THE WALL!"},
 	# PLAYFUL-04：浮木撞壳的两种失败要分得开，否则玩家不知道错在哪一步。
-	"feedback.dive_late": {
-		"zh": "下潜太晚 - 壳撞上浮木！",
-		"en": "DIVE TOO LATE - SHELL HIT THE LOG!"},
-	"feedback.log_jump": {
-		"zh": "跳跃高度不对 - 撞上浮木！",
-		"en": "BAD JUMP ARC - HIT THE LOG!"},
-	"hint.dive_late": {
-		"zh": "浮木：兔子起跳后 SHIFT 给乌龟，按住 ↓ 下潜；过木后松手上浮",
-		"en": "LOG: JUMP, THEN SHIFT TO BITT - HOLD ↓ TO DIVE; RELEASE TO SURFACE"},
-	"hint.log_jump": {
-		"zh": "浮木：先按 ↑ 让兔子起跳，再 SHIFT 给乌龟",
-		"en": "LOG: PRESS ↑ TO JUMP FIRST, THEN SHIFT TO THE BITT"},
 	# REBUILD-05 G3：按住 ↓ 不放导致的擦水（B3 实测）。和 G2 的“松开 ↓”提示同一套说法。
-	"hint.dive_deep": {
-		"zh": "壳停得太深 - 浮木组合请先 ↑ 起跳再 SHIFT，下潜和上浮会自动完成",
-		"en": "SHELL TOO DEEP - FOR LOGS: ↑ JUMP THEN SHIFT; DIVE AND SURFACE ARE AUTOMATIC"},
 	# REBUILD-05 G6：会动的障碍首次出现时的一区一次提示。
 	# CORE-FEEL-08 P1-C：浮木随浪走仍用这条；岩/箱按身份各说各的来历。
-	"hint.motion": {
-		"zh": "这组会动 - 看准空隙再上",
-		"en": "THIS ONE MOVES - GO THROUGH THE GAP"},
-	"hint.motion_buoy": {
-		"zh": "系泊浮标：锚绳拴在海底，随涌浪起落 - 等它落到低点再跳",
-		"en": "MOORING BUOY - ROPED TO THE SEABED, RIDES THE SWELL. JUMP AT THE LOW POINT"},
-	"hint.motion_hoist": {
-		"zh": "吊装货箱：挂在码头吊钩上，跟着吊臂上下晃 - 看准它升起的那拍",
-		"en": "HOIST CRATE - HANGS FROM THE DOCK CRANE AND SWINGS WITH IT. TIME THE LIFT"},
-	"hint.motion_cargo": {
-		"zh": "漂流货箱：从码头冲出来的货，随大浪浮沉 - 看准浪谷再跳",
-		"en": "DRIFTING CARGO - WASHED OUT FROM THE DOCK, RIDES THE SWELL. JUMP IN THE TROUGH"},
 	# FEEL-09 P0-A：Z2 的鲨鱼换成水渠鳗鱼，运动提示也要说清水渠里的来历。
-	"hint.motion_eel": {
-		"zh": "水渠鳗鱼：平时盘在水渠底，靠近时带电窜上来 - 提前跃起",
-		"en": "CANAL EEL - COILED ON THE CANAL BED, SPARKS AND LUNGES. LEAP EARLY"},
 	"feedback.log_smash": {"zh": "浮木撞碎了——继续走！", "en": "LOG SMASHED - KEEP GOING!"},
 	"feedback.rescue_ok": {"zh": "接住了！兄弟！", "en": "CAUGHT! BRO!"},
 	"feedback.rescue_reunion": {
@@ -757,9 +706,6 @@ const STRINGS := {
 	"feedback.rescue_auto_fail": {
 		"zh": "乌龟 还够不到——下潜靠近，或按 SPACE 追一把",
 		"en": "BITT CAN'T REACH - DIVE CLOSER OR PRESS SPACE"},
-	"feedback.rescue_auto": {
-		"zh": "水流把 兔子 推回壳上了……下次按 SPACE 更快",
-		"en": "THE CURRENT WASHED TUBO BACK... PRESS SPACE NEXT TIME"},
 	# REFINE-06 P1：换手的“开始收心”和“真的回过神”分开报，
 	# 玩家能看出 SHIFT 立刻有用、但恢复需要持续受控。
 	"feedback.shift_take": {
@@ -778,11 +724,11 @@ const STRINGS := {
 		"en": "PERFECT RELAY +100"},
 	# FEEL-09 P0-D：Showtime 完成奖励（分 + 实际氧气增量），只在正常完成时出现。
 	"feedback.showtime_reward": {
-		"zh": "漂亮！这下配合上了！ 氧气 +{0}",
-		"en": "NICE! THAT CLICKED. OXYGEN +{0}"},
+		"zh": "漂亮！这下配合上了！",
+		"en": "NICE! THAT CLICKED."},
 	"feedback.showtime_reward_full": {
-		"zh": "漂亮！这下配合上了！ 氧气已满",
-		"en": "NICE! THAT CLICKED. OXYGEN FULL"},
+		"zh": "漂亮！这下配合上了！",
+		"en": "NICE! THAT CLICKED."},
 	"feedback.drift_back": {
 		"zh": "{0}回过神了",
 		"en": "{0} IS BACK"},
@@ -794,174 +740,22 @@ const STRINGS := {
 	"feedback.drift_warn_mischief": {
 		"zh": "{0} 电流过载：{1}",
 		"en": "{0} OVERLOAD: {1}"},
-	# CORE-FEEL-08 P0-A：走神时“按了没马上动”要报一次，否则玩家会以为按键坏了。
+	# CORE-FEEL-08 P0-A：失控时“按了没马上动”要报一次，否则玩家会以为按键坏了。
 	# 每个角色 2.5 s 最多一条；只说“慢半拍”，不报具体毫秒。
 	"feedback.drift_lag_rabbit": {
 		"zh": "兔子 电流慢了半拍 - 跳跃延迟",
 		"en": "TUBO'S CURRENT LAGS - JUMP DELAYED"},
 	"feedback.drift_lag_turtle": {
-		"zh": "乌龟 电流慢了半拍 - 壳反应延迟",
+		"zh": "乌龟 电流慢了半拍 - 反应延迟",
 		"en": "BITT'S CURRENT LAGS - SHELL DELAYED"},
 	# 恶作剧阶段的自主动作：BITT 自己趴下一下（安全方向），不是惩罚，是“没在听指挥”。
-	"feedback.drift_autocrouch": {
-		"zh": "兔子 自己趴下了！",
-		"en": "TUBO DUCKED ON ITS OWN!"},
 	"prompt.jump": {"zh": "↑ 跳跃", "en": "↑ JUMP"},
 	"prompt.crouch": {"zh": "↓ 趴低", "en": "↓ CROUCH"},
-	"prompt.dual_beam": {
-		"zh": "低梁：兔子趴低，或 SHIFT 乌龟下潜（耗氧）",
-		"en": "LOW BEAM: TUBO CROUCH, OR SHIFT BITT + DIVE (OXYGEN)"},
-	"prompt.dual_beam_on_turtle": {
-		"zh": "低梁：乌龟下潜（耗氧），或 SHIFT 兔子趴低",
-		"en": "LOW BEAM: BITT DIVE (OXYGEN), OR SHIFT TUBO + CROUCH"},
-	"prompt.dual_bird": {
-		"zh": "海鸟低飞：兔子趴低，或 SHIFT 乌龟下潜（耗氧）",
-		"en": "LOW GULL: TUBO CROUCH, OR SHIFT BITT + DIVE (OXYGEN)"},
-	"prompt.dual_bird_on_turtle": {
-		"zh": "海鸟低飞：乌龟下潜（耗氧），或 SHIFT 兔子趴低",
-		"en": "LOW GULL: BITT DIVE (OXYGEN), OR SHIFT TUBO + CROUCH"},
-	"prompt.dual_rock": {
-		"zh": "礁石：兔子跳过，或 SHIFT 乌龟下潜（耗氧，省一次换人）",
-		"en": "ROCK: TUBO JUMP, OR SHIFT BITT + DIVE (OXYGEN, SAVES A SWAP)"},
-	"prompt.dual_rock_on_turtle": {
-		"zh": "礁石：乌龟下潜（耗氧），或 SHIFT 兔子跳过",
-		"en": "ROCK: BITT DIVE (OXYGEN), OR SHIFT TUBO + JUMP"},
-	"prompt.dual_tide_rock": {
-		"zh": "潮汐岩：兔子看浪谷跳过（时机风险），或 SHIFT 乌龟下潜（耗氧）",
-		"en": "TIDE ROCK: TUBO JUMPS THE TROUGH (TIMING), OR SHIFT BITT + DIVE (OXYGEN)"},
-	"prompt.dual_tide_rock_on_turtle": {
-		"zh": "潮汐岩：乌龟下潜（耗氧），或 SHIFT 兔子看浪谷跳",
-		"en": "TIDE ROCK: BITT DIVE (OXYGEN), OR SHIFT TUBO + JUMP THE TROUGH"},
-	"prompt.relay_shark3_beam3": {
-		"zh": "连招：鲨鱼跃起 → 落下立刻 SHIFT 兔子趴低",
-		"en": "CHAIN: LEAP THE SHARK → SHIFT TUBO + CROUCH"},
-	"prompt.relay_rock4_gate3": {
-		"zh": "连招：跳过岩 → SHIFT 乌龟潜拱",
-		"en": "CHAIN: JUMP THE ROCK → SHIFT BITT + DIVE THE ARCH"},
-	"prompt.relay_gate3_bird3": {
-		"zh": "连招：出拱 → SHIFT 兔子趴低，或乌龟继续潜",
-		"en": "CHAIN: OUT OF THE ARCH → SHIFT TUBO + CROUCH, OR KEEP BITT DIVING"},
-	"prompt.relay_shark5_bird5": {
-		"zh": "连招：鲨鱼退 → SHIFT 兔子趴低，或乌龟继续潜",
-		"en": "CHAIN: SHARK RETREATS → SHIFT TUBO + CROUCH, OR KEEP BITT DIVING"},
-	"prompt.relay_gate1_rock2": {
-		"zh": "连招：拱下潜 → SHIFT 兔子跳过岩石",
-		"en": "CHAIN: DIVE THE ARCH → SHIFT TUBO + JUMP THE ROCK"},
-	"prompt.relay_rock6_gate4": {
-		"zh": "提前换人：礁石后 3 秒是拱门——跳完立刻 SHIFT 乌龟，或直接潜过礁石",
-		"en": "EARLY SWAP: THE ARCH IS 3 S AFTER THE ROCK - SHIFT BITT AFTER THE JUMP, OR DIVE THE ROCK"},
-	"prompt.relay_gate6_log5": {
-		"zh": "连招：拱下潜 → 立刻 SHIFT 兔子跳 → SHIFT 乌龟潜（浮木）",
-		"en": "CHAIN: DIVE THE ARCH → SHIFT TUBO + JUMP → SHIFT BITT + DIVE"},
-	"prompt.relay_log5_bird6": {
-		"zh": "连招：浮木落地 → SHIFT 兔子趴低，或继续乌龟下潜",
-		"en": "CHAIN: CLEAR THE LOG → SHIFT TUBO + CROUCH, OR KEEP BITT DIVING"},
-	"prompt.relay_log7_rock10": {
-		"zh": "连招：浮木落地 → SHIFT 兔子跳过岩石",
-		"en": "CHAIN: CLEAR THE LOG → SHIFT TUBO + JUMP THE ROCK"},
-	"prompt.relay_shark9_bird8": {
-		"zh": "连招：鲨鱼退 → SHIFT 兔子趴低，或继续乌龟下潜",
-		"en": "CHAIN: SHARK RETREATS → SHIFT TUBO + CROUCH, OR KEEP BITT DIVING"},
-	"prompt.relay_gate8_bird9": {
-		"zh": "连招：出拱 → 立刻 SHIFT 兔子，处理下一组",
-		"en": "CHAIN: OUT OF THE ARCH → SHIFT TUBO FOR THE NEXT ONE"},
-	"hint.relay_fail_gate1_rock2": {
-		"zh": "连招断在换人：出拱后换兔子跳过，不要继续潜水",
-		"en": "CHAIN BROKE: AFTER THE ARCH, SHIFT TUBO + JUMP - DON'T KEEP DIVING"},
-	"hint.relay_fail_shark3_beam3": {
-		"zh": "连招断在换人：鲨鱼落下后立刻 SHIFT 兔子趴低",
-		"en": "CHAIN BROKE: AFTER THE SHARK, SHIFT TUBO + CROUCH"},
-	"hint.relay_fail_rock4_gate3": {
-		"zh": "连招断在换人：跳过岩后立刻 SHIFT 乌龟潜拱",
-		"en": "CHAIN BROKE: AFTER THE ROCK, SHIFT BITT + DIVE"},
-	"hint.relay_fail_gate3_bird3": {
-		"zh": "连招断在换人：出拱后换兔子趴低，或继续乌龟潜",
-		"en": "CHAIN BROKE: AFTER THE ARCH, SHIFT TUBO + CROUCH, OR KEEP DIVING"},
-	"hint.relay_fail_shark5_bird5": {
-		"zh": "连招断在换人：鲨鱼退后换兔子趴低，或继续乌龟潜",
-		"en": "CHAIN BROKE: AFTER THE SHARK, SHIFT TUBO + CROUCH, OR KEEP DIVING"},
-	"hint.relay_fail_rock6_gate4": {
-		"zh": "连招断在换人：礁石后马上要下潜；提前 SHIFT 乌龟，或一开始就潜过礁石",
-		"en": "CHAIN BROKE: THE ARCH IS NEXT - SHIFT BITT EARLY, OR DIVE THE ROCK FROM THE START"},
-	"hint.relay_fail_gate6_log5": {
-		"zh": "连招断在换人：下拱后先 SHIFT 兔子跳，再 SHIFT 乌龟潜",
-		"en": "CHAIN BROKE: AFTER THE ARCH, SHIFT TUBO + JUMP, THEN SHIFT BITT + DIVE"},
-	"hint.relay_fail_log5_bird6": {
-		"zh": "连招断在换人：浮木落地后立刻 SHIFT 兔子趴低，或让乌龟继续潜",
-		"en": "CHAIN BROKE: AFTER THE LOG, SHIFT TUBO + CROUCH, OR KEEP BITT DIVING"},
-	"hint.relay_fail_log7_rock10": {
-		"zh": "连招断在换人：浮木落地后立刻 SHIFT 兔子跳过",
-		"en": "CHAIN BROKE: AFTER THE LOG, SHIFT TUBO + JUMP"},
-	"hint.relay_fail_shark9_bird8": {
-		"zh": "连招断在换人：鲨鱼退后立刻 SHIFT 兔子趴低，或继续下潜",
-		"en": "CHAIN BROKE: AFTER THE SHARK, SHIFT TUBO + CROUCH, OR KEEP DIVING"},
-	"hint.relay_fail_gate8_bird9": {
-		"zh": "连招断在换人：出拱后立刻 SHIFT 兔子处理下一组",
-		"en": "CHAIN BROKE: AFTER THE ARCH, SHIFT TUBO FOR THE NEXT GROUP"},
-	"prompt.rescue_shift": {
-		"zh": "SHIFT 到 乌龟，下潜靠近；够不到按 SPACE 追",
-		"en": "SHIFT TO BITT, DIVE CLOSER; SPACE TO LUNGE"},
-	"prompt.rescue_dive": {
-		"zh": "下潜靠近 兔子；够不到按 SPACE 追",
-		"en": "DIVE CLOSER; SPACE TO LUNGE"},
-	"prompt.rescue_leap_shift": {
-		"zh": "SHIFT 乌龟 → 按 ↑ 跃起接住兔子",
-		"en": "SHIFT BITT → ↑ TO CATCH"},
-	"prompt.rescue_leap": {
-		"zh": "按 ↑ 跃起接住兔子",
-		"en": "PRESS ↑ TO CATCH THE TUBO"},
-	"prompt.leap": {
-		"zh": "鲨鱼来了——SHIFT 到 乌龟，按 ↑ 跃起",
-		"en": "SHARK - SHIFT TO BITT, PRESS ↑ TO LEAP"},
-	"prompt.dive": {
-		"zh": "拱岩下面有路——SHIFT 到 乌龟，按住 ↓ 潜",
-		"en": "ARCH - SHIFT TO BITT, HOLD ↓ TO DIVE"},
-	"prompt.combo": {
-		"zh": "浮木——↑ 跳 → SHIFT → ↓ 潜",
-		"en": "LOG - ↑ JUMP → SHIFT → ↓ DIVE"},
-	"prompt.ollie": {
-		"zh": "高墙——SHIFT 到 乌龟，↑ 跃起 → SHIFT → ↑ 蹬",
-		"en": "WALL - SHIFT TO BITT, ↑ LEAP → SHIFT → ↑ KICK"},
+	"prompt.rescue_simple": {"zh": "按 SPACE 救援兔子", "en": "PRESS SPACE TO RESCUE TUBO"},
 	# REBUILD-05 F：首次教学提示要看“你现在控的是谁”。玩家先按过 SHIFT 再遇到
 	# 第一组时，旧文案会让他按错人（比如已控乌龟，还叫他“SHIFT + ↓”）。
 	# 兔子专属的障碍：提示先换回兔子；乌龟专属的：去掉多余的 SHIFT。
-	"prompt.jump_from_turtle": {
-		"zh": "SHIFT 回 兔子 → ↑ 跳",
-		"en": "SHIFT TO TUBO → ↑ JUMP"},
-	"prompt.crouch_from_turtle": {
-		"zh": "SHIFT 回 兔子 → ↓ 趴低",
-		"en": "SHIFT TO TUBO → ↓ CROUCH"},
-	"prompt.leap_on_turtle": {
-		"zh": "鲨鱼冲上来了——↑ 跃起",
-		"en": "SHARK IS UP - ↑ LEAP"},
-	"prompt.dive_on_turtle": {
-		"zh": "拱岩下面就是通道——按住 ↓ 潜",
-		"en": "THE GAP IS UNDER THE ARCH - HOLD ↓"},
-	"prompt.combo_from_turtle": {
-		"zh": "SHIFT 到 兔子 → ↑ 跳 → SHIFT → ↓ 潜",
-		"en": "SHIFT TO TUBO → ↑ JUMP → SHIFT → ↓ DIVE"},
-	"prompt.ollie_on_turtle": {
-		"zh": "高墙——↑ 跃起 → SHIFT 到 兔子 → ↑ 蹬",
-		"en": "WALL - ↑ LEAP → SHIFT TO TUBO → ↑ KICK"},
 	# FEEL-09 P0-A：Z2 室内码头的三个新身份。每条都先说“为什么”，再说按键。
-	"prompt.net": {
-		"zh": "屋顶吊网压下来——↓ 趴低，从网底下过",
-		"en": "CARGO NET - ↓ CROUCH"},
-	"prompt.net_from_turtle": {
-		"zh": "吊网只压 兔子 这一层——按住 ↓ 潜过去",
-		"en": "CARGO NET - HOLD ↓ DIVE"},
-	"prompt.eel": {
-		"zh": "水渠鳗鱼会从底下窜上来——SHIFT 到 乌龟，按 ↑ 跃起",
-		"en": "CANAL EEL - SHIFT TO BITT, ↑ LEAP"},
-	"prompt.eel_on_turtle": {
-		"zh": "鳗鱼从底下窜上来了——↑ 跃起",
-		"en": "CANAL EEL - ↑ LEAP"},
-	"prompt.sluice": {
-		"zh": "船闸只有 乌龟 潜得过去——SHIFT 到 乌龟，按住 ↓",
-		"en": "SLUICE GATE - SHIFT TO BITT, HOLD ↓"},
-	"prompt.sluice_on_turtle": {
-		"zh": "闸板下面就是通道——按住 ↓ 潜",
-		"en": "SLUICE GATE - HOLD ↓"},
 
 	# ---- 大字反馈 ----
 	"banner.slip": {"zh": "摔了！兔子 没抓住", "en": "WIPEOUT! TUBO LOST GRIP"},
@@ -980,37 +774,43 @@ const STRINGS := {
 		"en": "TUBO RAN OUT OF AIR.\nBITT COULDN'T GET HIM BACK."},
 	"fail.reason_oxygen": {"zh": "原因：氧气耗尽", "en": "CAUSE: OUT OF AIR"},
 	"fail.sub_bonk": {
-		"zh": "连续撞了 6 次。\n乌龟 晕过去了。",
+		"zh": "被撞晕了。\n乌龟 晕过去了。",
 		"en": "SIX BONKS IN A ROW.\nBITT IS OUT COLD."},
 	"fail.reason_bonk": {
 		"zh": "原因：连续撞了 6 次，乌龟晕过去了",
 		"en": "CAUSE: SIX BONKS IN A ROW - BITT IS OUT COLD"},
 	"fail.line_bonk": {
-		"zh": "我让我的兄弟晕过去了。",
-		"en": "I LET MY BRO PASS OUT."},
-	"fail.line_bonk_turtle": {
-		"zh": "我撞晕了……",
-		"en": "I BONKED MYSELF OUT..."},
-	"fail.tip_bonk": {
-		"zh": "先换人，再看清楚障碍再按。",
-		"en": "SWITCH FIRST, THEN READ THE OBSTACLE."},
-	"fail.tip_oxygen": {
-		"zh": "下次：先 SHIFT 乌龟上浮，或让 兔子 吃海藻补氧。",
-		"en": "NEXT: SHIFT TO BITT TO SURFACE, OR LET TUBO EAT KELP."},
+		"zh": "我的兄弟晕过去了。",
+		"en": "MY BRO PASSED OUT."},
 	"fail.again": {"zh": "再来一次", "en": "TRY AGAIN"},
 	"fail.menu": {"zh": "回主菜单", "en": "MAIN MENU"},
 	"fail.hint": {"zh": "R / ENTER 再来一次 · M 回主菜单", "en": "R / ENTER RETRY · M MENU"},
 	"result.title": {"zh": "训练结束", "en": "TRAINING'S OVER"},
 	"result.antidote": {
-		"zh": "大表哥把解药丢过来：喝了。下次别让我下水捞你们。",
+		"zh": "大表哥晃晃发光的瓶子：你俩的解药",
 		"en": "COUSIN TOSSES OVER THE ANTIDOTE: DRINK UP. NEXT TIME, DON'T MAKE ME FISH YOU OUT."},
 	"result.time": {"zh": "比赛时间              {0} 秒", "en": "RACE TIME              {0} s"},
-	"result.coop": {"zh": "默契                  {0}", "en": "SYNC                   {0}"},
-	"result.clean": {"zh": "干净通过              {0}", "en": "CLEAN PASSES           {0}"},
-	"result.breakdown": {
-		"zh": "干净 {0} · BRO DIVE {1} · BRO OLLIE {2} · 食物 {3}",
-		"en": "CLEAN {0} · BRO DIVE {1} · BRO OLLIE {2} · SNACKS {3}"},
-	"result.combos": {"zh": "兄弟配合            {0}", "en": "BRO COMBO              {0}"},
+	"result.total": {"zh": "本局得分 {0}", "en": "SCORE {0}"},
+	"result.passes": {"zh": "障碍通过              {0}", "en": "OBSTACLES CLEARED     {0}"},
+	"result.table_item": {"zh": "得分项目", "en": "ITEM"},
+	"result.table_count": {"zh": "次数", "en": "COUNT"},
+	"result.table_points": {"zh": "单次", "en": "EACH"},
+	"result.table_subtotal": {"zh": "小计", "en": "SUBTOTAL"},
+	"result.table_total": {"zh": "总计", "en": "TOTAL"},
+	"result.score_clean": {"zh": "普通通过", "en": "CLEAN PASS"},
+	"result.score_precise": {"zh": "精准动作", "en": "PRECISE"},
+	"result.score_bro_dive": {"zh": "BRO DIVE", "en": "BRO DIVE"},
+	"result.score_bro_ollie": {"zh": "BRO OLLIE", "en": "BRO OLLIE"},
+	"result.score_relay_perfect": {"zh": "完美接力", "en": "RELAY PERFECT"},
+	"result.score_relay_clever": {"zh": "巧妙接力", "en": "RELAY CLEVER"},
+	"result.score_snack_switch": {"zh": "喂食切人", "en": "SNACK SWITCH"},
+	"result.score_rescue_switch": {"zh": "救援切人", "en": "RESCUE SWITCH"},
+	"result.score_guard_precise": {"zh": "精准格挡", "en": "PRECISE GUARD"},
+	"result.score_showtime": {"zh": "SHOWTIME", "en": "SHOWTIME"},
+	"result.score_mistake": {"zh": "失误", "en": "MISTAKE"},
+	"result.score_joint": {"zh": "联合事故", "en": "JOINT ACCIDENT"},
+	"result.score_floor": {"zh": "0 分保底调整", "en": "ZERO-FLOOR ADJUSTMENT"},
+
 	# G17：结算页的“下次试试”。只给一条，按 next_try_key() 的优先级挑。
 	"result.try_combo": {
 		"zh": "下次试试：兔子 跳起来后按 SHIFT 让 乌龟 下潜（兄弟下潜）",
@@ -1057,34 +857,34 @@ const STRINGS := {
 		"zh": "大表哥：这才叫兄弟默契！",
 		"en": "COUSIN: NOW THAT'S BRO SYNC!"},
 	"result.cousin_A": {
-		"zh": "大表哥：有进步，再快一点！",
+		"zh": "大表哥：我去老弟，可以呀！",
 		"en": "COUSIN: BETTER. FASTER NEXT TIME!"},
 	"result.cousin_B": {
-		"zh": "大表哥：还行，别只靠蛮力。",
+		"zh": "大表哥：看来还得练啊。",
 		"en": "COUSIN: NOT BAD. LESS MUSCLE, MORE SYNC."},
 	"result.cousin_C": {
-		"zh": "大表哥：你们俩是在互相拖后腿吗？",
+		"zh": "大表哥：你俩是在旅游吗？",
 		"en": "COUSIN: ARE YOU DRAGGING EACH OTHER?"},
 	"result.cousin_D": {
-		"zh": "大表哥：至少没沉底，再来！",
+		"zh": "大表哥：我奶来了都比你俩玩的好。",
 		"en": "COUSIN: AT LEAST YOU DIDN'T SINK. AGAIN!"},
 	"result.tubo_S": {
-		"zh": "兔子：我本来就很快。",
+		"zh": "兔子：本来就该如此迅速。",
 		"en": "TUBO: I WAS ALREADY FAST."},
 	"result.bitt_S": {
 		"zh": "乌龟：是我把你带过去的。",
 		"en": "BITT: I CARRIED YOU."},
 	"result.tubo_B": {
-		"zh": "兔子：下一圈我跳得更高。",
+		"zh": "兔子：乌龟的锅。",
 		"en": "TUBO: I'LL JUMP HIGHER NEXT RUN."},
 	"result.bitt_B": {
-		"zh": "乌龟：先把壳稳住吧。",
+		"zh": "乌龟：先别梦游了。",
 		"en": "BITT: KEEP THE SHELL STEADY FIRST."},
 	"result.tubo_D": {
-		"zh": "兔子：刚才那下不算。",
+		"zh": "兔子：完了我的解药。",
 		"en": "TUBO: THAT ONE DIDN'T COUNT."},
 	"result.bitt_D": {
-		"zh": "乌龟：算你头上。",
+		"zh": "乌龟：坏了.......",
 		"en": "BITT: IT COUNTS."},
 	"feedback.guard_block": {
 		"zh": "挡下了！",
@@ -1098,7 +898,4 @@ const STRINGS := {
 	"feedback.catch_fail": {
 		"zh": "没接住……",
 		"en": "MISSED THE CATCH..."},
-	"prompt.catch": {
-		"zh": "SPACE 去救",
-		"en": "SPACE TO RESCUE"},
 }

@@ -101,18 +101,7 @@ func _build() -> void:
 	reason.add_theme_font_size_override("font_size", 18)
 	reason.add_theme_color_override("font_color", Color(1.0, 0.68, 0.48))
 	box.add_child(reason)
-	var tip := Label.new()
-	if GameManager.failure_reason == "OXYGEN_OUT":
-		tip.text = Locale.t("fail.tip_oxygen")
-	elif GameManager.failure_reason == "BONK_OUT":
-		tip.text = Locale.t("fail.tip_bonk")
-	else:
-		tip.text = Locale.t("fail.tip_oxygen")
-	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tip.add_theme_font_size_override("font_size", 18)
-	tip.add_theme_color_override("font_color", Color(0.78, 0.92, 1.0))
-	box.add_child(tip)
+	# 制作人要求：失败页不再给说教式 tip。
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(0, 24)
 	box.add_child(spacer)

@@ -6,7 +6,7 @@
       "ok": true
     },
     {
-      "detail": "{\"max_attacks\":1,\"ok\":true,\"order\":[\"leader\",\"fat\",\"thin\"],\"safety\":[\"leader->fat=0.70\",\"fat->thin=0.70\"],\"warn\":[\"leader=0.95\",\"fat=0.95\",\"thin=1.05\"]}",
+      "detail": "{\"max_attacks\":1,\"ok\":true,\"order\":[\"leader\",\"fat\",\"thin\"],\"safety\":[\"leader->fat=0.70\",\"fat->thin=0.70\"],\"warn\":[\"leader=1.05\",\"fat=1.05\",\"thin=1.15\"]}",
       "name": "z3_timeline",
       "ok": true
     }

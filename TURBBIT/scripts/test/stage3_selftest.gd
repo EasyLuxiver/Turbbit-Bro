@@ -76,7 +76,7 @@ func _check_level_data() -> void:
 	_check(LevelDataScript.zone_at(58999.0)["id"] == 3, "zone_at(58999) = 3")
 
 	var groups: Array = LevelDataScript.groups()
-	_check(groups.size() == 53, "53 hazard groups (%d)" % groups.size())
+	_check(groups.size() == 54, "54 hazard groups (%d)" % groups.size())
 	var counts := {1: 0, 2: 0, 3: 0}
 	var kinds_by_zone := {1: {}, 2: {}, 3: {}}
 	var all_kinds := {}
@@ -100,8 +100,8 @@ func _check_level_data() -> void:
 		prev_start = start
 		if g["rects"].is_empty() or not g.has("hint") or not g.has("action"):
 			rects_ok = false
-	_check(counts[1] == 10 and counts[2] == 20 and counts[3] == 23,
-		"groups per zone 10 / 20 / 23 (%s)" % str(counts))
+	_check(counts[1] == 11 and counts[2] == 20 and counts[3] == 23,
+		"groups per zone 11 / 20 / 23 (%s)" % str(counts))
 	_check(zone_ok, "every group lies inside its declared zone")
 	_check(sorted_ok, "groups are sorted by start x")
 	_check(rects_ok, "every group has rects / hint / action")
@@ -132,11 +132,20 @@ func _check_level_data() -> void:
 	var z1: Dictionary = st[1]
 	var z2: Dictionary = st[2]
 	var z3: Dictionary = st[3]
-	_check(z3["groups_per_min"] > z1["groups_per_min"]
-		and z3["groups_per_min"] > z2["groups_per_min"]
-		and z1["groups_per_min"] >= 10.0 and z2["groups_per_min"] >= 10.0,
-		"Z3 densest: %.1f / %.1f / %.1f groups/min" % [
-			z1["groups_per_min"], z2["groups_per_min"], z3["groups_per_min"]])
+	# 2026-11-19：制作人把 Z1 定为海鸟领地（13 组），密度不再是全区最高；
+	# Z3 的“更危险”改由横向鲨鱼的更短预警承担（stage76 验证）。
+	var z3_warn := 9.0
+	for g in LevelDataScript.groups():
+		if int(g["zone"]) != 3:
+			continue
+		var m: Dictionary = g.get("motion", {})
+		if float(m.get("warn", 0.0)) > 0.0:
+			z3_warn = minf(z3_warn, float(m["warn"]))
+	_check(z1["groups_per_min"] >= 10.0 and z2["groups_per_min"] >= 10.0
+		and z3["groups_per_min"] >= 10.0 and z3_warn <= 0.42,
+		"density %.1f / %.1f / %.1f, Z3 warn %.2fs" % [
+			z1["groups_per_min"], z2["groups_per_min"], z3["groups_per_min"],
+			z3_warn])
 	# 空档按“时间”判，不按像素：快区的组合前导天然更长（260 px/s 下 5 s = 1300 px）。
 	# FEEL-09：用“上一组尾端 → 下一组起点”的自由时间；start-to-start 会把
 	# 600 px 的长隧道也算成空档，误报 7.31 s。
@@ -335,11 +344,10 @@ func _check_full_flow() -> void:
 	_check(GameManager.state == GameManager.GameState.RESULT, "state RESULT")
 	var texts := _label_texts(get_tree().current_scene)
 	var joined := "\n".join(PackedStringArray(texts))
-	# §七-9：结算七项（时间/干净通过/连招/救援成功/失误/联合事故/评级），
-	# 固定数字总分退出玩家界面。
-	for metric in ["RACE TIME", "CLEAN PASSES", "MISTAKES", "BRO DIVE"]:
+	# PHASE3：结算显示本局得分、通过数、事故数和逐项明细。
+	for metric in ["RACE TIME", "OBSTACLES CLEARED", "MISTAKES", "BRO DIVE"]:
 		_check(joined.contains(metric), "result shows " + metric)
-	_check(not joined.contains("TOTAL SCORE"), "result hides total score")
+	_check(joined.contains("SCORE"), "result shows total score")
 	_check(GameManager.grade in ["S", "A", "B", "C", "D"],
 		"result grade in S-D (%s)" % GameManager.grade)
 	_check(joined.contains("RETRY") and joined.contains("MAIN MENU"),
