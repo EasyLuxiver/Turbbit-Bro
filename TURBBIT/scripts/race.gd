@@ -6061,9 +6061,9 @@ func _advance_pack_actor(a: Dictionary, delta: float) -> void:
 			a["x"] = lerpf(float(a.get("x0", a["x"])), float(a["tx"]), wp)
 			a["rect"] = Rect2(float(a["x"]) - size.x * 0.5,
 				PACK_DEEP_TOP, size.x, size.y)
-			# 玩家走到咬点附近（或预警超时）就上冲：位置是锁的，时机看距离。
-			var near: bool = absf(_pack_target_x(a) - float(a["tx"])) <= size.x * 0.5
-			if near or t >= float(a.get("warn", 1.0)):
+			# 预警必须走满：之前“靠近就上冲”会让预警只剩 0.08 秒，
+			# 看起来像没有预警。出手时才锁定当前位置。
+			if t >= float(a.get("warn", 1.0)):
 				_begin_pack_attack(a)
 		"RISE":
 			if t >= PACK_ACTOR_RISE:
