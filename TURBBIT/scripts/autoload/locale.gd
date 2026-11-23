@@ -577,23 +577,23 @@ I THINK WE FALL IN!"},
 		"zh": "不同的障碍躲避的方式不一样，我们可要好好配合",
 		"en": "BEAMS, GULLS, ROCKS: ↑ JUMP / ↓ CROUCH. ARCHES, SHARKS: ↓ DIVE / ↑ LEAP. LOGS AND WALLS: BOTH."},
 	"pause.help_page_3": {
-		"zh": "他头顶的气泡是氧气。气不够就换我上来，或者让他吃口海藻。",
-		"en": "THE BUBBLES OVER HIS HEAD ARE AIR. LOW? SWAP TO ME, OR LET HIM EAT KELP."},
+		"zh": "水下会消耗氧气，注意消耗",
+		"en": "AIR DRAINS UNDERWATER - WATCH IT."},
 	"pause.help_page_4": {
-		"zh": "你别老把我晾在一边。哪边你不管，哪边就会走神；满了会漏电，把你电回它。切回来才会稳。",
-		"en": "DON'T LEAVE ME HANGING. WHICHEVER SIDE YOU IGNORE STARTS TO NOD OFF; WHEN IT FILLS, IT ZAPS YOU BACK. SWAP BACK TO STEADY IT."},
+		"zh": "SHIFT能保持我俩不失控",
+		"en": "SHIFT KEEPS US FROM SPIRALLING."},
 	"pause.help_page_5": {
-		"zh": "海藻看 SHIFT 给谁：给他就是跳更高，给我就是加速。",
-		"en": "SEAWEED GOES TO WHOEVER YOU SHIFT TO: HIM FOR A HIGHER JUMP, ME FOR A BOOST."},
+		"zh": "海藻会让我们跳的更高跑的更快，挺好吃的",
+		"en": "KELP MAKES US JUMP HIGHER AND SWIM FASTER. TASTY, TOO."},
 	"pause.help_page_6": {
 		"zh": "顺利越过障碍会增加我俩的默契，让我们能更快追上那个家伙",
 		"en": "CLEAN PASSES AND PRECISE MOVES BUILD OUR SYNC - FILL IT UP AND WE SOMETIMES HIT SHOWTIME."},
 	"pause.help_page_7": {
-		"zh": "他掉水里了？切到我这边，往下潜，靠近了按 SPACE 追一把。",
-		"en": "HE FELL IN? SWAP TO ME, DIVE CLOSE, AND PRESS SPACE TO GET HIM."},
+		"zh": "落水按space就可以去接兄弟了",
+		"en": "IF I FALL IN, PRESS SPACE TO COME GET ME."},
 	"pause.help_page_8": {
-		"zh": "我也有累的时候。三格拳头见底了就别一直按 ↓，硬撑会欠下力气债：越欠越没劲，到头来只能先浮上来喘口气。回到水面或者吃口海藻，我才慢慢还回来。他头顶那三颗气泡也一样，掉到最后一格会闪红，别等全黑才想起换我。",
-		"en": "I GET TIRED TOO. WHEN MY LAST FIST IS GONE, DON'T KEEP HOLDING ↓ - PUSHING IT JUST BURIES ME IN DEBT. I GET WEAKER, AND EVENTUALLY I HAVE TO SURFACE FOR AIR. GET ME BACK TO THE SURFACE OR FEED ME KELP AND I'LL PAY IT BACK. SAME FOR HIS BUBBLES - THE LAST ONE FLASHES RED. DON'T WAIT UNTIL THEY'RE ALL GONE TO SWAP TO ME."},
+		"zh": "",
+		"en": ""},
 	"world.pause_hint": {
 		"zh": "ESC 继续   SHIFT 换人   R 重开   M 主菜单",
 		"en": "ESC RESUME   SHIFT TRANSFER   R RESTART   M MENU"},

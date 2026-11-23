@@ -39,7 +39,7 @@ func _run() -> void:
 	if pause == null:
 		_finish()
 		return
-	_check("page_one", pause._help_page_label.text == "1/8",
+	_check("page_one", pause._help_page_label.text == "1/7",
 		pause._help_page_label.text)
 	_check("page_one_text", pause._help_body.text == Locale.t("pause.help_page_1"),
 		pause._help_body.text)
@@ -53,12 +53,12 @@ func _run() -> void:
 		pause._help_next.pressed.emit()
 		await get_tree().process_frame
 		await _shot("pause_help_%d" % n)
-	for i in 4:
+	for i in 3:
 		pause._help_next.pressed.emit()
 		await get_tree().process_frame
-	_check("last_page", pause._help_page_label.text == "8/8",
+	_check("last_page", pause._help_page_label.text == "7/7",
 		pause._help_page_label.text)
-	_check("last_page_text", pause._help_body.text == Locale.t("pause.help_page_8"),
+	_check("last_page_text", pause._help_body.text == Locale.t("pause.help_page_7"),
 		pause._help_body.text)
 	_check("next_disabled_last", pause._help_next.disabled,
 		str(pause._help_next.disabled))
@@ -70,18 +70,18 @@ func _run() -> void:
 	pause._help_prev.pressed.emit()
 	pause._help_prev.pressed.emit()
 	await get_tree().process_frame
-	_check("back_two", pause._help_page_label.text == "5/8"
-		and pause._help_body.text == Locale.t("pause.help_page_5"),
+	_check("back_two", pause._help_page_label.text == "4/7"
+		and pause._help_body.text == Locale.t("pause.help_page_4"),
 		"%s %s" % [pause._help_page_label.text, pause._help_body.text])
 	# 语言切换：分页保留，中英文一一对应。
 	Locale.set_language("en")
 	for i in 4:
 		await get_tree().process_frame
 	pause = race.get_node("PauseLayer/PauseMenu")
-	_check("en_page_kept", pause._help_page_label.text == "5/8",
+	_check("en_page_kept", pause._help_page_label.text == "4/7",
 		pause._help_page_label.text)
-	_check("en_text", pause._help_body.text == Locale.t("pause.help_page_5")
-		and pause._help_body.text.contains("SEAWEED"),
+	_check("en_text", pause._help_body.text == Locale.t("pause.help_page_4")
+		and pause._help_body.text.contains("SHIFT"),
 		pause._help_body.text)
 	await _shot("pause_help_5_en")
 	Locale.set_language("zh")

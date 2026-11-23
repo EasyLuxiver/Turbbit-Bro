@@ -14,7 +14,7 @@ const OPT_DARK := Color(0.10, 0.06, 0.03)
 var _root: Control
 var _resume_button: Button
 var _widgets: Array[Button] = []
-const HELP_PAGES := 8
+const HELP_PAGES := 7
 var _help_page := 0
 var _help_body: Label
 var _help_page_label: Label
