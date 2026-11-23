@@ -42,7 +42,9 @@ func _draw_oxygen() -> void:
 	var hr: Rect2 = race.cutout_rig.part_rect_global("r_head")
 	if hr.size.x <= 1.0:
 		return
-	var center := Vector2(hr.get_center().x, hr.position.y - 12.0)
+	# 正上方：用头部实际的 AABB 中心。
+	var cx := hr.get_center().x
+	var center := Vector2(cx, hr.position.y - 12.0)
 	var remaining: float = r * 3.0
 	var t := Time.get_ticks_msec() * 0.006
 	for i in 3:

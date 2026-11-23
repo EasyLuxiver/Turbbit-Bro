@@ -7407,8 +7407,7 @@ func _draw_contact_shadows() -> void:
 				"x": turtle.position.x, "y": WATER_DRAW_Y})
 			draw_set_transform(Vector2(turtle.position.x, WATER_DRAW_Y), 0.0,
 				Vector2(1.0, 0.22))
-			draw_circle(Vector2.ZERO, 58.0 * k,
-				Color(_shadow_rgb.r, _shadow_rgb.g, _shadow_rgb.b, 0.24 * k))
+			# 制作人 2026-11-23：取消壳下的深色椭圆（被当成兔子背后的阴影）。
 			draw_arc(Vector2.ZERO, 50.0 * k, 0.0, TAU, 28,
 				Color(0.85, 0.97, 1.0, 0.32 * k), 2.4)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

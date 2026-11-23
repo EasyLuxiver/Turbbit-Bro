@@ -153,7 +153,7 @@ func _ready() -> void:
 		_normal_light = 0.0
 	# 制作人 2026-11-22：角色整体偏暗，直接提亮基础色，不靠法线/打光。
 	# 暖色略少、蓝色略多，避免提亮后皮肤发黄、龟壳发灰。
-	modulate = Color(1.12, 1.10, 1.06, 1.0)
+	modulate = Color(1.16, 1.14, 1.09, 1.0)
 	_outline_shader = Shader.new()
 	_outline_shader.code = OUTLINE_SHADER
 	skeleton = Skeleton2D.new()
