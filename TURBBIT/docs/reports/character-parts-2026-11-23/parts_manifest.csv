@@ -1,0 +1,19 @@
+﻿id,name_cn,group,z,parent,file,normal,source,x,y,rot_deg,scale,pivot_x,pivot_y,pixel_w,pixel_h
+t_tail,龟·尾巴,乌龟,0,t_shell,parts/turtle/t_tail.png,normals/t_tail_n.png,art_source/turtle/尾巴.png,146,503,16,2,250,315,396,378
+t_neck,龟·脖缝,乌龟,1,t_shell,parts/turtle/t_neck.png,normals/t_neck_n.png,art_source/turtle/乌龟脖子与龟壳连接出补缝隙.png,491,497,0,2,225,325,396,378
+t_rear_fin,龟·后鳍,乌龟,2,t_shell,parts/turtle/t_rear_fin.png,normals/t_rear_fin_n.png,art_source/turtle/后脚.png,145,509,3,1.6,320,292,396,378
+t_head,龟·头,乌龟,3,t_neck,parts/turtle/t_head.png,normals/t_head_n.png,art_source/turtle/乌龟头.png,521,508,-6,1.87,331.5,262.5,396,378
+t_front_fin,龟·前鳍,乌龟,4,t_shell,parts/turtle/t_front_fin.png,normals/t_front_fin_n.png,art_source/turtle/前脚.png,507,578,16,1.8,250,295,396,378
+t_shell,龟·壳,乌龟,5,,parts/turtle/t_shell.png,normals/t_shell_n.png,art_source/turtle/龟壳.png,330,407,0,2,91,279,396,378
+t_face_eyes,龟·眼,乌龟·表情,6,t_head,parts/turtle_face/t_face_eyes.png,normals/t_face_eyes_n.png,art_source/_review/t_face_eyes_396.png,519,496,-6,1.87,331.5,262.5,396,378
+t_face_mouth,龟·嘴,乌龟·表情,7,t_head,parts/turtle_face/t_face_mouth.png,normals/t_face_mouth_n.png,art_source/_review/t_face_mouth_396.png,644,493,-6,1.87,331.5,262.5,396,378
+r_leg_l,兔·腿 左,兔子,8,r_short,parts/rabbit/r_leg_l.png,normals/r_leg_l_n.png,art_source/rabbit/fd1edfe02dbd5eb64bfe3361b78d5c15.png,257,412,-3,1.9,49,209,396,378
+r_leg_r,兔·腿 右,兔子,9,r_short,parts/rabbit/r_leg_r.png,normals/r_leg_r_n.png,art_source/rabbit/f00a23c28bb952a17addb17f6d7e9372.png,383,413,14,1.9,118,212,396,378
+r_torso,兔·躯干,兔子,10,,parts/rabbit/r_torso.png,normals/r_torso_n.png,art_source/rabbit/76b50162b00bbf51041e76383603103c.png,340,258,0,1.8,225,150,396,378
+r_short,兔·短裤,兔子,11,r_torso,parts/rabbit/r_short.png,normals/r_short_n.png,art_source/rabbit/632b986aadbba2052a83044deca474d2.png,331,376,0,1.8,92,143,396,378
+r_up_l,兔·左上臂,兔子,12,r_torso,parts/rabbit/r_up_l.png,normals/r_up_l_n.png,art_source/rabbit/d2fe2fe31295a52e8fa6fac430ef928a.png,315,284,33,1.8,295,43,396,378
+r_fore_l,兔·左前臂,兔子,13,r_up_l,parts/rabbit/r_fore_l.png,normals/r_fore_l_n.png,art_source/rabbit/5da4b2d1f229f258b1e60ddab3d98f48.png,275,310,33,1.8,220,42,396,378
+r_up_r,兔·右上臂,兔子,14,r_torso,parts/rabbit/r_up_r.png,normals/r_up_r_n.png,art_source/rabbit/4408b42fae21c30ab2c8f465bf2834e4.png,381,309,-11,1.8,240,98,396,378
+r_fore_r,兔·右前臂,兔子,15,r_up_r,parts/rabbit/r_fore_r.png,normals/r_fore_r_n.png,art_source/rabbit/eeb1b9bf26f9ba8d44fe8055eee34622.png,484,329,8,1.8,228,97,396,378
+r_head,兔·头,兔子,16,r_torso,parts/rabbit/r_head.png,normals/r_head_n.png,art_source/rabbit/8990cba41330cdf843f65e3ad9d8e199.png,343,308,0,1.84,87,125,396,378
+r_face,兔·表情,兔子·表情,17,r_head,parts/rabbit/r_face.png,normals/r_face_n.png,art_source/rabbit/c6019e81470548884348dfdf8df99879.png,366,303,0,1.55,352,106,396,378

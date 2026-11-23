@@ -1,10 +1,10 @@
 {
   "gaps": {
-    "min_combo_gap_s": 5.13,
-    "min_single_gap_s": 3.65,
+    "min_combo_gap_s": 2.17,
+    "min_single_gap_s": 1.0,
     "zones": {
       "1": {
-        "duration_s": 68.2,
+        "duration_s": 45.5,
         "gaps": [
           {
             "from": "ZONE_START",
@@ -14,369 +14,363 @@
           },
           {
             "from": "bird1",
-            "px": 820.0,
-            "seconds": 3.73,
-            "to": "rock1"
-          },
-          {
-            "from": "rock1",
-            "px": 1190.0,
-            "seconds": 5.41,
+            "px": 720.0,
+            "seconds": 3.27,
             "to": "gate1"
           },
           {
             "from": "gate1",
-            "px": 1120.0,
-            "seconds": 5.09,
+            "px": 660.0,
+            "seconds": 3.0,
             "to": "rock2"
           },
           {
             "from": "rock2",
-            "px": 1160.0,
-            "seconds": 5.27,
+            "px": 730.0,
+            "seconds": 3.32,
             "to": "log1"
           },
           {
             "from": "log1",
-            "px": 818.0,
-            "seconds": 3.72,
+            "px": 808.0,
+            "seconds": 3.67,
             "to": "shark1"
           },
           {
             "from": "shark1",
-            "px": 1080.0,
-            "seconds": 4.91,
+            "px": 770.0,
+            "seconds": 3.5,
             "to": "rock3"
           },
           {
             "from": "rock3",
-            "px": 1080.0,
-            "seconds": 4.91,
-            "to": "beam2"
+            "px": 220.0,
+            "seconds": 1.0,
+            "to": "birdC"
           },
           {
-            "from": "beam2",
-            "px": 1080.0,
-            "seconds": 4.91,
-            "to": "bird2"
-          },
-          {
-            "from": "bird2",
-            "px": 1030.0,
-            "seconds": 4.68,
-            "to": "gate2"
-          },
-          {
-            "from": "gate2",
-            "px": 1120.0,
-            "seconds": 5.09,
+            "from": "birdC",
+            "px": 390.0,
+            "seconds": 1.77,
             "to": "wall1"
           },
           {
             "from": "wall1",
-            "px": 1220.0,
-            "seconds": 5.55,
+            "px": 810.0,
+            "seconds": 3.68,
+            "to": "gate2"
+          },
+          {
+            "from": "gate2",
+            "px": 660.0,
+            "seconds": 3.0,
+            "to": "bird2"
+          },
+          {
+            "from": "bird2",
+            "px": 730.0,
+            "seconds": 3.32,
             "to": "beam1"
           },
           {
             "from": "beam1",
-            "px": 280.0,
-            "seconds": 1.27,
+            "px": 710.0,
+            "seconds": 3.23,
             "to": "ZONE_END"
           }
         ],
-        "groups": 12,
-        "groups_per_min": 10.56,
-        "longest_empty_at": "wall1 -> beam1",
-        "longest_empty_s": 5.55
+        "groups": 11,
+        "groups_per_min": 14.52,
+        "longest_empty_at": "ZONE_START -> bird1",
+        "longest_empty_s": 5.27
       },
       "2": {
         "duration_s": 100.0,
         "gaps": [
           {
             "from": "ZONE_START",
-            "px": 800.0,
-            "seconds": 3.33,
-            "to": "beam3"
-          },
-          {
-            "from": "beam3",
-            "px": 1030.0,
-            "seconds": 4.29,
-            "to": "rock4"
-          },
-          {
-            "from": "rock4",
-            "px": 1080.0,
-            "seconds": 4.5,
+            "px": 600.0,
+            "seconds": 2.5,
             "to": "shark3"
           },
           {
             "from": "shark3",
-            "px": 1130.0,
-            "seconds": 4.71,
+            "px": 494.0,
+            "seconds": 2.06,
+            "to": "beam3"
+          },
+          {
+            "from": "beam3",
+            "px": 916.0,
+            "seconds": 3.82,
+            "to": "rock4"
+          },
+          {
+            "from": "rock4",
+            "px": 941.0,
+            "seconds": 3.92,
             "to": "gate3"
           },
           {
             "from": "gate3",
-            "px": 1020.0,
-            "seconds": 4.25,
+            "px": 1048.0,
+            "seconds": 4.36,
             "to": "bird3"
           },
           {
             "from": "bird3",
-            "px": 1230.0,
-            "seconds": 5.13,
+            "px": 1178.0,
+            "seconds": 4.91,
             "to": "log2"
           },
           {
             "from": "log2",
-            "px": 1218.0,
-            "seconds": 5.08,
+            "px": 1342.0,
+            "seconds": 5.59,
             "to": "rock5"
           },
           {
             "from": "rock5",
-            "px": 1070.0,
-            "seconds": 4.46,
+            "px": 1092.0,
+            "seconds": 4.55,
             "to": "beam4"
           },
           {
             "from": "beam4",
-            "px": 1020.0,
-            "seconds": 4.25,
+            "px": 976.0,
+            "seconds": 4.06,
             "to": "wall2"
           },
           {
             "from": "wall2",
-            "px": 1170.0,
-            "seconds": 4.88,
+            "px": 960.0,
+            "seconds": 4.0,
             "to": "rock6"
           },
           {
             "from": "rock6",
-            "px": 1060.0,
-            "seconds": 4.42,
+            "px": 704.0,
+            "seconds": 2.93,
             "to": "gate4"
           },
           {
             "from": "gate4",
-            "px": 1020.0,
-            "seconds": 4.25,
+            "px": 1180.0,
+            "seconds": 4.91,
             "to": "bird4"
           },
           {
             "from": "bird4",
-            "px": 1240.0,
-            "seconds": 5.17,
+            "px": 1349.0,
+            "seconds": 5.62,
             "to": "log3"
           },
           {
             "from": "log3",
-            "px": 1218.0,
-            "seconds": 5.08,
+            "px": 1094.0,
+            "seconds": 4.56,
             "to": "rock7"
           },
           {
             "from": "rock7",
-            "px": 1080.0,
-            "seconds": 4.5,
+            "px": 947.0,
+            "seconds": 3.95,
             "to": "beam5"
           },
           {
             "from": "beam5",
-            "px": 1030.0,
-            "seconds": 4.29,
+            "px": 961.0,
+            "seconds": 4.0,
             "to": "shark5"
           },
           {
             "from": "shark5",
-            "px": 1130.0,
-            "seconds": 4.71,
+            "px": 1054.0,
+            "seconds": 4.39,
             "to": "bird5"
           },
           {
             "from": "bird5",
-            "px": 1230.0,
-            "seconds": 5.13,
+            "px": 1180.0,
+            "seconds": 4.92,
             "to": "log4"
           },
           {
             "from": "log4",
-            "px": 1218.0,
-            "seconds": 5.08,
+            "px": 1343.0,
+            "seconds": 5.6,
             "to": "gate5"
           },
           {
             "from": "gate5",
-            "px": 820.0,
-            "seconds": 3.42,
-            "to": "ZONE_END"
-          }
-        ],
-        "groups": 19,
-        "groups_per_min": 11.4,
-        "longest_empty_at": "bird4 -> log3",
-        "longest_empty_s": 5.17
-      },
-      "3": {
-        "duration_s": 110.0,
-        "gaps": [
-          {
-            "from": "ZONE_START",
-            "px": 200.0,
-            "seconds": 0.77,
-            "to": "shark6"
-          },
-          {
-            "from": "shark6",
-            "px": 1000.0,
-            "seconds": 3.85,
+            "px": 1379.0,
+            "seconds": 5.75,
             "to": "beam6"
           },
           {
             "from": "beam6",
-            "px": 1000.0,
-            "seconds": 3.85,
+            "px": 867.0,
+            "seconds": 3.61,
+            "to": "ZONE_END"
+          }
+        ],
+        "groups": 20,
+        "groups_per_min": 12.0,
+        "longest_empty_at": "gate5 -> beam6",
+        "longest_empty_s": 5.75
+      },
+      "3": {
+        "duration_s": 95.6,
+        "gaps": [
+          {
+            "from": "ZONE_START",
+            "px": 219.0,
+            "seconds": 0.84,
+            "to": "shark6"
+          },
+          {
+            "from": "shark6",
+            "px": 1384.0,
+            "seconds": 5.32,
             "to": "rock8"
           },
           {
             "from": "rock8",
-            "px": 1000.0,
-            "seconds": 3.85,
+            "px": 751.0,
+            "seconds": 2.89,
             "to": "gate6"
           },
           {
             "from": "gate6",
-            "px": 1350.0,
-            "seconds": 5.19,
+            "px": 565.0,
+            "seconds": 2.17,
             "to": "log5"
           },
           {
             "from": "log5",
-            "px": 1108.0,
-            "seconds": 4.26,
+            "px": 617.0,
+            "seconds": 2.37,
             "to": "bird6"
           },
           {
             "from": "bird6",
-            "px": 1000.0,
-            "seconds": 3.85,
+            "px": 1156.0,
+            "seconds": 4.45,
             "to": "wall3"
           },
           {
             "from": "wall3",
-            "px": 1040.0,
-            "seconds": 4.0,
+            "px": 454.0,
+            "seconds": 1.75,
             "to": "beam7"
           },
           {
             "from": "beam7",
-            "px": 1000.0,
-            "seconds": 3.85,
+            "px": 1018.0,
+            "seconds": 3.91,
             "to": "rock9"
           },
           {
             "from": "rock9",
-            "px": 1000.0,
-            "seconds": 3.85,
+            "px": 1020.0,
+            "seconds": 3.92,
             "to": "gate7"
           },
           {
             "from": "gate7",
-            "px": 1350.0,
-            "seconds": 5.19,
+            "px": 1234.0,
+            "seconds": 4.74,
             "to": "log6"
           },
           {
             "from": "log6",
-            "px": 1118.0,
-            "seconds": 4.3,
-            "to": "bird7"
-          },
-          {
-            "from": "bird7",
-            "px": 1000.0,
-            "seconds": 3.85,
+            "px": 1113.0,
+            "seconds": 4.28,
             "to": "shark8"
           },
           {
             "from": "shark8",
-            "px": 1420.0,
-            "seconds": 5.46,
+            "px": 1155.0,
+            "seconds": 4.44,
+            "to": "bird7"
+          },
+          {
+            "from": "bird7",
+            "px": 1054.0,
+            "seconds": 4.05,
             "to": "beam8"
           },
           {
             "from": "beam8",
-            "px": 960.0,
-            "seconds": 3.69,
-            "to": "rock10"
-          },
-          {
-            "from": "rock10",
-            "px": 1340.0,
-            "seconds": 5.15,
+            "px": 1017.0,
+            "seconds": 3.91,
             "to": "log7"
           },
           {
             "from": "log7",
-            "px": 968.0,
-            "seconds": 3.72,
-            "to": "bird8"
+            "px": 529.0,
+            "seconds": 2.03,
+            "to": "rock10"
           },
           {
-            "from": "bird8",
-            "px": 950.0,
-            "seconds": 3.65,
+            "from": "rock10",
+            "px": 945.0,
+            "seconds": 3.63,
             "to": "shark9"
           },
           {
             "from": "shark9",
-            "px": 1030.0,
-            "seconds": 3.96,
+            "px": 513.0,
+            "seconds": 1.97,
+            "to": "bird8"
+          },
+          {
+            "from": "bird8",
+            "px": 1155.0,
+            "seconds": 4.44,
             "to": "beam9"
           },
           {
             "from": "beam9",
-            "px": 950.0,
-            "seconds": 3.65,
-            "to": "rock11"
-          },
-          {
-            "from": "rock11",
-            "px": 950.0,
-            "seconds": 3.65,
-            "to": "gate8"
-          },
-          {
-            "from": "gate8",
-            "px": 1340.0,
-            "seconds": 5.15,
+            "px": 1054.0,
+            "seconds": 4.05,
             "to": "log8"
           },
           {
             "from": "log8",
-            "px": 1008.0,
-            "seconds": 3.88,
+            "px": 1017.0,
+            "seconds": 3.91,
+            "to": "rock11"
+          },
+          {
+            "from": "rock11",
+            "px": 1020.0,
+            "seconds": 3.92,
+            "to": "gate8"
+          },
+          {
+            "from": "gate8",
+            "px": 594.0,
+            "seconds": 2.28,
             "to": "bird9"
           },
           {
             "from": "bird9",
-            "px": 1000.0,
-            "seconds": 3.85,
+            "px": 430.0,
+            "seconds": 1.65,
             "to": "rock12"
           },
           {
             "from": "rock12",
-            "px": 760.0,
-            "seconds": 2.92,
+            "px": 2030.0,
+            "seconds": 7.81,
             "to": "ZONE_END"
           }
         ],
-        "groups": 24,
-        "groups_per_min": 13.09,
-        "longest_empty_at": "shark8 -> beam8",
-        "longest_empty_s": 5.46
+        "groups": 23,
+        "groups_per_min": 14.44,
+        "longest_empty_at": "rock12 -> ZONE_END",
+        "longest_empty_s": 7.81
       }
     }
   },
@@ -388,16 +382,16 @@
     "gravity": 1050.0,
     "jump_velocity": 630.0
   },
-  "measured_at": "2026-11-13T13:10:15",
+  "measured_at": "2026-11-22T04:58:39",
   "oxygen": {
     "critical_s": 2.5,
-    "drain_per_s": 1.0,
-    "full_drain_s": 8.0,
-    "full_recover_s": 2.67,
+    "drain_per_s": 1.1,
+    "full_drain_s": 6.36,
+    "full_recover_s": 3.5,
     "low_s": 5.0,
-    "max_dive_time_with_recovery": 13.0,
-    "max_s": 8.0,
-    "recover_per_s": 3.0,
+    "max_dive_time_with_recovery": 10.9,
+    "max_s": 7.0,
+    "recover_per_s": 2.0,
     "recovered_after_accident_s": 5.0
   },
   "pickup": {
@@ -455,7 +449,7 @@
     "measured_per_min": 4.0,
     "measured_stage3_time_s": 296.63,
     "measured_stage3_triggers": 18,
-    "showtime_duration_s": 1.8
+    "showtime_duration_s": 0.7
   },
   "turtle": {
     "accel_down": 300.0,

@@ -7,6 +7,7 @@ extends Control
 ## 底部中央：首次遇到某类障碍时教一次；干净通过/BRO PASS 短反馈。
 ## 数据全部来自 race 与 GameManager，不自己存副本。
 
+const UiTheme = preload("res://scripts/ui/ui_theme.gd")
 const Tuning = preload("res://scripts/systems/tuning.gd")
 const LevelData = preload("res://scripts/systems/level_data.gd")
 const RoleGlyphScript = preload("res://scripts/ui/role_glyph.gd")
@@ -24,10 +25,10 @@ const DIVE_CLOSE_PX := 80.0
 const OLLIE_OPEN_PX := 260.0
 const OLLIE_CLOSE_PX := 150.0
 
-const PANEL_BG := Color(0.02, 0.07, 0.1, 0.6)
-const PANEL_BORDER := Color(0.4, 0.8, 0.95, 0.28)
-const TEXT := Color(0.92, 0.97, 1.0)
-const MUTED := Color(0.78, 0.88, 0.95)
+const PANEL_BG := Color(0.96, 0.90, 0.78, 1.0)
+const PANEL_BORDER := Color(0.42, 0.29, 0.18, 1.0)
+const TEXT := Color(0.23, 0.16, 0.10)
+const MUTED := Color(0.47, 0.35, 0.23)
 const GOLD := Color(1.0, 0.86, 0.35)
 const GREEN := Color(0.45, 0.95, 0.6)
 const AMBER := Color(1.0, 0.8, 0.3)
@@ -35,12 +36,20 @@ const RED := Color(1.0, 0.36, 0.3)
 ## 压在 60% 面板上的红字不能直接用 RED：亮天空透过面板后 RED 只有 ~3.6:1。
 ## 槽条/分格继续用饱和 RED，文字用这个浅一档的。实测见 PHASE-I-HUD-INTERACTION.md。
 const RED_TEXT := Color(1.0, 0.80, 0.72)
-const CYAN := Color(0.45, 0.95, 1.0)
+const CYAN := Color(0.24, 0.72, 0.82)
 
 var race: Node = null
 ## 2026-11-20：左上角改成两块方格，各有两条：失控 + 氧气 / 失控 + 体力。
 var _sq_rabbit: PanelContainer
 var _sq_turtle: PanelContainer
+var _sq_rabbit_portrait: Control
+var _sq_turtle_portrait: Control
+var _last_control_ui := ""
+## 状态卡样式只建一次；旧实现每帧 duplicate() 两个 StyleBox，
+## 高 tick 探针会因此反复触发面板重排。
+var _card_style_active: StyleBox
+var _card_style_idle: StyleBox
+var _last_card_style_control := ""
 var _sq_rb_unstable: Control
 var _sq_rb_oxygen: Control
 var _sq_tu_unstable: Control
@@ -87,8 +96,11 @@ var progress_label: Label
 
 ## Phase O：食物加速状态。只在“加速中 / 前方有海藻”时出现，不做常驻空行。
 var snack_label: Label
-## CORE-FEEL-07 P1-C：食物接近时第二行，同时预告“兔子吃 / 乌龟吃”两种效果。
+## CORE-FEEL-07 P1-C：食物接近时第二行，同时预告两种效果。
 var snack_effect_label: Label
+## 显示用的一行：把“兔子/乌龟”自动换成头像；上面的 Label 只留 .text 给测试。
+var snack_row: HBoxContainer
+var snack_effect_row: HBoxContainer
 
 ## FEEL-24：右下角 0/3 面板（BRO METER、默契/Showtime）已整体移除；
 ## FEEL-47 起三格 BRO METER 改由头顶短叹号 + 抱怨窗口表达。
@@ -202,19 +214,28 @@ func _ready() -> void:
 	_build_status_squares()
 
 	var tr := _make_panel("tr")
-	time_label = _label(tr, 25, TEXT)
+	time_label = _label(tr, 29, TEXT)
 	time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	zone_label = _label(tr, 18, MUTED)
+	zone_label = _label(tr, 22, MUTED)
 	zone_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	progress_label = _label(tr, 18, MUTED)
+	progress_label = _label(tr, 22, MUTED)
 	progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 	var bl := _make_panel("bl")
 	# FEEL-12 E：氧气改画在 TUBO 头顶三颗气泡；左下只保留食物加速状态。
-	snack_label = _label(bl, 18, CYAN)
-	snack_effect_label = _label(bl, 15, MUTED)
+	# 显示行会把角色名替换成头像，文字本身不再出现“兔子/乌龟”。
+	snack_row = HBoxContainer.new()
+	snack_row.add_theme_constant_override("separation", 6)
+	bl.add_child(snack_row)
+	snack_effect_row = HBoxContainer.new()
+	snack_effect_row.add_theme_constant_override("separation", 6)
+	bl.add_child(snack_effect_row)
+	snack_label = _label(bl, 19, CYAN)
+	snack_effect_label = _label(bl, 17, MUTED)
 	snack_effect_label.visible = false
 	snack_label.visible = false
+	snack_row.visible = false
+	snack_effect_row.visible = false
 
 	# FEEL-24：右下角不再创建任何 0/3 面板。
 	# 底部中央不挂面板：文字直接压在画面上，避免挡角色和障碍。
@@ -237,8 +258,9 @@ func _ready() -> void:
 	add_child(_api_box)
 	feedback_label = _label(_api_box, 26, GOLD)
 	feedback_label.visible = false
-	stamina_hint_label = _label(_bottom_center, 16, MUTED)
+	stamina_hint_label = _label(_bottom_center, 20, MUTED, true)
 	stamina_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_style_overlay_label(stamina_hint_label, 20)
 	stamina_hint_label.visible = false
 	bro_row = HBoxContainer.new()
 	bro_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -246,7 +268,18 @@ func _ready() -> void:
 	_bottom_center.add_child(bro_row)
 	bro_portrait = BroPortraitScript.new()
 	bro_row.add_child(bro_portrait)
-	bro_say_label = _label(bro_row, 20, TEXT)
+	bro_say_label = _label(bro_row, 24, TEXT, true)
+	# 制作人 2026-11-22：兔子下面的“别硬顶！先换人！”用正式特殊字体，
+	# 不加背景；深色字 + 奶油描边保证压在水面上也清楚。
+	if Locale.heading_font != null:
+		bro_say_label.add_theme_font_override("font", Locale.heading_font)
+	bro_say_label.add_theme_color_override("font_color",
+		Color(1.0, 0.96, 0.82))
+	bro_say_label.add_theme_color_override("font_outline_color",
+		Color(0.02, 0.012, 0.006, 0.98))
+	bro_say_label.add_theme_constant_override("outline_size", 5)
+	bro_say_label.add_theme_constant_override("shadow_offset_x", 0)
+	bro_say_label.add_theme_constant_override("shadow_offset_y", 0)
 	bro_row.visible = false
 	# 按键图标行：SHIFT / ↑ / ↓。只在有指令提示时出现，按文案高亮。
 	key_row = HBoxContainer.new()
@@ -376,31 +409,32 @@ func _refresh() -> void:
 		race.passed_count(), race.total_groups()])
 
 	# ---- 左下：食物（氧气改为 TUBO 头顶气泡，不再显示数值） ----
+	snack_row.visible = false
+	snack_effect_row.visible = false
 	if race.snack_rabbit_boost_active():
-		snack_label.visible = true
 		snack_label.text = Locale.t("hud.rabbit_boost")
-		snack_label.add_theme_color_override("font_color", GREEN)
-		snack_effect_label.visible = false
+		snack_label.visible = false
+		snack_row.visible = true
+		_render_role_row(snack_row, snack_label.text, 19, GREEN, 24)
 	elif race.snack_boost_active():
-		snack_label.visible = true
 		snack_label.text = Locale.t("hud.turbo")
-		snack_label.add_theme_color_override("font_color", GREEN)
-		snack_effect_label.visible = false
+		snack_label.visible = false
+		snack_row.visible = true
+		_render_role_row(snack_row, snack_label.text, 19, GREEN, 24)
 	elif race.snack_ahead_distance() >= 0.0:
 		var eater: String = race.snack_who_eats()
-		snack_label.visible = true
 		if eater == "":
 			snack_label.text = Locale.t("hud.snack_cant")
 		else:
 			snack_label.text = Locale.t("hud.snack_ahead",
 				[Locale.t("who." + eater)])
-		snack_label.add_theme_color_override("font_color", CYAN)
-		snack_effect_label.visible = true
-		snack_effect_label.text = Locale.t("hud.snack_preview")
-	else:
 		snack_label.visible = false
-		snack_effect_label.visible = false
-	_panels["bl"].visible = snack_label.visible or snack_effect_label.visible
+		snack_row.visible = true
+		_render_role_row(snack_row, snack_label.text, 19, CYAN, 24)
+		snack_effect_label.text = Locale.t("hud.snack_preview")
+		snack_effect_row.visible = true
+		_render_role_row(snack_effect_row, snack_effect_label.text, 17, MUTED, 22)
+	_panels["bl"].visible = snack_row.visible or snack_effect_row.visible
 
 	# FEEL-24：右下角不再常驻任何 0/3 计数。
 	# ---- 底部中央：反馈 / 一次性教学 / 提示 ----
@@ -707,6 +741,8 @@ func _risk_color(pct: int) -> Color:
 ## 文本里点名利器的角色 → 换成头像；去掉文字里的角色名。
 const ROLE_WORDS := {
 	"rabbit": ["兔子", "TUBO", "Tubo"],
+	# 制作人 2026-11-23：说“龟壳”的台词一律用龟壳头像；乌龟才是乌龟脸。
+	"shell": ["小龟壳", "龟壳", "SHELL", "Shell"],
 	"turtle": ["乌龟", "BITT", "Bitt"],
 	"shark": ["鲨鱼群", "鲨鱼", "胖鲨", "瘦鲨", "老大", "SHARK", "Shark"],
 }
@@ -727,6 +763,11 @@ func _role_segments(text: String) -> Array:
 						segs.append(["text", text.substr(start, i - start)])
 					segs.append(["icon", role])
 					i += String(w).length()
+					# 头像已经说明是谁，后面紧跟的“：”不再显示。
+					if i < text.length() and text.substr(i, 1) in ["：", ":"]:
+						i += 1
+						if i < text.length() and text.substr(i, 1) == " ":
+							i += 1
 					start = i
 					break
 			if hit != "":
@@ -738,8 +779,24 @@ func _role_segments(text: String) -> Array:
 	return segs
 
 
+## 底部压在水面上的字：正式特殊字体 + 奶油描边，不加背景。
+func _style_overlay_label(label: Label, min_size := 22) -> void:
+	label.add_theme_font_size_override("font_size", maxi(min_size, 22))
+	if Locale.heading_font != null:
+		label.add_theme_font_override("font", Locale.heading_font)
+	# 底部文字压在水面/天上：统一犬仓字体 + 黑色描边，不再用奶油描边。
+	label.add_theme_color_override("font_outline_color",
+		Color(0.02, 0.012, 0.006, 0.98))
+	label.add_theme_constant_override("outline_size", 5)
+	label.add_theme_constant_override("shadow_offset_x", 0)
+	label.add_theme_constant_override("shadow_offset_y", 0)
+
+
 func _render_role_row(row: HBoxContainer, text: String, font_size: int,
 		color: Color, icon_px: float) -> void:
+	# 深色正文在黑描边里会糊；底部提示统一提亮到奶油色，保留红/青等彩色状态。
+	if color.get_luminance() < 0.46:
+		color = Color(1.0, 0.95, 0.82)
 	if String(row.get_meta("src", "")) == text and Color(row.get_meta("col", Color())) == color:
 		return
 	row.set_meta("src", text)
@@ -750,14 +807,19 @@ func _render_role_row(row: HBoxContainer, text: String, font_size: int,
 	for seg in _role_segments(text):
 		if String(seg[0]) == "icon":
 			var portrait = BroPortraitScript.new()
-			portrait.custom_minimum_size = Vector2(icon_px, icon_px)
+			# 龟壳头像是 139x85 的横图：方框会把它压得很小，给宽一点的框。
+			if String(seg[1]) == "shell":
+				portrait.custom_minimum_size = Vector2(icon_px * 1.6, icon_px * 1.15)
+			else:
+				portrait.custom_minimum_size = Vector2(icon_px, icon_px)
 			portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			portrait.role = String(seg[1])
 			row.add_child(portrait)
 		else:
-			var label := _label(row, font_size, color)
+			var label := _label(row, font_size, color, true)
 			label.text = String(seg[1])
 			label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			_style_overlay_label(label, font_size)
 
 
 func _feedback_color(kind: String) -> Color:
@@ -776,7 +838,12 @@ func _layout() -> void:
 		_sq_rabbit.position = Vector2(14, 14)
 		_sq_rabbit.size = _sq_rabbit.get_combined_minimum_size()
 	if _sq_turtle != null:
-		_sq_turtle.position = Vector2(14 + 170 + 12, 14)
+		# 两张状态卡的宽度会随语言变化（英文 UNSTABLE 比中文“失控”宽），
+		# 不能写死 164 px 的偏移；按第一张卡的实际最小宽度接排，避免压住金框。
+		var turtle_x := 14.0
+		if _sq_rabbit != null:
+			turtle_x = _sq_rabbit.position.x + _sq_rabbit.size.x + 10.0
+		_sq_turtle.position = Vector2(turtle_x, 14)
 		_sq_turtle.size = _sq_turtle.get_combined_minimum_size()
 	for corner in _panels:
 		var panel: PanelContainer = _panels[corner]
@@ -802,7 +869,8 @@ func _layout() -> void:
 func _on_bro_say(who: String, text: String) -> void:
 	if bro_row == null:
 		return
-	bro_portrait.role = who
+	# 乌龟台词是“龟壳”在说话：用龟壳头像，不用乌龟脸。
+	bro_portrait.role = "shell" if who == "turtle" else who
 	bro_say_label.text = text
 	bro_row.visible = true
 	bro_say_t = 2.2
@@ -851,21 +919,17 @@ func _at_most_two_lines(text: String) -> String:
 
 
 func keycaps_entry(id: String, text: String) -> void:
+	# 制作人 2026-11-22：SPACE/SHIFT/↑/↓ 都不要键帽底板，只留文字。
 	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.06, 0.1, 0.13, 0.9)
-	style.border_color = Color(0.3, 0.42, 0.5, 0.9)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(5)
-	style.content_margin_left = 8
-	style.content_margin_right = 8
-	style.content_margin_top = 1
-	style.content_margin_bottom = 1
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	var lab := Label.new()
 	lab.text = text
-	lab.add_theme_font_size_override("font_size", 15)
-	lab.add_theme_color_override("font_color", Color(0.62, 0.78, 0.88))
+	lab.add_theme_font_size_override("font_size", 22)
+	if Locale.heading_font != null:
+		lab.add_theme_font_override("font", Locale.heading_font)
+	lab.add_theme_color_override("font_color", Color(1.0, 0.96, 0.82))
+	lab.add_theme_color_override("font_outline_color", Color(0.02, 0.012, 0.006, 0.98))
+	lab.add_theme_constant_override("outline_size", 5)
 	panel.add_child(lab)
 	key_row.add_child(panel)
 	keycap_panels[id] = panel
@@ -880,11 +944,9 @@ func _set_keycap(id: String, lit: bool) -> void:
 	var lab: Label = keycap_labels.get(id)
 	if panel == null or lab == null:
 		return
-	var style: StyleBoxFlat = panel.get_theme_stylebox("panel").duplicate()
-	style.bg_color = Color(0.35, 0.27, 0.08, 0.95) if lit else Color(0.06, 0.1, 0.13, 0.9)
-	style.border_color = GOLD if lit else Color(0.3, 0.42, 0.5, 0.9)
-	panel.add_theme_stylebox_override("panel", style)
-	lab.add_theme_color_override("font_color", GOLD if lit else Color(0.62, 0.78, 0.88))
+	# 没有键帽底板了：只切换文字颜色，不重建/重绘任何背景框。
+	lab.add_theme_color_override("font_color",
+		GOLD if lit else Color(1.0, 0.96, 0.82))
 
 
 func _on_language_changed(_code: String) -> void:
@@ -897,9 +959,27 @@ func _on_language_changed(_code: String) -> void:
 	prompt_text = ""
 
 
+func _active_card_style() -> StyleBoxFlat:
+	var base: StyleBox = UiTheme.card_style()
+	var box: StyleBoxFlat = base as StyleBoxFlat
+	box = box.duplicate() if box != null else StyleBoxFlat.new()
+	box.border_color = Color(1.0, 0.76, 0.22)
+	box.set_border_width_all(4)
+	box.bg_color = Color(1.0, 0.96, 0.84)
+	# 金边外发光：让“当前操控”在 720p 也能一眼扫到。
+	box.shadow_color = Color(1.0, 0.78, 0.28, 0.55)
+	box.shadow_size = 7
+	box.shadow_offset = Vector2.ZERO
+	return box
+
+
 func _build_status_squares() -> void:
-	_sq_rabbit = _status_square("rabbit", "who.rabbit")
-	_sq_turtle = _status_square("turtle", "who.turtle")
+	_sq_rabbit = _status_square("rabbit")
+	_sq_turtle = _status_square("turtle")
+	_sq_rabbit_portrait = _sq_rabbit.get_meta("portrait")
+	_sq_turtle_portrait = _sq_turtle.get_meta("portrait")
+	_card_style_active = _active_card_style()
+	_card_style_idle = UiTheme.card_style()
 	var parts := [
 		[_sq_rabbit, "rabbit"], [_sq_turtle, "turtle"],
 	]
@@ -909,19 +989,10 @@ func _build_status_squares() -> void:
 	_sq_tu_stamina = _square_icons(_sq_turtle, "hud.stamina_short", "fist")
 
 
-func _status_square(who: String, title_key: String) -> PanelContainer:
+func _status_square(who: String) -> PanelContainer:
 	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = PANEL_BG
-	style.border_color = PANEL_BORDER
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(8)
-	style.content_margin_left = 10
-	style.content_margin_right = 10
-	style.content_margin_top = 8
-	style.content_margin_bottom = 8
-	panel.add_theme_stylebox_override("panel", style)
-	panel.custom_minimum_size = Vector2(170, 104)
+	panel.add_theme_stylebox_override("panel", UiTheme.card_style())
+	panel.custom_minimum_size = Vector2(164, 104)
 	add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
@@ -931,10 +1002,10 @@ func _status_square(who: String, title_key: String) -> PanelContainer:
 	box.add_child(head)
 	var portrait = BroPortraitScript.new()
 	portrait.role = who
-	portrait.custom_minimum_size = Vector2(26, 26)
+	portrait.custom_minimum_size = Vector2(30, 30)
 	head.add_child(portrait)
-	var name := _label(head, 17, TEXT)
-	name.text = Locale.t(title_key)
+	panel.set_meta("portrait", portrait)
+	# 不在卡片里写“兔子/乌龟”：头像 + 当前操控金圈已经说明是谁。
 	return panel
 
 
@@ -943,7 +1014,7 @@ func _square_bar(panel: PanelContainer, label_key: String) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	box.add_child(row)
-	var lab := _label(row, 13, MUTED)
+	var lab := _label(row, 18, MUTED)
 	lab.text = Locale.t(label_key)
 	lab.custom_minimum_size = Vector2(30, 0)
 	var bar = StatusBarScript.new()
@@ -957,7 +1028,7 @@ func _square_icons(panel: PanelContainer, label_key: String, kind: String) -> Co
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	box.add_child(row)
-	var lab := _label(row, 13, MUTED)
+	var lab := _label(row, 18, MUTED)
 	lab.text = Locale.t(label_key)
 	lab.custom_minimum_size = Vector2(30, 0)
 	var icons = StatusIconsScript.new()
@@ -976,25 +1047,47 @@ func _update_status_squares() -> void:
 		ox = clampf(GameManager.oxygen / GameManager.oxygen_capacity() * 100.0, 0.0, 100.0)
 	var st: float = clampf(race.turtle.stamina, 0.0, 100.0)
 	_sq_rb_unstable.set_state(rb_unstable, 0.0,
-		RED if rb_unstable >= 70.0 else CYAN)
+		RED if rb_unstable >= 70.0 else Color(0.62, 0.84, 0.66))
 	_sq_tu_unstable.set_state(tu_unstable, 0.0,
-		RED if tu_unstable >= 70.0 else CYAN)
+		RED if tu_unstable >= 70.0 else Color(0.62, 0.84, 0.66))
 	_sq_rb_oxygen.set_state(ox, 0.0)
 	_sq_tu_stamina.set_state(st, race.turtle.stamina_debt)
+	var cur: String = GameManager.current_control
+	if cur != _last_card_style_control:
+		if _card_style_active == null:
+			_card_style_active = _active_card_style()
+		if _card_style_idle == null:
+			_card_style_idle = UiTheme.card_style()
+		if _sq_rabbit != null:
+			_sq_rabbit.add_theme_stylebox_override("panel",
+				_card_style_active if cur == "rabbit" else _card_style_idle)
+			_sq_rabbit.modulate = Color.WHITE if cur == "rabbit" \
+				else Color(0.76, 0.79, 0.84)
+		if _sq_turtle != null:
+			_sq_turtle.add_theme_stylebox_override("panel",
+				_card_style_active if cur == "turtle" else _card_style_idle)
+			_sq_turtle.modulate = Color.WHITE if cur == "turtle" \
+				else Color(0.76, 0.79, 0.84)
+		_last_card_style_control = cur
+	if _sq_rabbit_portrait != null:
+		_sq_rabbit_portrait.controlled = cur == "rabbit"
+		_sq_rabbit_portrait.modulate = Color(1.15, 1.10, 1.0) if cur == "rabbit" else Color(0.72, 0.72, 0.72)
+	if _sq_turtle_portrait != null:
+		_sq_turtle_portrait.controlled = cur == "turtle"
+		_sq_turtle_portrait.modulate = Color(1.15, 1.10, 1.0) if cur == "turtle" else Color(0.72, 0.72, 0.72)
+	if _last_control_ui != "" and _last_control_ui != cur:
+		var p: Control = _sq_rabbit_portrait if cur == "rabbit" else _sq_turtle_portrait
+		if p != null:
+			p.pivot_offset = p.size * 0.5
+			var tw := create_tween()
+			tw.tween_property(p, "scale", Vector2(1.16, 1.16), 0.12)
+			tw.tween_property(p, "scale", Vector2(1.0, 1.0), 0.18)
+	_last_control_ui = cur
 
 
 func _make_panel(corner: String) -> VBoxContainer:
 	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = PANEL_BG
-	style.border_color = PANEL_BORDER
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(6)
-	style.content_margin_left = 12
-	style.content_margin_right = 12
-	style.content_margin_top = 8
-	style.content_margin_bottom = 8
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", UiTheme.card_style())
 	add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 2)
@@ -1096,12 +1189,16 @@ func _sleep_bar(parent: Container) -> ProgressBar:
 	return bar
 
 
-func _label(parent: Container, font_size: int, color: Color) -> Label:
+func _label(parent: Container, font_size: int, color: Color,
+		overlay := false) -> Label:
 	var label := Label.new()
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
-	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
-	label.add_theme_constant_override("shadow_offset_x", 2)
-	label.add_theme_constant_override("shadow_offset_y", 2)
+	# 纸卡上的字不再加 2 px 黑投影：小字号会读成重影。
+	# 只有直接压在水面上的底部文字保留 1 px 投影来保证对比度。
+	if overlay:
+		label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.85))
+		label.add_theme_constant_override("shadow_offset_x", 1)
+		label.add_theme_constant_override("shadow_offset_y", 1)
 	parent.add_child(label)
 	return label

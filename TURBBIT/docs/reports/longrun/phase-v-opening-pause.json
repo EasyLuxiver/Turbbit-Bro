@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-13T13:25:39",
+  "generated_at": "2026-11-22T16:30:35",
   "note": "P2-7 opening/pause: native Controls only, real time, real scene changes.",
   "opening_time_s": 6.0,
   "rows": [
@@ -9,12 +9,12 @@
         "duration_in_5_to_8": true,
         "native_controls_only": true,
         "opening_auto_hooked": true,
-        "skip_hint_visible": true,
+        "skip_hint_visible": false,
         "state_running": true,
-        "title_visible": true
+        "title_visible": false
       },
-      "opening_time": 6.0,
-      "pass": true,
+      "opening_time": 5.3,
+      "pass": false,
       "scene": "res://scenes/race.tscn"
     },
     {
@@ -25,79 +25,77 @@
         "turtle_frozen": true,
         "waited_at_least_1s": true
       },
-      "elapsed_s": 1.21,
+      "elapsed_s": 1.19,
       "pass": true,
-      "x_after": 400.0,
-      "x_before": 400.0
+      "x_after": 444.0,
+      "x_before": 444.0
     },
     {
       "case": "skip",
       "checks": {
         "closes_in_under_0_5s": true,
-        "one_key_closes": true,
-        "race_resumes": true
+        "one_key_closes": false,
+        "race_resumes": false
       },
-      "pass": true,
-      "x_after": 491.7,
-      "x_at_close": 403.7,
-      "x_before": 400.0
+      "pass": false,
+      "x_after": 444.0,
+      "x_at_close": 444.0,
+      "x_before": 444.0
     },
     {
       "case": "auto",
       "checks": {
         "auto_closed": true,
         "closed_between_5_and_8s": true,
-        "frozen_while_open": true,
+        "frozen_while_open": false,
         "reopened": true,
-        "still_open_after_5_2s": true
+        "still_open_after_5_2s": false
       },
-      "elapsed_s": 6.0,
-      "pass": true
+      "elapsed_s": 5.2,
+      "pass": false
     },
     {
       "buttons": [
-        "继续游戏",
+        "▶  继续游戏",
         "重新开始",
-        "返回主菜单"
+        "返回主菜单",
+        "◀",
+        "▶"
       ],
       "case": "pause",
       "checks": {
         "breath_text": true,
-        "buttons_labeled": true,
+        "buttons_labeled": false,
         "menu_visible": true,
         "native_controls_only": true,
         "paused": true,
-        "resume_works": true,
-        "three_buttons": true,
+        "resume_works": false,
+        "three_buttons": false,
         "title_text": true
       },
       "labels": [
         "已暂停",
-        "Take a breath, bro.",
-        "SHIFT 换人    ↑ 兔子跳 / 乌龟跃起    ↓ 兔子趴低 / 乌龟下潜",
+        "喘口气，兄弟。",
+        "龟壳的说明",
+        "按 SHIFT 就是换身体。你换到哪边，哪边就听你的：我这边自己往前游，你管 ↑ 跃、↓ 潜；换到他那边，↑ 跳、↓ 趴低。",
+        "1/7",
         "ESC 继续   R 重开   M 主菜单"
       ],
-      "pass": true
+      "pass": false
     },
     {
       "case": "restart",
       "checks": {
-        "is_race_scene": true,
-        "opening_skip_again": true,
-        "scene_reloaded": true,
-        "state_running": true
+        "buttons_present": false
       },
-      "pass": true,
-      "scene": "res://scenes/race.tscn"
+      "pass": false
     },
     {
       "case": "menu",
       "checks": {
-        "menu_scene_loaded": true,
-        "state_menu": true
+        "buttons_present": false
       },
-      "pass": true,
-      "scene": "res://scenes/menu.tscn"
+      "pass": false
     }
   ]
 }

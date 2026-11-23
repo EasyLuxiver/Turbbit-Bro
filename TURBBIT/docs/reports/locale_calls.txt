@@ -1,0 +1,345 @@
+﻿files 478
+scripts\fail.gd | t | "fail.title")
+scripts\fail.gd | t | "fail.sub_bonk"
+scripts\fail.gd | t | "fail.line_bonk_turtle" if role == "turtle"
+scripts\fail.gd | t | "fail.reason_oxygen")
+scripts\fail.gd | t | "fail.reason_bonk")
+scripts\fail.gd | t | "fail.again"),
+scripts\fail.gd | t | "fail.menu"),
+scripts\fail.gd | t | "fail.hint")
+scripts\menu.gd | t | key)
+scripts\menu.gd | t | key))
+scripts\menu.gd | t | "settings.title")
+scripts\menu.gd | t | "menu.language") + "   [L]", _on_toggle_language)
+scripts\menu.gd | t | "settings.fullscreen_on" if Locale.fullscreen \
+scripts\menu.gd | t | "settings.back_button"), _on_back)
+scripts\menu.gd | t | "settings.keys")
+scripts\menu.gd | t | "quit.title")
+scripts\menu.gd | t | "quit.body")
+scripts\menu.gd | t | "quit.no"), _close_quit_confirm)
+scripts\menu.gd | t | "quit.yes"), _on_quit_yes)
+scripts\race.gd | t | "feedback.leap"), "pop")
+scripts\race.gd | t | "feedback.leap_wait"), "pop")
+scripts\race.gd | t | String(MOTION_HINT_BY_IDENTITY.get(identity, "hint.motion"))))
+scripts\race.gd | t | "feedback.snack_rabbit"), "pop")
+scripts\race.gd | t | 
+scripts\race.gd | t | "center.finish", [
+scripts\race.gd | grade_title | GameManager.grade)]),
+scripts\race.gd | t | "feedback.rescue_reunion"), "bro")
+scripts\race.gd | t | "feedback.rescue_ok"), "pop")
+scripts\race.gd | t | "feedback.rescue_miss"), "hit")
+scripts\race.gd | t | "feedback.rescue_auto_fail"), "hit")
+scripts\race.gd | t | "feedback.rescue_auto_interrupt"), "hit")
+scripts\race.gd | t | "feedback.rescue_auto"), "clean")
+scripts\race.gd | t | "prompt.rescue_simple"))
+scripts\race.gd | t | "prompt.rescue_simple"))
+scripts\race.gd | t | "feedback.wave_hit"), "hit")
+scripts\race.gd | t | "feedback.turtle_bonk",
+scripts\race.gd | t | "bro.bonk"))
+scripts\race.gd | t | "feedback.bro_dive"), "bro")
+scripts\race.gd | t | "feedback.bro_ollie"), "bro")
+scripts\race.gd | t | "feedback.clean"), "clean")
+scripts\race.gd | t | "feedback.clean"), "clean")
+scripts\race.gd | t | "feedback.catch_start"), "relay")
+scripts\race.gd | t | "feedback.guard_block"), "pop")
+scripts\race.gd | t | "feedback.guard_precise"), "pop")
+scripts\race.gd | t | "feedback.catch_fail"), "hit")
+scripts\race.gd | t | 
+scripts\race.gd | t | "feedback.od_spring"), "pop")
+scripts\race.gd | t | "feedback.od_shell"), "pop")
+scripts\race.gd | t | "feedback.od_end"), "clean")
+scripts\race.gd | t | "center.bro_recover"),
+scripts\race.gd | t | "center.showtime"),
+scripts\race.gd | t | "feedback.showtime_reward_full"), "bro")
+scripts\race.gd | t | "feedback.showtime_reward", ["%.1f" % oxy_gain]), "bro")
+scripts\race.gd | t | "center.showtime"),
+scripts\race.gd | t | "feedback.shift_take",
+scripts\race.gd | t | "who." + to)]), "bro")
+scripts\race.gd | t | "feedback.relay_perfect"), "relay")
+scripts\race.gd | t | "feedback.relay_clever"), "relay")
+scripts\race.gd | t | "feedback.relay_perfect" if perfect else "feedback.relay_clever"),
+scripts\race.gd | t | "feedback.drift_back",
+scripts\race.gd | t | "who." + who)]), "bro")
+scripts\race.gd | t | key, [
+scripts\race.gd | t | "who." + who), _drift_effect_text(who)]),
+scripts\race.gd | t | key), "hit")
+scripts\race.gd | t | "sleep.telegraph_" + other), "hit")
+scripts\race.gd | t | "sleep.full_" + other), Color(1.0, 0.65, 0.3))
+scripts\race.gd | t | "sleep.zap_switch"))
+scripts\race.gd | t | "sleep.zap_short"), "hit")
+scripts\race.gd | t | "sleep.grab_ok"), "bro")
+scripts\race.gd | t | "prompt.rescue_dive"))
+scripts\race.gd | t | "hud.drift_effect_rabbit", [
+scripts\race.gd | t | "hud.drift_effect_turtle", [
+scripts\race.gd | t | "world.danger_depth"), HORIZONTAL_ALIGNMENT_LEFT, -1, 14,
+scripts\race.gd | t | "world.finish"), HORIZONTAL_ALIGNMENT_LEFT, -1, 30,
+scripts\race.gd | t | "world.finish_cousin" if not finishing else "world.finish_cheer")
+scripts\race.gd | t | "combo.bro_dive" if dive else "combo.bro_ollie"),
+scripts\race.gd | t | "hazard.floating_log" if log_kind else "hazard.high_wall"),
+scripts\race.gd | t | "world.eat_now")
+scripts\race.gd | t | "world.snack")
+scripts\race.gd | hazard | group["action"]), dist, eta]
+scripts\race.gd | t | "world.safe_above"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.4, 1.0, 0.6, 0.9))
+scripts\race.gd | t | "world.safe_below"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.5, 0.9, 1.0, 0.9))
+scripts\race.gd | t | "bro.leap"))
+scripts\race.gd | t | "bro.crouch"))
+scripts\race.gd | t | "bro.leap"))
+scripts\race.gd | t | "feedback.shark_miss"), "clean")
+scripts\race.gd | t | "world.winch_up"), HORIZONTAL_ALIGNMENT_LEFT, -1, 18,
+scripts\race.gd | t | "world.net_low"), HORIZONTAL_ALIGNMENT_LEFT, -1, 18,
+scripts\race.gd | t | "world.winch_up"), HORIZONTAL_ALIGNMENT_LEFT, -1, 18,
+scripts\race.gd | t | "world.net_low"), HORIZONTAL_ALIGNMENT_LEFT, -1, 18,
+scripts\race.gd | t | "feedback.log_smash"), "hit")
+scripts\race.gd | state_name | "UNCONSCIOUS")
+scripts\race.gd | state_name | "BELLY_UP")
+scripts\race.gd | state_name | "DUNKED")
+scripts\race.gd | state_name | "UNSTEADY")
+scripts\race.gd | state_name | "WOBBLING")
+scripts\race.gd | state_name | "FLIP_RISK")
+scripts\race.gd | state_name | "CRITICAL")
+scripts\race.gd | t | "world.showtime_pop"),
+scripts\result.gd | t | "result.title")
+scripts\result.gd | t | "result.sync")
+scripts\result.gd | t | "result.again"),
+scripts\result.gd | t | "result.menu"),
+scripts\result.gd | t | "result.title")
+scripts\result.gd | grade_title | GameManager.grade)
+scripts\result.gd | t | "result.chase_result")
+scripts\result.gd | t | "result.cousin_" + g)
+scripts\result.gd | t | "result.total", ["%d" % GameManager.total_score])
+scripts\result.gd | t | "result.time", ["%6.2f" % GameManager.finish_time]),
+scripts\result.gd | t | "result.passes", ["%d" % GameManager.clean_pass_count]),
+scripts\result.gd | t | "result.mistakes", ["%d" % GameManager.accident_count]),
+scripts\result.gd | t | "result.best", [best_time, best_accidents,
+scripts\result.gd | t | "result.new_time"))
+scripts\result.gd | t | "result.new_streak"))
+scripts\result.gd | t | "result.next_goal_clean",
+scripts\result.gd | t | "result.next_goal_score")
+scripts\result.gd | t | try_key))
+scripts\result.gd | t | "result.retry")
+scripts\result.gd | t | "result.again")
+scripts\result.gd | t | "result.menu")
+scripts\result.gd | t | "result.table_item"), true)
+scripts\result.gd | t | "result.table_count"), true)
+scripts\result.gd | t | "result.table_points"), true)
+scripts\result.gd | t | "result.table_subtotal"), true)
+scripts\result.gd | t | "result.score_" + cat))
+scripts\result.gd | t | "result.score_floor"))
+scripts\result.gd | t | "result.table_total"), true)
+scripts\autoload\game_manager.gd | t | "feedback.shift_lock"), "shift")
+scripts\autoload\game_manager.gd | t | "feedback.waterlogged"), "hit")
+scripts\autoload\game_manager.gd | grade_title | g)
+scripts\test\menu_v2_probe.gd | t | "menu.recover_bro"), Locale.t("menu.tune_state"),
+scripts\test\menu_v2_probe.gd | t | "menu.leave_it")], "labels/order %s" % str(texts))
+scripts\test\stage12_tutorial_state.gd | t | "tutorial.step1")
+scripts\test\stage12_tutorial_state.gd | t | "tutorial.step1_hint"),
+scripts\test\stage12_tutorial_state.gd | t | "tutorial.step2")
+scripts\test\stage12_tutorial_state.gd | t | "tutorial.step1")),
+scripts\test\stage12_tutorial_state.gd | t | "tutorial.step3")
+scripts\test\stage12_tutorial_state.gd | t | "tutorial.step1")),
+scripts\test\stage13_tutorial_flow.gd | t | "tutorial.step1")
+scripts\test\stage13_tutorial_flow.gd | t | "tutorial.step1_hint"),
+scripts\test\stage13_tutorial_flow.gd | t | "tutorial.title"), "cousin title")
+scripts\test\stage13_tutorial_flow.gd | t | "tutorial.step2")
+scripts\test\stage13_tutorial_flow.gd | t | "tutorial.step1")), "step2 replaces step1")
+scripts\test\stage13_tutorial_flow.gd | t | "tutorial.step3"),
+scripts\test\stage13_tutorial_flow.gd | t | "tutorial.fail"), "fail text")
+scripts\test\stage13_tutorial_flow.gd | t | "tutorial.step1"),
+scripts\test\stage19_capture.gd | t | "prompt.rescue_dive"))
+scripts\test\stage19_p0_readability.gd | t | "prompt.rescue_dive"))
+scripts\test\stage19_p0_readability.gd | t | "pause.help_page_7").contains("SPACE"),
+scripts\test\stage19_p0_readability.gd | t | "pause.help_page_7"))
+scripts\test\stage22_coupling.gd | t | "fail.sub")
+scripts\test\stage22_coupling.gd | t | "result.title")
+scripts\test\stage22_coupling.gd | t | "result.cousin_S")
+scripts\test\stage22_coupling.gd | t | "hud.progress", [12, 55])
+scripts\test\stage22_coupling.gd | t | "hud.drift_effect_turtle", [90])
+scripts\test\stage29_tutorial_layout.gd | t | "tutorial.step1"),
+scripts\test\stage29_tutorial_layout.gd | t | "tutorial.step1"), tut._line.text)
+scripts\test\stage31_arena.gd | t | "arena.spawn"):
+scripts\test\stage31_arena.gd | t | "menu.test_arena"):
+scripts\test\stage35_combo_audit.gd | t | "hint.relay_fail_" + combo)
+scripts\test\stage3_playtest.gd | grade_title | GameManager.grade)),
+scripts\test\stage3_playtest.gd | grade_title | GameManager.grade)),
+scripts\test\stage4_bilingual.gd | t | "menu.start").contains("�س�"), "zh menu string loaded")
+scripts\test\stage4_bilingual.gd | t | "hud.zone_num", [1]) == "���� 1/3", "zh zone label")
+scripts\test\stage4_bilingual.gd | hazard | "LOW ROCK") == "����", "hazard label mapped")
+scripts\test\stage4_bilingual.gd | hazard | "JUMP OVER") == "����ȥ", "action label mapped")
+scripts\test\stage4_bilingual.gd | hazard | "UNKNOWN HINT") == "UNKNOWN HINT",
+scripts\test\stage4_bilingual.gd | grade_title | grade) != "", "grade title " + grade)
+scripts\test\stage4_bilingual.gd | state_name | state) != state or state == "SAFE",
+scripts\test\stage4_bilingual.gd | t | "hud.zone_num", [2]) == "���� 2/3", "zone label localized")
+scripts\test\stage4_bilingual.gd | t | "world.paused") == "����ͣ", "zh pause title")
+scripts\test\stage4_bilingual.gd | t | "world.pause_hint").contains("ESC ����"), "zh pause hint")
+scripts\test\stage4_bilingual.gd | t | "world.paused") == "PAUSED", "en pause title")
+scripts\test\stage4_bilingual.gd | t | "world.pause_hint").contains("ESC RESUME"), "en pause hint")
+scripts\test\stage4_bilingual.gd | t | "world.danger_depth") == "Σ�����", "zh danger depth")
+scripts\test\stage4_bilingual.gd | t | "world.finish") == "�յ�", "zh finish marker")
+scripts\test\stage4_bilingual.gd | t | "world.boost").contains("���ٴ�"), "zh boost lane")
+scripts\test\stage4_bilingual.gd | t | "world.danger_depth") == "DANGER DEPTH", "en danger depth")
+scripts\test\stage4_bilingual.gd | t | "world.finish") == "FINISH", "en finish marker")
+scripts\test\stage4_hud_contrast.gd | t | "prompt.ollie"))
+scripts\test\stage4_hud_contrast.gd | t | "lesson.sink_gate"))
+scripts\test\stage4_hud_contrast.gd | t | "feedback.bro_combo"), "bro")
+scripts\test\stage4_hud_layout.gd | t | "prompt.ollie"))
+scripts\test\stage4_hud_layout.gd | t | "lesson.sink_gate"))
+scripts\test\stage4_hud_layout.gd | t | "feedback.bro_combo"), "bro")
+scripts\test\stage4_hud_score.gd | t | "feedback.rescue_ok")
+scripts\test\stage4_hud_score.gd | t | "feedback.rescue_reunion"),
+scripts\test\stage4_opening_pause.gd | t | "menu.title")),
+scripts\test\stage4_opening_pause.gd | t | "opening.skip")),
+scripts\test\stage4_opening_pause.gd | t | "pause.breath") in labels,
+scripts\test\stage4_opening_pause.gd | t | "pause.title") in labels,
+scripts\test\stage4_opening_pause.gd | t | "pause.resume") \
+scripts\test\stage4_opening_pause.gd | t | "pause.restart") \
+scripts\test\stage4_opening_pause.gd | t | "pause.menu"),
+scripts\test\stage4_playful_shift_reward.gd | t | "feedback.turbo"),
+scripts\test\stage4_playful_shift_reward.gd | t | "feedback.turbo_switch"),
+scripts\test\stage4_playful_shift_reward.gd | t | "hint.snack"),
+scripts\test\stage4_playful_shift_reward.gd | t | "world.snack"),
+scripts\test\stage4_playful_shift_reward.gd | t | "feedback.turbo_switch"))
+scripts\test\stage4_playful_shift_reward.gd | t | "feedback.snack_rabbit"))
+scripts\test\stage4_proto.gd | t | "feedback.bro_dive")),
+scripts\test\stage4_proto.gd | t | "feedback.bro_ollie")),
+scripts\test\stage4_shift_graybox.gd | state_name | "RECOVERING"),
+scripts\test\stage4_shift_graybox.gd | state_name | "RECOVERING"),
+scripts\test\stage4_snack_contest.gd | t | "feedback.turbo_switch"))
+scripts\test\stage4_snack_contest.gd | t | "feedback.snack_rabbit"))
+scripts\test\stage56_pause_help.gd | t | "pause.help_page_1"),
+scripts\test\stage56_pause_help.gd | t | "pause.help_page_8"),
+scripts\test\stage56_pause_help.gd | t | "pause.help_page_5"),
+scripts\test\stage56_pause_help.gd | t | "pause.help_page_5")
+scripts\test\stage59_turtle_fail.gd | t | "fail.line_bonk_turtle")
+scripts\test\stage5_c_hud.gd | t | "combo.bro_dive")))
+scripts\test\stage5_c_hud.gd | t | "combo.bro_ollie")))
+scripts\test\stage5_c_hud.gd | t | "combo.bro_ollie")))
+scripts\test\stage5_c_hud.gd | t | "combo.bro_ollie")))
+scripts\test\stage5_f_lessons.gd | t | BASE_KEY[kind])
+scripts\test\stage5_g10_lesson_order.gd | t | "prompt.combo"))
+scripts\test\stage5_g10_lesson_order.gd | t | "prompt.leap"))
+scripts\test\stage5_g10_lesson_order.gd | t | "prompt.leap"):
+scripts\test\stage5_g10_lesson_order.gd | t | "prompt.leap"))
+scripts\test\stage5_g10_lesson_order.gd | t | "prompt.leap"))
+scripts\test\stage5_g10_lesson_order.gd | t | "prompt.leap"))
+scripts\test\stage5_g10_lesson_order.gd | t | "prompt.leap"))
+scripts\test\stage5_g10_lesson_order.gd | t | all_kinds[kind])))
+scripts\test\stage5_g11_showtime_capture.gd | t | "center.showtime"))
+scripts\test\stage5_g17_trynext.gd | t | String(c["want"]))
+scripts\test\stage5_g19_wrongrole.gd | t | HINT_KEY)
+scripts\test\stage5_g19_wrongrole.gd | t | HINT_KEY)
+scripts\test\stage5_g19_wrongrole.gd | t | k), HORIZONTAL_ALIGNMENT_LEFT,
+scripts\test\stage5_g19_wrongrole.gd | t | HINT_KEY):
+scripts\test\stage5_g21_relesson.gd | t | "prompt.crouch"))
+scripts\test\stage5_g21_relesson.gd | t | "prompt.crouch"))
+scripts\test\stage5_g21_relesson.gd | t | "prompt.crouch"))
+scripts\test\stage5_g21_relesson.gd | t | "prompt.crouch"))
+scripts\test\stage5_g21_relesson.gd | t | "prompt.crouch")).size() == 1)
+scripts\test\stage5_g21_relesson.gd | t | "prompt.crouch")).size() == 1)
+scripts\test\stage5_g21_relesson.gd | t | "prompt.net"))
+scripts\test\stage5_g21_relesson.gd | t | "prompt.sluice"))
+scripts\test\stage5_g21_relesson.gd | t | "prompt.sluice"))
+scripts\test\stage5_g21_relesson.gd | t | "prompt.eel"))
+scripts\test\stage5_g21_relesson.gd | t | "prompt.eel"))
+scripts\test\stage5_g3_hint.gd | t | "hint.dive_deep"))
+scripts\test\stage5_g6_motion.gd | t | HINT_KEY))
+scripts\test\stage5_g6_motion.gd | t | k))
+scripts\test\stage5_g7_banner.gd | t | "banner.pickup"),
+scripts\test\stage5_g7_banner.gd | t | "banner.pickup"))
+scripts\test\stage7c_turtle_failure_copy.gd | t | expected[key][0]))
+scripts\test\stage7c_turtle_failure_copy.gd | t | expected[key][1]))
+scripts\test\stage7c_turtle_failure_copy.gd | state_name | "BELLY_UP")
+scripts\test\stage7c_turtle_failure_copy.gd | state_name | "BELLY_UP"))
+scripts\test\stage7c_turtle_failure_copy.gd | state_name | "DUNKED") \
+scripts\test\stage7c_turtle_failure_copy.gd | state_name | "RESCUING"))
+scripts\test\stage7c_turtle_failure_copy.gd | state_name | "DUNKED")
+scripts\test\stage7d_joint_copy.gd | t | "center.bro_full")
+scripts\test\stage7d_joint_copy.gd | t | "center.bro_full")
+scripts\test\stage7_drift_visible.gd | t | "who." + who))
+scripts\test\stage7_food_readability.gd | t | "opening.food")
+scripts\test\stage8_obstacle_identity.gd | t | key)
+scripts\test\test_arena.gd | t | "arena.title")
+scripts\test\test_arena.gd | t | "arena.type")
+scripts\test\test_arena.gd | t | "arena.spawn"), _on_spawn, UiTheme.GOLD))
+scripts\test\test_arena.gd | t | "arena.clear"), _on_clear))
+scripts\test\test_arena.gd | t | "arena.restart"), _on_restart))
+scripts\test\test_arena.gd | t | "arena.stands"), _on_stands))
+scripts\test\test_arena.gd | t | "arena.intervene"), _on_intervene))
+scripts\test\test_arena.gd | t | "arena.menu"), _on_menu))
+scripts\test\test_arena.gd | t | "arena.hint")
+scripts\test\tutorial.gd | t | "tutorial.title")
+scripts\test\tutorial.gd | t | "tutorial.step1")
+scripts\test\tutorial.gd | t | "tutorial.step1_hint")
+scripts\test\tutorial.gd | t | "tutorial.step2")
+scripts\test\tutorial.gd | t | "tutorial.step2_hint")
+scripts\test\tutorial.gd | t | "tutorial.step3")
+scripts\test\tutorial.gd | t | "tutorial.step3_hint")
+scripts\test\tutorial.gd | t | "tutorial.step4")
+scripts\test\tutorial.gd | t | "tutorial.step4_hint")
+scripts\test\tutorial.gd | t | "tutorial.step1_hint_on_turtle" if on_turtle
+scripts\test\tutorial.gd | t | "tutorial.step2_hint_on_rabbit" if not on_turtle
+scripts\test\tutorial.gd | t | "tutorial.step3_hint_on_turtle" if on_turtle
+scripts\test\tutorial.gd | t | "tutorial.fail")
+scripts\test\tutorial.gd | t | "intro.skip")
+scripts\test\tutorial.gd | t | "tutorial.outro")
+scripts\ui\banner.gd | t | "banner.pickup"), Color(0.4, 1.0, 0.5))
+scripts\ui\banner.gd | t | "banner.rescue"), Color(0.6, 0.9, 1.0))
+scripts\ui\banner.gd | t | id) if id != "" else reason
+scripts\ui\hud.gd | t | "hud.control")
+scripts\ui\hud.gd | state_name | "WAITING_CATCH")
+scripts\ui\hud.gd | t | "hud.rabbit_risk", [rabbit_risk])
+scripts\ui\hud.gd | t | "hud.turtle_risk", [turtle_risk])
+scripts\ui\hud.gd | t | "hud.zone_num", [race.zone_id(), 3])
+scripts\ui\hud.gd | t | "hud.progress", [
+scripts\ui\hud.gd | t | "hud.rabbit_boost")
+scripts\ui\hud.gd | t | "hud.turbo")
+scripts\ui\hud.gd | t | "hud.snack_cant")
+scripts\ui\hud.gd | t | "hud.snack_ahead",
+scripts\ui\hud.gd | t | "who." + eater)])
+scripts\ui\hud.gd | t | "hud.snack_preview")
+scripts\ui\hud.gd | t | "hud.stamina_release")
+scripts\ui\hud.gd | t | "hud.stamina_recover")
+scripts\ui\hud.gd | t | "hud.stamina_recover")
+scripts\ui\hud.gd | state_name | "SHOWTIME")
+scripts\ui\hud.gd | state_name | "WAITING_CATCH")
+scripts\ui\hud.gd | state_name | "AIRBORNE")
+scripts\ui\hud.gd | state_name | "STUNNED")
+scripts\ui\hud.gd | state_name | "LEAPING")
+scripts\ui\hud.gd | state_name | "RECOVERING")
+scripts\ui\hud.gd | state_name | race.rabbit.state)
+scripts\ui\hud.gd | state_name | "UNCONSCIOUS")
+scripts\ui\hud.gd | state_name | "RESCUING")
+scripts\ui\hud.gd | state_name | "LEAPING")
+scripts\ui\hud.gd | state_name | "DIVING")
+scripts\ui\hud.gd | state_name | "BELLY_UP")
+scripts\ui\hud.gd | state_name | "DUNKED")
+scripts\ui\hud.gd | state_name | "RECOVERING")
+scripts\ui\hud.gd | state_name | "BOOSTING")
+scripts\ui\hud.gd | state_name | "CRUISING")
+scripts\ui\hud.gd | t | "hud.standby_risk")
+scripts\ui\hud.gd | t | "hud.drift_" + drift_state.to_lower())
+scripts\ui\hud.gd | t | "hud.standby_stable")
+scripts\ui\hud.gd | t | "hud.acting", [action])
+scripts\ui\hud.gd | t | "hud.drift_recover_rabbit", [air])
+scripts\ui\hud.gd | t | "hud.drift_effect_rabbit" if off >= 4.0
+scripts\ui\hud.gd | t | "hud.drift_recover_turtle", [cruise])
+scripts\ui\hud.gd | t | "hud.drift_effect_turtle" if bob >= 4.0
+scripts\ui\hud.gd | t | "combo.bro_dive" if dive else "combo.bro_ollie"),
+scripts\ui\hud.gd | t | "hud.coop_release")
+scripts\ui\hud.gd | t | "hud.coop_" + phase, [combo])
+scripts\ui\hud.gd | t | "hud.coop_assist")
+scripts\ui\hud.gd | t | "hud.coop_assist")
+scripts\ui\hud.gd | t | label_key)
+scripts\ui\hud.gd | t | label_key)
+scripts\ui\intro_overlay.gd | t | "intro.skip")
+scripts\ui\opening.gd | t | "intro.skip")
+scripts\ui\opening_comic.gd | t | nkey)
+scripts\ui\opening_comic.gd | t | bubble_key)
+scripts\ui\opening_comic.gd | t | "comic.skip_next")
+scripts\ui\pause_menu.gd | t | "pause.title"), 64, UiTheme.GOLD)
+scripts\ui\pause_menu.gd | t | "pause.breath"), 22,
+scripts\ui\pause_menu.gd | t | "pause.resume"),
+scripts\ui\pause_menu.gd | t | "pause.restart"),
+scripts\ui\pause_menu.gd | t | "pause.menu"),
+scripts\ui\pause_menu.gd | t | "pause.help_title"), 24, UiTheme.GOLD)
+scripts\ui\pause_menu.gd | t | "pause.keys"), 19,
+scripts\ui\pause_menu.gd | t | "pause.help_page_%d" % (_help_page + 1))

@@ -7,6 +7,8 @@ extends Node
 
 const LevelData = preload("res://scripts/systems/level_data.gd")
 const UiTheme = preload("res://scripts/ui/ui_theme.gd")
+const Tuning = preload("res://scripts/systems/tuning.gd")
+const BroPortraitScript = preload("res://scripts/ui/bro_portrait.gd")
 
 const SPEED := 220.0
 ## 教学直接跑正式 Z1：前几组障碍就是教学素材，不另建/不删除关卡。
@@ -32,11 +34,15 @@ var _line: Label
 var _hint: Label
 var _fail: Label
 var _step_label: Label
-var _skip_label: Label
+var _panel: PanelContainer
+var _skip_button: Button
 var _overlay: CanvasLayer
 
 
 func _ready() -> void:
+	MusicManager.play("tutorial")
+	if GameManager.intro_played and not OS.get_cmdline_user_args().has("--capture"):
+		_fade_in_from_black()
 	GameManager.test_no_best = true
 	GameManager.state = GameManager.GameState.RUNNING
 	GameManager.current_control = "rabbit"
@@ -71,15 +77,13 @@ func _ready() -> void:
 		_capture.call_deferred()
 
 
-const OpeningScript = preload("res://scripts/ui/opening.gd")
-var _intro_layer: CanvasLayer
-
-
 func _process(delta: float) -> void:
-	if _skip_label != null:
-		var vp: Vector2 = get_viewport().get_visible_rect().size
-		_skip_label.position = Vector2(0, vp.y - 40.0)
-		_skip_label.size = Vector2(vp.x, 26)
+	if _skip_button != null and is_instance_valid(_skip_button):
+		# 制作人 2026-11-22：K 跳过固定到屏幕右上角（HUD 计时卡下方），
+		# 不再贴着对话框，也不再随语言/分辨率钻进文字列。
+		var vp := get_viewport().get_visible_rect().size
+		_skip_button.position = Vector2(vp.x - 186.0, 126.0)
+		_skip_button.size = Vector2(170, 50)
 	if _handoff_t > 0.0:
 		_handoff_t -= delta
 		if _handoff_t <= 0.0:
@@ -137,6 +141,15 @@ func _set_step(s: int) -> void:
 	GameManager.hint.emit("")
 	_step_label.text = ""
 	_title.text = Locale.t("tutorial.title")
+	# 三格提示的最后一格（第三拍）用红色 + 轻微震动；前两格保持中性。
+	var danger := s == 2
+	_line.add_theme_color_override("font_color",
+		Color(0.78, 0.12, 0.08) if danger else Color(0.22, 0.14, 0.08))
+	_hint.add_theme_color_override("font_color",
+		Color(0.72, 0.10, 0.08) if danger else Color(0.18, 0.38, 0.36))
+	if danger:
+		AudioManager.play("hit_soft_01", -9.0)
+		_shake_panel()
 	match s:
 		0:
 			_line.text = Locale.t("tutorial.step1")
@@ -149,7 +162,19 @@ func _set_step(s: int) -> void:
 			_hint.text = Locale.t("tutorial.step3_hint")
 		_:
 			_line.text = Locale.t("tutorial.step4")
-			_hint.text = Locale.t("tutorial.step4_hint")
+			_hint.text = ""
+
+
+func _shake_panel() -> void:
+	if _panel == null or not is_instance_valid(_panel):
+		return
+	# 对话框在 x=430；旧值 390 会让第三拍震完永久左移 40 px。
+	var base := Vector2(430, 18)
+	var tw := create_tween()
+	tw.tween_property(_panel, "position", base + Vector2(6, 0), 0.04)
+	tw.tween_property(_panel, "position", base + Vector2(-5, 0), 0.04)
+	tw.tween_property(_panel, "position", base + Vector2(3, 0), 0.04)
+	tw.tween_property(_panel, "position", base, 0.06)
 
 
 ## 大表哥的提示必须跟着“现在控的是谁”走；否则玩家已经在 BITT 上，
@@ -163,11 +188,9 @@ func _refresh_hint() -> void:
 			_hint.text = Locale.t("tutorial.step1_hint_on_turtle" if on_turtle
 				else "tutorial.step1_hint")
 		1:
-			_hint.text = Locale.t("tutorial.step2_hint_on_rabbit" if not on_turtle
-				else "tutorial.step2_hint")
+			_hint.text = Locale.t("tutorial.step2_hint")
 		2:
-			_hint.text = Locale.t("tutorial.step3_hint_on_turtle" if on_turtle
-				else "tutorial.step3_hint")
+			_hint.text = Locale.t("tutorial.step3_hint")
 
 
 func _show_fail() -> void:
@@ -178,6 +201,20 @@ func _show_fail() -> void:
 	_fail_t = 2.2
 
 
+func _fade_in_from_black() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 200
+	add_child(layer)
+	var rect := ColorRect.new()
+	rect.color = Color(0.02, 0.045, 0.07, 1.0)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(rect)
+	var tw := create_tween()
+	tw.tween_property(rect, "color:a", 0.0, 0.38)
+	tw.tween_callback(layer.queue_free)
+
+
 func _build_overlay() -> void:
 	_overlay = CanvasLayer.new()
 	_overlay.layer = 35
@@ -185,47 +222,67 @@ func _build_overlay() -> void:
 	var panel := PanelContainer.new()
 	# FEEL-13 P1-B：1920 下左上 HUD 实际到 x≈332（逻辑 1600 基准），
 	# 原来 280 会把「SHIFT 当前控制」压掉；右移到 HUD 之后。
-	panel.position = Vector2(360, 18)
-	panel.custom_minimum_size = Vector2(880, 0)
+	panel.position = Vector2(430, 6)
+	panel.custom_minimum_size = Vector2(640, 0)
+	_panel = panel
 	# 制作人：对话框半透明，不遮住前方第一个海鸟。
-	var panel_style := UiTheme.panel_style()
-	panel_style.bg_color.a = 0.62
-	panel.add_theme_stylebox_override("panel", panel_style)
+	# 2026-11-22：对话框改成和左上角 HUD 当前角色卡同族的奶油卡 + 金边，
+	# 不再用带木角的 ComfyUI 对话框。
+	var fsb := StyleBoxFlat.new()
+	fsb.bg_color = Color(1.0, 0.96, 0.86, 0.94)
+	fsb.border_color = Color(1.0, 0.76, 0.22)
+	fsb.set_border_width_all(4)
+	fsb.set_corner_radius_all(16)
+	fsb.shadow_color = Color(1.0, 0.78, 0.28, 0.50)
+	fsb.shadow_size = 8
+	fsb.shadow_offset = Vector2.ZERO
+	fsb.content_margin_left = 44
+	fsb.content_margin_right = 44
+	fsb.content_margin_top = 20
+	fsb.content_margin_bottom = 14
+	panel.add_theme_stylebox_override("panel", fsb)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.add_child(panel)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	panel.add_child(row)
-	var portrait := CousinPortrait.new()
-	portrait.custom_minimum_size = Vector2(90, 110)
-	row.add_child(portrait)
+	# 两个人一起教：兔子头像 + 龟壳头像同时在场；当前说话人由台词行体现。
+	var portraits := VBoxContainer.new()
+	portraits.add_theme_constant_override("separation", 2)
+	portraits.custom_minimum_size = Vector2(48, 96)
+	var rabbit_portrait = BroPortraitScript.new()
+	rabbit_portrait.role = "rabbit"
+	rabbit_portrait.custom_minimum_size = Vector2(42, 42)
+	portraits.add_child(rabbit_portrait)
+	var portrait := ShellPortrait.new()
+	portrait.custom_minimum_size = Vector2(42, 48)
+	portraits.add_child(portrait)
+	row.add_child(portraits)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 3)
 	# FEEL-29：文本列宽度固定，不随提示文字长短变化。
 	# 否则 SHIFT 换人后提示变长，同一列里的主台词会重新换行。
-	box.custom_minimum_size = Vector2(702, 0)
+	box.custom_minimum_size = Vector2(500, 0)
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(box)
-	_title = UiTheme.make_label("", 18, UiTheme.GOLD)
+	_title = UiTheme.make_label("", 22, Color(0.58, 0.32, 0.08))
+	if Locale.heading_font != null:
+		_title.add_theme_font_override("font", Locale.heading_font)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
-	_title.add_theme_constant_override("shadow_offset_x", 2)
-	_title.add_theme_constant_override("shadow_offset_y", 2)
+	_title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.0))
 	box.add_child(_title)
-	_line = UiTheme.make_label("", 20, Color(0.95, 0.97, 1.0))
+	_line = UiTheme.make_label("", 20, Color(0.22, 0.14, 0.08))
+	if Locale.heading_font != null:
+		_line.add_theme_font_override("font", Locale.heading_font)
 	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_line.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
-	_line.add_theme_constant_override("shadow_offset_x", 2)
-	_line.add_theme_constant_override("shadow_offset_y", 2)
+	_line.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.0))
 	box.add_child(_line)
-	_hint = UiTheme.make_label("", 16, Color(0.62, 0.95, 0.9))
+	_hint = UiTheme.make_label("", 16, Color(0.18, 0.38, 0.36))
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	# FEEL-29：提示换人后会变长；允许换行，避免把整列撑宽、带偏主台词。
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_hint.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
-	_hint.add_theme_constant_override("shadow_offset_x", 2)
-	_hint.add_theme_constant_override("shadow_offset_y", 2)
+	_hint.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.0))
 	box.add_child(_hint)
 	_fail = UiTheme.make_label("", 15, Color(1.0, 0.55, 0.4))
 	_fail.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -234,11 +291,26 @@ func _build_overlay() -> void:
 	_step_label = UiTheme.make_label("", 14, Color(0.62, 0.78, 0.86))
 	_step_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	box.add_child(_step_label)
-	# 2026-11-20：跳过提示从大表哥旁边挪到底部中央，和开场分镜/连环画一致。
-	_skip_label = UiTheme.make_label(Locale.t("intro.skip"), 16,
-		Color(0.8, 0.92, 1.0))
-	_skip_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_overlay.add_child(_skip_label)
+	# 制作人 2026-11-22：K 跳过只要文字，不要纸键帽/底板。
+	_skip_button = Button.new()
+	_skip_button.text = Locale.t("intro.skip")
+	_skip_button.flat = true
+	for st in ["normal", "hover", "pressed", "focus", "disabled"]:
+		_skip_button.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	_skip_button.add_theme_font_size_override("font_size", 24)
+	if Locale.heading_font != null:
+		_skip_button.add_theme_font_override("font", Locale.heading_font)
+	_skip_button.add_theme_color_override("font_color", Color(1, 0.96, 0.82))
+	_skip_button.add_theme_color_override("font_hover_color", Color(1, 0.82, 0.42))
+	_skip_button.add_theme_color_override("font_pressed_color", Color(1, 0.70, 0.28))
+	_skip_button.add_theme_color_override("font_outline_color", Color(0.02, 0.012, 0.006, 0.98))
+	_skip_button.add_theme_constant_override("outline_size", 5)
+	_skip_button.focus_mode = Control.FOCUS_NONE
+	_skip_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_skip_button.position = Vector2(1414, 112)
+	_skip_button.size = Vector2(170, 50)
+	_skip_button.pressed.connect(_finish)
+	_overlay.add_child(_skip_button)
 	_fade_rect = ColorRect.new()
 	_fade_rect.color = Color(0, 0, 0, 0)
 	_fade_rect.visible = false
@@ -256,21 +328,37 @@ func _input(event: InputEvent) -> void:
 
 
 func _continue_to_race() -> void:
-	# 2026-11-20：教学结束后先播一次开场分镜（可 ESC 跳过），再正式开跑。
-	if not GameManager.intro_played and DisplayServer.get_name() != "headless":
-		race.opening_active = true
-		GameManager.state = GameManager.GameState.RUNNING
-		_intro_layer = CanvasLayer.new()
-		_intro_layer.layer = 40
-		add_child(_intro_layer)
-		var op = OpeningScript.new()
-		op.setup(race, _resume_race_now)
-		_intro_layer.add_child(op)
-		return
+	# 开场分镜已经放在教学之前（菜单 → intro → 教学）；这里不再插第二段。
 	_resume_race_now()
 
 
 func _resume_race_now() -> void:
+	# 制作人 2026-11-22：教学不算正式一局。时间、分数、事故、连招/
+	# 救援/喂食计数全部从交接点重新开始；已经跑过的赛道进度保留。
+	GameManager.race_time = 0.0
+	GameManager.accident_count = 0
+	GameManager.total_score = 0
+	GameManager.score_log.clear()
+	GameManager.clean_pass_count = 0
+	GameManager.perfect_cooperation = 0
+	GameManager.perfect_streak = 0
+	GameManager.best_streak = 0
+	GameManager.combo_dive_count = 0
+	GameManager.combo_ollie_count = 0
+	GameManager.snack_switch_count = 0
+	GameManager.rescue_success_count = 0
+	GameManager.joint_accident_count = 0
+	GameManager.rabbit_casualties = 0
+	GameManager.turtle_failures = 0
+	GameManager.waterlogged = 0
+	GameManager.waterlogged_t = 0.0
+	GameManager.bro_meter = 0
+	GameManager.accident_state = "NONE"
+	GameManager.combo = 0
+	GameManager.set_oxygen(Tuning.OXYGEN_MAX)
+	GameManager.oxygen_phase = "SAFE"
+	GameManager.pickup_window = false
+	race.turtle.refill_stamina()
 	# 制作人质检：教学结束不再重载 race，也不把兔子和乌龟归位；
 	# 只收掉教学 UI、恢复正赛参数，从当前位置接着跑。
 	if _overlay != null and is_instance_valid(_overlay):
@@ -288,9 +376,6 @@ func _resume_race_now() -> void:
 	race.test_no_showtime = false
 	race.test_no_bounce = false
 	race.opening_active = false
-	if _intro_layer != null and is_instance_valid(_intro_layer):
-		_intro_layer.queue_free()
-		_intro_layer = null
 	race.world_end = LevelData.WORLD_END
 	# 关卡从一开始就是正式 Z1，全量 53 组；这里只恢复系统，不 load_level。
 	race.turtle.speed = float(race.current_zone.get("base_speed", SPEED))
@@ -305,38 +390,63 @@ func _finish() -> void:
 		return
 	_finished = true
 	GameManager.tutorial_done = true
+	GameManager.save_story()
 	print("TUTORIAL DONE x=%.0f t=%.1f step=%d" % [
 		race.turtle.position.x, _t, step])
 	# FEEL-22：不画假终点，也不跨线瞬移回起点。
 	# 先让大表哥说完，再进入正式训练。
 	GameManager.prompt.emit("")
 	GameManager.hint.emit("")
-	_line.text = Locale.t("tutorial.outro")
+	_line.text = ""
 	_hint.text = ""
 	_step_label.text = ""
 	# 用 _process 计时，headless/手动步进也能稳定走完过渡。
 	_handoff_t = 1.4
 
 
-## 大表哥的简笔头像：只画形状，不引入素材。
-class CousinPortrait:
+## 龟壳里的 BITT：只画形状，不引入素材。壳里有眼睛和一点魔法光。
+class ShellPortrait:
 	extends Control
+	var _tex: Texture2D
+
+	func _ready() -> void:
+		_tex = _load_shell()
+
+	func _load_shell() -> Texture2D:
+		var path := "res://art_source/ui/crops_v2/tutorial_shell.png"
+		var tex := load(path) as Texture2D
+		if tex != null:
+			return tex
+		var img := Image.load_from_file(ProjectSettings.globalize_path(path))
+		return ImageTexture.create_from_image(img) if img != null else null
 
 	func _draw() -> void:
+		if _tex != null:
+			var tw := float(_tex.get_width())
+			var th := float(_tex.get_height())
+			var s := minf(size.x / tw, (size.y - 8.0) / th)
+			var w := tw * s
+			var h := th * s
+			draw_texture_rect(_tex, Rect2((size.x - w) * 0.5,
+				(size.y - h) * 0.5 + 2.0, w, h), false)
+			return
 		var c := size * 0.5
-		var skin := Color(0.95, 0.72, 0.52)
-		var shirt := Color(1.0, 0.38, 0.3)
-		var line := Color(0.12, 0.08, 0.06)
-		draw_circle(c + Vector2(0, 32), 34, shirt)
-		draw_rect(Rect2(c + Vector2(-26, 34), Vector2(52, 28)), shirt)
-		draw_circle(c + Vector2(0, -10), 23, skin)
-		draw_arc(c + Vector2(0, -14), 18, PI, TAU, 12, line, 3)
-		draw_line(c + Vector2(-16, -10), c + Vector2(-6, -10), line, 4)
-		draw_line(c + Vector2(6, -10), c + Vector2(16, -10), line, 4)
-		draw_line(c + Vector2(-24, 18), c + Vector2(-40, -2), skin, 14)
-		draw_line(c + Vector2(24, 18), c + Vector2(40, -2), skin, 14)
-		draw_circle(c + Vector2(-41, -3), 7, skin)
-		draw_circle(c + Vector2(41, -3), 7, skin)
+		var shell := Color(0.2, 0.45, 0.2)
+		var rim := Color(0.55, 0.85, 0.4)
+		var line := Color(0.1, 0.25, 0.12)
+		draw_circle(c + Vector2(0, 8), 38, shell)
+		draw_arc(c + Vector2(0, 8), 38, 0, TAU, 28, rim, 3)
+		draw_arc(c + Vector2(0, 8), 24, 0, TAU, 24, rim, 2)
+		for i in 4:
+			var a := i * PI * 0.5 + 0.3
+			draw_line(c + Vector2(0, 8), c + Vector2(cos(a), sin(a)) * 30 + Vector2(0, 8),
+				line, 2)
+		draw_circle(c + Vector2(-12, 4), 4.5, Color(1, 1, 1))
+		draw_circle(c + Vector2(12, 4), 4.5, Color(1, 1, 1))
+		draw_circle(c + Vector2(-11, 4), 2.2, Color(0.08, 0.1, 0.1))
+		draw_circle(c + Vector2(13, 4), 2.2, Color(0.08, 0.1, 0.1))
+		draw_arc(c + Vector2(0, 10), 13, 0.25 * PI, 0.75 * PI, 10, line, 2)
+		draw_arc(c, 46, PI * 0.15, PI * 0.85, 16, Color(0.65, 0.95, 1.0, 0.55), 2)
 
 
 func _capture() -> void:

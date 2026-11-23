@@ -177,9 +177,8 @@ func _run_case(enc_index: int, case_name: String, enc: Dictionary,
 	# 视野预警的“设计值”：从障碍首次进入 1100 px 视野算起。
 	# 探针起点可能晚于首次可见（上一组障碍还占着那个位置），所以实测值是下界；
 	# 设计值按巡航段 + 加速段的实际速度算，验收用它。
-	var v_boost := v * LevelData.SNACK_BOOST_SCALE
-	var warning_design := (food_x - visible_x) / v \
-		+ (obs_x - food_x) / v_boost
+	var v_boost: float = v * float(LevelData.SNACK_BOOST_SCALE)
+	var warning_design: float = (food_x - visible_x) / v + (obs_x - food_x) / v_boost
 	if case_name == "skip":
 		warning_design = (obs_x - visible_x) / v
 	var end_base: float = float(race.turtle.base_speed)

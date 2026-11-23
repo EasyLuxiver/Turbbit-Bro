@@ -1,9 +1,9 @@
 {
   "checks": [
     {
-      "detail": "55/55 组",
+      "detail": "54/55 组",
       "name": "group_count",
-      "ok": true
+      "ok": false
     },
     {
       "detail": "点名的 8 组都存在",
@@ -16,23 +16,23 @@
       "ok": true
     },
     {
-      "detail": "Z2 无海底/珊瑚礁身份",
+      "detail": "Z2 无海底/珊瑚礁身份，残留：[\"rock4:sea_rock\", \"rock5:sea_rock\"]",
       "name": "z2_no_coral",
-      "ok": true
+      "ok": false
     },
     {
-      "detail": "Z2 的 19 组身份都在码头白名单内",
+      "detail": "Z2 的 20 组身份都在码头白名单内，越界：[\"rock4:sea_rock\", \"rock5:sea_rock\"]",
       "name": "z2_identity_whitelist",
-      "ok": true
+      "ok": false
     },
     {
-      "detail": "Z2 运行时有 19 组",
+      "detail": "Z2 运行时有 20 组",
       "name": "z2_count",
-      "ok": true
+      "ok": false
     }
   ],
-  "generated_at": "2026-11-14T04:28:48",
-  "group_count": 55,
+  "generated_at": "2026-11-22T19:24:24",
+  "group_count": 54,
   "level_seed": 20261112,
   "named": [
     "bird3",
@@ -53,518 +53,518 @@
       "zone": 1
     },
     {
-      "identity": "sea_rock",
-      "kind": "SURFACE_ROCK",
-      "obstacle_id": "rock1",
-      "x": 2500.0,
-      "zone": 1
-    },
-    {
       "identity": "reef_arch",
       "kind": "DIVE_GATE",
       "obstacle_id": "gate1",
-      "x": 3800.0,
+      "x": 2400.0,
       "zone": 1
     },
     {
       "identity": "sea_rock",
       "kind": "SURFACE_ROCK",
       "obstacle_id": "rock2",
-      "x": 5100.0,
+      "x": 3240.0,
       "zone": 1
     },
     {
       "identity": "drift_log",
       "kind": "FLOATING_LOG",
       "obstacle_id": "log1",
-      "x": 6400.0,
+      "x": 4080.0,
       "zone": 1
     },
     {
       "identity": "reef_shark",
       "kind": "SHARK",
       "obstacle_id": "shark1",
-      "x": 7250.0,
+      "x": 4920.0,
       "zone": 1
     },
     {
       "identity": "buoy",
       "kind": "SURFACE_ROCK",
       "obstacle_id": "rock3",
-      "x": 8400.0,
+      "x": 5640.0,
       "zone": 1
     },
     {
-      "identity": "dock_beam",
-      "kind": "LOW_BEAM",
-      "obstacle_id": "beam2",
-      "x": 9600.0,
+      "identity": "diving_gull",
+      "kind": "LOW_BIRD",
+      "obstacle_id": "birdC",
+      "x": 6100.0,
       "zone": 1
     },
     {
       "identity": "high_wall",
       "kind": "HIGH_WALL",
       "obstacle_id": "wall1",
-      "x": 10860.0,
+      "x": 6600.0,
       "zone": 1
     },
     {
       "identity": "reef_arch",
       "kind": "DIVE_GATE",
       "obstacle_id": "gate2",
-      "x": 12000.0,
+      "x": 7440.0,
       "zone": 1
     },
     {
       "identity": "diving_gull",
       "kind": "LOW_BIRD",
       "obstacle_id": "bird2",
-      "x": 13280.0,
+      "x": 8280.0,
       "zone": 1
     },
     {
-      "identity": "diving_gull",
-      "kind": "LOW_BIRD",
+      "identity": "dock_beam",
+      "kind": "LOW_BEAM",
       "obstacle_id": "beam1",
-      "x": 14550.0,
+      "x": 9120.0,
       "zone": 1
     },
     {
       "identity": "canal_eel",
       "kind": "SHARK",
       "obstacle_id": "shark3",
-      "x": 15800.0,
+      "x": 10600.0,
       "zone": 2
     },
     {
       "identity": "dock_beam",
       "kind": "LOW_BEAM",
       "obstacle_id": "beam3",
-      "x": 16750.0,
+      "x": 11164.0,
       "zone": 2
     },
     {
-      "identity": "dock_crate",
+      "identity": "sea_rock",
       "kind": "SURFACE_ROCK",
       "obstacle_id": "rock4",
-      "x": 17770.0,
+      "x": 12250.400390625,
       "zone": 2
     },
     {
-      "identity": "canal_eel",
-      "kind": "SHARK",
+      "identity": "sluice_gate",
+      "kind": "DIVE_GATE",
       "obstacle_id": "gate3",
-      "x": 19200.0,
+      "x": 13311.7001953125,
       "zone": 2
     },
     {
-      "identity": "cargo_net",
+      "identity": "diving_gull",
       "kind": "LOW_BIRD",
       "obstacle_id": "bird3",
-      "x": 20600.0,
+      "x": 14539.2001953125,
       "zone": 2
     },
     {
       "identity": "drift_log",
       "kind": "FLOATING_LOG",
       "obstacle_id": "log2",
-      "x": 21950.0,
+      "x": 15837.2001953125,
       "zone": 2
     },
     {
-      "identity": "dock_crate",
+      "identity": "sea_rock",
       "kind": "SURFACE_ROCK",
       "obstacle_id": "rock5",
-      "x": 23200.0,
+      "x": 17211.599609375,
       "zone": 2
     },
     {
       "identity": "dock_beam",
       "kind": "LOW_BEAM",
       "obstacle_id": "beam4",
-      "x": 24400.0,
+      "x": 18433.19921875,
       "zone": 2
     },
     {
       "identity": "high_wall",
       "kind": "HIGH_WALL",
       "obstacle_id": "wall2",
-      "x": 25600.0,
+      "x": 19588.69921875,
       "zone": 2
     },
     {
-      "identity": "sluice_gate",
-      "kind": "DIVE_GATE",
+      "identity": "mooring_pontoon",
+      "kind": "SURFACE_ROCK",
       "obstacle_id": "rock6",
-      "x": 26800.0,
+      "x": 20579.0,
       "zone": 2
     },
     {
       "identity": "sluice_gate",
       "kind": "DIVE_GATE",
       "obstacle_id": "gate4",
-      "x": 28000.0,
+      "x": 21423.099609375,
       "zone": 2
     },
     {
-      "identity": "cargo_net",
+      "identity": "diving_gull",
       "kind": "LOW_BIRD",
       "obstacle_id": "bird4",
-      "x": 29200.0,
+      "x": 22782.69921875,
       "zone": 2
     },
     {
       "identity": "drift_log",
       "kind": "FLOATING_LOG",
       "obstacle_id": "log3",
-      "x": 30550.0,
+      "x": 24241.19921875,
       "zone": 2
     },
     {
-      "identity": "dock_crate",
-      "kind": "SURFACE_ROCK",
+      "identity": "diving_gull",
+      "kind": "LOW_BIRD",
       "obstacle_id": "rock7",
-      "x": 31800.0,
+      "x": 25367.599609375,
       "zone": 2
     },
     {
       "identity": "dock_beam",
       "kind": "LOW_BEAM",
       "obstacle_id": "beam5",
-      "x": 33000.0,
+      "x": 26464.69921875,
       "zone": 2
     },
     {
       "identity": "canal_eel",
       "kind": "SHARK",
       "obstacle_id": "shark5",
-      "x": 34200.0,
+      "x": 27595.69921875,
       "zone": 2
     },
     {
-      "identity": "cargo_net",
+      "identity": "diving_gull",
       "kind": "LOW_BIRD",
       "obstacle_id": "bird5",
-      "x": 35400.0,
+      "x": 28719.400390625,
       "zone": 2
     },
     {
       "identity": "drift_log",
       "kind": "FLOATING_LOG",
       "obstacle_id": "log4",
-      "x": 36750.0,
+      "x": 30019.400390625,
       "zone": 2
     },
     {
       "identity": "sluice_gate",
       "kind": "DIVE_GATE",
       "obstacle_id": "gate5",
-      "x": 37630.0,
+      "x": 31394.30078125,
+      "zone": 2
+    },
+    {
+      "identity": "dock_beam",
+      "kind": "LOW_BEAM",
+      "obstacle_id": "beam6",
+      "x": 32953.1015625,
       "zone": 2
     },
     {
       "identity": "reef_shark",
       "kind": "SHARK",
       "obstacle_id": "shark6",
-      "x": 39200.0,
-      "zone": 3
-    },
-    {
-      "identity": "dock_beam",
-      "kind": "LOW_BEAM",
-      "obstacle_id": "beam6",
-      "x": 40270.0,
+      "x": 34218.8984375,
       "zone": 3
     },
     {
       "identity": "drift_crate",
       "kind": "SURFACE_ROCK",
       "obstacle_id": "rock8",
-      "x": 41450.0,
+      "x": 35672.80078125,
       "zone": 3
     },
     {
       "identity": "reef_arch",
       "kind": "DIVE_GATE",
       "obstacle_id": "gate6",
-      "x": 42580.0,
+      "x": 36553.30078125,
       "zone": 3
     },
     {
       "identity": "drift_log",
       "kind": "FLOATING_LOG",
       "obstacle_id": "log5",
-      "x": 44110.0,
+      "x": 37297.80078125,
       "zone": 3
     },
     {
       "identity": "diving_gull",
       "kind": "LOW_BIRD",
       "obstacle_id": "bird6",
-      "x": 45250.0,
+      "x": 37946.3984375,
       "zone": 3
     },
     {
       "identity": "high_wall",
       "kind": "HIGH_WALL",
       "obstacle_id": "wall3",
-      "x": 46370.0,
+      "x": 39222.30078125,
       "zone": 3
     },
     {
       "identity": "dock_beam",
       "kind": "LOW_BEAM",
       "obstacle_id": "beam7",
-      "x": 47440.0,
+      "x": 39826.3984375,
       "zone": 3
     },
     {
       "identity": "drift_crate",
       "kind": "SURFACE_ROCK",
       "obstacle_id": "rock9",
-      "x": 48610.0,
+      "x": 40894.0,
       "zone": 3
     },
     {
       "identity": "reef_arch",
       "kind": "DIVE_GATE",
       "obstacle_id": "gate7",
-      "x": 49750.0,
+      "x": 42054.3984375,
       "zone": 3
     },
     {
       "identity": "drift_log",
       "kind": "FLOATING_LOG",
       "obstacle_id": "log6",
-      "x": 51290.0,
-      "zone": 3
-    },
-    {
-      "identity": "diving_gull",
-      "kind": "LOW_BIRD",
-      "obstacle_id": "bird7",
-      "x": 52440.0,
+      "x": 43708.0,
       "zone": 3
     },
     {
       "identity": "reef_shark",
       "kind": "SHARK",
       "obstacle_id": "shark8",
-      "x": 53550.0,
+      "x": 44853.1015625,
+      "zone": 3
+    },
+    {
+      "identity": "diving_gull",
+      "kind": "LOW_BIRD",
+      "obstacle_id": "bird7",
+      "x": 46077.69921875,
       "zone": 3
     },
     {
       "identity": "dock_beam",
       "kind": "LOW_BEAM",
       "obstacle_id": "beam8",
-      "x": 55040.0,
-      "zone": 3
-    },
-    {
-      "identity": "drift_crate",
-      "kind": "SURFACE_ROCK",
-      "obstacle_id": "rock10",
-      "x": 56180.0,
+      "x": 47241.6015625,
       "zone": 3
     },
     {
       "identity": "drift_log",
       "kind": "FLOATING_LOG",
       "obstacle_id": "log7",
-      "x": 57640.0,
+      "x": 48439.0,
       "zone": 3
     },
     {
-      "identity": "diving_gull",
-      "kind": "LOW_BIRD",
-      "obstacle_id": "bird8",
-      "x": 58640.0,
+      "identity": "drift_crate",
+      "kind": "SURFACE_ROCK",
+      "obstacle_id": "rock10",
+      "x": 49000.0,
       "zone": 3
     },
     {
       "identity": "reef_shark",
       "kind": "SHARK",
       "obstacle_id": "shark9",
-      "x": 59720.0,
+      "x": 50065.0,
+      "zone": 3
+    },
+    {
+      "identity": "diving_gull",
+      "kind": "LOW_BIRD",
+      "obstacle_id": "bird8",
+      "x": 50768.1015625,
       "zone": 3
     },
     {
       "identity": "dock_beam",
       "kind": "LOW_BEAM",
       "obstacle_id": "beam9",
-      "x": 60820.0,
-      "zone": 3
-    },
-    {
-      "identity": "drift_crate",
-      "kind": "SURFACE_ROCK",
-      "obstacle_id": "rock11",
-      "x": 61940.0,
-      "zone": 3
-    },
-    {
-      "identity": "sea_rock",
-      "kind": "SURFACE_ROCK",
-      "obstacle_id": "gate8",
-      "x": 63040.0,
+      "x": 51932.69921875,
       "zone": 3
     },
     {
       "identity": "drift_log",
       "kind": "FLOATING_LOG",
       "obstacle_id": "log8",
-      "x": 64560.0,
+      "x": 53156.6015625,
+      "zone": 3
+    },
+    {
+      "identity": "dock_beam",
+      "kind": "LOW_BEAM",
+      "obstacle_id": "rock11",
+      "x": 54206.0,
+      "zone": 3
+    },
+    {
+      "identity": "reef_arch",
+      "kind": "DIVE_GATE",
+      "obstacle_id": "gate8",
+      "x": 55376.3984375,
       "zone": 3
     },
     {
       "identity": "diving_gull",
       "kind": "LOW_BIRD",
       "obstacle_id": "bird9",
-      "x": 65600.0,
+      "x": 56150.0,
       "zone": 3
     },
     {
       "identity": "drift_crate",
       "kind": "SURFACE_ROCK",
       "obstacle_id": "rock12",
-      "x": 66720.0,
+      "x": 56820.0,
       "zone": 3
     }
   ],
   "task": "TBB-CORE-FEEL-09 P0-A",
-  "z2_count": 19,
+  "z2_count": 20,
   "z2_rows": [
     {
       "identity": "canal_eel",
       "kind": "SHARK",
       "obstacle_id": "shark3",
-      "x": 15800.0,
+      "x": 10600.0,
       "zone": 2
     },
     {
       "identity": "dock_beam",
       "kind": "LOW_BEAM",
       "obstacle_id": "beam3",
-      "x": 16750.0,
+      "x": 11164.0,
       "zone": 2
     },
     {
-      "identity": "dock_crate",
+      "identity": "sea_rock",
       "kind": "SURFACE_ROCK",
       "obstacle_id": "rock4",
-      "x": 17770.0,
+      "x": 12250.400390625,
       "zone": 2
     },
     {
-      "identity": "canal_eel",
-      "kind": "SHARK",
+      "identity": "sluice_gate",
+      "kind": "DIVE_GATE",
       "obstacle_id": "gate3",
-      "x": 19200.0,
+      "x": 13311.7001953125,
       "zone": 2
     },
     {
-      "identity": "cargo_net",
+      "identity": "diving_gull",
       "kind": "LOW_BIRD",
       "obstacle_id": "bird3",
-      "x": 20600.0,
+      "x": 14539.2001953125,
       "zone": 2
     },
     {
       "identity": "drift_log",
       "kind": "FLOATING_LOG",
       "obstacle_id": "log2",
-      "x": 21950.0,
+      "x": 15837.2001953125,
       "zone": 2
     },
     {
-      "identity": "dock_crate",
+      "identity": "sea_rock",
       "kind": "SURFACE_ROCK",
       "obstacle_id": "rock5",
-      "x": 23200.0,
+      "x": 17211.599609375,
       "zone": 2
     },
     {
       "identity": "dock_beam",
       "kind": "LOW_BEAM",
       "obstacle_id": "beam4",
-      "x": 24400.0,
+      "x": 18433.19921875,
       "zone": 2
     },
     {
       "identity": "high_wall",
       "kind": "HIGH_WALL",
       "obstacle_id": "wall2",
-      "x": 25600.0,
+      "x": 19588.69921875,
       "zone": 2
     },
     {
-      "identity": "sluice_gate",
-      "kind": "DIVE_GATE",
+      "identity": "mooring_pontoon",
+      "kind": "SURFACE_ROCK",
       "obstacle_id": "rock6",
-      "x": 26800.0,
+      "x": 20579.0,
       "zone": 2
     },
     {
       "identity": "sluice_gate",
       "kind": "DIVE_GATE",
       "obstacle_id": "gate4",
-      "x": 28000.0,
+      "x": 21423.099609375,
       "zone": 2
     },
     {
-      "identity": "cargo_net",
+      "identity": "diving_gull",
       "kind": "LOW_BIRD",
       "obstacle_id": "bird4",
-      "x": 29200.0,
+      "x": 22782.69921875,
       "zone": 2
     },
     {
       "identity": "drift_log",
       "kind": "FLOATING_LOG",
       "obstacle_id": "log3",
-      "x": 30550.0,
+      "x": 24241.19921875,
       "zone": 2
     },
     {
-      "identity": "dock_crate",
-      "kind": "SURFACE_ROCK",
+      "identity": "diving_gull",
+      "kind": "LOW_BIRD",
       "obstacle_id": "rock7",
-      "x": 31800.0,
+      "x": 25367.599609375,
       "zone": 2
     },
     {
       "identity": "dock_beam",
       "kind": "LOW_BEAM",
       "obstacle_id": "beam5",
-      "x": 33000.0,
+      "x": 26464.69921875,
       "zone": 2
     },
     {
       "identity": "canal_eel",
       "kind": "SHARK",
       "obstacle_id": "shark5",
-      "x": 34200.0,
+      "x": 27595.69921875,
       "zone": 2
     },
     {
-      "identity": "cargo_net",
+      "identity": "diving_gull",
       "kind": "LOW_BIRD",
       "obstacle_id": "bird5",
-      "x": 35400.0,
+      "x": 28719.400390625,
       "zone": 2
     },
     {
       "identity": "drift_log",
       "kind": "FLOATING_LOG",
       "obstacle_id": "log4",
-      "x": 36750.0,
+      "x": 30019.400390625,
       "zone": 2
     },
     {
       "identity": "sluice_gate",
       "kind": "DIVE_GATE",
       "obstacle_id": "gate5",
-      "x": 37630.0,
+      "x": 31394.30078125,
+      "zone": 2
+    },
+    {
+      "identity": "dock_beam",
+      "kind": "LOW_BEAM",
+      "obstacle_id": "beam6",
+      "x": 32953.1015625,
       "zone": 2
     }
   ]

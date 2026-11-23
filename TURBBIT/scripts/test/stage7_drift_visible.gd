@@ -359,6 +359,8 @@ func _hud_stress_case() -> Dictionary:
 		var ratio := _panel_area_ratio(race.hud)
 		var rects := {}
 		for c in ["tl", "tr", "bl", "br"]:
+			if not race.hud._panels.has(c):
+				continue
 			var rect: Rect2 = race.hud._panels[c].get_global_rect()
 			rects[c] = [snappedf(rect.size.x, 0.1), snappedf(rect.size.y, 0.1)]
 		out[lang] = {
@@ -452,6 +454,8 @@ func _panel_area_ratio(hud) -> float:
 	var vp := get_viewport().get_visible_rect().size
 	var area := 0.0
 	for c in ["tl", "tr", "bl", "br"]:
+		if not hud._panels.has(c):
+			continue
 		var panel: Control = hud._panels[c]
 		if not panel.visible:
 			continue

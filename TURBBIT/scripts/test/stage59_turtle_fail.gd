@@ -27,8 +27,9 @@ func _run() -> void:
 		await get_tree().process_frame
 	var fail = get_tree().current_scene
 	var sub: String = fail._sub.text if fail != null and fail.get("_sub") != null else ""
-	_check("turtle_fail_sub", sub.contains("乌龟") or sub.contains("BITT"),
-		sub)
+	var quote := Locale.t("fail.line_bonk_turtle")
+	_check("turtle_fail_sub", sub.contains("连续撞了六次")
+		and (quote.contains("乌龟") or quote.contains("BITT")), sub + " | " + quote)
 	_check("turtle_fail_not_oxygen", not sub.contains("氧气")
 		and not sub.contains("OUT OF AIR"), sub)
 	if DisplayServer.get_name() != "headless":

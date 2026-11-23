@@ -1,0 +1,96 @@
+extends Node2D
+## 角色与水面的接触层：贴着龟壳底缘的一圈暗水 + 崩开的白沫。
+## 只做视觉，不参与任何判定/位移；读 cutout_rig 的壳包围盒。
+## 由 cutout_rig 在 _ready 里挂成子节点，压在拆件之下——被龟壳挡住，只露壳外一圈。
+
+var rig: Node2D = null
+var enabled := true
+var _t := 0.0
+var _boost := 0.0
+
+
+func _ready() -> void:
+	rig = get_parent()
+	z_index = 6
+	set_process(true)
+
+
+func _process(delta: float) -> void:
+	_t += delta
+	var sp := 0.0
+	if rig != null and rig.get("race") != null and rig.race.get("turtle") != null:
+		sp = clampf(float(rig.race.turtle.speed) / 260.0, 0.0, 1.0)
+	_boost = lerpf(_boost, sp, clampf(delta * 6.0, 0.0, 1.0))
+	queue_redraw()
+
+
+func _shell_foot() -> Dictionary:
+	if rig == null:
+		return {}
+	var table = rig.get("sprites")
+	if table == null or not table.has("t_shell"):
+		return {}
+	var spr = table["t_shell"]
+	if spr == null:
+		return {}
+	var r: Rect2 = spr.get_rect()
+	var xf: Transform2D = spr.get_global_transform()
+	var p0: Vector2 = xf * r.position
+	var p1: Vector2 = xf * r.end
+	var rr := Rect2(p0, p1 - p0).abs()
+	return {"cx": rr.get_center().x, "bot": rr.end.y, "w": rr.size.x}
+
+
+func _draw() -> void:
+	if not enabled or rig == null:
+		return
+	# 乌龟潜到水下时不该有水面接触圈，交给涟漪。
+	if rig.get("race") != null and rig.race.get("turtle") != null:
+		if bool(rig.race.turtle.diving):
+			return
+	var f := _shell_foot()
+	if f.is_empty():
+		return
+	var cx: float = float(f["cx"])
+	var bot: float = float(f["bot"])
+	var rw: float = maxf(float(f["w"]), 90.0)
+	var lc := to_local(Vector2(cx, bot - 4.0))
+	# 椭圆近似壳底：半宽收在壳宽内，弧朝下扣住壳底轮廓，别做成拱顶。
+	var a := rw * 0.36
+	var b := 14.0 + _boost * 4.0
+	var pulse := 0.5 + 0.5 * sin(_t * 2.2)
+	var n := 24
+
+	# 1) 吃水阴影：贴着那条弧、往水面方向 10 px 淡出的一层暗色。
+	var poly := PackedVector2Array()
+	for i in n:
+		var t := float(i) / float(n - 1)
+		var x: float = lc.x + a * cos(PI * t)
+		var y: float = lc.y - b + b * sin(PI * t)
+		poly.append(Vector2(x, y))
+	for i in range(n - 1, -1, -1):
+		var t2 := float(i) / float(n - 1)
+		var x2: float = lc.x + a * cos(PI * t2)
+		var y2: float = lc.y - b + b * sin(PI * t2)
+		poly.append(Vector2(x2, y2 + 11.0))
+	draw_colored_polygon(poly, Color(0.03, 0.15, 0.24, 0.20))
+
+	# 2) 白沫：沿同一条弧走三遍，越外层越淡，读作浪被打碎后的薄沫带。
+	for k in 1:
+		var pts := PackedVector2Array()
+		for i in n:
+			var t3 := float(i) / float(n - 1)
+			var x3: float = lc.x + a * cos(PI * t3)
+			var y3: float = lc.y - b + b * sin(PI * t3) - 1.0 - float(k) * 1.8
+			pts.append(Vector2(x3, y3))
+		draw_polyline(pts, Color(0.98, 1.0, 1.0,
+			0.40 * (0.72 + pulse * 0.28)),
+			2.4 - float(k) * 0.6, true)
+
+	# 3) 碎沫团：沿弧散开，大小不一，别做成整齐白边。
+	for i in 12:
+		var t4 := float(i) / 11.0
+		var fx: float = lc.x + a * cos(PI * t4) + sin(float(i) * 3.1) * 5.0
+		var fy: float = lc.y - b + b * sin(PI * t4) + 2.0 + cos(float(i) * 2.3) * 3.5
+		draw_circle(Vector2(fx, fy), 1.8 + float(i % 4) * 0.9,
+			Color(1.0, 1.0, 1.0, 0.26 + float(i % 3) * 0.05))

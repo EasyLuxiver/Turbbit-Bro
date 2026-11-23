@@ -206,3 +206,28 @@ LESSONS/REPORTS/qc/_*.txt
 .tools/*.otf
 .tools/tunnel.log
 .tools/fonttest.png
+
+# ============================================================
+#  2026-11-23 TURBBIT 工作树清理
+# ============================================================
+
+# 音乐同学的完整游戏副本 + 导出包（1.4 GB，机器上保留）
+TURBBIT/audio_lab_game/
+# 制作人给的原始美术源（289 MB，运行时从磁盘读取）
+TURBBIT/art_source/
+# 布局/法线工具的临时输出
+TURBBIT/_laigter_char/
+TURBBIT/_laigter_pilot/
+# 本地 Claude 配置（不进仓库）
+TURBBIT/.claude/
+# 32 MB 全量字体；运行时只用 GuruQiuWan-subset.ttf
+TURBBIT/assets/fonts/GuruQiuWan.ttf
+TURBBIT/assets/fonts/GuruQiuWan.ttf.import
+# 运行日志 / 备份文件
+TURBBIT/*.log
+TURBBIT/*.err.log
+TURBBIT/**/*.bak*
+TURBBIT/**/*.before-text-pass
+# 录屏：结论写进 docs/reports 的 md/json，视频可重录
+TURBBIT/docs/reports/**/*.avi
+TURBBIT/docs/reports/**/*.mp4

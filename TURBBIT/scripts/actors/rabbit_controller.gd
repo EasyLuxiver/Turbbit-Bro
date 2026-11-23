@@ -9,7 +9,9 @@ const Tuning = preload("res://scripts/systems/tuning.gd")
 const GRAVITY := 1050.0
 const JUMP_VELOCITY := -630.0
 const AIR_ACCEL := 600.0
-const AIR_MAX := 150.0
+## FEEL-AIR：空中水平上限。基线 150（地面 220 的 68%）"推不动"；
+## 制作人要求做 150/165/175 三档 A/B，默认取中间 165，race 用 --air=N 覆盖。
+var air_max := 165.0
 const CROUCH_DROP := 20.0
 const RIDE_BODY := Vector2(32, 48)
 const CROUCH_BODY := Vector2(32, 24)
@@ -24,6 +26,9 @@ var slide := 0.0
 var air_base := 0.0
 ## P4：兔子自己吃到海藻后的跳跃初速倍率；窗口结束由 race 复位为 1.0。
 var jump_boost := 1.0
+## 表现标记：这一跳是不是 BRO OLLIE 的蹬踏二段（kick_velocity != 0）。
+## 只给拆件动画读，不参与物理/判定。
+var combo_kick := false
 ## FEEL-47：兔子吃到海藻后，高跳保留到下一次普通起跳才消耗。
 var snack_jump_pending := false
 var daze_time := 0.0
@@ -257,6 +262,7 @@ func launch(mount_point: Vector2, turtle_speed: float,
 		kick_velocity: float = 0.0, height_scale: float = 1.0) -> void:
 	state = "JUMPING"
 	var normal_launch := is_zero_approx(kick_velocity)
+	combo_kick = not normal_launch
 	var boost := jump_boost
 	if normal_launch and snack_jump_pending:
 		snack_jump_pending = false
@@ -275,7 +281,7 @@ func tick_air(delta: float, controlled: bool, steer: float = NAN) -> void:
 	if controlled:
 		# PHASE1：方向由 race 的输入快照传入；测试直接调用时退回读设备。
 		var dir := steer if not is_nan(steer) else Input.get_axis("left", "right")
-		var maxv := AIR_MAX * air_scale
+		var maxv := air_max * air_scale
 		var target := air_base + dir * maxv
 		if air_speed_cap < INF:
 			target = minf(target, air_speed_cap)
@@ -292,6 +298,7 @@ func tick_air(delta: float, controlled: bool, steer: float = NAN) -> void:
 
 func attach(mount_point: Vector2) -> void:
 	state = "RIDING"
+	combo_kick = false
 	slide = 0.0
 	daze_time = 0.0
 	control_hold = 0.0

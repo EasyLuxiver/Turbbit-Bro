@@ -32,16 +32,14 @@
       "accident_state": "RABBIT_WATER",
       "accidents": 1,
       "diving_at_graze": true,
-      "got_specific_hint": true,
+      "got_specific_hint": false,
       "graze_x_past_end": 127.0,
-      "hints": [
-        "壳停得太深 - 浮木组合请先 ↑ 起跳再 SHIFT，下潜和上浮会自动完成"
-      ],
+      "hints": [],
       "hud_fits": true,
       "hud_fits_en": true,
-      "hud_text": "壳停得太深 - 浮木组合请先 ↑ 起跳再 SHIFT，下潜和上浮会自动完成",
-      "hud_text_en": "SHELL TOO DEEP - FOR LOGS: ↑ JUMP THEN SHIFT; DIVE AND SURFACE ARE AUTOMATIC",
-      "hud_visible": true
+      "hud_text": "",
+      "hud_text_en": "hint.dive_deep",
+      "hud_visible": false
     },
     "knocked_into_water": {
       "accident_state": "RABBIT_WATER",
@@ -51,5 +49,5 @@
       "hints": []
     }
   },
-  "generated_at": "2026-11-13T20:25:11"
+  "generated_at": "2026-11-21T23:21:05"
 }

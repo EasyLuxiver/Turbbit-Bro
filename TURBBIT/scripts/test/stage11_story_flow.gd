@@ -21,7 +21,9 @@ func _ready() -> void:
 
 func _run() -> void:
 	GameManager.story_seen = false
+	GameManager.intro_played = false
 	GameManager.tutorial_done = false
+	GameManager.story_flow_done = false
 	GameManager.start_game_flow()
 	for i in 4:
 		await get_tree().process_frame
@@ -29,16 +31,32 @@ func _run() -> void:
 		str(get_tree().current_scene.scene_file_path) if get_tree().current_scene else "")
 	var comic: Node = get_tree().current_scene
 	comic._finish()
+	# 2026-11-23：_finish 现在压黑 0.42 s + 魔法爆裂黑场 0.78 s，测试要等完整收尾。
+	await get_tree().create_timer(1.4).timeout
 	for i in 4:
 		await get_tree().process_frame
-	_check("comic_finish_opens_tutorial", _scene("tutorial.tscn"),
+	_check("comic_finish_opens_intro", _scene("intro.tscn"),
+		str(get_tree().current_scene.scene_file_path) if get_tree().current_scene else "")
+	var intro: Node = get_tree().current_scene
+	intro._finish()
+	for i in 4:
+		await get_tree().process_frame
+	_check("intro_finish_opens_tutorial", _scene("tutorial.tscn"),
 		str(get_tree().current_scene.scene_file_path) if get_tree().current_scene else "")
 	var tut: Node = get_tree().current_scene
 	tut._finish()
+	# 教学结束会先让大表哥/龟壳说完，再切正式比赛（1.4 s 过渡）。
+	await get_tree().create_timer(1.6).timeout
 	for i in 4:
 		await get_tree().process_frame
-	_check("tutorial_finish_opens_race", _scene("race.tscn"),
-		str(get_tree().current_scene.scene_file_path) if get_tree().current_scene else "")
+	# 教学场景本身就是比赛容器：结束后收起教学 UI、恢复正赛参数，不换场景。
+	_check("tutorial_finish_resumes_race", GameManager.tutorial_done
+		and GameManager.story_flow_done
+		and GameManager.state == GameManager.GameState.RUNNING
+		and tut._overlay == null,
+		"tutorial_done=%s flow_done=%s state=%s overlay=%s" % [
+			str(GameManager.tutorial_done), str(GameManager.story_flow_done),
+			GameManager.state_name(), str(tut._overlay)])
 	GameManager.start_race()
 	for i in 4:
 		await get_tree().process_frame

@@ -41,7 +41,7 @@ func _run() -> void:
 	# 提前完成动作：x 已到门槛、leap/dive 已发生，下一帧直接进 step3。
 	tut._leaped = true
 	tut._dived = true
-	tut.race.turtle.position.x = 4800.0
+	tut.race.turtle.position.x = 5000.0
 	tut._process(0.016)
 	_check("early action advances", tut.step == 2, "step=%d" % tut.step)
 	_check("no stale prompt", tut._line.text == Locale.t("tutorial.step3"),

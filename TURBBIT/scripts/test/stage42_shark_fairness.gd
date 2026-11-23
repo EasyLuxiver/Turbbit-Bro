@@ -164,13 +164,16 @@ func _trial(mode: String, delay: float) -> Dictionary:
 			leader_t = sim
 		if phase == "GAP1" and fat_t < 0.0:
 			fat_t = sim
-		if phase == "GAP2" and thin_t < 0.0:
+		# 第一拍现在是普通鲨（LEAD_LUNGE 状态名沿用）。
+		if phase == "LEAD_LUNGE" and thin_t < 0.0:
 			thin_t = sim
 
 		# leader：乌龟跃起。错误 leader 模式故意不按。
 		if leader_t >= 0.0 and not leader_done and sim >= leader_t + leader_delay:
 			leader_done = true
 			if mode != "wrong_leader":
+				# 老大现在压轴，出手前可能还控着兔子，先切回乌龟再跃。
+				await _shift_to("turtle")
 				leader_leaped = await _tap_up()
 		# fat：切兔子 + 趴低；正确延迟组和软测试组都保持到 thin。
 		if fat_t >= 0.0 and not fat_done and sim >= fat_t + fat_delay \

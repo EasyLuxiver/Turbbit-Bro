@@ -1,41 +1,47 @@
 {
-  "failures": [],
-  "generated_at": "2026-11-13 13:10:46",
+  "failures": [
+    "no_combo: key='result.try_combo' want='result.try_combo' visible=true text='NEXT TRY: JUMP, THEN SHIFT TO DIVE (BRO DIVE)   NEXT GOAL: S NEEDS 8000+'",
+    "combo_no_snack: key='result.try_snack' want='result.try_snack' visible=true text='NEXT TRY: SHIFT AND FEED THE SEAWEED   NEXT GOAL: S NEEDS 8000+'",
+    "missed_rescue: key='result.try_rescue' want='result.try_rescue' visible=true text='NEXT TRY: ON A FALL, SHIFT, DIVE CLOSE; SPACE TO LUNGE   NEXT GOAL: S REQUIRES 0 MISTAKES (THIS RUN: 2)'",
+    "clean_run: key='' want='' visible=true text='NEXT GOAL: S NEEDS 8000+'",
+    "did_rescue: key='' want='' visible=true text='NEXT GOAL: S REQUIRES 0 MISTAKES (THIS RUN: 1)'"
+  ],
+  "generated_at": "2026-11-21 23:21:16",
   "rows": [
     {
       "case": "no_combo",
       "key": "result.try_combo",
-      "pass": true,
-      "text": "下次试试：兔子跳起来后按 SHIFT 让乌龟下潜（BRO DIVE）",
+      "pass": false,
+      "text": "NEXT TRY: JUMP, THEN SHIFT TO DIVE (BRO DIVE)   NEXT GOAL: S NEEDS 8000+",
       "visible": true
     },
     {
       "case": "combo_no_snack",
       "key": "result.try_snack",
-      "pass": true,
-      "text": "下次试试：按 SHIFT 换到乌龟，亲手把海藻喂给它",
+      "pass": false,
+      "text": "NEXT TRY: SHIFT AND FEED THE SEAWEED   NEXT GOAL: S NEEDS 8000+",
       "visible": true
     },
     {
       "case": "missed_rescue",
       "key": "result.try_rescue",
-      "pass": true,
-      "text": "下次试试：兔子落水时按 SHIFT 换乌龟，按住 ↓ 追下去接它",
+      "pass": false,
+      "text": "NEXT TRY: ON A FALL, SHIFT, DIVE CLOSE; SPACE TO LUNGE   NEXT GOAL: S REQUIRES 0 MISTAKES (THIS RUN: 2)",
       "visible": true
     },
     {
       "case": "clean_run",
       "key": "",
-      "pass": true,
-      "text": "",
-      "visible": false
+      "pass": false,
+      "text": "NEXT GOAL: S NEEDS 8000+",
+      "visible": true
     },
     {
       "case": "did_rescue",
       "key": "",
-      "pass": true,
-      "text": "",
-      "visible": false
+      "pass": false,
+      "text": "NEXT GOAL: S REQUIRES 0 MISTAKES (THIS RUN: 1)",
+      "visible": true
     }
   ],
   "state_first_case": {

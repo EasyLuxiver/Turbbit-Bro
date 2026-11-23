@@ -19,15 +19,15 @@ const ZONES := [
 	{
 		"id": 1, "name": "SUNNY COAST", "start": 0.0, "end": 10000.0,
 		"base_speed": 220.0, "grade_color": Color(0.45, 0.95, 1.0),
-		"sky": Color(0.55, 0.80, 0.92), "water": Color(0.06, 0.42, 0.55),
-		"deep": Color(0.03, 0.28, 0.40), "seabed": Color(0.75, 0.68, 0.45),
+		"sky": Color(0.55, 0.80, 0.92), "water": Color(0.42, 0.66, 0.78),
+		"deep": Color(0.16, 0.36, 0.50), "seabed": Color(0.75, 0.68, 0.45),
 		"lesson": "ZONE 1  SUNNY COAST - LEARN THE WATER",
 	},
 	{
 		"id": 2, "name": "DOCK CHAOS", "start": 10000.0, "end": 34000.0,
 		"base_speed": 240.0, "grade_color": Color(1.0, 0.55, 0.65),
-		"sky": Color(0.46, 0.73, 0.88), "water": Color(0.10, 0.43, 0.52),
-		"deep": Color(0.05, 0.23, 0.36), "seabed": Color(0.62, 0.48, 0.42),
+		"sky": Color(0.46, 0.73, 0.88), "water": Color(0.38, 0.64, 0.77),
+		"deep": Color(0.14, 0.34, 0.48), "seabed": Color(0.62, 0.48, 0.42),
 		"lesson": "ZONE 2  DOCK CHAOS - NETS, EELS, SLUICES: PICK THE RIGHT BRO",
 	},
 	{
@@ -78,7 +78,7 @@ const KIND_SPEC := {
 	"LOW_BEAM": {"y": 140.0, "h": 100.0, "w": 170.0,
 		"hint": "DOCK BEAM", "action": "CROUCH DOWN",
 		"lesson": "DOCK BEAM - CROUCH, THE SHELL KEEPS CRUISING"},
-	"SURFACE_ROCK": {"y": 220.0, "h": 42.0, "w": 120.0,
+	"SURFACE_ROCK": {"y": 204.0, "h": 52.0, "w": 120.0,
 		"hint": "LOW ROCK", "action": "JUMP OVER",
 		"lesson": "JUMP THE ROCK - THE TURTLE PASSES UNDER"},
 	# Phase N（2026-11-12）：tolerance 细扫证实 shark 的真实起跳窗只有 0.404 s
@@ -148,7 +148,7 @@ const GROUPS := [
 	# 浪谷窗口 0.76 s > 过岩的 0.55 s，整段都低才成立）。
 	# 高相位岩顶 306：反下潜段被抬到世界 454，深潜也能从下面过——
 	# 浪峰钻、浪谷骑、任何时候跳，三种答案由运动决定，但都不是必死。
-	{"group": "rock3", "zone": 1, "kind": "SURFACE_ROCK", "x": 5760.0, "w": 120.0, "identity": "buoy",
+	{"group": "rock3", "zone": 1, "kind": "SURFACE_ROCK", "x": 5640.0, "w": 120.0, "identity": "buoy",
 		"dual": true,
 		"motion": {"name": "tide_rock", "axis": "y", "amp": 52.0, "period": 3.6}},
 	# P6（2026-11-13）：原 9600 的低梁 → 10860 的高墙、原 10860 的低鸟 → 13300。
@@ -209,7 +209,7 @@ const GROUPS := [
 	{"group": "bird4", "zone": 2, "kind": "LOW_BIRD", "x": 22782.7, "w": 110.0,
 		"combo": "gate4_bird4", "relay": true, "dual": true},
 	{"group": "log3", "zone": 2, "kind": "FLOATING_LOG", "x": 24241.2, "w": 32.0},
-	{"group": "rock7", "zone": 2, "kind": "LOW_BIRD", "x": 25367.6, "w": 150.0, "identity": "cargo_net"},
+	{"group": "rock7", "zone": 2, "kind": "LOW_BIRD", "x": 25367.6, "w": 150.0},
 	{"group": "beam5", "zone": 2, "kind": "LOW_BEAM", "x": 26464.7, "w": 170.0,
 		"no_anti_dive": true, "dual": true, "combo": "beam5_dual"},
 	# REBUILD-06 P3 原型：水下伏击鲨的样板组（Z2 第一只）。
@@ -239,26 +239,26 @@ const GROUPS := [
 	# P6（2026-11-13）：Z3 第三组岩加入潮汐（同 52 px / 3.6 s）。Z3 的高操作占比
 	# 原来被 Z2 压过（0.50 < 0.58），且这几个静态岩连着梁/拱做成整段“站着按键”。
 	# 它不在食物锚点链上（锚点是 shark8/beam8/shark9/gate8），动的是 y 轴，不影响食物。
-	{"group": "rock8", "zone": 3, "kind": "SURFACE_ROCK", "x": 35672.8, "w": 130.0,
-		"identity": "drift_crate", "dual": true,
+	{"group": "rock8", "zone": 3, "kind": "SURFACE_ROCK", "x": 36600.0, "w": 130.0,
+		"identity": "buoy", "dual": true,
 		"motion": {"name": "tide_rock", "axis": "y", "amp": 52.0, "period": 3.6, "phase": 0.31}},
-	{"group": "gate6", "zone": 3, "kind": "DIVE_GATE", "x": 36553.3, "w": 180.0,
+	{"group": "gate6", "zone": 3, "kind": "DIVE_GATE", "x": 37153.3, "w": 180.0,
 		"relay": true},
 	# REBUILD-05 G22：Z3 的这组浮木也随浪涌走（与 log6/log2 同规格 −18 ± 22 px / 5.0 s，
 	# 相位错开 0.35 个周期）。它不在食物锚点链上（Z3 锚点是 shark8/beam8/shark9/gate8）。
 	# 这样 Z3 两处“浮木/鸟”不再是同一张静态图：第一处浮木会沉浮，第二处不动。
-	{"group": "log5", "zone": 3, "kind": "FLOATING_LOG", "x": 37297.8, "w": 32.0,
+	{"group": "log5", "zone": 3, "kind": "FLOATING_LOG", "x": 37897.8, "w": 32.0,
 		"combo": "gate6_log5", "relay": true,
 		"motion": {"name": "swell_log", "axis": "y", "amp": 22.0, "period": 5.0,
 			"bias": -18.0, "phase": 0.35}},
-	{"group": "bird6", "zone": 3, "kind": "LOW_BIRD", "x": 37946.4, "w": 120.0,
+	{"group": "bird6", "zone": 3, "kind": "LOW_BIRD", "x": 38546.4, "w": 120.0,
 		"combo": "log5_bird6", "relay": true, "dual": true},
 	{"group": "wall3", "zone": 3, "kind": "HIGH_WALL", "x": 39222.3, "w": 30.0},
-	{"group": "beam7", "zone": 3, "kind": "LOW_BEAM", "x": 39706.4, "w": 170.0,
+	{"group": "beam7", "zone": 3, "kind": "LOW_BEAM", "x": 39826.4, "w": 170.0,
 		"combo": "wall3_beam7"},
 	# REBUILD-05 F：Z3 第二组潮汐岩（同规格）。这组比样板宽 20 px，
 	# 跳跃在 8 个相位都验过；它不是食物锚点（锚点是 shark9）。
-	{"group": "rock9", "zone": 3, "kind": "SURFACE_ROCK", "x": 40894.0, "w": 140.0, "identity": "drift_crate",
+	{"group": "rock9", "zone": 3, "kind": "SURFACE_ROCK", "x": 40894.0, "w": 140.0, "identity": "buoy",
 		"motion": {"name": "tide_rock", "axis": "y", "amp": 52.0, "period": 3.6, "phase": 0.52}},
 	# CORE-FEEL-07 P1-E：D 持续环境段的入口。礁拱从 190 拉成 760 宽——不是新障碍，
 	# 是同一个 DIVE_GATE 拉长：玩家必须持续按住 ↓ 约 3.8 s（含进洞下潜与出洞上浮）
@@ -279,29 +279,29 @@ const GROUPS := [
 			"bias": -18.0, "phase": 0.14}},
 	# shark8 仍是食物锚点；它现在直接接 bird7，不再让 beam8 紧贴加速尾巴。
 	{"group": "shark8", "zone": 3, "kind": "SHARK", "x": 44853.1, "w": 70.0,
-		"motion": {"name": "ambush_shark", "style": "lunge", "warn": 0.42}},
+		"motion": {"name": "ambush_shark", "lunge": 1.0, "retreat": 0.35}},
 	{"group": "bird7", "zone": 3, "kind": "LOW_BIRD", "x": 46077.7, "w": 110.0},
 	{"group": "beam8", "zone": 3, "kind": "LOW_BEAM", "x": 47241.6, "w": 180.0},
 	{"group": "log7", "zone": 3, "kind": "FLOATING_LOG", "x": 48439.0, "w": 32.0},
 	# REBUILD-05 E3：Z3 第二组动态潮汐岩，phase 0.71。
 	{"group": "rock10", "zone": 3, "kind": "SURFACE_ROCK", "x": 49000.0, "w": 120.0,
-		"identity": "drift_crate", "combo": "log7_rock10", "relay": true, "dual": true,
+		"identity": "buoy", "combo": "log7_rock10", "relay": true, "dual": true,
 		"motion": {"name": "tide_rock", "axis": "y", "amp": 52.0, "period": 3.6, "phase": 0.71}},
 	{"group": "shark9", "zone": 3, "kind": "SHARK", "x": 50065.0, "w": 70.0,
-		"motion": {"name": "ambush_shark", "style": "lunge", "warn": 0.34}},
-	{"group": "bird8", "zone": 3, "kind": "LOW_BIRD", "x": 50648.1, "w": 130.0,
+		"motion": {"name": "ambush_shark", "lunge": 1.0, "retreat": 0.35}},
+	{"group": "bird8", "zone": 3, "kind": "LOW_BIRD", "x": 50768.1, "w": 130.0,
 		"combo": "shark9_bird8", "relay": true},
 	{"group": "beam9", "zone": 3, "kind": "LOW_BEAM", "x": 51932.7, "w": 170.0},
 	{"group": "log8", "zone": 3, "kind": "FLOATING_LOG", "x": 53156.6, "w": 32.0},
 	# REBUILD-05 G：Z3 末段宽岩（w=150）加潮汐，phase 0.27；不是食物锚点。
-	{"group": "rock11", "zone": 3, "kind": "SURFACE_ROCK", "x": 54206.0, "w": 150.0, "identity": "drift_crate",
+	{"group": "rock11", "zone": 3, "kind": "SURFACE_ROCK", "x": 54206.0, "w": 150.0, "identity": "buoy",
 		"motion": {"name": "tide_rock", "axis": "y", "amp": 52.0, "period": 3.6, "phase": 0.27}},
 	{"group": "gate8", "zone": 3, "kind": "DIVE_GATE", "x": 55376.4, "w": 180.0},
 	{"group": "bird9", "zone": 3, "kind": "LOW_BIRD", "x": 56150.0, "w": 120.0,
 		"combo": "gate8_bird9", "relay": true},
 	# 终点前最后一跳仍是动态潮汐岩，phase 0.58；在浪里收尾。
-	{"group": "rock12", "zone": 3, "kind": "SURFACE_ROCK", "x": 56700.0, "w": 120.0,
-		"identity": "drift_crate",
+	{"group": "rock12", "zone": 3, "kind": "SURFACE_ROCK", "x": 56820.0, "w": 120.0,
+		"identity": "buoy",
 		"motion": {"name": "tide_rock", "axis": "y", "amp": 52.0, "period": 3.6, "phase": 0.58}},
 ]
 
@@ -468,17 +468,16 @@ const IDENTITY_BY_KIND := {
 
 ## TBB-CORE-FEEL-09 P0-A：第二区域是室内木质码头（Producer 已定），
 ## 障碍身份必须跟着场景走。只覆盖 Z2；Z1/Z3 继续用上面的默认表。
-##   海鸥 → 屋顶吊网（绞盘放下/收回，网底压兔子层）
+##   海鸥 → 保留俯冲海鸥（制作人 2026-11-22：吊网不要了，换回海鸟）
 ##   礁鲨 → 水渠鳗鱼（盘在水渠底，靠近时窜上来）
 ##   礁拱 → 木质船闸（闸板悬在水面，底部留出下潜通道）
 ##   静止礁石 → 系泊浮台（码头浮台，跳过去；下面挂锚链）
 ## 判定 kind 完全不变，这里只改“它是什么”。
 const IDENTITY_BY_KIND_ZONE := {
 	2: {
-		"LOW_BIRD": "cargo_net",
 		"SHARK": "canal_eel",
 		"DIVE_GATE": "sluice_gate",
-		"SURFACE_ROCK": "mooring_pontoon",
+		"SURFACE_ROCK": "buoy",
 	},
 }
 

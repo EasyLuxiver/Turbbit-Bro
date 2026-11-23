@@ -345,7 +345,7 @@ func _check_full_flow() -> void:
 	var texts := _label_texts(get_tree().current_scene)
 	var joined := "\n".join(PackedStringArray(texts))
 	# PHASE3：结算显示本局得分、通过数、事故数和逐项明细。
-	for metric in ["RACE TIME", "OBSTACLES CLEARED", "MISTAKES", "BRO DIVE"]:
+	for metric in ["CHASE TIME", "OBSTACLES CLEARED", "MISTAKES", "BRO DIVE"]:
 		_check(joined.contains(metric), "result shows " + metric)
 	_check(joined.contains("SCORE"), "result shows total score")
 	_check(GameManager.grade in ["S", "A", "B", "C", "D"],

@@ -1,12 +1,12 @@
 {
   "checks": [
     {
-      "detail": "55/55 条障碍有身份",
+      "detail": "54/54 条障碍有身份",
       "name": "identity_complete",
       "ok": true
     },
     {
-      "detail": "43 条非岩障碍身份与“本区域默认表”一致",
+      "detail": "44 条非岩障碍身份与“本区域默认表”一致",
       "name": "identity_by_kind",
       "ok": true
     },
@@ -16,17 +16,17 @@
       "ok": true
     },
     {
-      "detail": "Z2 无海底/珊瑚礁身份",
+      "detail": "Z2 无海底/珊瑚礁身份，残留：[\"rock4:sea_rock\", \"rock5:sea_rock\"]",
       "name": "z2_no_coral",
-      "ok": true
+      "ok": false
     },
     {
-      "detail": "9 块潮汐岩按区域换成浮标/吊装货箱/漂流货箱",
+      "detail": "6 块潮汐岩按区域换成浮标/吊装货箱/漂流货箱",
       "name": "tide_identity_by_zone",
       "ok": true
     },
     {
-      "detail": "18 条动态障碍都有运动来源",
+      "detail": "15 条动态障碍都有运动来源",
       "name": "motion_has_source",
       "ok": true
     },
@@ -36,9 +36,9 @@
       "ok": true
     },
     {
-      "detail": "运动提示 [\"hint.motion\", \"hint.motion_buoy\", \"hint.motion_eel\", \"hint.motion_hoist\", \"hint.motion_cargo\"] 中英都有文案",
+      "detail": "运动提示 [\"hint.motion\", \"hint.motion_buoy\", \"hint.motion_eel\", \"hint.motion_cargo\"] 中英都有文案，缺：[\"hint.motion@zh\", \"hint.motion_buoy@zh\", \"hint.motion_eel@zh\", \"hint.motion_cargo@zh\", \"hint.motion@en\", \"hint.motion_buoy@en\", \"hint.motion_eel@en\", \"hint.motion_cargo@en\"]",
       "name": "motion_hint_text",
-      "ok": true
+      "ok": false
     },
     {
       "detail": "每条障碍都有 A/B/C/D 类别",
@@ -46,16 +46,14 @@
       "ok": true
     }
   ],
-  "failed": 0,
-  "generated_at": "2026-11-14T04:28:40",
-  "group_count": 55,
+  "failed": 2,
+  "generated_at": "2026-11-22T19:24:20",
+  "group_count": 54,
   "identities": [
     "buoy",
     "canal_eel",
-    "cargo_net",
     "diving_gull",
     "dock_beam",
-    "dock_crate",
     "drift_crate",
     "drift_log",
     "high_wall",
@@ -65,7 +63,7 @@
     "sea_rock",
     "sluice_gate"
   ],
-  "identity_count": 14,
+  "identity_count": 12,
   "rows": [
     {
       "category": "A/RABBIT-CROUCH",
@@ -82,20 +80,6 @@
       "zone": 1
     },
     {
-      "category": "A/RABBIT-JUMP",
-      "hint": "LOW ROCK",
-      "identity": "sea_rock",
-      "interaction": "JUMP OVER",
-      "kind": "SURFACE_ROCK",
-      "motion": "",
-      "motion_source": "静止",
-      "obstacle_id": "rock1",
-      "player_counterplay": "跳跃越过去；乌龟巡航从岩下过",
-      "region": "Z1 SUNNY COAST",
-      "x": 2500.0,
-      "zone": 1
-    },
-    {
       "category": "D/TURTLE-DIVE",
       "hint": "REEF ARCH",
       "identity": "reef_arch",
@@ -106,7 +90,7 @@
       "obstacle_id": "gate1",
       "player_counterplay": "按住下潜（乌龟）穿过礁拱",
       "region": "Z1 SUNNY COAST",
-      "x": 3800.0,
+      "x": 2400.0,
       "zone": 1
     },
     {
@@ -120,7 +104,7 @@
       "obstacle_id": "rock2",
       "player_counterplay": "跳跃越过去；乌龟巡航从岩下过",
       "region": "Z1 SUNNY COAST",
-      "x": 5100.0,
+      "x": 3240.0,
       "zone": 1
     },
     {
@@ -134,7 +118,7 @@
       "obstacle_id": "log1",
       "player_counterplay": "跳跃→换手→下潜的连招",
       "region": "Z1 SUNNY COAST",
-      "x": 6400.0,
+      "x": 4080.0,
       "zone": 1
     },
     {
@@ -148,7 +132,7 @@
       "obstacle_id": "shark1",
       "player_counterplay": "跃起（乌龟）从鲨鱼上方过",
       "region": "Z1 SUNNY COAST",
-      "x": 7250.0,
+      "x": 4920.0,
       "zone": 1
     },
     {
@@ -162,21 +146,21 @@
       "obstacle_id": "rock3",
       "player_counterplay": "跳跃越过去；系泊浮标随涌浪起落，等它落到低点再跳",
       "region": "Z1 SUNNY COAST",
-      "x": 8400.0,
+      "x": 5640.0,
       "zone": 1
     },
     {
       "category": "A/RABBIT-CROUCH",
-      "hint": "DOCK BEAM",
-      "identity": "dock_beam",
+      "hint": "DIVING GULL",
+      "identity": "diving_gull",
       "interaction": "CROUCH DOWN",
-      "kind": "LOW_BEAM",
+      "kind": "LOW_BIRD",
       "motion": "",
       "motion_source": "静止",
-      "obstacle_id": "beam2",
-      "player_counterplay": "蹲低从梁下过；梁柱扎在海底，链上看得出高低",
+      "obstacle_id": "birdC",
+      "player_counterplay": "蹲低（兔子）或下潜（乌龟）从俯冲空域下方过",
       "region": "Z1 SUNNY COAST",
-      "x": 9600.0,
+      "x": 6100.0,
       "zone": 1
     },
     {
@@ -190,7 +174,7 @@
       "obstacle_id": "wall1",
       "player_counterplay": "跃起→换手→踢墙的连招",
       "region": "Z1 SUNNY COAST",
-      "x": 10860.0,
+      "x": 6600.0,
       "zone": 1
     },
     {
@@ -204,7 +188,7 @@
       "obstacle_id": "gate2",
       "player_counterplay": "按住下潜（乌龟）穿过礁拱",
       "region": "Z1 SUNNY COAST",
-      "x": 12000.0,
+      "x": 7440.0,
       "zone": 1
     },
     {
@@ -218,7 +202,7 @@
       "obstacle_id": "bird2",
       "player_counterplay": "蹲低（兔子）或下潜（乌龟）从俯冲空域下方过",
       "region": "Z1 SUNNY COAST",
-      "x": 13280.0,
+      "x": 8280.0,
       "zone": 1
     },
     {
@@ -232,7 +216,7 @@
       "obstacle_id": "beam1",
       "player_counterplay": "蹲低从梁下过；梁柱扎在海底，链上看得出高低",
       "region": "Z1 SUNNY COAST",
-      "x": 14550.0,
+      "x": 9120.0,
       "zone": 1
     },
     {
@@ -246,7 +230,7 @@
       "obstacle_id": "shark3",
       "player_counterplay": "跃起（乌龟）从鳗鱼上方过；鳗鱼盘在水渠底，靠近时窜上来",
       "region": "Z2 DOCK CHAOS",
-      "x": 15800.0,
+      "x": 10600.0,
       "zone": 2
     },
     {
@@ -260,21 +244,21 @@
       "obstacle_id": "beam3",
       "player_counterplay": "蹲低从梁下过；梁柱扎在海底，链上看得出高低",
       "region": "Z2 DOCK CHAOS",
-      "x": 16750.0,
+      "x": 11164.0,
       "zone": 2
     },
     {
       "category": "A/RABBIT-JUMP",
       "hint": "LOW ROCK",
-      "identity": "dock_crate",
+      "identity": "sea_rock",
       "interaction": "JUMP OVER",
       "kind": "SURFACE_ROCK",
-      "motion": "tide_rock",
-      "motion_source": "挂在码头吊钩上，随吊臂升降",
+      "motion": "",
+      "motion_source": "静止",
       "obstacle_id": "rock4",
-      "player_counterplay": "跳跃越过去；吊装货箱随吊臂升降，看准它升起的那拍",
+      "player_counterplay": "跳跃越过去；乌龟巡航从岩下过",
       "region": "Z2 DOCK CHAOS",
-      "x": 17770.0,
+      "x": 12250.400390625,
       "zone": 2
     },
     {
@@ -288,21 +272,21 @@
       "obstacle_id": "gate3",
       "player_counterplay": "按住下潜（乌龟）从闸板下过；闸板吊在码头结构上",
       "region": "Z2 DOCK CHAOS",
-      "x": 19200.0,
+      "x": 13311.7001953125,
       "zone": 2
     },
     {
       "category": "A/RABBIT-CROUCH",
       "hint": "DIVING GULL",
-      "identity": "cargo_net",
+      "identity": "diving_gull",
       "interaction": "CROUCH DOWN",
       "kind": "LOW_BIRD",
       "motion": "",
       "motion_source": "静止",
       "obstacle_id": "bird3",
-      "player_counterplay": "趴低（兔子）或下潜（乌龟）从吊网下方过；网由屋顶绞盘放下",
+      "player_counterplay": "蹲低（兔子）或下潜（乌龟）从俯冲空域下方过",
       "region": "Z2 DOCK CHAOS",
-      "x": 20600.0,
+      "x": 14539.2001953125,
       "zone": 2
     },
     {
@@ -316,21 +300,21 @@
       "obstacle_id": "log2",
       "player_counterplay": "跳跃→换手→下潜的连招",
       "region": "Z2 DOCK CHAOS",
-      "x": 21950.0,
+      "x": 15837.2001953125,
       "zone": 2
     },
     {
       "category": "A/RABBIT-JUMP",
       "hint": "LOW ROCK",
-      "identity": "dock_crate",
+      "identity": "sea_rock",
       "interaction": "JUMP OVER",
       "kind": "SURFACE_ROCK",
-      "motion": "tide_rock",
-      "motion_source": "挂在码头吊钩上，随吊臂升降",
+      "motion": "",
+      "motion_source": "静止",
       "obstacle_id": "rock5",
-      "player_counterplay": "跳跃越过去；吊装货箱随吊臂升降，看准它升起的那拍",
+      "player_counterplay": "跳跃越过去；乌龟巡航从岩下过",
       "region": "Z2 DOCK CHAOS",
-      "x": 23200.0,
+      "x": 17211.599609375,
       "zone": 2
     },
     {
@@ -344,7 +328,7 @@
       "obstacle_id": "beam4",
       "player_counterplay": "蹲低从梁下过；梁柱扎在海底，链上看得出高低",
       "region": "Z2 DOCK CHAOS",
-      "x": 24400.0,
+      "x": 18433.19921875,
       "zone": 2
     },
     {
@@ -358,7 +342,7 @@
       "obstacle_id": "wall2",
       "player_counterplay": "跃起→换手→踢墙的连招",
       "region": "Z2 DOCK CHAOS",
-      "x": 25600.0,
+      "x": 19588.69921875,
       "zone": 2
     },
     {
@@ -372,7 +356,7 @@
       "obstacle_id": "rock6",
       "player_counterplay": "跳跃越过去；系泊浮台，跳过去就行",
       "region": "Z2 DOCK CHAOS",
-      "x": 26800.0,
+      "x": 20579.0,
       "zone": 2
     },
     {
@@ -386,21 +370,21 @@
       "obstacle_id": "gate4",
       "player_counterplay": "按住下潜（乌龟）从闸板下过；闸板吊在码头结构上",
       "region": "Z2 DOCK CHAOS",
-      "x": 28000.0,
+      "x": 21423.099609375,
       "zone": 2
     },
     {
       "category": "A/RABBIT-CROUCH",
       "hint": "DIVING GULL",
-      "identity": "cargo_net",
+      "identity": "diving_gull",
       "interaction": "CROUCH DOWN",
       "kind": "LOW_BIRD",
       "motion": "",
       "motion_source": "静止",
       "obstacle_id": "bird4",
-      "player_counterplay": "趴低（兔子）或下潜（乌龟）从吊网下方过；网由屋顶绞盘放下",
+      "player_counterplay": "蹲低（兔子）或下潜（乌龟）从俯冲空域下方过",
       "region": "Z2 DOCK CHAOS",
-      "x": 29200.0,
+      "x": 22782.69921875,
       "zone": 2
     },
     {
@@ -414,21 +398,21 @@
       "obstacle_id": "log3",
       "player_counterplay": "跳跃→换手→下潜的连招",
       "region": "Z2 DOCK CHAOS",
-      "x": 30550.0,
+      "x": 24241.19921875,
       "zone": 2
     },
     {
-      "category": "A/RABBIT-JUMP",
-      "hint": "LOW ROCK",
-      "identity": "dock_crate",
-      "interaction": "JUMP OVER",
-      "kind": "SURFACE_ROCK",
-      "motion": "tide_rock",
-      "motion_source": "挂在码头吊钩上，随吊臂升降",
+      "category": "A/RABBIT-CROUCH",
+      "hint": "DIVING GULL",
+      "identity": "diving_gull",
+      "interaction": "CROUCH DOWN",
+      "kind": "LOW_BIRD",
+      "motion": "",
+      "motion_source": "静止",
       "obstacle_id": "rock7",
-      "player_counterplay": "跳跃越过去；吊装货箱随吊臂升降，看准它升起的那拍",
+      "player_counterplay": "蹲低（兔子）或下潜（乌龟）从俯冲空域下方过",
       "region": "Z2 DOCK CHAOS",
-      "x": 31800.0,
+      "x": 25367.599609375,
       "zone": 2
     },
     {
@@ -442,7 +426,7 @@
       "obstacle_id": "beam5",
       "player_counterplay": "蹲低从梁下过；梁柱扎在海底，链上看得出高低",
       "region": "Z2 DOCK CHAOS",
-      "x": 33000.0,
+      "x": 26464.69921875,
       "zone": 2
     },
     {
@@ -456,21 +440,21 @@
       "obstacle_id": "shark5",
       "player_counterplay": "跃起（乌龟）从鳗鱼上方过；鳗鱼盘在水渠底，靠近时窜上来",
       "region": "Z2 DOCK CHAOS",
-      "x": 34200.0,
+      "x": 27595.69921875,
       "zone": 2
     },
     {
       "category": "A/RABBIT-CROUCH",
       "hint": "DIVING GULL",
-      "identity": "cargo_net",
+      "identity": "diving_gull",
       "interaction": "CROUCH DOWN",
       "kind": "LOW_BIRD",
       "motion": "",
       "motion_source": "静止",
       "obstacle_id": "bird5",
-      "player_counterplay": "趴低（兔子）或下潜（乌龟）从吊网下方过；网由屋顶绞盘放下",
+      "player_counterplay": "蹲低（兔子）或下潜（乌龟）从俯冲空域下方过",
       "region": "Z2 DOCK CHAOS",
-      "x": 35400.0,
+      "x": 28719.400390625,
       "zone": 2
     },
     {
@@ -484,7 +468,7 @@
       "obstacle_id": "log4",
       "player_counterplay": "跳跃→换手→下潜的连招",
       "region": "Z2 DOCK CHAOS",
-      "x": 36750.0,
+      "x": 30019.400390625,
       "zone": 2
     },
     {
@@ -498,7 +482,21 @@
       "obstacle_id": "gate5",
       "player_counterplay": "按住下潜（乌龟）从闸板下过；闸板吊在码头结构上",
       "region": "Z2 DOCK CHAOS",
-      "x": 37630.0,
+      "x": 31394.30078125,
+      "zone": 2
+    },
+    {
+      "category": "A/RABBIT-CROUCH",
+      "hint": "DOCK BEAM",
+      "identity": "dock_beam",
+      "interaction": "CROUCH DOWN",
+      "kind": "LOW_BEAM",
+      "motion": "",
+      "motion_source": "静止",
+      "obstacle_id": "beam6",
+      "player_counterplay": "蹲低从梁下过；梁柱扎在海底，链上看得出高低",
+      "region": "Z2 DOCK CHAOS",
+      "x": 32953.1015625,
       "zone": 2
     },
     {
@@ -512,21 +510,7 @@
       "obstacle_id": "shark6",
       "player_counterplay": "跃起（乌龟）从鲨鱼上方过",
       "region": "Z3 MUSCLE MAYHEM",
-      "x": 39200.0,
-      "zone": 3
-    },
-    {
-      "category": "A/RABBIT-CROUCH",
-      "hint": "DOCK BEAM",
-      "identity": "dock_beam",
-      "interaction": "CROUCH DOWN",
-      "kind": "LOW_BEAM",
-      "motion": "",
-      "motion_source": "静止",
-      "obstacle_id": "beam6",
-      "player_counterplay": "蹲低从梁下过；梁柱扎在海底，链上看得出高低",
-      "region": "Z3 MUSCLE MAYHEM",
-      "x": 40270.0,
+      "x": 34218.8984375,
       "zone": 3
     },
     {
@@ -540,7 +524,7 @@
       "obstacle_id": "rock8",
       "player_counterplay": "跳跃越过去；漂流货箱随大浪浮沉，看准浪谷再跳",
       "region": "Z3 MUSCLE MAYHEM",
-      "x": 41450.0,
+      "x": 35672.80078125,
       "zone": 3
     },
     {
@@ -554,7 +538,7 @@
       "obstacle_id": "gate6",
       "player_counterplay": "按住下潜（乌龟）穿过礁拱",
       "region": "Z3 MUSCLE MAYHEM",
-      "x": 42580.0,
+      "x": 36553.30078125,
       "zone": 3
     },
     {
@@ -568,7 +552,7 @@
       "obstacle_id": "log5",
       "player_counterplay": "跳跃→换手→下潜的连招",
       "region": "Z3 MUSCLE MAYHEM",
-      "x": 44110.0,
+      "x": 37297.80078125,
       "zone": 3
     },
     {
@@ -582,7 +566,7 @@
       "obstacle_id": "bird6",
       "player_counterplay": "蹲低（兔子）或下潜（乌龟）从俯冲空域下方过",
       "region": "Z3 MUSCLE MAYHEM",
-      "x": 45250.0,
+      "x": 37946.3984375,
       "zone": 3
     },
     {
@@ -596,7 +580,7 @@
       "obstacle_id": "wall3",
       "player_counterplay": "跃起→换手→踢墙的连招",
       "region": "Z3 MUSCLE MAYHEM",
-      "x": 46370.0,
+      "x": 39222.30078125,
       "zone": 3
     },
     {
@@ -610,7 +594,7 @@
       "obstacle_id": "beam7",
       "player_counterplay": "蹲低从梁下过；梁柱扎在海底，链上看得出高低",
       "region": "Z3 MUSCLE MAYHEM",
-      "x": 47440.0,
+      "x": 39826.3984375,
       "zone": 3
     },
     {
@@ -624,7 +608,7 @@
       "obstacle_id": "rock9",
       "player_counterplay": "跳跃越过去；漂流货箱随大浪浮沉，看准浪谷再跳",
       "region": "Z3 MUSCLE MAYHEM",
-      "x": 48610.0,
+      "x": 40894.0,
       "zone": 3
     },
     {
@@ -638,7 +622,7 @@
       "obstacle_id": "gate7",
       "player_counterplay": "按住下潜（乌龟）穿过礁拱",
       "region": "Z3 MUSCLE MAYHEM",
-      "x": 49750.0,
+      "x": 42054.3984375,
       "zone": 3
     },
     {
@@ -652,21 +636,7 @@
       "obstacle_id": "log6",
       "player_counterplay": "跳跃→换手→下潜的连招",
       "region": "Z3 MUSCLE MAYHEM",
-      "x": 51290.0,
-      "zone": 3
-    },
-    {
-      "category": "A/RABBIT-CROUCH",
-      "hint": "DIVING GULL",
-      "identity": "diving_gull",
-      "interaction": "CROUCH DOWN",
-      "kind": "LOW_BIRD",
-      "motion": "",
-      "motion_source": "静止",
-      "obstacle_id": "bird7",
-      "player_counterplay": "蹲低（兔子）或下潜（乌龟）从俯冲空域下方过",
-      "region": "Z3 MUSCLE MAYHEM",
-      "x": 52440.0,
+      "x": 43708.0,
       "zone": 3
     },
     {
@@ -680,7 +650,21 @@
       "obstacle_id": "shark8",
       "player_counterplay": "跃起（乌龟）从鲨鱼上方过",
       "region": "Z3 MUSCLE MAYHEM",
-      "x": 53550.0,
+      "x": 44853.1015625,
+      "zone": 3
+    },
+    {
+      "category": "A/RABBIT-CROUCH",
+      "hint": "DIVING GULL",
+      "identity": "diving_gull",
+      "interaction": "CROUCH DOWN",
+      "kind": "LOW_BIRD",
+      "motion": "",
+      "motion_source": "静止",
+      "obstacle_id": "bird7",
+      "player_counterplay": "蹲低（兔子）或下潜（乌龟）从俯冲空域下方过",
+      "region": "Z3 MUSCLE MAYHEM",
+      "x": 46077.69921875,
       "zone": 3
     },
     {
@@ -694,21 +678,7 @@
       "obstacle_id": "beam8",
       "player_counterplay": "蹲低从梁下过；梁柱扎在海底，链上看得出高低",
       "region": "Z3 MUSCLE MAYHEM",
-      "x": 55040.0,
-      "zone": 3
-    },
-    {
-      "category": "A/RABBIT-JUMP",
-      "hint": "LOW ROCK",
-      "identity": "drift_crate",
-      "interaction": "JUMP OVER",
-      "kind": "SURFACE_ROCK",
-      "motion": "tide_rock",
-      "motion_source": "被大浪推着浮沉，随浪谷起伏",
-      "obstacle_id": "rock10",
-      "player_counterplay": "跳跃越过去；漂流货箱随大浪浮沉，看准浪谷再跳",
-      "region": "Z3 MUSCLE MAYHEM",
-      "x": 56180.0,
+      "x": 47241.6015625,
       "zone": 3
     },
     {
@@ -722,21 +692,21 @@
       "obstacle_id": "log7",
       "player_counterplay": "跳跃→换手→下潜的连招",
       "region": "Z3 MUSCLE MAYHEM",
-      "x": 57640.0,
+      "x": 48439.0,
       "zone": 3
     },
     {
-      "category": "A/RABBIT-CROUCH",
-      "hint": "DIVING GULL",
-      "identity": "diving_gull",
-      "interaction": "CROUCH DOWN",
-      "kind": "LOW_BIRD",
-      "motion": "",
-      "motion_source": "静止",
-      "obstacle_id": "bird8",
-      "player_counterplay": "蹲低（兔子）或下潜（乌龟）从俯冲空域下方过",
+      "category": "A/RABBIT-JUMP",
+      "hint": "LOW ROCK",
+      "identity": "drift_crate",
+      "interaction": "JUMP OVER",
+      "kind": "SURFACE_ROCK",
+      "motion": "tide_rock",
+      "motion_source": "被大浪推着浮沉，随浪谷起伏",
+      "obstacle_id": "rock10",
+      "player_counterplay": "跳跃越过去；漂流货箱随大浪浮沉，看准浪谷再跳",
       "region": "Z3 MUSCLE MAYHEM",
-      "x": 58640.0,
+      "x": 49000.0,
       "zone": 3
     },
     {
@@ -750,7 +720,21 @@
       "obstacle_id": "shark9",
       "player_counterplay": "跃起（乌龟）从鲨鱼上方过",
       "region": "Z3 MUSCLE MAYHEM",
-      "x": 59720.0,
+      "x": 50065.0,
+      "zone": 3
+    },
+    {
+      "category": "A/RABBIT-CROUCH",
+      "hint": "DIVING GULL",
+      "identity": "diving_gull",
+      "interaction": "CROUCH DOWN",
+      "kind": "LOW_BIRD",
+      "motion": "",
+      "motion_source": "静止",
+      "obstacle_id": "bird8",
+      "player_counterplay": "蹲低（兔子）或下潜（乌龟）从俯冲空域下方过",
+      "region": "Z3 MUSCLE MAYHEM",
+      "x": 50768.1015625,
       "zone": 3
     },
     {
@@ -764,35 +748,7 @@
       "obstacle_id": "beam9",
       "player_counterplay": "蹲低从梁下过；梁柱扎在海底，链上看得出高低",
       "region": "Z3 MUSCLE MAYHEM",
-      "x": 60820.0,
-      "zone": 3
-    },
-    {
-      "category": "A/RABBIT-JUMP",
-      "hint": "LOW ROCK",
-      "identity": "drift_crate",
-      "interaction": "JUMP OVER",
-      "kind": "SURFACE_ROCK",
-      "motion": "tide_rock",
-      "motion_source": "被大浪推着浮沉，随浪谷起伏",
-      "obstacle_id": "rock11",
-      "player_counterplay": "跳跃越过去；漂流货箱随大浪浮沉，看准浪谷再跳",
-      "region": "Z3 MUSCLE MAYHEM",
-      "x": 61940.0,
-      "zone": 3
-    },
-    {
-      "category": "D/TURTLE-DIVE",
-      "hint": "REEF ARCH",
-      "identity": "reef_arch",
-      "interaction": "TURTLE DIVE",
-      "kind": "DIVE_GATE",
-      "motion": "",
-      "motion_source": "静止",
-      "obstacle_id": "gate8",
-      "player_counterplay": "按住下潜（乌龟）穿过礁拱",
-      "region": "Z3 MUSCLE MAYHEM",
-      "x": 63040.0,
+      "x": 51932.69921875,
       "zone": 3
     },
     {
@@ -806,7 +762,35 @@
       "obstacle_id": "log8",
       "player_counterplay": "跳跃→换手→下潜的连招",
       "region": "Z3 MUSCLE MAYHEM",
-      "x": 64560.0,
+      "x": 53156.6015625,
+      "zone": 3
+    },
+    {
+      "category": "A/RABBIT-JUMP",
+      "hint": "LOW ROCK",
+      "identity": "drift_crate",
+      "interaction": "JUMP OVER",
+      "kind": "SURFACE_ROCK",
+      "motion": "tide_rock",
+      "motion_source": "被大浪推着浮沉，随浪谷起伏",
+      "obstacle_id": "rock11",
+      "player_counterplay": "跳跃越过去；漂流货箱随大浪浮沉，看准浪谷再跳",
+      "region": "Z3 MUSCLE MAYHEM",
+      "x": 54206.0,
+      "zone": 3
+    },
+    {
+      "category": "D/TURTLE-DIVE",
+      "hint": "REEF ARCH",
+      "identity": "reef_arch",
+      "interaction": "TURTLE DIVE",
+      "kind": "DIVE_GATE",
+      "motion": "",
+      "motion_source": "静止",
+      "obstacle_id": "gate8",
+      "player_counterplay": "按住下潜（乌龟）穿过礁拱",
+      "region": "Z3 MUSCLE MAYHEM",
+      "x": 55376.3984375,
       "zone": 3
     },
     {
@@ -820,7 +804,7 @@
       "obstacle_id": "bird9",
       "player_counterplay": "蹲低（兔子）或下潜（乌龟）从俯冲空域下方过",
       "region": "Z3 MUSCLE MAYHEM",
-      "x": 65600.0,
+      "x": 56150.0,
       "zone": 3
     },
     {
@@ -834,7 +818,7 @@
       "obstacle_id": "rock12",
       "player_counterplay": "跳跃越过去；漂流货箱随大浪浮沉，看准浪谷再跳",
       "region": "Z3 MUSCLE MAYHEM",
-      "x": 66720.0,
+      "x": 56820.0,
       "zone": 3
     }
   ],

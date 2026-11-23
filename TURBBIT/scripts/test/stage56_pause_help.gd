@@ -39,7 +39,7 @@ func _run() -> void:
 	if pause == null:
 		_finish()
 		return
-	_check("page_one", pause._help_page_label.text == "1/7",
+	_check("page_one", pause._help_page_label.text == "1/8",
 		pause._help_page_label.text)
 	_check("page_one_text", pause._help_body.text == Locale.t("pause.help_page_1"),
 		pause._help_body.text)
@@ -53,23 +53,24 @@ func _run() -> void:
 		pause._help_next.pressed.emit()
 		await get_tree().process_frame
 		await _shot("pause_help_%d" % n)
-	for i in 3:
+	for i in 4:
 		pause._help_next.pressed.emit()
 		await get_tree().process_frame
-	_check("last_page", pause._help_page_label.text == "7/7",
+	_check("last_page", pause._help_page_label.text == "8/8",
 		pause._help_page_label.text)
-	_check("last_page_text", pause._help_body.text == Locale.t("pause.help_page_7"),
+	_check("last_page_text", pause._help_body.text == Locale.t("pause.help_page_8"),
 		pause._help_body.text)
 	_check("next_disabled_last", pause._help_next.disabled,
 		str(pause._help_next.disabled))
 	_check("prev_enabled_last", not pause._help_prev.disabled,
 		str(pause._help_prev.disabled))
-	await _shot("pause_help_7")
-	# 后退两页，确认页码和内容同步。
+	await _shot("pause_help_8")
+	# 后退三页，确认页码和内容同步。
+	pause._help_prev.pressed.emit()
 	pause._help_prev.pressed.emit()
 	pause._help_prev.pressed.emit()
 	await get_tree().process_frame
-	_check("back_two", pause._help_page_label.text == "5/7"
+	_check("back_two", pause._help_page_label.text == "5/8"
 		and pause._help_body.text == Locale.t("pause.help_page_5"),
 		"%s %s" % [pause._help_page_label.text, pause._help_body.text])
 	# 语言切换：分页保留，中英文一一对应。
@@ -77,7 +78,7 @@ func _run() -> void:
 	for i in 4:
 		await get_tree().process_frame
 	pause = race.get_node("PauseLayer/PauseMenu")
-	_check("en_page_kept", pause._help_page_label.text == "5/7",
+	_check("en_page_kept", pause._help_page_label.text == "5/8",
 		pause._help_page_label.text)
 	_check("en_text", pause._help_body.text == Locale.t("pause.help_page_5")
 		and pause._help_body.text.contains("SEAWEED"),

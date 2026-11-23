@@ -42,7 +42,7 @@ func _run() -> void:
 	for token in ["普通通过", "精准动作", "BRO DIVE", "失误", "联合事故", "总计"]:
 		_check("result_row_" + token, joined.contains(token), token)
 	_check("result_no_duplicate_clean",
-		joined.count("普通通过") == 1 and joined.count("CLEAN PASSES") == 0,
+		joined.count("普通通过") == 1 and joined.count("OBSTACLES CLEARED") == 0,
 		joined)
 	print("STAGE65 RESULT SCORE: "
 		+ ("PASS" if failures.is_empty() else "FAIL"))

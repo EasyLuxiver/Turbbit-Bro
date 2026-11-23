@@ -1,0 +1,7 @@
+GuruQiuWan (犬仓丘丸)
+Copyright © 2026 Gurufont.@Josam_Yau. All rights reserved.
+Version 2.001
+Source: provided by the producer (D:\Downloads\犬仓丘丸（先保存，再下载）.zip).
+Licensed under the Apache License, Version 2.0 (producer-confirmed).
+The original font file is kept unmodified; the project uses a fontTools subset
+(GuruQiuWan-subset.ttf) for the title font only. Body/HUD use the engine default.

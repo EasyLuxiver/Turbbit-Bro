@@ -19,10 +19,10 @@ const LevelDataScript = preload("res://scripts/systems/level_data.gd")
 ## Producer 点名的 8 个错位组（按位置，不按 kind——kind 会被种子重抽）。
 const NAMED := ["bird3", "bird4", "bird5", "shark3", "shark5",
 	"gate3", "gate4", "gate5"]
-const DOCK_IDENTITIES := ["cargo_net", "canal_eel", "sluice_gate",
-	"mooring_pontoon", "dock_beam", "dock_crate", "drift_log", "high_wall",
+const DOCK_IDENTITIES := ["diving_gull", "canal_eel", "sluice_gate",
+	"buoy", "mooring_pontoon", "dock_beam", "dock_crate", "drift_log", "high_wall",
 	"dock_wall"]
-const CORAL_IDENTITIES := ["diving_gull", "reef_shark", "reef_arch", "sea_rock"]
+const CORAL_IDENTITIES := ["reef_shark", "reef_arch", "sea_rock"]
 
 var is_runner := false
 var checks: Array = []

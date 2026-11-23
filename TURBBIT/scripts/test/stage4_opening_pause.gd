@@ -69,17 +69,20 @@ func _run() -> void:
 # ---------------- 用例 ----------------
 
 func _case_boot() -> Dictionary:
+	var ot = race.opening.get("OPENING_TIME") if race.opening != null else null
+	if ot == null and race.opening != null:
+		ot = race.opening.get("TOTAL")
 	var checks := {
 		"opening_auto_hooked": race.opening_active and race.opening != null,
 		"state_running": GameManager.state == GameManager.GameState.RUNNING,
-		"duration_in_5_to_8": race.opening != null \
-			and race.opening.OPENING_TIME >= 5.0 and race.opening.OPENING_TIME <= 8.0,
+		"duration_in_5_to_8": race.opening != null and ot != null \
+			and float(ot) >= 5.0 and float(ot) <= 8.0,
 		"native_controls_only": _count_nodes(race.opening, "TextureRect") == 0,
 		"title_visible": _contains_label(race.opening, Locale.t("menu.title")),
 		"skip_hint_visible": _contains_label(race.opening, Locale.t("opening.skip")),
 	}
 	var data := {
-		"opening_time": race.opening.OPENING_TIME if race.opening != null else -1.0,
+		"opening_time": float(ot) if ot != null else -1.0,
 		"scene": race.get_scene_file_path(),
 	}
 	return _row("boot", checks, data)

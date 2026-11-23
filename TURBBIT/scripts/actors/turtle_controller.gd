@@ -9,6 +9,10 @@ const DEEP_Y := 760.0
 const BASE_SPEED := 220.0
 const BOOST_SPEED := 330.0
 const VERTICAL_SPEED := 180.0
+## FEEL-EXIT：刚破水面的 0.15 s 把上浮速度收掉，出水"收得住"，不会顶着
+## 水面再撞壳/撞障碍。只回收垂直速度，深度上限和判定都不变。
+const SURFACE_RECOVER_TIME := 0.15
+const SURFACE_RECOVER_ACCEL := 3200.0
 const BODY_SIZE := Vector2(96, 56)
 ## PHASE2：乌龟下潜的力竭值。兔子用氧气，乌龟用肌肉；只影响下潜。
 const STAMINA_MAX := 100.0
@@ -50,6 +54,9 @@ var stamina_debt := 0.0
 var speed := BASE_SPEED
 ## 区域基础速度：由 race 按当前赛段写入，220 → 240 → 260。
 var base_speed := BASE_SPEED
+## 合拍奖励：短暂提高乌龟速度/下潜上浮响应；目标深度和碰撞不变。
+var flow_speed_scale := 1.0
+var flow_response := 1.0
 var state := "CRUISING"
 var accident := false
 var daze_time := 0.0
@@ -57,6 +64,8 @@ var control_hold := 0.0
 var _sink_speed := 0.0
 ## 冲浪板模型的垂直速度（px/s，正=下沉）。受控时由浮力驱动，失控时由下沉驱动。
 var _vy := 0.0
+## 出水回收窗口剩余时间（秒）。
+var _surface_exit_t := 0.0
 ## 兔子滞空期间壳不沉：兔子只是跳起来了，不是不管乌龟。
 var hold_depth := false
 ## 主动跃起（↑）：带动整组向上跳，躲水下攻击。一次性，落回巡航水深。
@@ -103,6 +112,8 @@ func reset(start_pos: Vector2) -> void:
 	position = start_pos
 	speed = BASE_SPEED
 	base_speed = BASE_SPEED
+	flow_speed_scale = 1.0
+	flow_response = 1.0
 	state = "CRUISING"
 	accident = false
 	daze_time = 0.0
@@ -175,6 +186,7 @@ func tick(delta: float, controlled: bool, boosting: bool, vertical: float,
 			if control_hold >= Tuning.CONTROL_RECOVER_DELAY:
 				daze_time = maxf(daze_time - Tuning.CONTROL_RECOVER_RATE * delta, 0.0)
 		var target := boost_target if (controlled and boosting) else base_speed
+		target *= flow_speed_scale
 		target = minf(target, speed_cap)
 		var accel := 420.0 if target > speed else 300.0
 		speed = move_toward(speed, target, accel * delta)
@@ -198,7 +210,7 @@ func tick(delta: float, controlled: bool, boosting: bool, vertical: float,
 		daze_time = 0.0
 		_sink_speed = 0.0
 		state = "CRUISING"
-		var target := minf(base_speed, speed_cap)
+		var target := minf(base_speed * flow_speed_scale, speed_cap)
 		speed = move_toward(speed, target, 420.0 * delta)
 		position.y = move_toward(position.y, Tuning.NEUTRAL_DEPTH, 180.0 * delta)
 
@@ -234,8 +246,8 @@ func _tick_surfboard(delta: float, controlled: bool, boosting: bool,
 	var target := base_speed
 	if boosting:
 		target = boost_target
+	target *= stamina_speed_scale * flow_speed_scale
 	target = minf(target, speed_cap)
-	target *= stamina_speed_scale
 	if shell_blocked and not leap_pending:
 		target = 0.0
 	var accel := 420.0 if target > speed else 300.0
@@ -355,10 +367,22 @@ func _tick_surfboard(delta: float, controlled: bool, boosting: bool,
 		dive_accel = Tuning.DIVE_ASSIST_ACCEL
 	if diving:
 		sink_speed *= dive_speed_scale
+	# 合拍状态只放大响应，不改变目标深度/碰撞。
+	sink_speed *= flow_response
+	gain *= flow_response
+	dive_accel *= flow_response
 	var vy_target := clampf((want_y - position.y) * gain,
-		-Tuning.DIVE_RISE_SPEED, sink_speed)
+		-Tuning.DIVE_RISE_SPEED * flow_response, sink_speed)
 	_vy = move_toward(_vy, vy_target, dive_accel * delta)
 	position.y = clampf(position.y + _vy * delta, SURFACE_Y, DEEP_Y)
+	# FEEL-EXIT：在水面不再积累上浮速度。破水后 0.15 s 内持续收速，
+	# 出水“收得住”，不会把残留的 -420 上浮速度带进下一段判定/撞壳。
+	if position.y <= SURFACE_Y + 0.5 and _vy < 0.0:
+		if _surface_exit_t <= 0.0:
+			_surface_exit_t = SURFACE_RECOVER_TIME
+		_vy = move_toward(_vy, 0.0, SURFACE_RECOVER_ACCEL * delta)
+	if _surface_exit_t > 0.0:
+		_surface_exit_t = maxf(_surface_exit_t - delta, 0.0)
 
 	if dunk_timer > 0.0:
 		state = "DUNKED"
@@ -366,7 +390,7 @@ func _tick_surfboard(delta: float, controlled: bool, boosting: bool,
 		state = "RECOVERING" if controlled else phase_name()
 	elif absf(Tuning.NEUTRAL_DEPTH - position.y) < 2.0:
 		state = "BOOSTING" if boosting else "CRUISING"
-	elif _vy < 0.0:
+	elif _vy < 0.0 or (position.y <= SURFACE_Y + 0.5 and vertical < 0.0):
 		state = "SURFACING"
 	else:
 		state = "DIVING"

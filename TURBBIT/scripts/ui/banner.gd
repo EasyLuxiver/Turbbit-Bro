@@ -10,6 +10,7 @@ var _last_color := Color()
 const BroPortraitScript = preload("res://scripts/ui/bro_portrait.gd")
 const ROLE_WORDS := {
 	"rabbit": ["兔子", "TUBO", "Tubo"],
+	"shell": ["小龟壳", "龟壳", "SHELL", "Shell"],
 	"turtle": ["乌龟", "BITT", "Bitt"],
 	"shark": ["鲨鱼群", "鲨鱼", "胖鲨", "瘦鲨", "老大", "SHARK", "Shark"],
 }
@@ -72,7 +73,8 @@ func _render() -> void:
 	for seg in _segments(src):
 		if String(seg[0]) == "icon":
 			var portrait = BroPortraitScript.new()
-			portrait.custom_minimum_size = Vector2(40, 40)
+			# 龟壳是横图，给宽一点的框才看得清；兔/龟圆头像仍是 40x40。
+			portrait.custom_minimum_size = Vector2(56, 44) if String(seg[1]) == "shell" else Vector2(40, 40)
 			portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			portrait.role = String(seg[1])
 			row.add_child(portrait)
@@ -102,6 +104,11 @@ func _segments(text: String) -> Array:
 						segs.append(["text", text.substr(start, i - start)])
 					segs.append(["icon", role])
 					i += String(w).length()
+					# 头像已经说明是谁，紧跟的冒号不再显示。
+					if i < text.length() and text.substr(i, 1) in ["：", ":"]:
+						i += 1
+						if i < text.length() and text.substr(i, 1) == " ":
+							i += 1
 					start = i
 					break
 			if hit != "":

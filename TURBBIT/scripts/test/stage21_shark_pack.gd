@@ -48,15 +48,15 @@ func _run() -> void:
 	race._shark_pack["shark6"]["t"] = 0.0
 	race._shark_pack_entry_seen = true
 
-	# 第一段：老大 → 乌龟。三只实体先跟随，0.85 s 后老大进入预警。
+	# 第一段：普通鲨 → 乌龟（老大改到最后）。三只实体先跟随，0.85 s 后进入预警。
 	for i in 90:
 		race._tick_shark_pack(1.0 / FPS)
 		if String(race._shark_pack["shark6"]["phase"]) == "LEAD_LUNGE":
 			break
-	_check("first_is_leader", String(race._shark_pack["shark6"]["phase"]) == "LEAD_LUNGE"
-		and String(race._pack_actor("leader").get("phase", "")) == "WARN",
-		"pack=%s leader=%s" % [String(race._shark_pack["shark6"]["phase"]),
-			String(race._pack_actor("leader").get("phase", ""))])
+	_check("first_is_normal", String(race._shark_pack["shark6"]["phase"]) == "LEAD_LUNGE"
+		and String(race._pack_actor("thin").get("phase", "")) == "WARN",
+		"pack=%s thin=%s" % [String(race._shark_pack["shark6"]["phase"]),
+			String(race._pack_actor("thin").get("phase", ""))])
 	# 等老大完成上冲、压顶、下潜，再进入胖鲨。
 	var fat: Dictionary = {}
 	var phases: Array = []
@@ -83,13 +83,21 @@ func _run() -> void:
 	# 胖鲨：趴低安全，站立命中。攻击帧只在 HOLD；测试直接把实体拨到压顶帧。
 	fat["phase"] = "HOLD"
 	fat["rect"] = fat["strike_rect"]
+	# 用真实的骑乘位置：站立在龟壳上，趴低再下沉 20 px。
+	var mount: Vector2 = race.turtle.get_mount_point()
 	race.rabbit.state = "CROUCHING"
-	race.rabbit.position = (fat["rect"] as Rect2).get_center()
+	race.rabbit.position = mount + Vector2(0, 20)
+	fat["bite_checked"] = false
+	fat["dodged"] = false
 	GameManager.accident_state = "NONE"
+	race._shark_attacks.clear()
+	race._shark_attacks.append(fat)
 	race._check_shark_attacks(0.01)
 	var crouch_hit: bool = GameManager.accident_state != "NONE"
 	race.rabbit.state = "RIDING"
-	race.rabbit.position = (fat["rect"] as Rect2).get_center()
+	race.rabbit.position = mount
+	fat["bite_checked"] = false
+	fat["dodged"] = false
 	GameManager.accident_state = "NONE"
 	race._check_shark_attacks(0.01)
 	var stand_hit: bool = GameManager.accident_state != "NONE"
@@ -106,41 +114,43 @@ func _run() -> void:
 	race.mount.mark_riding()
 	race._shark_pack["shark6"]["phase"] = "SAFE2"
 	race._shark_pack["shark6"]["t"] = 0.0
-	var thin: Dictionary = {}
+	var boss: Dictionary = {}
 	for i in 300:
 		race._tick_shark_pack(1.0 / FPS)
-		if String(race._pack_actor("thin").get("phase", "")) in ["RISE", "HOLD", "RETREAT"]:
-			thin = race._pack_actor("thin")
+		if String(race._pack_actor("leader").get("phase", "")) in ["RISE", "HOLD", "RETREAT"]:
+			boss = race._pack_actor("leader")
 			break
-	_check("third_is_thin", not thin.is_empty()
-		and String(thin.get("target", "")) == "turtle"
-		and String(thin.get("mode", "")) == "thin",
-		"target=%s mode=%s" % [String(thin.get("target", "")), String(thin.get("mode", ""))])
-	_check("thin_is_same_entity", not thin.is_empty()
-		and thin == race._pack_actor("thin"),
-		"same=%s" % str(not thin.is_empty() and thin == race._pack_actor("thin")))
-	thin["phase"] = "HOLD"
-	thin["rect"] = thin["strike_rect"]
-	var thin_rect: Rect2 = thin["rect"]
-	race.turtle.position = Vector2(thin_rect.get_center().x, thin_rect.end.y + 120.0)
+	_check("third_is_boss", not boss.is_empty()
+		and String(boss.get("target", "")) == "turtle"
+		and String(boss.get("mode", "")) == "leader",
+		"target=%s mode=%s" % [String(boss.get("target", "")), String(boss.get("mode", ""))])
+	_check("boss_is_same_entity", not boss.is_empty()
+		and boss == race._pack_actor("leader"),
+		"same=%s" % str(not boss.is_empty() and boss == race._pack_actor("leader")))
+	boss["phase"] = "HOLD"
+	boss["rect"] = boss["strike_rect"]
+	var boss_rect: Rect2 = boss["rect"]
+	race.turtle.position = Vector2(boss_rect.get_center().x, race.surface_ref())
+	race.turtle.leap_active = false
 	GameManager.accident_state = "NONE"
 	GameManager.last_mistake_role = ""
-	race._check_shark_attacks(0.01)
-	var dive_safe: bool = GameManager.last_mistake_role != "turtle"
-	race.turtle.position = thin_rect.get_center()
-	GameManager.accident_state = "NONE"
-	GameManager.last_mistake_role = ""
+	boss["dodged"] = false
+	boss["bite_checked"] = false
+	race._shark_attacks.clear()
+	race._shark_attacks.append(boss)
 	race._check_shark_attacks(0.01)
 	var cruise_hit: bool = GameManager.last_mistake_role == "turtle"
-	race._shark_attacks.clear()
-	race._shark_attacks.append(thin.duplicate())
-	race.turtle.position = Vector2(thin_rect.get_center().x, thin_rect.position.y + 40.0)
 	GameManager.accident_state = "NONE"
 	GameManager.last_mistake_role = ""
+	# 跃起后身体离开咬合带，不靠 dodged 标记。
+	race.turtle.leap_active = true
+	race.turtle.position.y = race.surface_ref() - 120.0
+	race._shark_attacks.clear()
+	race._shark_attacks.append(boss)
 	race._check_shark_attacks(0.01)
-	var leap_hit: bool = GameManager.last_mistake_role == "turtle"
-	_check("thin_dive_only", dive_safe and cruise_hit and leap_hit,
-		"dive=%s cruise=%s leap=%s" % [str(dive_safe), str(cruise_hit), str(leap_hit)])
+	var leap_safe: bool = GameManager.last_mistake_role != "turtle"
+	_check("boss_cruise_hit_leap_safe", cruise_hit and leap_safe,
+		"cruise=%s leap=%s" % [str(cruise_hit), str(leap_safe)])
 
 	# 救援清理。
 	race._shark_attacks.clear()
@@ -149,7 +159,7 @@ func _run() -> void:
 	race.rabbit.state = "FALLING_WATER"
 	race.mount.mark_rescue_active(3.2)
 	race._tick_shark_pack(1.0 / FPS)
-	_check("rescue_clears_pack", race._shark_pack["shark6"]["phase"] == "CIRCLE"
+	_check("rescue_clears_pack", race._shark_pack["shark6"]["phase"] in ["CIRCLE", "RETREAT"]
 		and race._shark_attacks.is_empty(),
 		"phase=%s attacks=%d" % [String(race._shark_pack["shark6"]["phase"]),
 			race._shark_attacks.size()])

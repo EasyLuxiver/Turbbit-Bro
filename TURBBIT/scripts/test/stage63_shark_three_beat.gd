@@ -43,7 +43,8 @@ func _run() -> void:
 	# 因此落在胖鲨后的第三拍按设计不再执行，但会留下 skip 日志。
 	_case("none", false, false, false, 2, 2, false)
 	_case("all_dodged", true, true, true, 0, 0, true)
-	_case("only_leader", true, false, false, 1, 1, false)
+	# 老大现在是第三拍：只躲老大时，前两拍仍会命中。
+	_case("only_leader", true, false, false, 2, 2, false)
 	# 老大+胖鲨都躲开，第三拍（瘦鲨）应该还在；现在改测“躲开窗口”本身。
 	_case("leader_fat", true, true, false, 1, 1, true)
 	_check_log_fields()
@@ -91,26 +92,32 @@ func _case(name: String, dodge_leader: bool, dodge_fat: bool,
 		race._tick_shark_pack(1.0 / FPS)
 		var la: Dictionary = race._pack_actor("leader")
 		var ta: Dictionary = race._pack_actor("thin")
+		# 乌龟目标都是跃起躲；老大（第三拍）和普通鲨（第一拍）分别计。
+		var leap := false
 		if dodge_leader and String(la.get("phase", "")) in \
 				["WARN", "RISE", "HOLD", "RETREAT"]:
-			race.turtle.position.y = 180.0
-		elif dodge_thin and String(ta.get("phase", "")) in \
+			leap = true
+		if dodge_thin and String(ta.get("phase", "")) in \
 				["WARN", "RISE", "HOLD", "RETREAT"]:
-			race.turtle.position.y = 520.0
-		else:
-			race.turtle.position.y = race.surface_ref()
-		race.rabbit.position = race.turtle.get_mount_point()
+			leap = true
+		race.turtle.leap_active = leap
+		race.turtle.position.y = race.surface_ref() - (120.0 if leap else 0.0)
 		race.rabbit.state = "CROUCHING" if dodge_fat else "RIDING"
+		race.rabbit.position = race.turtle.get_mount_point() + Vector2(0,
+			20.0 if dodge_fat else 0.0)
 		race._check_shark_attacks(1.0 / FPS)
 		if String(race._shark_pack["shark6"]["phase"]) == "DONE":
 			break
+	var hit_who: Array = []
 	for e in race._shark_pack_log:
 		if String(e.get("event", "")) == "hit":
 			hits += 1
+			hit_who.append("%s/%s@%.2f" % [String(e.get("who", "")),
+				String(e.get("target", "")), float(e.get("t", 0.0))])
 	_check("%s hits" % name, hits == expect_hits,
-		"hits=%d expected=%d accidents=%d state=%s" % [
+		"hits=%d expected=%d accidents=%d state=%s who=%s" % [
 			hits, expect_hits, GameManager.accident_count,
-			GameManager.state_name()])
+			GameManager.state_name(), str(hit_who)])
 	_check("%s accidents" % name, GameManager.accident_count == expect_accidents,
 		"accidents=%d expected=%d last=%s" % [
 			GameManager.accident_count, expect_accidents,

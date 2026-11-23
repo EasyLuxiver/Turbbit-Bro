@@ -1,18 +1,74 @@
 extends Control
-## PHASE-FIX：HUD 里的兔子/乌龟小头像。只用原生 draw_*，不引入素材。
+## HUD 里的兔子/乌龟小头像。
+## 2026-11-21：头像改用制作人 UI 参考图里裁出的圆形肖像（棕描边圆框）；
+## 鲨鱼没有对应裁切，保留原生绘制。
 
 var role := "rabbit":
 	set(value):
 		role = value
 		queue_redraw()
 
+## 当前操控的角色：头像外面一圈浅金发光，不再用文字写名字。
+var controlled := false:
+	set(value):
+		if controlled == value:
+			return
+		controlled = value
+		queue_redraw()
+
+var _tex_rabbit: Texture2D
+var _tex_turtle: Texture2D
+var _tex_shell: Texture2D
+
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(36, 36)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tex_rabbit = _load_round("res://art_source/ui/crops_v2/portrait_rabbit_round.png")
+	_tex_turtle = _load_round("res://art_source/ui/crops_v2/portrait_turtle_round.png")
+	# 龟壳说话时用龟壳头像（制作人 2026-11-23）。
+	_tex_shell = _load_round("res://art_source/ui/crops_v2/tutorial_shell.png")
+
+
+func _load_round(path: String) -> Texture2D:
+	var tex := load(path) as Texture2D
+	if tex != null:
+		return tex
+	var img := Image.load_from_file(ProjectSettings.globalize_path(path))
+	return ImageTexture.create_from_image(img) if img != null else null
 
 
 func _draw() -> void:
+	var s := minf(size.x, size.y)
+	if controlled:
+		# 不画金圈：头像后面柔光 + 右上角一个小三角，说明当前操控。
+		var c0 := size * 0.5
+		draw_circle(c0, s * 0.64, Color(1.0, 0.84, 0.40, 0.10))
+		draw_circle(c0, s * 0.56, Color(1.0, 0.88, 0.50, 0.14))
+		draw_circle(c0, s * 0.49, Color(1.0, 0.93, 0.62, 0.16))
+		var tri := PackedVector2Array([
+			Vector2(size.x - 1.0, 2.0), Vector2(size.x - 8.0, 7.0),
+			Vector2(size.x - 1.0, 12.0),
+		])
+		draw_colored_polygon(tri, Color(1.0, 0.84, 0.38, 0.95))
+	var tex: Texture2D = null
+	if role == "rabbit":
+		tex = _tex_rabbit
+	elif role == "turtle":
+		tex = _tex_turtle
+	elif role == "shell":
+		tex = _tex_shell
+	if tex != null:
+		# 龟壳图是 139x85 的横图，按比例放进方框，不拉扁。
+		var s2 := minf(size.x, size.y)
+		var tw := float(tex.get_width())
+		var th := float(tex.get_height())
+		var fit := minf(s2 / tw, s2 / th)
+		var rw := tw * fit
+		var rh := th * fit
+		var r := Rect2((size.x - rw) * 0.5, (size.y - rh) * 0.5, rw, rh)
+		draw_texture_rect(tex, r, false)
+		return
 	var c := size * 0.5
 	if role == "rabbit":
 		var fur := Color(0.96, 0.94, 0.88)

@@ -1,0 +1,1462 @@
+{
+	"accident.OXYGEN_OUT": {
+		"en": "OXYGEN OUT",
+		"zh": "氧气耗尽"
+	},
+	"accident.RABBIT_AIR": {
+		"en": "IN THE AIR",
+		"zh": "被抛到空中"
+	},
+	"accident.RABBIT_SLIP": {
+		"en": "SLIP",
+		"zh": "滑落"
+	},
+	"accident.RABBIT_STUN": {
+		"en": "STUN",
+		"zh": "硬直"
+	},
+	"accident.RABBIT_WATER": {
+		"en": "IN WATER",
+		"zh": "落水"
+	},
+	"accident.TURTLE_REEF": {
+		"en": "REEF / SINK",
+		"zh": "撞礁 / 下沉"
+	},
+	"action.crouch_after_landing": {
+		"en": "CROUCH AFTER LANDING",
+		"zh": "落地后趴下"
+	},
+	"action.crouch_or_dive": {
+		"en": "CROUCH DOWN",
+		"zh": "趴下"
+	},
+	"action.dive": {
+		"en": "↓ DIVE",
+		"zh": "↓ 下潜"
+	},
+	"action.dive_through": {
+		"en": "HAND OVER TO SINK",
+		"zh": "换人让壳沉"
+	},
+	"action.dont_jump": {
+		"en": "DON'T JUMP",
+		"zh": "别跳"
+	},
+	"action.jump_and_dive": {
+		"en": "JUMP + DIVE",
+		"zh": "跳 + 潜"
+	},
+	"action.jump_or_dive": {
+		"en": "JUMP OVER",
+		"zh": "跳过去"
+	},
+	"action.jump_then_crouch": {
+		"en": "JUMP THEN CROUCH",
+		"zh": "先跳再趴"
+	},
+	"action.leap": {
+		"en": "↑ LEAP",
+		"zh": "↑ 跃起"
+	},
+	"action.stay_high": {
+		"en": "STAY HIGH",
+		"zh": "保持水面"
+	},
+	"action.take_rabbit": {
+		"en": "SWAP",
+		"zh": "换人"
+	},
+	"arena.clear": {
+		"en": "CLEAR",
+		"zh": "清除"
+	},
+	"arena.hint": {
+		"en": "MOUSE ONLY. SPAWNS 700 PX AHEAD.",
+		"zh": "鼠标点击面板；障碍生成在龟兔前方 700 px。"
+	},
+	"arena.intervene": {
+		"en": "INTERVENE",
+		"zh": "赛道介入"
+	},
+	"arena.menu": {
+		"en": "MAIN MENU",
+		"zh": "返回主菜单"
+	},
+	"arena.restart": {
+		"en": "RESTART",
+		"zh": "重新开始"
+	},
+	"arena.spawn": {
+		"en": "SPAWN",
+		"zh": "生成"
+	},
+	"arena.stands": {
+		"en": "STANDS",
+		"zh": "看台行为"
+	},
+	"arena.title": {
+		"en": "TEST ARENA",
+		"zh": "动态障碍测试场"
+	},
+	"arena.type": {
+		"en": "OBSTACLE",
+		"zh": "障碍类型"
+	},
+	"banner.hit": {
+		"en": "",
+		"zh": ""
+	},
+	"banner.oxygen": {
+		"en": "NO AIR! EMERGENCY ASCENT",
+		"zh": "喘不过来气了！快上去！"
+	},
+	"banner.pickup": {
+		"en": "",
+		"zh": ""
+	},
+	"banner.reef": {
+		"en": "HIT THE REEF!",
+		"zh": "撞上了！"
+	},
+	"banner.rescue": {
+		"en": "RESCUED",
+		"zh": "获救"
+	},
+	"banner.slip": {
+		"en": "WIPEOUT!",
+		"zh": "倒霉，没抓住！"
+	},
+	"banner.stun": {
+		"en": "",
+		"zh": ""
+	},
+	"banner.water": {
+		"en": "SPLASH!",
+		"zh": "扑通！落水"
+	},
+	"bro.bonk": {
+		"en": "STOP HEADBUTTING IT - SWITCH!",
+		"zh": "快换人！"
+	},
+	"bro.crouch": {
+		"en": "GET DOWN!",
+		"zh": "快趴下！"
+	},
+	"bro.down": {
+		"en": "GO DOWN!",
+		"zh": "往下！"
+	},
+	"bro.leap": {
+		"en": "LEAP!",
+		"zh": "起跳！"
+	},
+	"center.bro_recover": {
+		"en": "BACK IN ACTION!",
+		"zh": "重新出发！"
+	},
+	"center.brotherhood": {
+		"en": "BROTHERHOOD!",
+		"zh": "兄弟情！"
+	},
+	"center.finish": {
+		"en": "FINISH!  {0}  {1}",
+		"zh": "冲线！  {0}  {1}"
+	},
+	"center.shows_over": {
+		"en": "NICE - THAT'S A WRAP!",
+		"zh": "漂亮，收工！"
+	},
+	"center.showtime": {
+		"en": "SHOWTIME!",
+		"zh": "合拍！"
+	},
+	"combo.bro_dive": {
+		"en": "BRO DIVE",
+		"zh": "兄弟下潜"
+	},
+	"combo.bro_ollie": {
+		"en": "BRO OLLIE",
+		"zh": "兄弟蹬墙"
+	},
+	"comic.1.narr": {
+		"en": "AFTER THAT RACE, THEY BECAME BEST FRIENDS - AND A FAMOUS DUO!",
+		"zh": "龟兔赛跑之后，他们成为了最好的朋友，并且名声大噪！"
+	},
+	"comic.2.combo": {
+		"en": "BEACH DAY! I'M EATING EVERYTHING!\r\nCAN YOU SLOW DOWN?",
+		"zh": "“西瓜真好吃，来一个？”\r\n“你先吃，我躺一会”"
+	},
+	"comic.3.combo": {
+		"en": "HUH? WHAT'S FALLING UP THERE?\r\nWAIT - WHAT IS THAT?!",
+		"zh": "“什么东西在天上飞！”\r\n“我去？！有点意思”"
+	},
+	"comic.skip": {
+		"en": "K SKIP",
+		"zh": "K 跳过"
+	},
+	"comic.skip_next": {
+		"en": "K SKIP   ·   ANY KEY NEXT",
+		"zh": "K 跳过   ·   任意键下一格"
+	},
+	"cousin.bonk_hint": {
+		"en": "SHELL: STOP HEADBUTTING IT - SWITCH, THEN READ IT.",
+		"zh": "龟壳：别硬顶！先换人，再看清楚再按。"
+	},
+	"fail.again": {
+		"en": "TRY AGAIN",
+		"zh": "再来一次"
+	},
+	"fail.hint": {
+		"en": "R / ENTER RETRY · M MENU",
+		"zh": "R / ENTER 再来一次 · M 回主菜单"
+	},
+	"fail.line_bonk": {
+		"en": "HEY - DON'T DROP HERE!",
+		"zh": "喂，加把劲呀"
+	},
+	"fail.line_bonk_turtle": {
+		"en": "HOLD ON!",
+		"zh": "你也不想我一直是个龟壳吧？"
+	},
+	"fail.menu": {
+		"en": "MAIN MENU",
+		"zh": "回主菜单"
+	},
+	"fail.reason_bonk": {
+		"en": "CAUSE: SIX BONKS IN A ROW",
+		"zh": "原因：连着撞了六次"
+	},
+	"fail.reason_oxygen": {
+		"en": "CAUSE: OUT OF AIR",
+		"zh": "原因：氧气用完了"
+	},
+	"fail.sub": {
+		"en": "OUT OF AIR.\nI COULDN'T REACH HIM.",
+		"zh": "氧气见底了。\n我够不着他。"
+	},
+	"fail.sub_bonk": {
+		"en": "SIX BONKS IN A ROW - MY BODY CAN'T TAKE IT.",
+		"zh": "连续撞了六次，我的身体真撑不住了。"
+	},
+	"fail.title": {
+		"en": "I LOST MY BROTHER",
+		"zh": "我把兄弟弄丢了"
+	},
+	"feedback.bro_combo": {
+		"en": "BRO COMBO!",
+		"zh": "好配合！"
+	},
+	"feedback.bro_dive": {
+		"en": "BRO DIVE!",
+		"zh": "接的不错！"
+	},
+	"feedback.bro_ollie": {
+		"en": "BRO OLLIE!",
+		"zh": "二段跳来了！"
+	},
+	"feedback.catch_fail": {
+		"en": "MISSED THE CATCH...",
+		"zh": "没接住……"
+	},
+	"feedback.catch_start": {
+		"en": "BITT GOES FOR TUBO!",
+		"zh": "乌龟 冲过去接 兔子！"
+	},
+	"feedback.clean": {
+		"en": "",
+		"zh": ""
+	},
+	"feedback.drift_back": {
+		"en": "{0} IS BACK",
+		"zh": "{0}回过神了"
+	},
+	"feedback.drift_lag_rabbit": {
+		"en": "SHELL: TUBO'S SIDE IS A BEAT SLOW - JUMP DELAYED",
+		"zh": "龟壳：兔子这边慢半拍，跳会晚一点"
+	},
+	"feedback.drift_lag_turtle": {
+		"en": "SHELL: I'M A BEAT SLOW - HOLD ON",
+		"zh": "龟壳：我这边慢半拍，别急"
+	},
+	"feedback.drift_warn_mischief": {
+		"en": "SHELL: {0}'S SIDE CAN'T HOLD ON - {1}",
+		"zh": "龟壳：{0}这边撑不住了——{1}"
+	},
+	"feedback.drift_warn_restless": {
+		"en": "SHELL: {0}'S SIDE IS GOING NUMB - {1}",
+		"zh": "龟壳：{0}这边有点发麻——{1}"
+	},
+	"feedback.guard_block": {
+		"en": "BLOCKED!",
+		"zh": "挡下了！"
+	},
+	"feedback.guard_precise": {
+		"en": "PERFECT COUNTER! +50",
+		"zh": "精准反击！+50"
+	},
+	"feedback.leap": {
+		"en": "",
+		"zh": ""
+	},
+	"feedback.leap_wait": {
+		"en": "SURFACE FIRST, THEN LEAP",
+		"zh": "先浮上来再跃起"
+	},
+	"feedback.log_smash": {
+		"en": "LOG SMASHED - KEEP GOING!",
+		"zh": "浮木碎了"
+	},
+	"feedback.od_ready_rabbit": {
+		"en": "TUBO'S EARS ARE UP - SWITCH OFF AND LET HIM SPRING!",
+		"zh": "兔子 耳朵竖起 —— SHIFT 换走，让它弹！"
+	},
+	"feedback.od_ready_turtle": {
+		"en": "BITT'S SHELL IS SPINNING - SWITCH OFF AND LET HIM SPIN!",
+		"zh": "乌龟 的龟壳开始旋转 —— SHIFT 换走，让它旋！"
+	},
+	"feedback.od_shell": {
+		"en": "BITT: SHELL OVERDRIVE!",
+		"zh": "乌龟 旋壳过载！"
+	},
+	"feedback.od_spring": {
+		"en": "TUBO: SPRING OVERLOAD!",
+		"zh": "兔子 弹簧过载！"
+	},
+	"feedback.relay_clever": {
+		"en": "NICE RELAY +50",
+		"zh": "接力漂亮 +50"
+	},
+	"feedback.relay_perfect": {
+		"en": "PERFECT RELAY +100",
+		"zh": "完美接力 +100"
+	},
+	"feedback.rescue_auto": {
+		"en": "TUBO CLIMBED BACK ON HIS OWN",
+		"zh": "兔子自己爬回壳上了"
+	},
+	"feedback.rescue_auto_fail": {
+		"en": "SHELL: CAN'T REACH - DIVE CLOSER, OR PRESS SPACE!",
+		"zh": "龟壳：还够不着"
+	},
+	"feedback.rescue_auto_interrupt": {
+		"en": "TUBO GOT WASHED AWAY - HE'S STILL IN THE WATER",
+		"zh": "兔子 又被冲走了——他还在水里"
+	},
+	"feedback.rescue_miss": {
+		"en": "MISSED... TUBO WASHED BACK",
+		"zh": "没接住……兔子被冲回壳上"
+	},
+	"feedback.rescue_ok": {
+		"en": "CAUGHT! BRO!",
+		"zh": "接住了！兄弟！"
+	},
+	"feedback.rescue_reunion": {
+		"en": "BRO'S BACK! AIR TOPPED UP",
+		"zh": "兔子回来了！"
+	},
+	"feedback.shark_miss": {
+		"en": "",
+		"zh": ""
+	},
+	"feedback.shift_lock": {
+		"en": "JUST SWAPPED - WAIT A BEAT",
+		"zh": "刚换过人，稍等一下"
+	},
+	"feedback.shift_take": {
+		"en": "SHIFT - {0} RECOVERING",
+		"zh": "换意识——{0} 开始回神"
+	},
+	"feedback.showtime_reward": {
+		"en": "NICE! THAT CLICKED. OXYGEN +{0}",
+		"zh": "漂亮！"
+	},
+	"feedback.showtime_reward_full": {
+		"en": "NICE! THAT CLICKED.",
+		"zh": "好配合！"
+	},
+	"feedback.snack_rabbit": {
+		"en": "TUBO ATE! HIGHER JUMP!",
+		"zh": "兔子 跳跃能力提升！"
+	},
+	"feedback.turbo": {
+		"en": "BITT TURBO! GULP!",
+		"zh": "乌龟 加速！"
+	},
+	"feedback.turbo_switch": {
+		"en": "",
+		"zh": ""
+	},
+	"feedback.turtle_bonk": {
+		"en": "BONK! BITT BOUNCED BACK ({0}/{1})",
+		"zh": "乌龟撞上去了！"
+	},
+	"feedback.waterlogged": {
+		"en": "WATERLOGGED - DON'T KEEP FALLING IN",
+		"zh": "呛水了，气短——别再频繁掉水"
+	},
+	"feedback.wave_hit": {
+		"en": "WAVE HIT - SHELL FLIPPED!",
+		"zh": "被掀翻了！"
+	},
+	"grade.A": {
+		"en": "MUSCLE BROTHERS!",
+		"zh": "肌肉哥们！"
+	},
+	"grade.B": {
+		"en": "PRETTY GOOD BUDDIES!",
+		"zh": "铁哥们！"
+	},
+	"grade.C": {
+		"en": "PLASTIC FRIENDSHIP!",
+		"zh": "塑料哥们！"
+	},
+	"grade.D": {
+		"en": "TWO BRAIN CELLS, ZERO COORDINATION!",
+		"zh": "留下的是暴躁的龟壳"
+	},
+	"grade.S": {
+		"en": "ABSOLUTE BROS!",
+		"zh": "绝世好哥们！"
+	},
+	"hazard.dive_gate": {
+		"en": "REEF ARCH",
+		"zh": "水下拱门"
+	},
+	"hazard.dock_beam": {
+		"en": "DOCK BEAM",
+		"zh": "码头横梁"
+	},
+	"hazard.final_gate": {
+		"en": "FINAL GATE",
+		"zh": "终点门"
+	},
+	"hazard.floating_log": {
+		"en": "FLOATING LOG",
+		"zh": "浮木"
+	},
+	"hazard.high_wall": {
+		"en": "HIGH WALL",
+		"zh": "毒触手"
+	},
+	"hazard.long_wall": {
+		"en": "LONG WALL",
+		"zh": "长墙"
+	},
+	"hazard.low_bar": {
+		"en": "LOW BAR",
+		"zh": "低杆"
+	},
+	"hazard.low_beam": {
+		"en": "LOW BEAM",
+		"zh": "低梁"
+	},
+	"hazard.low_bird": {
+		"en": "LOW BIRD",
+		"zh": "海鸥"
+	},
+	"hazard.low_rock": {
+		"en": "LOW ROCK",
+		"zh": "水面障碍"
+	},
+	"hazard.reef": {
+		"en": "REEF",
+		"zh": "暗礁"
+	},
+	"hazard.reef_chain": {
+		"en": "REEF CHAIN",
+		"zh": "礁链"
+	},
+	"hazard.rock_beam": {
+		"en": "ROCK + BEAM",
+		"zh": "礁石 + 横梁"
+	},
+	"hazard.shark": {
+		"en": "SHARK",
+		"zh": "鲨鱼"
+	},
+	"hazard.sink_gate": {
+		"en": "SINK GATE",
+		"zh": "下沉门"
+	},
+	"hint.air_critical": {
+		"en": "SHELL: ALMOST OUT OF AIR - SWAP TO ME AND SURFACE NOW!",
+		"zh": "龟壳：快没气了——切回我这边，马上上来！"
+	},
+	"hint.air_low": {
+		"en": "SHELL: AIR'S LOW - SWAP TO ME AND I'LL GET YOU UP.",
+		"zh": "龟壳：气不多了——切回我这边，我带你上去。"
+	},
+	"hint.boost": {
+		"en": "SHELL: BOOST LANE - I SPEED UP WHEN YOU'RE DRIVING ME.",
+		"zh": "龟壳：加速带——你控我的时候，我会自己加速。"
+	},
+	"hint.buoy_hit": {
+		"en": "SHELL: THE BUOY SWAYS - HIT THE LOW POINT, THEN JUMP.",
+		"zh": "龟壳：浮标会晃——踩低点再跳。"
+	},
+	"hint.clean_pass": {
+		"en": "CLEAN PASS  {0}/{1}",
+		"zh": "干净通过  {0}/{1}"
+	},
+	"hint.first_bro_dive": {
+		"en": "SHELL: BRO DIVE - JUMP, THEN SWAP TO ME AND HOLD ↓.",
+		"zh": "龟壳：兄弟下潜——先跳，再切到我这边按住 ↓。"
+	},
+	"hint.gate_hit": {
+		"en": "SHELL: REEF ARCH - HOLD ↓, GET UNDER IT, THEN RELEASE.",
+		"zh": "龟壳：水下拱门——按住 ↓ 潜过去再松。"
+	},
+	"hint.pickup": {
+		"en": "PICKUP!",
+		"zh": "接住了！"
+	},
+	"hint.shark_hit": {
+		"en": "SHELL: THE BOSS AND THE THIN SHARK BITE ME; THE FAT ONE GOES FOR TUBO.",
+		"zh": "龟壳：老大和瘦鲨咬壳，胖鲨撞兔子。"
+	},
+	"hint.snack": {
+		"en": "SHELL: SEAWEED - SHIFT PICKS WHO EATS.",
+		"zh": "龟壳：海藻——SHIFT 决定谁吃。"
+	},
+	"hint.take_rabbit": {
+		"en": "SHELL: SWAP - ONLY HE CAN DODGE.",
+		"zh": "龟壳：切过去，只有他能躲。"
+	},
+	"hint.wall_hit": {
+		"en": "SHELL: HIGH WALL - I LEAP FIRST, THEN TUBO KICKS.",
+		"zh": "龟壳：毒触手——我先 ↑ 跃，兔子再蹬一下。"
+	},
+	"hint.wave_hit": {
+		"en": "SHELL: FLIPPED - STEADY, I'LL ROLL BACK.",
+		"zh": "龟壳：壳翻了——稳住，我自己翻回来。"
+	},
+	"hud.acting": {
+		"en": "{0}",
+		"zh": "{0}"
+	},
+	"hud.airborne": {
+		"en": "AIRBORNE - NO DRAIN",
+		"zh": "空中——氧气不掉"
+	},
+	"hud.bond": {
+		"en": "BRO COMBO {0}/{1}",
+		"zh": "兄弟配合 {0}/{1}"
+	},
+	"hud.boost": {
+		"en": "BOOST",
+		"zh": "加速"
+	},
+	"hud.control": {
+		"en": "CONTROL",
+		"zh": "操控"
+	},
+	"hud.control_now": {
+		"en": "SHIFT TO SWAP",
+		"zh": "SHIFT 换人"
+	},
+	"hud.coop_assist": {
+		"en": "ASSIST",
+		"zh": "配合"
+	},
+	"hud.coop_missed": {
+		"en": "{0}  MISSED",
+		"zh": "{0}  已错过"
+	},
+	"hud.coop_now": {
+		"en": "{0}  NOW!",
+		"zh": "{0}，就现在！"
+	},
+	"hud.coop_prepare": {
+		"en": "{0}  GET READY",
+		"zh": "{0}  准备"
+	},
+	"hud.coop_release": {
+		"en": "RELEASE ↓ - SURFACE & CATCH!",
+		"zh": "去接兔子"
+	},
+	"hud.coop_tag": {
+		"en": "{0} READY",
+		"zh": "可 {0}"
+	},
+	"hud.cruise": {
+		"en": "CRUISE",
+		"zh": "巡航"
+	},
+	"hud.drift_effect_rabbit": {
+		"en": "AIR {0}% · LANDING OFF",
+		"zh": "空中修正 {0}% · 落点偏"
+	},
+	"hud.drift_effect_rabbit_light": {
+		"en": "AIR {0}% · DRIFTING",
+		"zh": "空中修正 {0}% · 开始失控"
+	},
+	"hud.drift_effect_turtle": {
+		"en": "SPEED {0}% · SHELL WOBBLY",
+		"zh": "速度 {0}% · 壳在晃"
+	},
+	"hud.drift_effect_turtle_light": {
+		"en": "SPEED {0}% · DRIFTING",
+		"zh": "速度 {0}% · 开始失控"
+	},
+	"hud.drift_recover_rabbit": {
+		"en": "RECOVER · AIR {0}%",
+		"zh": "回神中 · 空中修正 {0}%"
+	},
+	"hud.drift_recover_turtle": {
+		"en": "RECOVER · SPEED {0}%",
+		"zh": "回神中 · 速度 {0}%"
+	},
+	"hud.emergency": {
+		"en": "EMERGENCY ASCENT",
+		"zh": "紧急上浮"
+	},
+	"hud.oxygen_short": {
+		"en": "AIR",
+		"zh": "氧气"
+	},
+	"hud.progress": {
+		"en": "RACE {0}/{1}",
+		"zh": "赛程 {0}/{1}"
+	},
+	"hud.rabbit_boost": {
+		"en": "HIGHER JUMP",
+		"zh": "跳得更高"
+	},
+	"hud.rabbit_risk": {
+		"en": "WOBBLE {0}%",
+		"zh": "在晃 {0}%"
+	},
+	"hud.rescue_return": {
+		"en": "RETURNING {0}s",
+		"zh": "回壳中 {0}s"
+	},
+	"hud.rescuing": {
+		"en": "RESCUE {0}s · DIVE UNDER",
+		"zh": "救援中 {0}s · 潜到下面"
+	},
+	"hud.rescuing_air": {
+		"en": "RESCUE {0}s - LEAP TO CATCH",
+		"zh": "救援中 {0}s - 跃起接住"
+	},
+	"hud.snack_ahead": {
+		"en": "{0} EATS",
+		"zh": "{0} 吃"
+	},
+	"hud.snack_cant": {
+		"en": "OUT OF REACH - SURFACE OR LAND",
+		"zh": "够不到 · 回水面或落地再吃"
+	},
+	"hud.snack_preview": {
+		"en": "TUBO ↑ / BITT »",
+		"zh": "兔子 ↑ / 乌龟 »"
+	},
+	"hud.speed": {
+		"en": "SPEED   {0}",
+		"zh": "速度    {0}"
+	},
+	"hud.stamina": {
+		"en": "STRENGTH {0}",
+		"zh": "力气 {0}"
+	},
+	"hud.stamina_recover": {
+		"en": "RECOVERING",
+		"zh": "体力恢复中"
+	},
+	"hud.stamina_release": {
+		"en": "RELEASE ↓ TO RECOVER",
+		"zh": "松开 ↓ 恢复体力"
+	},
+	"hud.stamina_short": {
+		"en": "STAMINA",
+		"zh": "体力"
+	},
+	"hud.standby_risk": {
+		"en": "STANDBY · WOBBLY",
+		"zh": "待命 · 在晃"
+	},
+	"hud.standby_stable": {
+		"en": "STANDBY",
+		"zh": "待命"
+	},
+	"hud.surface": {
+		"en": "SURFACE - RECOVERING",
+		"zh": "浮上来了，正在回气"
+	},
+	"hud.turbo": {
+		"en": "TURBO!",
+		"zh": "加速！"
+	},
+	"hud.turtle_risk": {
+		"en": "WOBBLE {0}%",
+		"zh": "在晃 {0}%"
+	},
+	"hud.underwater": {
+		"en": "UNDERWATER - DRAINING",
+		"zh": "水下——氧气在掉"
+	},
+	"hud.unstable": {
+		"en": "UNSTABLE",
+		"zh": "失控"
+	},
+	"hud.zone_num": {
+		"en": "ZONE {0}/3",
+		"zh": "区域 {0}/3"
+	},
+	"intro.dock_1": {
+		"en": "OOPS - I'M A SHELL?!",
+		"zh": "啊，我咋变成龟壳了？！"
+	},
+	"intro.dock_2": {
+		"en": "WHY IS MY VIEW SPINNING?",
+		"zh": "啊，我咋感觉视角到处乱窜呢？"
+	},
+	"intro.dock_3": {
+		"en": "THAT GUY DID THIS!",
+		"zh": "应该是那家伙干的！"
+	},
+	"intro.dock_4": {
+		"en": "AFTER HIM!",
+		"zh": "追上他！"
+	},
+	"intro.skip": {
+		"en": "K SKIP",
+		"zh": "K 跳过"
+	},
+	"lesson.airbar": {
+		"en": "KEEP TUBO ON THE SHELL",
+		"zh": "低横梁：兔子别离开壳。"
+	},
+	"lesson.beam": {
+		"en": "TUBO SHIFT → ↓ CROUCH",
+		"zh": "兔子 SHIFT → ↓ 趴低"
+	},
+	"lesson.bird": {
+		"en": "TUBO ↓ CROUCH",
+		"zh": "兔子 ↓ 趴低"
+	},
+	"lesson.combo": {
+		"en": "CLEAN PASSES. DON'T CRASH.",
+		"zh": "三次干净通过，触发合拍。"
+	},
+	"lesson.dock_beam": {
+		"en": "TUBO ↓ CROUCH",
+		"zh": "兔子 ↓ 趴低"
+	},
+	"lesson.gate": {
+		"en": "BITT ↓ DIVE",
+		"zh": "乌龟 ↓ 潜"
+	},
+	"lesson.log": {
+		"en": "TUBO ↑ → SHIFT → BITT ↓",
+		"zh": "兔子 ↑ → SHIFT → 乌龟 ↓"
+	},
+	"lesson.reef": {
+		"en": "STAY ON THE SURFACE",
+		"zh": "水下拱门：贴着水面走，别沉下去。"
+	},
+	"lesson.rock": {
+		"en": "TUBO SHIFT → ↑ JUMP",
+		"zh": "兔子 SHIFT → ↑ 跳"
+	},
+	"lesson.shark": {
+		"en": "BITT ↑ LEAP",
+		"zh": "乌龟 ↑ 跃"
+	},
+	"lesson.sink_gate": {
+		"en": "TUBO STEERS, SHELL SINKS",
+		"zh": "兔子 掌舵时壳会沉"
+	},
+	"lesson.wall": {
+		"en": "SHIFT → SHELL SINKS",
+		"zh": "SHIFT → 壳会沉"
+	},
+	"menu.best": {
+		"en": "BEST {0} s   STREAK {1}",
+		"zh": "最佳 {0} 秒   连击 {1}"
+	},
+	"menu.hint": {
+		"en": "SHIFT SWAP   ↑ JUMP / LEAP   ↓ CROUCH / DIVE",
+		"zh": "SHIFT 换人    ↑ 跳 / 跃起    ↓ 趴低 / 下潜"
+	},
+	"menu.keys": {
+		"en": "↑↓ SELECT   ENTER CONFIRM",
+		"zh": "↑↓ 选择   Enter 确认"
+	},
+	"menu.language": {
+		"en": "LANGUAGE: ENGLISH",
+		"zh": "语言：简体中文"
+	},
+	"menu.leave_it": {
+		"en": "LEAVE IT",
+		"zh": "就这样吧"
+	},
+	"menu.no_record": {
+		"en": "NO RECORD YET",
+		"zh": "还没有纪录"
+	},
+	"menu.producer": {
+		"en": "PRODUCER TESTS",
+		"zh": "制作人测试"
+	},
+	"menu.quit": {
+		"en": "Q / ESC  -  QUIT",
+		"zh": "Q / ESC  -  退出游戏"
+	},
+	"menu.quit_button": {
+		"en": "QUIT",
+		"zh": "退出游戏"
+	},
+	"menu.recover_bro": {
+		"en": "FIND MY BRO",
+		"zh": "找回我的兄弟"
+	},
+	"menu.settings": {
+		"en": "S  -  SETTINGS",
+		"zh": "S  -  设置"
+	},
+	"menu.settings_button": {
+		"en": "SETTINGS",
+		"zh": "设置"
+	},
+	"menu.start": {
+		"en": "ENTER  -  START CHASE",
+		"zh": "回车  -  开始追逐"
+	},
+	"menu.start_game": {
+		"en": "START THE CHASE",
+		"zh": "开始追逐"
+	},
+	"menu.subtitle": {
+		"en": "WHERE'S MY BROTHER?!",
+		"zh": "我的兄弟去哪了？！"
+	},
+	"menu.tagline": {
+		"en": "ONE MIND. TWO BODIES. ONE VERY GRUMPY SHELL.",
+		"zh": "一个脑子，两具身体，还有一个暴躁的龟壳。"
+	},
+	"menu.test_arena": {
+		"en": "TEST ARENA",
+		"zh": "动态障碍测试场"
+	},
+	"menu.title": {
+		"en": "TURBBIT BRO!",
+		"zh": "TURBBIT BRO!"
+	},
+	"menu.tune_state": {
+		"en": "TUNE UP",
+		"zh": "调整状态"
+	},
+	"opening.food": {
+		"en": "SEAWEED: SPEED / HIGHER JUMP",
+		"zh": "海藻：加速 / 跳更高"
+	},
+	"opening.hint": {
+		"en": "↑ JUMP    ↓ CROUCH",
+		"zh": "↑ 跳跃    ↓ 趴低"
+	},
+	"opening.skip": {
+		"en": "PRESS ANY KEY TO SKIP",
+		"zh": "任意键跳过"
+	},
+	"pause.breath": {
+		"en": "Take a breath, bro.",
+		"zh": "喘口气，兄弟。"
+	},
+	"pause.food": {
+		"en": "SNACK: SHIFT PICKS WHO EATS - ↑ HIGHER / » TURBO",
+		"zh": "能量海藻：SHIFT 决定谁吃 — ↑ 跳更高 / » 加速"
+	},
+	"pause.help": {
+		"en": "HELP / CONTROLS",
+		"zh": "帮助 / 操作说明"
+	},
+	"pause.help_page_1": {
+		"en": "PRESS SHIFT TO SWAP BODIES. WHOEVER YOU'RE IN DOES WHAT YOU SAY: I SWIM FORWARD, YOU HANDLE ↑ LEAP / ↓ DIVE. HIS SIDE: ↑ JUMP / ↓ CROUCH.",
+		"zh": "SHIFT切换兔子的意识，但是要注意保持失控条，否则？"
+	},
+	"pause.help_page_2": {
+		"en": "BEAMS, GULLS, ROCKS: ↑ JUMP / ↓ CROUCH. ARCHES, SHARKS: ↓ DIVE / ↑ LEAP. LOGS AND WALLS: BOTH.",
+		"zh": "不同的障碍躲避的方式不一样，我们可要好好配合"
+	},
+	"pause.help_page_3": {
+		"en": "THE BUBBLES OVER HIS HEAD ARE AIR. LOW? SWAP TO ME, OR LET HIM EAT KELP.",
+		"zh": "他头顶的气泡是氧气。气不够就换我上来，或者让他吃口海藻。"
+	},
+	"pause.help_page_4": {
+		"en": "DON'T LEAVE ME HANGING. WHICHEVER SIDE YOU IGNORE STARTS TO NOD OFF; WHEN IT FILLS, IT ZAPS YOU BACK. SWAP BACK TO STEADY IT.",
+		"zh": "你别老把我晾在一边。哪边你不管，哪边就会走神；满了会漏电，把你电回它。切回来才会稳。"
+	},
+	"pause.help_page_5": {
+		"en": "SEAWEED GOES TO WHOEVER YOU SHIFT TO: HIM FOR A HIGHER JUMP, ME FOR A BOOST.",
+		"zh": "海藻看 SHIFT 给谁：给他就是跳更高，给我就是加速。"
+	},
+	"pause.help_page_6": {
+		"en": "CLEAN PASSES AND PRECISE MOVES BUILD OUR SYNC - FILL IT UP AND WE SOMETIMES HIT SHOWTIME.",
+		"zh": "顺利越过障碍会增加我俩的默契，让我们能更快追上那个家伙"
+	},
+	"pause.help_page_7": {
+		"en": "HE FELL IN? SWAP TO ME, DIVE CLOSE, AND PRESS SPACE TO GET HIM.",
+		"zh": "他掉水里了？切到我这边，往下潜，靠近了按 SPACE 追一把。"
+	},
+	"pause.help_page_8": {
+		"en": "I GET TIRED TOO. WHEN MY LAST FIST IS GONE, DON'T KEEP HOLDING ↓ - PUSHING IT JUST BURIES ME IN DEBT. I GET WEAKER, AND EVENTUALLY I HAVE TO SURFACE FOR AIR. GET ME BACK TO THE SURFACE OR FEED ME KELP AND I'LL PAY IT BACK. SAME FOR HIS BUBBLES - THE LAST ONE FLASHES RED. DON'T WAIT UNTIL THEY'RE ALL GONE TO SWAP TO ME.",
+		"zh": "我也有累的时候。三格拳头见底了就别一直按 ↓，硬撑会欠下力气债：越欠越没劲，到头来只能先浮上来喘口气。回到水面或者吃口海藻，我才慢慢还回来。他头顶那三颗气泡也一样，掉到最后一格会闪红，别等全黑才想起换我。"
+	},
+	"pause.help_title": {
+		"en": "THE SHELL'S GUIDE",
+		"zh": "龟壳的巧思"
+	},
+	"pause.keys": {
+		"en": "ESC RESUME   R RESTART   M MENU",
+		"zh": "ESC 继续   R 重开   M 主菜单"
+	},
+	"pause.menu": {
+		"en": "MAIN MENU",
+		"zh": "返回主菜单"
+	},
+	"pause.restart": {
+		"en": "RESTART",
+		"zh": "重新开始"
+	},
+	"pause.resume": {
+		"en": "RESUME",
+		"zh": "继续游戏"
+	},
+	"pause.title": {
+		"en": "PAUSED",
+		"zh": "已暂停"
+	},
+	"prompt.crouch": {
+		"en": "↓ CROUCH",
+		"zh": "↓ 趴低"
+	},
+	"prompt.jump": {
+		"en": "↑ JUMP",
+		"zh": "↑ 跳跃"
+	},
+	"prompt.rescue_dive": {
+		"en": "SHELL: DIVE DOWN, THEN PRESS SPACE TO GET HIM!",
+		"zh": "龟壳：下潜然后接他！"
+	},
+	"prompt.rescue_simple": {
+		"en": "SHELL: SWAP TO ME, THEN PRESS SPACE TO GET HIM!",
+		"zh": "龟壳：让我去接他！"
+	},
+	"quit.body": {
+		"en": "The run is not finished. Progress will be lost.",
+		"zh": "还没冲线，退出后本局进度不会保留。"
+	},
+	"quit.no": {
+		"en": "CANCEL",
+		"zh": "取消"
+	},
+	"quit.title": {
+		"en": "QUIT GAME?",
+		"zh": "要退出游戏吗？"
+	},
+	"quit.yes": {
+		"en": "QUIT",
+		"zh": "退出"
+	},
+	"result.again": {
+		"en": "PLAY AGAIN",
+		"zh": "再玩一次"
+	},
+	"result.best": {
+		"en": "BEST TIME  {0}   BEST ACCIDENTS  {1}   BEST STREAK  {2}",
+		"zh": "最佳时间 {0}   最低事故 {1}   最长连击 {2}"
+	},
+	"result.chase_result": {
+		"en": "NOT YET - THE WIZARD'S STILL AHEAD.",
+		"zh": "还没追到——魔法师还在前面。"
+	},
+	"result.cousin_A": {
+		"en": "SHELL: CLOSE. WE ALMOST HAD THAT WIZARD.",
+		"zh": "龟壳：不错，魔法师的影子快摸到了。"
+	},
+	"result.cousin_B": {
+		"en": "SHELL: NOT BAD. STILL HEADING THE RIGHT WAY.",
+		"zh": "龟壳：还行，方向没跑偏。"
+	},
+	"result.cousin_C": {
+		"en": "SHELL: ARE WE CHASING THE WIZARD OR THE FISH?",
+		"zh": "龟壳：你是在追魔法师还是追鱼？"
+	},
+	"result.cousin_D": {
+		"en": "SHELL: PICK ME UP FIRST. THEN WE TALK.",
+		"zh": "龟壳：先把我捡起来，再谈追不追。"
+	},
+	"result.cousin_S": {
+		"en": "SHELL: NICE. YOU DIDN'T DROP ME THIS TIME.",
+		"zh": "龟壳：行啊，这次没把我甩下去。"
+	},
+	"result.menu": {
+		"en": "MAIN MENU",
+		"zh": "返回主菜单"
+	},
+	"result.mistakes": {
+		"en": "MISTAKES               {0}",
+		"zh": "失误                  {0}"
+	},
+	"result.new_streak": {
+		"en": "NEW BEST STREAK!",
+		"zh": "最长零失误"
+	},
+	"result.new_time": {
+		"en": "NEW BEST TIME!",
+		"zh": "最佳记录"
+	},
+	"result.next_goal_clean": {
+		"en": "NEXT GOAL: S REQUIRES 0 MISTAKES (THIS RUN: {0})",
+		"zh": "下一目标：S 需要 0 次失误（本局 {0} 次）"
+	},
+	"result.next_goal_score": {
+		"en": "NEXT GOAL: S NEEDS 8000+",
+		"zh": "下一目标：S 需要 8000 分以上"
+	},
+	"result.passes": {
+		"en": "OBSTACLES CLEARED     {0}",
+		"zh": "障碍通过              {0}"
+	},
+	"result.retry": {
+		"en": "R  RETRY    M  MAIN MENU    ENTER  CONFIRM",
+		"zh": "R 再来一次    M 回主菜单    Enter 确认"
+	},
+	"result.score_bro_dive": {
+		"en": "BRO DIVE",
+		"zh": "BRO DIVE"
+	},
+	"result.score_bro_ollie": {
+		"en": "BRO OLLIE",
+		"zh": "BRO OLLIE"
+	},
+	"result.score_clean": {
+		"en": "CLEAN PASS",
+		"zh": "普通通过"
+	},
+	"result.score_floor": {
+		"en": "ZERO-FLOOR ADJUSTMENT",
+		"zh": "0 分保底调整"
+	},
+	"result.score_joint": {
+		"en": "JOINT ACCIDENT",
+		"zh": "联合事故"
+	},
+	"result.score_mistake": {
+		"en": "MISTAKE",
+		"zh": "失误"
+	},
+	"result.score_precise": {
+		"en": "PRECISE",
+		"zh": "精准动作"
+	},
+	"result.score_relay_clever": {
+		"en": "RELAY CLEVER",
+		"zh": "巧妙接力"
+	},
+	"result.score_relay_perfect": {
+		"en": "RELAY PERFECT",
+		"zh": "完美接力"
+	},
+	"result.score_rescue_switch": {
+		"en": "RESCUE SWITCH",
+		"zh": "救援切人"
+	},
+	"result.score_showtime": {
+		"en": "SHOWTIME",
+		"zh": "SHOWTIME"
+	},
+	"result.score_snack_switch": {
+		"en": "SNACK SWITCH",
+		"zh": "喂食切人"
+	},
+	"result.sync": {
+		"en": "SYNC",
+		"zh": "默契度"
+	},
+	"result.table_count": {
+		"en": "COUNT",
+		"zh": "次数"
+	},
+	"result.table_item": {
+		"en": "ITEM",
+		"zh": "得分项目"
+	},
+	"result.table_points": {
+		"en": "EACH",
+		"zh": "单次"
+	},
+	"result.table_subtotal": {
+		"en": "SUBTOTAL",
+		"zh": "小计"
+	},
+	"result.table_total": {
+		"en": "TOTAL",
+		"zh": "总计"
+	},
+	"result.time": {
+		"en": "CHASE TIME              {0} s",
+		"zh": "追逐时间              {0} 秒"
+	},
+	"result.title": {
+		"en": "DID WE CATCH IT?",
+		"zh": "有没有追到？"
+	},
+	"result.total": {
+		"en": "SCORE {0}",
+		"zh": "本局得分 {0}"
+	},
+	"result.try_combo": {
+		"en": "NEXT TRY: JUMP, THEN SHIFT TO DIVE (BRO DIVE)",
+		"zh": "下次试试：跳起后 SHIFT 下潜（兄弟下潜）"
+	},
+	"result.try_rescue": {
+		"en": "NEXT TRY: ON A FALL, SHIFT, DIVE CLOSE; SPACE TO LUNGE",
+		"zh": "下次试试：落水时 SHIFT 换人，下潜靠近；SPACE 追"
+	},
+	"result.try_snack": {
+		"en": "NEXT TRY: SHIFT AND FEED THE SEAWEED",
+		"zh": "下次试试：SHIFT 换人，亲手喂海藻"
+	},
+	"settings.back": {
+		"en": "ESC / S  -  BACK",
+		"zh": "ESC / S  -  返回"
+	},
+	"settings.back_button": {
+		"en": "BACK",
+		"zh": "返回"
+	},
+	"settings.fullscreen_off": {
+		"en": "FULLSCREEN: OFF",
+		"zh": "全屏：关"
+	},
+	"settings.fullscreen_on": {
+		"en": "FULLSCREEN: ON",
+		"zh": "全屏：开"
+	},
+	"settings.keys": {
+		"en": "↑↓ SELECT   ENTER CONFIRM   L SWITCH LANGUAGE",
+		"zh": "↑↓ 选择   Enter 确认   L 切换语言"
+	},
+	"settings.language": {
+		"en": "LANGUAGE    L - SWITCH (CURRENT: ENGLISH)",
+		"zh": "语言    L - 切换（当前：简体中文）"
+	},
+	"settings.note": {
+		"en": "Language only changes text. It does not affect gameplay or records.",
+		"zh": "语言只换文字，不改玩法，也不影响比赛纪录。"
+	},
+	"settings.title": {
+		"en": "SETTINGS",
+		"zh": "设置"
+	},
+	"sleep.full_rabbit": {
+		"en": "TUBO: NOW THE VIEW IS MINE!",
+		"zh": "兔子：现在的视角变成我了！"
+	},
+	"sleep.full_turtle": {
+		"en": "SHELL: HEY - I'M SPINNING OUT!",
+		"zh": "龟壳：快失控啦！"
+	},
+	"sleep.grab_ok": {
+		"en": "CAUGHT THE SHELL!",
+		"zh": "抓住了！"
+	},
+	"sleep.telegraph_rabbit": {
+		"en": "SHELL: TUBO'S SIDE IS STARTING TO DRIFT!",
+		"zh": "龟壳：兔子要失控啦！"
+	},
+	"sleep.telegraph_turtle": {
+		"en": "SHELL: I'M STARTING TO DRIFT!",
+		"zh": "龟壳：我要失控啦！"
+	},
+	"sleep.zap_short": {
+		"en": "SHELL: THE LINK SNAPPED - YOU GOT PULLED BACK!",
+		"zh": "小心前面，现在帮不了你！"
+	},
+	"sleep.zap_switch": {
+		"en": "THE MAGIC SNAPPED ME BACK!",
+		"zh": "我被切换了！"
+	},
+	"state.AIRBORNE": {
+		"en": "AIRBORNE",
+		"zh": "空中"
+	},
+	"state.BELLY_UP": {
+		"en": "BELLY UP",
+		"zh": "翻肚皮"
+	},
+	"state.BOOSTING": {
+		"en": "BOOSTING",
+		"zh": "加速"
+	},
+	"state.CRITICAL": {
+		"en": "CRITICAL",
+		"zh": "告急"
+	},
+	"state.CROUCHING": {
+		"en": "CROUCHING",
+		"zh": "趴低"
+	},
+	"state.CRUISING": {
+		"en": "CRUISING",
+		"zh": "巡航"
+	},
+	"state.DANGER": {
+		"en": "DANGER",
+		"zh": "危险"
+	},
+	"state.DAZED": {
+		"en": "DAZED",
+		"zh": "恍惚"
+	},
+	"state.DEEP": {
+		"en": "DEEP",
+		"zh": "过深"
+	},
+	"state.DIVING": {
+		"en": "DIVING",
+		"zh": "下潜"
+	},
+	"state.DUNKED": {
+		"en": "DUNKED",
+		"zh": "被浪压进水里"
+	},
+	"state.EDGE": {
+		"en": "ABOUT TO FALL",
+		"zh": "快掉了"
+	},
+	"state.EMERGENCY": {
+		"en": "EMERGENCY",
+		"zh": "紧急"
+	},
+	"state.EMPTY": {
+		"en": "EMPTY",
+		"zh": "耗尽"
+	},
+	"state.FALLING": {
+		"en": "FALLING",
+		"zh": "下落"
+	},
+	"state.FLIP_RISK": {
+		"en": "FLIP RISK",
+		"zh": "要翻了"
+	},
+	"state.GRIPPING": {
+		"en": "GRIPPING",
+		"zh": "抓紧"
+	},
+	"state.JUMPING": {
+		"en": "JUMPING",
+		"zh": "跳跃"
+	},
+	"state.LEAPING": {
+		"en": "LEAPING",
+		"zh": "跃起"
+	},
+	"state.LOW": {
+		"en": "LOW",
+		"zh": "偏低"
+	},
+	"state.NO_POWER": {
+		"en": "NO POWER",
+		"zh": "无动力"
+	},
+	"state.RECOVERING": {
+		"en": "RECOVERING",
+		"zh": "恢复中"
+	},
+	"state.RELAXED": {
+		"en": "DRIFTING",
+		"zh": "有点发飘"
+	},
+	"state.RESCUING": {
+		"en": "RESCUING",
+		"zh": "救援"
+	},
+	"state.RIDING": {
+		"en": "RIDING",
+		"zh": "骑乘"
+	},
+	"state.SAFE": {
+		"en": "SAFE",
+		"zh": "安全"
+	},
+	"state.SHOWTIME": {
+		"en": "SHOWTIME",
+		"zh": "表演中"
+	},
+	"state.SINKING": {
+		"en": "SINKING",
+		"zh": "下沉"
+	},
+	"state.SLIDING": {
+		"en": "SLIPPING",
+		"zh": "正在滑落"
+	},
+	"state.STUNNED": {
+		"en": "STUNNED",
+		"zh": "眩晕"
+	},
+	"state.SURFACING": {
+		"en": "SURFACING",
+		"zh": "上浮"
+	},
+	"state.TOO_DEEP": {
+		"en": "TOO DEEP",
+		"zh": "过深"
+	},
+	"state.UNCONSCIOUS": {
+		"en": "UNCONSCIOUS",
+		"zh": "昏迷"
+	},
+	"state.UNSTEADY": {
+		"en": "UNSTEADY",
+		"zh": "轻微晃动"
+	},
+	"state.WAITING_CATCH": {
+		"en": "IN WATER · WAIT",
+		"zh": "落水 · 等接应"
+	},
+	"state.WOBBLING": {
+		"en": "WOBBLING",
+		"zh": "明显摇晃"
+	},
+	"tutorial.done": {
+		"en": "UNTIL WE CATCH THAT WIZARD, DON'T DROP ME.",
+		"zh": "追上魔法师之前，别把我摔了。"
+	},
+	"tutorial.fail": {
+		"en": "OOPS! WATCH THE FRONT!",
+		"zh": "噢小心！看前面"
+	},
+	"tutorial.skip": {
+		"en": "K SKIP TUTORIAL",
+		"zh": "K 跳过教学"
+	},
+	"tutorial.step1": {
+		"en": "HEY - WATCH THE FRONT!",
+		"zh": "喂，注意前面呀。"
+	},
+	"tutorial.step1_hint": {
+		"en": "↑ JUMP / ↓ CROUCH",
+		"zh": "↑ 跳 / ↓ 趴低"
+	},
+	"tutorial.step1_hint_on_turtle": {
+		"en": "SHIFT - LET ME TAKE OVER!",
+		"zh": "SHIFT可以换我来！"
+	},
+	"tutorial.step2": {
+		"en": "HE PUT A SPELL ON US.",
+		"zh": "他好像给我们施加了魔法。"
+	},
+	"tutorial.step2_hint": {
+		"en": "SHIFT → ↑ LEAP / ↓ DIVE",
+		"zh": "SHIFT → ↑ 跃 / ↓ 潜"
+	},
+	"tutorial.step3": {
+		"en": "WE HAVE TO KEEP SWAPPING, OR WE LOSE IT!",
+		"zh": "我们需要来回切换才能避免失控！"
+	},
+	"tutorial.step3_hint": {
+		"en": "↑ JUMP → SHIFT → ↓ DIVE",
+		"zh": "↑ 跳 → SHIFT → ↓ 潜"
+	},
+	"tutorial.step4": {
+		"en": "WHAT HAPPENS IF WE LOSE IT?\r\nI THINK WE FALL IN!",
+		"zh": "失控会怎样？\r\n好像会让我们掉水里！"
+	},
+	"tutorial.title": {
+		"en": "SHELL",
+		"zh": "龟壳"
+	},
+	"who.rabbit": {
+		"en": "TUBO",
+		"zh": "兔子"
+	},
+	"who.turtle": {
+		"en": "BITT",
+		"zh": "乌龟"
+	},
+	"world.blocked": {
+		"en": "BLOCKED",
+		"zh": "过不去"
+	},
+	"world.boost": {
+		"en": "BOOST",
+		"zh": "加速带"
+	},
+	"world.current": {
+		"en": "CURRENT",
+		"zh": "急流"
+	},
+	"world.danger_depth": {
+		"en": "DANGER DEPTH",
+		"zh": "危险深度"
+	},
+	"world.dive_here": {
+		"en": "DIVE",
+		"zh": "潜下去"
+	},
+	"world.eat_now": {
+		"en": "EAT",
+		"zh": "吃"
+	},
+	"world.finish": {
+		"en": "FINISH",
+		"zh": "终点"
+	},
+	"world.finish_cheer": {
+		"en": "SHELL: NICE. YOU DIDN'T DROP ME!",
+		"zh": "龟壳：可以啊你小子！"
+	},
+	"world.finish_cousin": {
+		"en": "SHELL: MOVE! THE WIZARD'S GETTING AWAY!",
+		"zh": "龟壳：快追，要看不到他了！"
+	},
+	"world.grip": {
+		"en": "{0}  GRIP {1}%",
+		"zh": "{0}   抓地 {1}%"
+	},
+	"world.jump_here": {
+		"en": "JUMP",
+		"zh": "跳过去"
+	},
+	"world.net_low": {
+		"en": "NET LOW",
+		"zh": "网压低了"
+	},
+	"world.ollie": {
+		"en": "OLLIE",
+		"zh": "跃墙"
+	},
+	"world.pause_hint": {
+		"en": "ESC RESUME   SHIFT TRANSFER   R RESTART   M MENU",
+		"zh": "ESC 继续   SHIFT 换人   R 重开   M 主菜单"
+	},
+	"world.paused": {
+		"en": "PAUSED",
+		"zh": "已暂停"
+	},
+	"world.safe_above": {
+		"en": "JUMP ABOVE",
+		"zh": "跳上面"
+	},
+	"world.safe_below": {
+		"en": "DIVE BELOW",
+		"zh": "潜下面"
+	},
+	"world.showtime_pop": {
+		"en": "",
+		"zh": ""
+	},
+	"world.snack": {
+		"en": "SNACK",
+		"zh": "海藻"
+	},
+	"world.winch_up": {
+		"en": "NET UP ↑",
+		"zh": "网升起 ↑"
+	}
+}

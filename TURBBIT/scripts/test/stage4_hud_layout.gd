@@ -82,10 +82,12 @@ func _measure(size_hint: Vector2i, lang: String) -> void:
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	var rects := {}
 	for c in CORNERS:
+		if not hud._panels.has(c):
+			continue
 		rects[c] = (hud._panels[c] as Control).get_global_rect()
 	var bc: Rect2 = (hud._bottom_center as Control).get_global_rect()
 	var area := 0.0
-	for c in CORNERS:
+	for c in rects.keys():
 		area += rects[c].size.x * rects[c].size.y
 	var ratio := area / (vp.x * vp.y)
 	var tag := "%dx%d/%s (viewport %.0fx%.0f)" % [size_hint.x, size_hint.y, lang, vp.x, vp.y]
@@ -96,11 +98,15 @@ func _measure(size_hint: Vector2i, lang: String) -> void:
 
 	var screen := Rect2(Vector2.ZERO, vp)
 	for c in CORNERS:
+		if not rects.has(c):
+			continue
 		_check(screen.encloses(rects[c]), "%s panel %s inside viewport" % [tag, c])
 	# FEEL-13：隐藏的空面板（例如没吃食物时的左下状态）不参与重叠判定；
 	# 它的 rect 留在原点，和左上角面板相交，但那不是玩家看得见的东西。
 	var visible_panels: Array[String] = []
 	for c in CORNERS:
+		if not hud._panels.has(c):
+			continue
 		var p: Control = hud._panels[c]
 		if p != null and p.is_visible_in_tree() and p.size.x > 8.0 and p.size.y > 8.0:
 			visible_panels.append(c)
@@ -113,6 +119,8 @@ func _measure(size_hint: Vector2i, lang: String) -> void:
 
 	var labels := 0
 	for c in CORNERS:
+		if not hud._panels.has(c):
+			continue
 		for lab in _all_labels(hud._panels[c]):
 			if not lab.is_visible_in_tree():
 				continue

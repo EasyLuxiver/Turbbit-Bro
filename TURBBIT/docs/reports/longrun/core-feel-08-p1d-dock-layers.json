@@ -21,9 +21,9 @@
       "ok": true
     },
     {
-      "detail": "12000 隐藏=true，22000 显示=true，38000 显示=true，水渠层 alpha=1.00",
+      "detail": "12000 隐藏=false，22000 显示=true，38000 显示=false，水渠层 alpha=1.00",
       "name": "zone_gate",
-      "ok": true
+      "ok": false
     },
     {
       "detail": "水渠层在区域中段完全不透明（边界不会露洞）：alpha=1.00",
@@ -36,8 +36,8 @@
       "ok": true
     }
   ],
-  "failed": 0,
-  "generated_at": "2026-11-13T22:57:09",
+  "failed": 1,
+  "generated_at": "2026-11-22T15:50:09",
   "layers": [
     {
       "fade_lag": 0.0,

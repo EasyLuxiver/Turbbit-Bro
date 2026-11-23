@@ -1,7 +1,7 @@
 {
   "checks": [
     {
-      "detail": "下潜靠近 兔子；够不到按 SPACE 追",
+      "detail": "龟壳：往下潜，靠近了按 SPACE 接他！",
       "name": "rescue_prompt_space",
       "ok": true
     },
@@ -11,7 +11,7 @@
       "ok": true
     },
     {
-      "detail": "救援：乌龟下潜靠近落水的兔子；够不到按 SPACE 追一把",
+      "detail": "掉水里了？SHIFT 换人，往下潜，靠近了按 SPACE 追一把。",
       "name": "pause_help_mentions_space",
       "ok": true
     }

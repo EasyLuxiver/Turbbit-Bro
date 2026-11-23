@@ -6,21 +6,24 @@ extends Control
 const UiTheme = preload("res://scripts/ui/ui_theme.gd")
 
 var _title_label: Label
+var _chase_label: Label
 var _grade_label: Label
+var _badge_panel: TextureRect
+var _badge_tex: Dictionary = {}
 var _total_label: Label
-var _antidote_label: Label
 var _stats_label: Label
 var _breakdown_grid: GridContainer
 var _best_label: Label
 var _try_label: Label
 var _prompt_label: Label
 var _cousin_line: Label
-var _bros_line: Label
 var _again_button: Button
 var _menu_button: Button
 
 
 func _ready() -> void:
+	MusicManager.play("result")
+	AudioManager.play_or("result_sting", "", -3.0)
 	queue_redraw()
 	_build_ui()
 	Locale.language_changed.connect(_on_language_changed)
@@ -66,31 +69,20 @@ func _draw() -> void:
 			Vector2(x, view.y * 0.60), Vector2(x + 34, view.y * 0.615),
 			Vector2(x, view.y * 0.635)]),
 			Color(1.0, 0.45 + 0.2 * (i % 2), 0.3, 0.85))
-	# 中央半透明底：明亮的终点也要保证两种语言的成绩可读。
-	# FEEL-22：底框盖到快捷键行，避免白字压在沙地/木板上读不清。
-	draw_rect(Rect2(view.x * 0.11, view.y * 0.05, view.x * 0.78, view.y * 0.76),
-		Color(0.02, 0.08, 0.12, 0.62))
-	draw_rect(Rect2(view.x * 0.11, view.y * 0.05, view.x * 0.78, view.y * 0.76),
-		Color(1.0, 0.86, 0.35, 0.55), false, 2.0)
-	_draw_cousin(Vector2(view.x * 0.84, view.y * 0.82), 1.05)
-	# 大表哥手里的解药：绿色小瓶 + 软木塞 + 高光。
-	_draw_potion(Vector2(view.x * 0.84 + 70, view.y * 0.82 - 30), 1.0)
-	_draw_tubo(Vector2(view.x * 0.10, view.y * 0.84), 0.95)
-	_draw_bitt(Vector2(view.x * 0.22, view.y * 0.88), 0.95)
+	# 中央面板由 PanelContainer 画（和菜单/暂停共用同一套奶油纸 + 棕描边），
+	# 这里只保留终点背景，不再手画一块会和内容对不齐的半透明底。
 
 
-func _draw_potion(p: Vector2, s: float) -> void:
-	draw_circle(p, 20 * s, Color(0.45, 1.0, 0.55, 0.16))
-	draw_rect(Rect2(p + Vector2(-10, -8) * s, Vector2(20, 30) * s),
-		Color(0.30, 0.85, 0.38))
-	draw_rect(Rect2(p + Vector2(-10, -8) * s, Vector2(20, 30) * s),
-		Color(0.12, 0.45, 0.18), false, 2.0)
-	draw_rect(Rect2(p + Vector2(-4, -16) * s, Vector2(8, 10) * s),
-		Color(0.48, 0.32, 0.18))
-	draw_rect(Rect2(p + Vector2(-5, -20) * s, Vector2(10, 5) * s),
-		Color(0.75, 0.58, 0.32))
-	draw_circle(p + Vector2(-3, 4) * s, 3.5 * s,
-		Color(0.85, 1.0, 0.8, 0.9))
+func _draw_shell(p: Vector2, s: float) -> void:
+	draw_circle(p, 30 * s, Color(0.2, 0.45, 0.2))
+	draw_arc(p, 30 * s, 0, TAU, 24, Color(0.55, 0.85, 0.4), 3 * s)
+	draw_arc(p, 19 * s, 0, TAU, 20, Color(0.55, 0.85, 0.4), 2 * s)
+	draw_circle(p + Vector2(-9, -4) * s, 3.5 * s, Color(1, 1, 1))
+	draw_circle(p + Vector2(9, -4) * s, 3.5 * s, Color(1, 1, 1))
+	draw_circle(p + Vector2(-8, -4) * s, 1.8 * s, Color(0.08, 0.1, 0.1))
+	draw_circle(p + Vector2(10, -4) * s, 1.8 * s, Color(0.08, 0.1, 0.1))
+	draw_arc(p + Vector2(0, 2) * s, 10 * s, 0.25 * PI, 0.75 * PI, 8,
+		Color(0.08, 0.12, 0.1), 2 * s)
 
 
 func _build_ui() -> void:
@@ -98,94 +90,147 @@ func _build_ui() -> void:
 	add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
+	# 和菜单/暂停同一套奶油纸面板；由内容撑高度，按钮不会再掉到面板外。
+	var panel := PanelContainer.new()
+	var ps := UiTheme.panel_style()
+	if ps is StyleBoxTexture:
+		ps.content_margin_left = 30
+		ps.content_margin_right = 30
+		ps.content_margin_top = 18
+		ps.content_margin_bottom = 18
+	elif ps is StyleBoxFlat:
+		ps.content_margin_left = 30
+		ps.content_margin_right = 30
+		ps.content_margin_top = 18
+		ps.content_margin_bottom = 18
+	panel.add_theme_stylebox_override("panel", ps)
+	panel.custom_minimum_size = Vector2(840, 0)
+	center.add_child(panel)
+
 	var box := VBoxContainer.new()
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 10)
-	center.add_child(box)
+	box.add_theme_constant_override("separation", 5)
+	panel.add_child(box)
 
 	_title_label = Label.new()
 	_title_label.text = Locale.t("result.title")
 	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_title_label.add_theme_font_size_override("font_size", 58)
-	_title_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.25))
+	_title_label.add_theme_font_size_override("font_size", 38)
+	_title_label.add_theme_color_override("font_color", Color(0.52, 0.31, 0.08))
 	# 背景的太阳圆会压在标题后面，加描边保证两种语言都读得清。
-	_title_label.add_theme_color_override("font_outline_color", Color(0.03, 0.10, 0.16, 0.95))
+	_title_label.add_theme_color_override("font_outline_color", Color(0.96, 0.90, 0.78, 0.95))
 	_title_label.add_theme_constant_override("outline_size", 8)
+	if Locale.heading_font != null:
+		_title_label.add_theme_font_override("font", Locale.heading_font)
 	box.add_child(_title_label)
 
+	_chase_label = Label.new()
+	_chase_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_chase_label.add_theme_font_size_override("font_size", 18)
+	_chase_label.add_theme_color_override("font_color", Color(0.38, 0.26, 0.15))
+	box.add_child(_chase_label)
+
+	# S/A/B/C/D 徽章：圆形纸牌 + 粗棕描边 + 等级色，和奶油 UI 同族。
+	var grade_row := HBoxContainer.new()
+	grade_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	grade_row.add_theme_constant_override("separation", 18)
+	box.add_child(grade_row)
+	_badge_panel = TextureRect.new()
+	_badge_panel.custom_minimum_size = Vector2(68, 68)
+	_badge_panel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_badge_panel.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	grade_row.add_child(_badge_panel)
+	# 制作人 UI 参考图里裁出的 S/A/B/C/D 奖章。
+	for g in ["S", "A", "B", "C", "D"]:
+		var medal_path := "res://art_source/ui/crops_v2/medal_%s.png" % g
+		_badge_tex[g] = load(medal_path) as Texture2D
+		if _badge_tex[g] == null:
+			var img := Image.load_from_file(ProjectSettings.globalize_path(medal_path))
+			if img != null:
+				_badge_tex[g] = ImageTexture.create_from_image(img)
+	var grade_texts := VBoxContainer.new()
+	grade_texts.alignment = BoxContainer.ALIGNMENT_CENTER
+	grade_texts.add_theme_constant_override("separation", 0)
+	grade_row.add_child(grade_texts)
+	var sync_label := Label.new()
+	sync_label.text = Locale.t("result.sync")
+	sync_label.add_theme_font_size_override("font_size", 18)
+	sync_label.add_theme_color_override("font_color", Color(0.52, 0.36, 0.20))
+	grade_texts.add_child(sync_label)
 	_grade_label = Label.new()
-	_grade_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_grade_label.add_theme_font_size_override("font_size", 40)
+	_grade_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_grade_label.add_theme_font_size_override("font_size", 24)
 	_grade_label.add_theme_color_override("font_color", _grade_color(GameManager.grade))
-	box.add_child(_grade_label)
+	grade_texts.add_child(_grade_label)
 
 	_total_label = Label.new()
 	_total_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_total_label.add_theme_font_size_override("font_size", 28)
-	_total_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.55))
+	_total_label.add_theme_font_size_override("font_size", 20)
+	_total_label.add_theme_color_override("font_color", Color(0.48, 0.29, 0.10))
 	box.add_child(_total_label)
 
 	_cousin_line = Label.new()
 	_cousin_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_cousin_line.add_theme_font_size_override("font_size", 22)
-	_cousin_line.add_theme_color_override("font_color", Color(1.0, 0.86, 0.36))
+	_cousin_line.add_theme_font_size_override("font_size", 18)
+	_cousin_line.add_theme_color_override("font_color", Color(0.42, 0.28, 0.13))
 	box.add_child(_cousin_line)
-	# 终点画面里有大表哥和解药；文字必须把这件事说破，不能只在背景画个绿瓶。
-	_antidote_label = Label.new()
-	_antidote_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_antidote_label.add_theme_font_size_override("font_size", 18)
-	_antidote_label.add_theme_color_override("font_color", Color(0.72, 1.0, 0.76))
-	box.add_child(_antidote_label)
-	_bros_line = Label.new()
-	_bros_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_bros_line.add_theme_font_size_override("font_size", 18)
-	_bros_line.add_theme_color_override("font_color", Color(0.82, 0.95, 1.0))
-	box.add_child(_bros_line)
 
 	var spacer := Control.new()
-	spacer.custom_minimum_size = Vector2(0, 10)
+	spacer.custom_minimum_size = Vector2(0, 6)
 	box.add_child(spacer)
+
+	# 中间明细放进固定高度的滚动区：条目多时只滚这里，
+	# 底部“再玩一次/返回主菜单”永远留在面板内。
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(0, 260)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	box.add_child(scroll)
+	var mid := VBoxContainer.new()
+	mid.add_theme_constant_override("separation", 4)
+	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(mid)
 
 	_stats_label = Label.new()
 	_stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_stats_label.add_theme_font_size_override("font_size", 22)
-	_stats_label.add_theme_color_override("font_color", Color(0.9, 0.96, 1.0))
-	box.add_child(_stats_label)
+	_stats_label.add_theme_font_size_override("font_size", 18)
+	_stats_label.add_theme_color_override("font_color", Color(0.30, 0.21, 0.13))
+	mid.add_child(_stats_label)
 
 	_breakdown_grid = GridContainer.new()
 	_breakdown_grid.name = "ScoreBreakdown"
 	_breakdown_grid.columns = 4
-	_breakdown_grid.add_theme_constant_override("h_separation", 26)
-	_breakdown_grid.add_theme_constant_override("v_separation", 3)
-	box.add_child(_breakdown_grid)
+	_breakdown_grid.add_theme_constant_override("h_separation", 22)
+	_breakdown_grid.add_theme_constant_override("v_separation", 2)
+	_breakdown_grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	mid.add_child(_breakdown_grid)
 
 	_best_label = Label.new()
 	_best_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_best_label.add_theme_font_size_override("font_size", 18)
-	_best_label.add_theme_color_override("font_color", Color(0.7, 0.85, 0.95))
-	_best_label.add_theme_color_override("font_outline_color", Color(0.02, 0.08, 0.12, 0.9))
+	_best_label.add_theme_color_override("font_color", Color(0.47, 0.35, 0.23))
+	_best_label.add_theme_color_override("font_outline_color", Color(0.96, 0.90, 0.78, 0.95))
 	_best_label.add_theme_constant_override("outline_size", 4)
-	box.add_child(_best_label)
+	mid.add_child(_best_label)
 
-	# G17：一条「下次试试」。只显示 Local 里选中的那一句；没有建议时整行隐藏，
-	# 所以结算页在“都玩到了”的那一局不会多出一块空位。
+	# G17：一条「下次试试」。只显示 Local 里选中的那一句；没有建议时整行隐藏。
 	_try_label = Label.new()
 	_try_label.name = "TryNext"
 	_try_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_try_label.add_theme_font_size_override("font_size", 18)
-	_try_label.add_theme_color_override("font_color", Color(0.75, 0.92, 0.8))
+	_try_label.add_theme_color_override("font_color", Color(0.28, 0.42, 0.26))
 	_try_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(_try_label)
+	mid.add_child(_try_label)
 
 	var spacer2 := Control.new()
-	spacer2.custom_minimum_size = Vector2(0, 18)
+	spacer2.custom_minimum_size = Vector2(0, 8)
 	box.add_child(spacer2)
 
 	_prompt_label = Label.new()
 	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_prompt_label.add_theme_font_size_override("font_size", 24)
-	_prompt_label.add_theme_color_override("font_color", Color(1, 1, 1))
-	_prompt_label.add_theme_color_override("font_outline_color", Color(0.02, 0.08, 0.12, 0.95))
+	_prompt_label.add_theme_font_size_override("font_size", 18)
+	_prompt_label.add_theme_color_override("font_color", Color(0.30, 0.21, 0.13))
+	_prompt_label.add_theme_color_override("font_outline_color", Color(0.96, 0.90, 0.78, 0.95))
 	_prompt_label.add_theme_constant_override("outline_size", 5)
 	box.add_child(_prompt_label)
 
@@ -198,6 +243,9 @@ func _build_ui() -> void:
 		func() -> void: GameManager.start_race())
 	_menu_button = _button(row, Locale.t("result.menu"),
 		func() -> void: GameManager.go_to_menu())
+	for b in [_again_button, _menu_button]:
+		b.custom_minimum_size = Vector2(300, 46)
+		b.add_theme_font_size_override("font_size", 21)
 
 	_refresh()
 	get_tree().process_frame.connect(_focus_again, CONNECT_ONE_SHOT)
@@ -205,20 +253,21 @@ func _build_ui() -> void:
 
 func _refresh() -> void:
 	_title_label.text = Locale.t("result.title")
-	_grade_label.add_theme_color_override("font_color", _grade_color(GameManager.grade))
-	_grade_label.text = "%s   %s" % [
-		GameManager.grade, Locale.grade_title(GameManager.grade)]
+	var gc := _grade_color(GameManager.grade)
+	_grade_label.add_theme_color_override("font_color", gc)
+	_grade_label.text = Locale.grade_title(GameManager.grade)
+	if _badge_panel != null:
+		var gg := String(GameManager.grade)
+		if not _badge_tex.has(gg):
+			gg = "D"
+		_badge_panel.texture = _badge_tex.get(gg, null)
+	if _chase_label != null:
+		_chase_label.text = Locale.t("result.chase_result")
 	var g := String(GameManager.grade)
 	if g not in ["S", "A", "B", "C", "D"]:
 		g = "D"
 	if _cousin_line != null:
 		_cousin_line.text = Locale.t("result.cousin_" + g)
-	if _antidote_label != null:
-		_antidote_label.text = Locale.t("result.antidote")
-	if _bros_line != null:
-		var line_g := g if g in ["S", "B", "D"] else "B"
-		_bros_line.text = "%s   %s" % [Locale.t("result.tubo_" + line_g),
-			Locale.t("result.bitt_" + line_g)]
 	# 顶部只放本局结果；逐项得分在下面的明细表里，不再重复“干净通过”。
 	_total_label.text = Locale.t("result.total", ["%d" % GameManager.total_score])
 	_stats_label.text = "      ".join([
@@ -326,12 +375,12 @@ func _score_category(reason: String) -> String:
 func _add_cell(text: String, header: bool = false) -> void:
 	var l := Label.new()
 	l.text = text
-	l.custom_minimum_size = Vector2(92, 0)
-	l.add_theme_font_size_override("font_size", 16 if header else 15)
+	l.custom_minimum_size = Vector2(80, 0)
+	l.add_theme_font_size_override("font_size", 19 if header else 18)
 	l.add_theme_color_override("font_color",
-		Color(1.0, 0.86, 0.36) if header else Color(0.9, 0.96, 1.0))
+		Color(0.52, 0.31, 0.08) if header else Color(0.30, 0.21, 0.13))
 	if header:
-		l.add_theme_color_override("font_outline_color", Color(0.02, 0.08, 0.12, 0.9))
+		l.add_theme_color_override("font_outline_color", Color(0.96, 0.90, 0.78, 0.95))
 		l.add_theme_constant_override("outline_size", 3)
 	_breakdown_grid.add_child(l)
 
@@ -404,33 +453,15 @@ func _capture_and_quit(file_name: String) -> void:
 func _grade_color(grade: String) -> Color:
 	match grade:
 		"S":
-			return Color(1.0, 0.9, 0.3)
+			return Color(0.86, 0.55, 0.10)
 		"A":
-			return Color(0.5, 1.0, 0.6)
+			return Color(0.24, 0.54, 0.26)
 		"B":
-			return Color(0.45, 0.85, 1.0)
+			return Color(0.20, 0.45, 0.66)
 		"C":
-			return Color(1.0, 0.65, 0.35)
+			return Color(0.70, 0.40, 0.15)
 		_:
-			return Color(1.0, 0.4, 0.35)
-
-
-func _draw_cousin(p: Vector2, s: float) -> void:
-	var skin := Color(0.95, 0.72, 0.52)
-	var shirt := Color(1.0, 0.38, 0.3)
-	var line := Color(0.12, 0.08, 0.06)
-	draw_circle(p + Vector2(0, 40) * s, 54 * s, shirt)
-	draw_rect(Rect2(p + Vector2(-40, 46) * s, Vector2(80, 72) * s), shirt)
-	draw_circle(p + Vector2(0, -24) * s, 34 * s, skin)
-	draw_arc(p + Vector2(0, -30) * s, 23 * s, PI, TAU, 14, line, 4 * s)
-	draw_line(p + Vector2(-24, -24) * s, p + Vector2(-8, -24) * s, line, 4 * s)
-	draw_line(p + Vector2(8, -24) * s, p + Vector2(24, -24) * s, line, 4 * s)
-	draw_line(p + Vector2(-44, 22) * s, p + Vector2(-72, -8) * s, skin, 20 * s)
-	draw_line(p + Vector2(44, 22) * s, p + Vector2(72, -8) * s, skin, 20 * s)
-	draw_circle(p + Vector2(-73, -9) * s, 11 * s, skin)
-	draw_circle(p + Vector2(73, -9) * s, 11 * s, skin)
-	draw_line(p + Vector2(0, -2) * s, p + Vector2(0, 12) * s, line, 3 * s)
-	draw_circle(p + Vector2(0, 14) * s, 5 * s, Color(0.85, 0.85, 0.8))
+			return Color(0.65, 0.20, 0.15)
 
 
 func _draw_tubo(p: Vector2, s: float) -> void:
@@ -441,8 +472,3 @@ func _draw_tubo(p: Vector2, s: float) -> void:
 	draw_circle(p + Vector2(10, -4) * s, 3 * s, Color(0.1, 0.1, 0.1))
 
 
-func _draw_bitt(p: Vector2, s: float) -> void:
-	draw_circle(p, 34 * s, Color(0.25, 0.6, 0.3))
-	draw_circle(p + Vector2(36, -10) * s, 16 * s, Color(0.4, 0.7, 0.3))
-	draw_circle(p + Vector2(42, -13) * s, 3 * s, Color(0.05, 0.08, 0.06))
-	draw_arc(p, 20 * s, 0, TAU, 20, Color(0.55, 0.9, 0.4), 3 * s)

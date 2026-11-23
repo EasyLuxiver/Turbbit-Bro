@@ -6,12 +6,30 @@ const UiTheme = preload("res://scripts/ui/ui_theme.gd")
 var _title: Label
 var _sub: Label
 var _button_row: HBoxContainer
+var _fail_rig: Node2D
+var _shell_tex: Texture2D
 
 
 func _ready() -> void:
+	MusicManager.play("fail")
+	AudioManager.play_or("fail_sting", "", -3.0)
 	queue_redraw()
-	_build()
 	var args := OS.get_cmdline_user_args()
+	# 截图用：允许指定失败原因/角色，不改变正式流程。
+	for a in args:
+		if a.begins_with("--fail-reason="):
+			GameManager.failure_reason = a.get_slice("=", 1)
+		elif a.begins_with("--fail-role="):
+			GameManager.failure_role = a.get_slice("=", 1)
+	# 失败页顶部的 BITT 壳用拆件原图，不用两个绿圆占位。
+	var shell_path := "res://art_source/turtle/龟壳.png"
+	_shell_tex = load(shell_path) as Texture2D
+	if _shell_tex == null:
+		var img := Image.load_from_file(ProjectSettings.globalize_path(shell_path))
+		if img != null:
+			_shell_tex = ImageTexture.create_from_image(img)
+	_build()
+	_build_fail_rig()
 	if "--capture-fail" in args:
 		_capture_and_quit(_arg_after(args, "--capture-fail", "feel15-fail.png"))
 
@@ -27,30 +45,29 @@ func _draw() -> void:
 		var y := fmod(float(i) * 83.0 + 120.0, view.y)
 		draw_circle(Vector2(x, y), 3.0 + float(i % 4),
 			Color(0.5, 0.9, 1.0, 0.22))
-	# 下沉的角色：BONK_OUT 画乌龟，氧气耗尽画兔子。
-	var c := Vector2(view.x * 0.16, view.y * 0.78)
-	if GameManager.failure_role == "turtle":
-		draw_circle(c + Vector2(-6, 2), 40, Color(0.35, 0.68, 0.36, 0.78))
-		draw_arc(c + Vector2(-6, 2), 24, 0, TAU, 24, Color(0.20, 0.42, 0.24, 0.8), 4)
-		draw_circle(c + Vector2(38, -8), 16, Color(0.55, 0.80, 0.40, 0.78))
-		draw_circle(c + Vector2(43, -12), 3, Color(0.1, 0.18, 0.12, 0.9))
-		draw_line(c + Vector2(34, 22), c + Vector2(48, 8),
-			Color(0.1, 0.18, 0.12, 0.75), 3)
-	else:
-		draw_circle(c, 38, Color(0.92, 0.92, 0.88, 0.72))
-		draw_line(c + Vector2(-14, -30), c + Vector2(-25, -86),
-			Color(0.92, 0.92, 0.88, 0.72), 9)
-		draw_line(c + Vector2(14, -30), c + Vector2(27, -82),
-			Color(0.92, 0.92, 0.88, 0.72), 9)
-		draw_circle(c + Vector2(-10, -4), 4, Color(0.1, 0.15, 0.2, 0.8))
-		draw_circle(c + Vector2(10, -4), 4, Color(0.1, 0.15, 0.2, 0.8))
-		draw_line(c + Vector2(-8, 12), c + Vector2(8, 8),
-			Color(0.1, 0.15, 0.2, 0.8), 3)
-	# 上方伸下来的 BITT 鳍/壳边：够不着。
-	draw_circle(Vector2(view.x * 0.84, view.y * 0.30), 52,
-		Color(0.30, 0.52, 0.30, 0.55))
-	draw_circle(Vector2(view.x * 0.84 + 52, view.y * 0.27), 18,
-		Color(0.42, 0.62, 0.35, 0.55))
+	# 上方够不着的 BITT 龟壳：用正式拆件，保持和主游戏同族。
+	if _shell_tex != null:
+		var sw := 300.0
+		var sh := sw * float(_shell_tex.get_height()) / float(_shell_tex.get_width())
+		draw_texture_rect(_shell_tex,
+			Rect2(view.x * 0.80, view.y * 0.10, sw, sh), false,
+			Color(1, 1, 1, 0.80))
+		# 壳和兔子之间的气泡：读作“在水下，够不到”。
+		for i in 5:
+			var bx := view.x * (0.52 + 0.05 * i)
+			var by := view.y * (0.56 - 0.05 * i)
+			draw_circle(Vector2(bx, by), 3.0 + float(i % 3),
+				Color(0.55, 0.90, 1.0, 0.30))
+
+
+func _build_fail_rig() -> void:
+	var view := get_viewport_rect().size
+	var c := Vector2(view.x * 0.20, view.y * 0.80)
+	_fail_rig = preload("res://scenes/cutout_rig.tscn").instantiate()
+	_fail_rig.show_turtle = GameManager.failure_role == "turtle"
+	_fail_rig.show_rabbit = GameManager.failure_role != "turtle"
+	_fail_rig.position = c - Vector2(330.0, 470.0) * 0.40
+	add_child(_fail_rig)
 
 
 func _build() -> void:

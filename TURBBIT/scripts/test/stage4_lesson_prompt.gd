@@ -85,7 +85,11 @@ func _run() -> void:
 	var t0 := sim
 	var last_x: float = race.turtle.position.x
 	while sim - t0 < MAX_SIM:
+		if not is_instance_valid(race) or race.turtle == null:
+			break
 		await _step()
+		if not is_instance_valid(race) or race.turtle == null:
+			break
 		var x: float = race.turtle.position.x
 		for k in race.lesson_seen.keys():
 			if seen.has(k):

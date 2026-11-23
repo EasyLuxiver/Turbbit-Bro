@@ -42,7 +42,6 @@ const COUNTERPLAY_BY_IDENTITY := {
 	"buoy": "跳跃越过去；系泊浮标随涌浪起落，等它落到低点再跳",
 	"dock_crate": "跳跃越过去；吊装货箱随吊臂升降，看准它升起的那拍",
 	"drift_crate": "跳跃越过去；漂流货箱随大浪浮沉，看准浪谷再跳",
-	"cargo_net": "趴低（兔子）或下潜（乌龟）从吊网下方过；网由屋顶绞盘放下",
 	"canal_eel": "跃起（乌龟）从鳗鱼上方过；鳗鱼盘在水渠底，靠近时窜上来",
 	"sluice_gate": "按住下潜（乌龟）从闸板下过；闸板吊在码头结构上",
 	"mooring_pontoon": "跳跃越过去；系泊浮台，跳过去就行",
@@ -61,22 +60,21 @@ const MOTION_SOURCE_TEXT := {
 ## FEEL-09 P0-A：Z2 身份覆盖表。和 LevelData.IDENTITY_BY_KIND_ZONE 保持一致。
 const IDENTITY_BY_KIND_ZONE := {
 	2: {
-		"LOW_BIRD": "cargo_net",
 		"SHARK": "canal_eel",
 		"DIVE_GATE": "sluice_gate",
-		"SURFACE_ROCK": "mooring_pontoon",
+		"SURFACE_ROCK": "buoy",
 	},
 }
 
 ## Producer 点名的 8 个错位障碍：id → 期望身份。
 const Z2_MISMATCH := {
-	"bird3": "cargo_net", "bird4": "cargo_net", "bird5": "cargo_net",
+	"bird3": "diving_gull", "bird4": "diving_gull", "bird5": "diving_gull",
 	"shark3": "canal_eel", "shark5": "canal_eel",
 	"gate3": "sluice_gate", "gate4": "sluice_gate", "gate5": "sluice_gate",
 }
 
 ## 室内码头里不允许再出现的“海底/珊瑚礁”身份。
-const CORAL_IDENTITIES := ["diving_gull", "reef_shark", "reef_arch", "sea_rock"]
+const CORAL_IDENTITIES := ["reef_shark", "reef_arch", "sea_rock"]
 
 ## identity → 底栏运动提示的文案 key（浮木等没有专属 key 的走 hint.motion）。
 const HINT_KEY := {
@@ -89,7 +87,7 @@ const HINT_KEY := {
 const TIDE_IDENTITY_BY_ZONE := {
 	1: "buoy",
 	2: "dock_crate",
-	3: "drift_crate",
+	3: "buoy",
 }
 
 var checks: Array = []

@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://cuyxriweklj06"
+
+[deps]
+
+files=["res://SFX-CHECKLIST.文件.translation", "res://SFX-CHECKLIST.时长.translation", "res://SFX-CHECKLIST.游戏内触发.translation", "res://SFX-CHECKLIST.当前触发.translation", "res://SFX-CHECKLIST.音量偏移.translation", "res://SFX-CHECKLIST.核对重点.translation"]
+
+source_file="res://SFX-CHECKLIST.csv"
+dest_files=["res://SFX-CHECKLIST.文件.translation", "res://SFX-CHECKLIST.时长.translation", "res://SFX-CHECKLIST.游戏内触发.translation", "res://SFX-CHECKLIST.当前触发.translation", "res://SFX-CHECKLIST.音量偏移.translation", "res://SFX-CHECKLIST.核对重点.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

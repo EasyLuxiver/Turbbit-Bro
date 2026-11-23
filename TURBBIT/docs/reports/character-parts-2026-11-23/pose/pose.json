@@ -1,0 +1,296 @@
+{
+ "stage": {
+  "w": 720,
+  "h": 720
+ },
+ "parts": [
+  {
+   "z": 0,
+   "id": "t_tail",
+   "name": "龟·尾巴",
+   "group": "乌龟",
+   "x": 146,
+   "y": 503,
+   "rot": 16,
+   "s": 2,
+   "flip": false,
+   "locked": false,
+   "pivot": [
+    250,
+    315
+   ]
+  },
+  {
+   "z": 1,
+   "id": "t_neck",
+   "name": "龟·脖缝",
+   "group": "乌龟",
+   "x": 491,
+   "y": 497,
+   "rot": 0,
+   "s": 2,
+   "flip": false,
+   "locked": false,
+   "pivot": [
+    225,
+    325
+   ]
+  },
+  {
+   "z": 2,
+   "id": "t_rear_fin",
+   "name": "龟·后鳍",
+   "group": "乌龟",
+   "x": 145,
+   "y": 509,
+   "rot": 3,
+   "s": 1.6,
+   "flip": false,
+   "locked": false,
+   "pivot": [
+    320,
+    292
+   ]
+  },
+  {
+   "z": 3,
+   "id": "t_head",
+   "name": "龟·头",
+   "group": "乌龟",
+   "x": 521,
+   "y": 508,
+   "rot": -6,
+   "s": 1.87,
+   "flip": false,
+   "locked": false,
+   "pivot": [
+    331.5,
+    262.5
+   ]
+  },
+  {
+   "z": 4,
+   "id": "t_front_fin",
+   "name": "龟·前鳍",
+   "group": "乌龟",
+   "x": 507,
+   "y": 578,
+   "rot": 16,
+   "s": 1.8,
+   "flip": false,
+   "locked": false,
+   "pivot": [
+    250,
+    295
+   ]
+  },
+  {
+   "z": 5,
+   "id": "t_shell",
+   "name": "龟·壳",
+   "group": "乌龟",
+   "x": 330,
+   "y": 407,
+   "rot": 0,
+   "s": 2,
+   "flip": false,
+   "locked": false,
+   "pivot": [
+    91,
+    279
+   ]
+  },
+  {
+   "z": 6,
+   "id": "t_face_eyes",
+   "name": "龟·眼",
+   "group": "乌龟·表情",
+   "x": 519,
+   "y": 496,
+   "rot": -6,
+   "s": 1.87,
+   "flip": false,
+   "locked": false,
+   "pivot": [
+    331.5,
+    262.5
+   ]
+  },
+  {
+   "z": 7,
+   "id": "t_face_mouth",
+   "name": "龟·嘴",
+   "group": "乌龟·表情",
+   "x": 644,
+   "y": 493,
+   "rot": -6,
+   "s": 1.87,
+   "flip": false,
+   "locked": false,
+   "pivot": [
+    331.5,
+    262.5
+   ]
+  },
+  {
+   "z": 8,
+   "id": "r_leg_l",
+   "name": "兔·腿 左",
+   "group": "兔子",
+   "x": 257,
+   "y": 412,
+   "rot": -3,
+   "s": 1.9,
+   "flip": false,
+   "locked": false,
+   "pivot": [
+    49,
+    209
+   ]
+  },
+  {
+   "z": 9,
+   "id": "r_leg_r",
+   "name": "兔·腿 右",
+   "group": "兔子",
+   "x": 383,
+   "y": 413,
+   "rot": 14,
+   "s": 1.9,
+   "flip": false,
+   "locked": false,
+   "pivot": [
+    118,
+    212
+   ]
+  },
+  {
+   "z": 10,
+   "id": "r_torso",
+   "name": "兔·躯干",
+   "group": "兔子",
+   "x": 340,
+   "y": 258,
+   "rot": 0,
+   "s": 1.8,
+   "flip": false,
+   "locked": false,
+   "pivot": [
+    225,
+    150
+   ]
+  },
+  {
+   "z": 11,
+   "id": "r_short",
+   "name": "兔·短裤",
+   "group": "兔子",
+   "x": 331,
+   "y": 376,
+   "rot": 0,
+   "s": 1.8,
+   "flip": false,
+   "locked": false,
+   "pivot": [
+    92,
+    143
+   ]
+  },
+  {
+   "z": 12,
+   "id": "r_up_l",
+   "name": "兔·左上臂",
+   "group": "兔子",
+   "x": 315,
+   "y": 284,
+   "rot": 33,
+   "s": 1.8,
+   "flip": false,
+   "locked": false,
+   "pivot": [
+    295,
+    43
+   ]
+  },
+  {
+   "z": 13,
+   "id": "r_fore_l",
+   "name": "兔·左前臂",
+   "group": "兔子",
+   "x": 275,
+   "y": 310,
+   "rot": 33,
+   "s": 1.8,
+   "flip": false,
+   "locked": false,
+   "pivot": [
+    220,
+    42
+   ]
+  },
+  {
+   "z": 14,
+   "id": "r_up_r",
+   "name": "兔·右上臂",
+   "group": "兔子",
+   "x": 381,
+   "y": 309,
+   "rot": -11,
+   "s": 1.8,
+   "flip": false,
+   "locked": false,
+   "pivot": [
+    240,
+    98
+   ]
+  },
+  {
+   "z": 15,
+   "id": "r_fore_r",
+   "name": "兔·右前臂",
+   "group": "兔子",
+   "x": 484,
+   "y": 329,
+   "rot": 8,
+   "s": 1.8,
+   "flip": false,
+   "locked": false,
+   "pivot": [
+    228,
+    97
+   ]
+  },
+  {
+   "z": 16,
+   "id": "r_head",
+   "name": "兔·头",
+   "group": "兔子",
+   "x": 343,
+   "y": 308,
+   "rot": 0,
+   "s": 1.84,
+   "flip": false,
+   "locked": false,
+   "pivot": [
+    87,
+    125
+   ]
+  },
+  {
+   "z": 17,
+   "id": "r_face",
+   "name": "兔·表情",
+   "group": "兔子·表情",
+   "x": 366,
+   "y": 303,
+   "rot": 0,
+   "s": 1.55,
+   "flip": false,
+   "locked": false,
+   "pivot": [
+    352,
+    106
+   ]
+  }
+ ]
+}

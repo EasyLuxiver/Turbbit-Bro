@@ -6,14 +6,19 @@
       "ok": true
     },
     {
-      "detail": "res://scenes/tutorial.tscn",
-      "name": "comic_finish_opens_tutorial",
+      "detail": "res://scenes/intro.tscn",
+      "name": "comic_finish_opens_intro",
       "ok": true
     },
     {
       "detail": "res://scenes/tutorial.tscn",
-      "name": "tutorial_finish_opens_race",
-      "ok": false
+      "name": "intro_finish_opens_tutorial",
+      "ok": true
+    },
+    {
+      "detail": "tutorial_done=true flow_done=true state=RUNNING overlay=<null>",
+      "name": "tutorial_finish_resumes_race",
+      "ok": true
     },
     {
       "detail": "res://scenes/race.tscn story=true tutorial=true",
@@ -21,6 +26,6 @@
       "ok": true
     }
   ],
-  "generated_at": "2026-11-20T00:07:53",
+  "generated_at": "2026-11-23T19:30:22",
   "task": "TBB-CORE-FEEL-11 F"
 }

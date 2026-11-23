@@ -15,10 +15,10 @@
       "bro_delta_total": 0,
       "bro_meter": 0,
       "control_end": "turtle",
-      "cruise_t": 1.95,
+      "cruise_t": 1.73,
       "flip_end_t": 0.03,
       "flip_frames": 0,
-      "flip_move_px": -73.5,
+      "flip_move_px": -66.8,
       "flip_t_at_hit": 0.0,
       "mount_end": "RIDING",
       "speed_at_cruise": 220.0,
@@ -33,7 +33,7 @@
       "crossed_without_contact": false,
       "flip_frames": 53,
       "frames": 72,
-      "intersect_frames": 2,
+      "intersect_frames": 0,
       "log_left_x": 4080.0,
       "log_rect": [
         4080.0,
@@ -41,8 +41,8 @@
         4112.0,
         407.0
       ],
-      "max_shell_right_x": 4085.0,
-      "turtle_x": 3918.9,
+      "max_shell_right_x": 4077.7,
+      "turtle_x": 3988.9,
       "turtle_y": 333.1
     },
     "formal_track": {
@@ -116,9 +116,9 @@
     "rabbit: in-water phase visible (water_frames=0)",
     "flip: wave hit sets flip_t (0.00)",
     "formal: shark contact flips the turtle on the real track",
-    "formal: flip does not freeze play (moved -74 px while flipped)",
+    "formal: flip does not freeze play (moved -67 px while flipped)",
     "formal: flip ends within 1.0 s (5.02 s)"
   ],
-  "generated_at": "2026-11-19T04:32:06",
+  "generated_at": "2026-11-22T15:54:16",
   "note": "P5 角色反馈：直接跑正式 race.gd 的落水/救援与浪击掀翻；引擎输入代理，不是真人试玩。"
 }

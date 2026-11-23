@@ -471,10 +471,12 @@ func _evaluate() -> void:
 			elif ph == "RETREAT":
 				off_ok = off_ok and float(s["off_min"]) < 30.0 \
 					and absf(float(s["off_max"]) - Tuning.SHARK_DOWN_OFFSET) < 1.0
+		var g_lunge := 1.0 if name in ["shark8", "shark9"] else Tuning.SHARK_LUNGE_TIME
+		var g_retreat := 0.35 if name in ["shark8", "shark9"] else Tuning.SHARK_RETREAT_TIME
 		_expect("%s: telegraph/lunge/retreat durations match tuning" % name,
 			_all_near(durs["TELEGRAPH"], Tuning.SHARK_TELEGRAPH_TIME)
-			and _all_near(durs["LUNGE"], Tuning.SHARK_LUNGE_TIME)
-			and _all_near(durs["RETREAT"], Tuning.SHARK_RETREAT_TIME))
+			and _all_near(durs["LUNGE"], g_lunge)
+			and _all_near(durs["RETREAT"], g_retreat))
 		_expect("%s: DOWN/TELEGRAPH hold the down offset, LUNGE/RETREAT span it" % name,
 			off_ok)
 		_expect("%s: hazard_rect_live == base + offset every sampled frame (%d/%d)" % [

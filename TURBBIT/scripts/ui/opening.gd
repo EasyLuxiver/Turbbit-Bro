@@ -159,11 +159,7 @@ func _draw_actors(vp: Vector2, horizon: float) -> void:
 	# 兔子起跳的码头：给“岸”一个可见的落点，不然它会像浮在空中。
 	var dock_x := shell_x - 330.0
 	var dock_w := 260.0
-	draw_rect(Rect2(dock_x, horizon - 8.0, dock_w, 10.0), Color(0.42, 0.33, 0.22))
-	draw_rect(Rect2(dock_x, horizon + 2.0, dock_w, 6.0), Color(0.30, 0.23, 0.15))
-	for i in 4:
-		var px := dock_x + 20.0 + i * 62.0
-		draw_rect(Rect2(px, horizon + 2.0, 8, 46), Color(0.30, 0.23, 0.15))
+	_draw_small_dock(dock_x, horizon, dock_w)
 	var shell_y := water_y
 	var turtle_in_water := t >= turtle_t0
 	var shell_dip := 0.0
@@ -200,6 +196,25 @@ func _draw_actors(vp: Vector2, horizon: float) -> void:
 		var p := clampf((t - bob_t0) / T_BOB, 0.0, 1.0)
 		bob = -sin(p * PI) * 12.0
 
+	# 接触阴影：先画影子，再画角色；影子锁在脚底/壳底，不跟身体中心。
+	var turtle_ground := horizon - 10.0
+	var turtle_lift := maxf(0.0, turtle_ground - (shell_y + 30.0))
+	if turtle_in_water and shell_y >= water_y - 2.0:
+		_draw_water_ring(Vector2(shell_x, water_y), 48.0, 0.22,
+			t - (turtle_t0 + T_TURTLE))
+	else:
+		_draw_actor_shadow(Vector2(shell_x, turtle_ground), 58.0, 0.22,
+			turtle_lift)
+	var rabbit_ground := horizon - 6.0
+	if rabbit_x > dock_x + dock_w:
+		rabbit_ground = water_y
+	if rabbit_on_shell:
+		rabbit_ground = shell_y - 2.0
+	var rabbit_foot := rabbit_y + 19.0
+	var rabbit_lift := maxf(0.0, rabbit_ground - rabbit_foot)
+	_draw_actor_shadow(Vector2(rabbit_x, rabbit_ground), 34.0, 0.20,
+		rabbit_lift)
+
 	# 乌龟（壳 + 头），没有入水前沿岸准备
 	_draw_turtle(Vector2(shell_x, shell_y + shell_dip + bob))
 	if t < turtle_t0:
@@ -214,6 +229,69 @@ func _draw_actors(vp: Vector2, horizon: float) -> void:
 		_draw_rabbit(Vector2(rabbit_x, rabbit_y))
 	else:
 		_draw_rabbit(Vector2(shell_x, shell_y + shell_dip + bob - 20.0))
+
+
+## 开场小木桥：260 px 宽，桥面 12 px，4 根桩；和 背景.png 的暖木色同族。
+func _draw_small_dock(x: float, horizon: float, w: float) -> void:
+	# 桥在水面上的软影，先铺在底下。
+	draw_set_transform(Vector2(x + w * 0.5, horizon + 10.0), 0.0,
+		Vector2(1.0, 0.20))
+	draw_circle(Vector2.ZERO, w * 0.48, Color(0.02, 0.08, 0.10, 0.20))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# 桥面：亮顶 + 中段 + 暗底，读作有厚度的一块木板。
+	draw_rect(Rect2(x, horizon - 12.0, w, 10.0), Color(0.72, 0.56, 0.36))
+	draw_rect(Rect2(x, horizon - 12.0, w, 3.0), Color(0.84, 0.67, 0.44))
+	draw_rect(Rect2(x, horizon - 2.0, w, 8.0), Color(0.48, 0.35, 0.22))
+	draw_rect(Rect2(x, horizon + 6.0, w, 3.0), Color(0.28, 0.20, 0.13))
+	# 板缝和木纹。
+	for i in int(w / 24.0):
+		var px := x + 12.0 + i * 24.0
+		draw_line(Vector2(px, horizon - 1.0), Vector2(px, horizon + 6.0),
+			Color(0.30, 0.21, 0.13, 0.75), 2.0)
+	for i in 3:
+		draw_line(Vector2(x + 6.0, horizon - 9.0 + i * 3.0),
+			Vector2(x + w - 6.0, horizon - 9.0 + i * 3.0),
+			Color(0.62, 0.46, 0.29, 0.45), 1.0)
+	# 4 根桩：水上暖木，水下压暗；水线处一点青苔。
+	for i in 4:
+		var px := x + 18.0 + i * 62.0
+		draw_rect(Rect2(px, horizon + 6.0, 9.0, 24.0), Color(0.46, 0.34, 0.22))
+		draw_rect(Rect2(px, horizon + 30.0, 9.0, 22.0), Color(0.22, 0.30, 0.29))
+		draw_line(Vector2(px + 2.0, horizon + 8.0),
+			Vector2(px + 2.0, horizon + 48.0),
+			Color(0.30, 0.22, 0.14, 0.6), 1.0)
+		for k in 2:
+			draw_circle(Vector2(px + 1.0 + k * 5.0, horizon + 30.0),
+				3.0, Color(0.28, 0.42, 0.22, 0.85))
+		# 水下倒影。
+		draw_rect(Rect2(px, horizon + 52.0, 9.0, 10.0),
+			Color(0.16, 0.24, 0.24, 0.18))
+
+
+## 角色接触阴影：宽度随离地高度缩小、变淡；不是固定圆盘。
+func _draw_actor_shadow(pos: Vector2, w: float, alpha: float,
+		lift: float) -> void:
+	var k := clampf(1.0 - lift / 180.0, 0.35, 1.0)
+	draw_set_transform(pos, 0.0, Vector2(1.0, 0.28))
+	draw_circle(Vector2.ZERO, w * 0.58 * k,
+		Color(0.02, 0.06, 0.08, alpha * 0.10))
+	draw_circle(Vector2.ZERO, w * 0.46 * k,
+		Color(0.02, 0.06, 0.08, alpha * k))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 乌龟入水后的接触：水线暗影 + 一圈扩散涟漪，而不是硬椭圆。
+func _draw_water_ring(pos: Vector2, w: float, alpha: float,
+		age: float) -> void:
+	var k := clampf(age / 0.9, 0.0, 1.0)
+	draw_set_transform(pos, 0.0, Vector2(1.0, 0.24))
+	draw_circle(Vector2.ZERO, w * 0.42,
+		Color(0.02, 0.12, 0.16, alpha * 0.55))
+	draw_arc(Vector2.ZERO, w * 0.40 + k * 26.0, 0.0, TAU, 28,
+		Color(0.86, 0.97, 1.0, alpha * (1.0 - k)), 3.0)
+	draw_arc(Vector2.ZERO, w * 0.30 + k * 14.0, 0.0, TAU, 24,
+		Color(0.86, 0.97, 1.0, alpha * 0.55 * (1.0 - k)), 2.0)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_turtle(c: Vector2) -> void:

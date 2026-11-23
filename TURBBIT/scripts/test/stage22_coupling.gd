@@ -228,15 +228,15 @@ func _case_player_text() -> void:
 	Locale.language = "zh"
 	var fail_sub := Locale.t("fail.sub")
 	var result_title := Locale.t("result.title")
-	var antidote := Locale.t("result.antidote")
+	var chase_line := Locale.t("result.cousin_S")
 	var progress := Locale.t("hud.progress", [12, 55])
 	var drift := Locale.t("hud.drift_effect_turtle", [90])
 	_check("fail_text_in_character", fail_sub.contains("氧气")
 		and not fail_sub.contains("结算") and not fail_sub.contains("普通"),
 		fail_sub)
-	_check("result_has_antidote", antidote.contains("解药")
-		and result_title == "训练结束",
-		"%s | %s" % [result_title, antidote])
+	_check("result_has_chase_hook", chase_line.contains("龟壳")
+		and result_title == "有没有追到？",
+		"%s | %s" % [result_title, chase_line])
 	GameManager.waterlogged = 0
 	GameManager.waterlogged_t = 0.0
 	GameManager.note_fall()

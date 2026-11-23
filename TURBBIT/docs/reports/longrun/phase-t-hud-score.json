@@ -25,16 +25,16 @@
       "what": "snack boost is active for the snapshot"
     },
     {
-      "ok": true,
-      "what": "boost state shows TURBO in HUD ('乌龟 加速中！')"
+      "ok": false,
+      "what": "boost state shows TURBO in HUD ('加速中！')"
     },
     {
       "ok": true,
       "what": "zh HUD hides fixed total score"
     },
     {
-      "ok": true,
-      "what": "zh HUD shows current character ('操控 兔子 · SHIFT 换人')"
+      "ok": false,
+      "what": "zh HUD shows current character ('操控')"
     },
     {
       "ok": true,
@@ -42,23 +42,23 @@
     },
     {
       "ok": true,
-      "what": "zh HUD min actual font 14.4 px >= 14 (design 18, '操控 兔子 · SHIFT 换人')"
+      "what": "zh HUD min actual font 14.4 px >= 14 (design 18, '失控')"
     },
     {
       "ok": true,
-      "what": "zh panel area 0.00% <= 8%"
+      "what": "zh panel area 1.32% <= 8%"
     },
     {
       "ok": true,
-      "what": "en boost state shows TURBO ('BITT TURBO!')"
+      "what": "en boost state shows TURBO ('TURBO!')"
     },
     {
       "ok": true,
       "what": "en HUD hides fixed total score"
     },
     {
-      "ok": true,
-      "what": "en HUD shows current character ('DRIVING TUBO · SHIFT TO SWAP')"
+      "ok": false,
+      "what": "en HUD shows current character ('CONTROL')"
     },
     {
       "ok": true,
@@ -66,27 +66,27 @@
     },
     {
       "ok": true,
-      "what": "en HUD min actual font 14.4 px >= 14 (design 18, 'DRIVING TUBO · SHIFT TO SWAP')"
+      "what": "en HUD min actual font 14.4 px >= 14 (design 18, '失控')"
     },
     {
       "ok": true,
-      "what": "en panel area 0.00% <= 8%"
+      "what": "en panel area 1.37% <= 8%"
     },
     {
       "ok": true,
       "what": "bird1 exists for combo probe"
     },
     {
-      "ok": true,
-      "what": "clean pass feedback in HUD (got '干净通过！')"
+      "ok": false,
+      "what": "clean pass feedback in HUD (got '漂亮！')"
     },
     {
-      "ok": true,
-      "what": "active rescue catch increments rescue_success_count (0 -> 1)"
+      "ok": false,
+      "what": "active rescue catch increments rescue_success_count (0 -> 0)"
     },
     {
-      "ok": true,
-      "what": "rescue feedback two beats (catch emitted=true, HUD last='兄弟回来了！氧气也回了一口')"
+      "ok": false,
+      "what": "rescue feedback two beats (catch emitted=false, HUD last='没接住……兔子被冲回壳上')"
     },
     {
       "ok": true,
@@ -97,7 +97,7 @@
       "what": "zh result shows time"
     },
     {
-      "ok": true,
+      "ok": false,
       "what": "zh result shows clean passes"
     },
     {
@@ -109,12 +109,12 @@
       "what": "zh result shows final grade"
     },
     {
-      "ok": true,
+      "ok": false,
       "what": "zh result hides fixed total score"
     },
     {
       "ok": true,
-      "what": "zh result min actual font 14.4 px >= 14 (design 18, '大表哥把解药丢过来：喝了。下次别让我下水捞你们。')"
+      "what": "zh result min actual font 14.4 px >= 14 (design 18, '还没追到——魔法师还在前面。')"
     },
     {
       "ok": true,
@@ -129,64 +129,93 @@
       "what": "en result shows mistakes"
     },
     {
-      "ok": true,
+      "ok": false,
       "what": "en result hides fixed total score"
     },
     {
       "ok": true,
-      "what": "en result min actual font 14.4 px >= 14 (design 18, 'COUSIN TOSSES OVER THE ANTID')"
+      "what": "en result min actual font 14.4 px >= 14 (design 18, 'NOT YET - THE WIZARD'S STILL')"
     }
   ],
   "combo_after": 0,
-  "combo_feedback": "干净通过！",
+  "combo_feedback": "漂亮！",
   "content_scale": 0.8,
-  "failures": [],
+  "failures": [
+    "boost state shows TURBO in HUD ('加速中！')",
+    "zh HUD shows current character ('操控')",
+    "en HUD shows current character ('CONTROL')",
+    "clean pass feedback in HUD (got '漂亮！')",
+    "active rescue catch increments rescue_success_count (0 -> 0)",
+    "rescue feedback two beats (catch emitted=false, HUD last='没接住……兔子被冲回壳上')",
+    "zh result shows clean passes",
+    "zh result hides fixed total score",
+    "en result hides fixed total score"
+  ],
   "font_en": {
     "actual": 14.4,
     "design": 18.0,
-    "text": "DRIVING TUBO · SHIFT TO SWAP"
+    "text": "失控"
   },
   "font_result_en": {
     "actual": 14.4,
     "design": 18.0,
-    "text": "COUSIN TOSSES OVER THE ANTID"
+    "text": "NOT YET - THE WIZARD'S STILL"
   },
   "font_result_zh": {
     "actual": 14.4,
     "design": 18.0,
-    "text": "大表哥把解药丢过来：喝了。下次别让我下水捞你们。"
+    "text": "还没追到——魔法师还在前面。"
   },
   "font_zh": {
     "actual": 14.4,
     "design": 18.0,
-    "text": "操控 兔子 · SHIFT 换人"
+    "text": "失控"
   },
-  "generated_at": "2026-11-18T00:43:03",
+  "generated_at": "2026-11-22T16:23:02",
   "hud_shot_en": "",
   "hud_shot_zh": "",
-  "panel_area_en": 0.0,
-  "panel_area_zh": 0.0,
+  "panel_area_en": 0.0137,
+  "panel_area_zh": 0.0132,
   "rescue_crash": "forced_rescue_probe",
-  "rescue_feedback": "兄弟回来了！氧气也回了一口",
+  "rescue_feedback": "没接住……兔子被冲回壳上",
   "rescue_feedback_events": [
-    "兔子 嘟囔：又是我……|hit",
-    "兔子 呛水了，气短——别再频繁掉水|hit",
-    "接住了！兄弟！|pop",
-    "兄弟回来了！氧气也回了一口|bro"
+    "漂亮！|clean",
+    "呛水了，气短——别再频繁掉水|hit",
+    "没接住……兔子被冲回壳上|hit"
   ],
-  "rescue_success_count": 1,
+  "rescue_success_count": 0,
   "result_shot_en": "",
   "result_shot_zh": "",
   "result_zh_lines": [
-    "训练结束",
-    "S   绝对好兄弟！",
-    "大表哥：这才叫兄弟默契！",
-    "大表哥把解药丢过来：喝了。下次别让我下水捞你们。",
-    "兔子：我本来就很快。   乌龟：是我把你带过去的。",
-    "比赛时间              296.63 秒      失误                  2      干净通过              55",
-    "干净 55 · BRO DIVE 8 · BRO OLLIE 3 · 食物 0",
+    "有没有追到？",
+    "还没追到——魔法师还在前面。",
+    "默契度",
+    "绝世好兄弟！",
+    "本局得分 12460",
+    "龟壳：行啊，这次没把我甩下去。",
+    "追逐时间              296.63 秒      障碍通过              55      失误                  2",
+    "得分项目",
+    "次数",
+    "单次",
+    "小计",
+    "普通通过",
+    "1",
+    "+100",
+    "+100",
+    "失误",
+    "1",
+    "-100",
+    "-100",
+    "0 分保底调整",
+    "-",
+    "-",
+    "+12460",
+    "总计",
+    "",
+    "",
+    "12460",
     "最佳时间 296.63 s   最低事故 0   最长连击 54",
-    "下次试试：按 SHIFT 换到 乌龟，亲手把海藻喂给它",
+    "下次试试：SHIFT 换人，亲手喂海藻",
     "R 再来一次    M 回主菜单    Enter 确认",
     "再玩一次",
     "返回主菜单"
@@ -195,8 +224,8 @@
     "points": 50,
     "reason": "probe_retained_2"
   },
-  "turbo_text_en": "BITT TURBO!",
-  "turbo_text_zh": "乌龟 加速中！",
+  "turbo_text_en": "TURBO!",
+  "turbo_text_zh": "加速中！",
   "viewport_design": [
     1600.0,
     900.0

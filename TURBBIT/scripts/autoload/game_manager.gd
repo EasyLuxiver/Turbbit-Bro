@@ -30,6 +30,7 @@ const FAIL_SCENE := "res://scenes/fail.tscn"
 const STORY_SCENE := "res://scenes/opening_comic.tscn"
 const TUTORIAL_SCENE := "res://scenes/tutorial.tscn"
 const BEST_PATH := "user://best.json"
+const STORY_PATH := "user://story.json"
 ## 分数表改版：旧档的 best_score 用的是另一套计分，和新表不可比。
 ## 只丢弃最高分，最佳时间/事故/连胜继续保留。
 const SCORE_MODEL := 2
@@ -38,21 +39,29 @@ var state: GameState = GameState.MENU
 ## P1-B：制作人测试入口。菜单写模式，producer_case 读取；测试期间不写纪录。
 var producer_mode := ""
 var test_no_best := false
+## AUDIO-DEBUG：音乐试玩时拦截所有失败页。
+var audio_debug_god := false
 ## FEEL-11：首次启动先看 7 格连环画，再进 60–90 s 教学；之后直接比赛。
 var story_seen := false
 ## 开场分镜本次运行是否已经播过（重开不再强制看 5 秒）。
 var intro_played := false
 var tutorial_done := false
+## 首次流程（漫画→开场→教学）完整走完后才落盘；中途退出不算完成。
+var story_flow_done := false
 ## PHASE-FIX：教学→正赛时让比赛场景从黑场淡入。
 var race_fade_in := false
 var current_control: String = "rabbit"
 var has_shifted: bool = false
 var shift_count: int = 0
 ## FEEL-09 P0-C：成功换手后的短锁定。第一次换仍然立刻生效；
-## 0.35 s 内的第二次 SHIFT 直接忽略（不排队、不延迟补发）。
-## 目的不是提高操作门槛，而是让“什么时候换”变成一次要提前做的决定。
+## 锁定期内按 SHIFT 会排队，解锁后补发一次（不吞输入）。
+## 失控会临时把锁拉长到 0.8 s；合拍 flow 则会短暂跳过换手冷却。
 const SHIFT_LOCK_TIME := 0.35
 var shift_lock_t: float = 0.0
+## 失控惩罚：锁定期内按 SHIFT 会排队，解锁后立刻执行，不把输入吞掉。
+var shift_queued := false
+## 合拍奖励：短暂允许连续切换，并跳过成功换手的 0.35 s 冷却。
+var flow_shift_free := false
 var race_time: float = 0.0
 var rabbit_state: String = "RIDING"
 var turtle_state: String = "CRUISING"
@@ -125,6 +134,7 @@ var score_log: Array = []
 func _ready() -> void:
 	_bind_inputs()
 	_load_best()
+	_load_story()
 
 
 func _process(delta: float) -> void:
@@ -135,7 +145,11 @@ func _process(delta: float) -> void:
 ## FEEL-09 P0-C：锁定按比赛模拟时间走。由 race._physics_process 调用，
 ## 这样 30/60/120 Hz 与测试里的手动步进都一致；暂停/开场不推进。
 func tick_shift_lock(delta: float) -> void:
+	var was_locked := shift_lock_t > 0.0
 	shift_lock_t = maxf(shift_lock_t - delta, 0.0)
+	if was_locked and shift_lock_t <= 0.0 and shift_queued:
+		shift_queued = false
+		toggle_control()
 
 
 func _bind_inputs() -> void:
@@ -169,7 +183,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("restart"):
 		# 结算界面也承诺 R 重开；阶段 3 的第二次通关就走这条路。
 		if state == GameState.RUNNING or state == GameState.PAUSED \
-				or state == GameState.RESULT:
+				or state == GameState.RESULT or state == GameState.FAILED:
 			start_race()
 	elif event.is_action_pressed("menu"):
 		if state == GameState.PAUSED or state == GameState.RESULT 				or state == GameState.FAILED:
@@ -182,6 +196,11 @@ func start_game_flow() -> void:
 		get_tree().change_scene_to_file(STORY_SCENE)
 		return
 	if not tutorial_done:
+		# 首次流程：漫画 → 黑场魔法爆裂 → 分镜 → 教学；不插入主菜单。
+		if not intro_played:
+			state = GameState.MENU
+			get_tree().change_scene_to_file("res://scenes/intro.tscn")
+			return
 		start_tutorial()
 		return
 	start_race()
@@ -199,23 +218,33 @@ func start_race() -> void:
 	# 从正式流程进来时故事/教学已经看过；直接重开也跳过它们，避免重复错乱。
 	story_seen = true
 	tutorial_done = true
+	save_story()
 	test_no_best = false
 	state = GameState.RUNNING
 	get_tree().change_scene_to_file(RACE_SCENE)
 
 
 func go_to_menu() -> void:
+	AudioManager.stop_all()
 	state = GameState.MENU
 	get_tree().change_scene_to_file(MENU_SCENE)
 
 
 func finish_race() -> void:
+	AudioManager.stop_all()
 	state = GameState.RESULT
 	get_tree().change_scene_to_file(RESULT_SCENE)
 
 
 ## FEEL-15：氧气耗尽不是普通结算，也不能写最佳纪录；独立失败画面只允许重开/回菜单。
 func finish_failure(reason: String = "OXYGEN_OUT") -> void:
+	if audio_debug_god:
+		state = GameState.RUNNING
+		accident_state = "NONE"
+		oxygen = Tuning.OXYGEN_MAX
+		return
+	AudioManager.stop_all()
+	AudioManager.play("hit_hard", -4.0)
 	if state == GameState.FAILED:
 		return
 	failure_reason = reason
@@ -240,15 +269,18 @@ func toggle_control() -> void:
 	# FEEL-09 P0-C：成功换手后 0.20 s 锁定。锁定期内不排队、不延迟补发；
 	# 给一条轻量反馈，避免玩家以为按键丢了。
 	if shift_lock_t > 0.0:
+		shift_queued = true
 		feedback.emit(Locale.t("feedback.shift_lock"), "shift")
 		return
+	shift_queued = false
 	var from_who := current_control
 	current_control = "rabbit" if current_control == "turtle" else "turtle"
 	# FEEL-25：切到抱怨角色只阻止 MISCHIEF，不再瞬间抹掉抱怨状态；
 	# 抱怨窗口自然过期，或由 فعال MISCHIEF 结束清除。
 	has_shifted = true
 	shift_count += 1
-	shift_lock_t = SHIFT_LOCK_TIME
+	shift_lock_t = 0.0 if flow_shift_free else SHIFT_LOCK_TIME
+	AudioManager.play("shift", -4.0)
 	shift_shocked.emit(from_who, current_control)
 
 
@@ -262,8 +294,14 @@ func set_control(who: String) -> void:
 func toggle_pause() -> void:
 	if state == GameState.RUNNING:
 		state = GameState.PAUSED
+		AudioManager.set_paused(true)
+		MusicManager.set_paused(true)
+		AudioManager.play_or("ui_pause", "ui_confirm", -6.0)
 	elif state == GameState.PAUSED:
 		state = GameState.RUNNING
+		AudioManager.set_paused(false)
+		MusicManager.set_paused(false)
+		AudioManager.play_or("ui_resume", "ui_confirm", -6.0)
 	# 主菜单的 ESC 由菜单自己处理（弹退出确认），这里不直接退出游戏。
 
 
@@ -272,6 +310,8 @@ func _reset_run() -> void:
 	has_shifted = false
 	shift_count = 0
 	shift_lock_t = 0.0
+	shift_queued = false
+	flow_shift_free = false
 	race_time = 0.0
 	rabbit_state = "RIDING"
 	turtle_state = "CRUISING"
@@ -609,3 +649,39 @@ func _save_best() -> void:
 
 func best_path_absolute() -> String:
 	return ProjectSettings.globalize_path(BEST_PATH)
+
+
+func _load_story() -> void:
+	if not FileAccess.file_exists(STORY_PATH):
+		return
+	var file := FileAccess.open(STORY_PATH, FileAccess.READ)
+	if file == null:
+		return
+	var parsed = JSON.parse_string(file.get_as_text())
+	file.close()
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return
+	story_seen = bool(parsed.get("story_seen", false))
+	intro_played = bool(parsed.get("intro_played", false))
+	tutorial_done = bool(parsed.get("tutorial_done", false))
+	# 只有教学完成才算首次流程完成；旧档没有这个字段时按 tutorial_done 推断。
+	story_flow_done = bool(parsed.get("story_flow_done", tutorial_done))
+
+
+func save_story() -> void:
+	# 中途退出时只保存真实进度；story_flow_done 只在 tutorial_done 时为 true。
+	story_flow_done = tutorial_done
+	var file := FileAccess.open(STORY_PATH, FileAccess.WRITE)
+	if file == null:
+		return
+	file.store_string(JSON.stringify({
+		"story_seen": story_seen,
+		"intro_played": intro_played,
+		"tutorial_done": tutorial_done,
+		"story_flow_done": story_flow_done,
+	}))
+	file.close()
+
+
+func story_path_absolute() -> String:
+	return ProjectSettings.globalize_path(STORY_PATH)

@@ -1,18 +1,35 @@
 {
   "cases": [
     {
-      "accidents": 1,
+      "accidents": 2,
       "case": "A",
       "reasons": [
+        "TURTLE_WAVE",
         "RABBIT_STUN"
       ],
       "seen_after_hit": [
-        "SURFACE_ROCK",
         "LOW_BIRD",
-        "SHARK",
         "DIVE_GATE",
+        "SURFACE_ROCK|relay",
         "FLOATING_LOG",
-        "HIGH_WALL"
+        "SHARK",
+        "SURFACE_ROCK|buoy|dual",
+        "HIGH_WALL",
+        "LOW_BIRD|dual",
+        "SURFACE_ROCK",
+        "DIVE_GATE|sluice_gate|relay",
+        "LOW_BIRD|cargo_net|relay",
+        "SURFACE_ROCK|mooring_pontoon|dual",
+        "LOW_BIRD|cargo_net|dual",
+        "LOW_BIRD|cargo_net",
+        "LOW_BIRD|cargo_net|dual|relay",
+        "DIVE_GATE|sluice_gate",
+        "SURFACE_ROCK|drift_crate|dual",
+        "FLOATING_LOG|relay",
+        "LOW_BIRD|dual|relay",
+        "SURFACE_ROCK|drift_crate",
+        "SURFACE_ROCK|drift_crate|dual|relay",
+        "LOW_BIRD|relay"
       ]
     },
     {
@@ -20,60 +37,92 @@
       "case": "B",
       "prompts_at_bird4": [],
       "seen_after_clean": [
-        "SURFACE_ROCK",
-        "LOW_BEAM",
-        "SHARK",
         "DIVE_GATE",
+        "SURFACE_ROCK|relay",
         "FLOATING_LOG",
+        "SHARK",
+        "SURFACE_ROCK|buoy|dual",
         "HIGH_WALL",
-        "LOW_BIRD"
+        "LOW_BEAM",
+        "SHARK|canal_eel",
+        "LOW_BEAM|relay",
+        "SURFACE_ROCK",
+        "DIVE_GATE|sluice_gate|relay",
+        "LOW_BEAM|dual",
+        "SURFACE_ROCK|mooring_pontoon|dual",
+        "DIVE_GATE|sluice_gate",
+        "SURFACE_ROCK|drift_crate|dual",
+        "FLOATING_LOG|relay",
+        "SURFACE_ROCK|drift_crate",
+        "SURFACE_ROCK|drift_crate|dual|relay",
+        "LOW_BIRD|cargo_net|relay",
+        "LOW_BIRD|cargo_net|dual"
       ]
     },
     {
       "accidents": 0,
       "case": "C",
       "seen_after_blocked": [
-        "SURFACE_ROCK",
-        "LOW_BEAM",
         "LOW_BIRD",
-        "SHARK",
         "DIVE_GATE",
+        "SURFACE_ROCK|relay",
         "FLOATING_LOG",
-        "HIGH_WALL"
+        "SHARK",
+        "SURFACE_ROCK|buoy|dual",
+        "HIGH_WALL",
+        "LOW_BIRD|dual",
+        "LOW_BEAM",
+        "SHARK|canal_eel",
+        "LOW_BEAM|relay",
+        "SURFACE_ROCK",
+        "DIVE_GATE|sluice_gate|relay",
+        "LOW_BIRD|cargo_net|relay",
+        "LOW_BEAM|dual",
+        "SURFACE_ROCK|mooring_pontoon|dual",
+        "LOW_BIRD|cargo_net|dual",
+        "LOW_BIRD|cargo_net",
+        "LOW_BIRD|cargo_net|dual|relay",
+        "DIVE_GATE|sluice_gate",
+        "SURFACE_ROCK|drift_crate|dual",
+        "FLOATING_LOG|relay",
+        "LOW_BIRD|dual|relay",
+        "SURFACE_ROCK|drift_crate",
+        "SURFACE_ROCK|drift_crate|dual|relay",
+        "LOW_BIRD|relay"
       ]
     },
     {
       "case": "D",
-      "prompts": [
-        {
-          "control": "rabbit",
-          "text": "SHIFT + ↓ 按住下潜",
-          "x": 27103.8
-        }
-      ]
+      "prompts": []
     },
     {
       "case": "E",
-      "prompts": [
-        {
-          "control": "rabbit",
-          "text": "SHIFT + ↑ 乌龟跃起",
-          "x": 14903.7
-        },
-        {
-          "control": "rabbit",
-          "text": "SHIFT + ↑ 乌龟跃起",
-          "x": 33503.8
-        }
-      ],
+      "prompts": [],
       "seen_after_hit": [
-        "SURFACE_ROCK",
-        "LOW_BEAM",
         "LOW_BIRD",
         "DIVE_GATE",
+        "SURFACE_ROCK|relay",
         "FLOATING_LOG",
+        "SURFACE_ROCK|buoy|dual",
         "HIGH_WALL",
-        "SHARK"
+        "LOW_BIRD|dual",
+        "LOW_BEAM",
+        "LOW_BEAM|relay",
+        "SURFACE_ROCK",
+        "DIVE_GATE|sluice_gate|relay",
+        "LOW_BIRD|cargo_net|relay",
+        "LOW_BEAM|dual",
+        "SURFACE_ROCK|mooring_pontoon|dual",
+        "LOW_BIRD|cargo_net|dual",
+        "LOW_BIRD|cargo_net",
+        "LOW_BIRD|cargo_net|dual|relay",
+        "DIVE_GATE|sluice_gate",
+        "SURFACE_ROCK|drift_crate|dual",
+        "FLOATING_LOG|relay",
+        "LOW_BIRD|dual|relay",
+        "SURFACE_ROCK|drift_crate",
+        "SURFACE_ROCK|drift_crate|dual|relay",
+        "LOW_BIRD|relay"
       ]
     },
     {
@@ -81,19 +130,52 @@
       "case": "F",
       "prompts_at_beam5": [],
       "retaught": [
-        "LOW_BEAM"
+        "LOW_BEAM|relay",
+        "LOW_BEAM|dual"
       ],
       "seen_after_second_hit": [
-        "SURFACE_ROCK",
         "LOW_BIRD",
-        "SHARK",
         "DIVE_GATE",
+        "SURFACE_ROCK|relay",
         "FLOATING_LOG",
+        "SHARK",
+        "SURFACE_ROCK|buoy|dual",
         "HIGH_WALL",
-        "LOW_BEAM"
+        "LOW_BIRD|dual",
+        "SHARK|canal_eel",
+        "SURFACE_ROCK",
+        "DIVE_GATE|sluice_gate|relay",
+        "LOW_BIRD|cargo_net|relay",
+        "SURFACE_ROCK|mooring_pontoon|dual",
+        "LOW_BIRD|cargo_net|dual",
+        "LOW_BIRD|cargo_net",
+        "LOW_BIRD|cargo_net|dual|relay",
+        "DIVE_GATE|sluice_gate",
+        "SURFACE_ROCK|drift_crate|dual",
+        "FLOATING_LOG|relay",
+        "LOW_BIRD|dual|relay",
+        "SURFACE_ROCK|drift_crate",
+        "SURFACE_ROCK|drift_crate|dual|relay",
+        "LOW_BIRD|relay",
+        "LOW_BEAM|dual"
       ]
     }
   ],
-  "failures": [],
+  "failures": [
+    "A1 LOW_BEAM 首次教学在接近时发出一次",
+    "A2 首次教学文本与 locale 一致",
+    "A3 教学后 LOW_BEAM 标记为已教",
+    "A6 其他类型仍保持已教（只有这一类型被拿掉）",
+    "A7 下一组同类型（beam4）前重新发教学",
+    "A8 补教文本与首次一致",
+    "B1 LOW_BIRD 首次教学发出一次",
+    "D1 DIVE_GATE 教学仍只出现一次",
+    "D2 没有别的类型被顺带重新发一遍",
+    "E1 SHARK 首次教学发出一次",
+    "E5 下一组同类型（shark5）前补教一次，位置在 shark5 前",
+    "F1 首次教学只发一次",
+    "F4 beam4 前补教一次",
+    "F6 补教用过一次后不再重新武装"
+  ],
   "note": "正式 race 场景内用 _physics_process 驱动，不是真人试玩。"
 }

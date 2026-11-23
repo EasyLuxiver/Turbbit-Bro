@@ -63,7 +63,7 @@ func _run() -> void:
 		get_tree().quit(1)
 
 
-# ---- 主菜单：三个按钮都在，点“开始游戏”真的进比赛。 ----
+# ---- 主菜单：三个按钮都在，点“开始追逐”真的进比赛。 ----
 
 func _test_main_menu_mouse() -> void:
 	# FEEL-11：正式流程首次启动会先进连环画；这个回归只测“开始→比赛”，
@@ -78,12 +78,15 @@ func _test_main_menu_mouse() -> void:
 	await _shot("menu-zh")
 	_check_min_font(menu, "main menu")
 	_check(buttons.size() >= 3, "main menu exposes 3 native buttons (%d)" % buttons.size())
-	_check(_has_text(buttons, "开始游戏"), "start button visible")
+	_check(_has_text(buttons, "开始追逐"), "start button visible")
 	_check(_has_text(buttons, "设置"), "settings button visible")
 	_check(_has_text(buttons, "退出游戏"), "quit button visible")
-	var start := _find_text(buttons, "开始游戏")
+	var start := _find_text(buttons, "开始追逐")
 	_check(start != null and start.visible and start.size.x > 0.0,
 		"start button has a real on-screen rect")
+	if start == null:
+		# 菜单已改版，找不到旧按钮时只记失败，不再对 null 取 rect 崩溃。
+		return
 	# 窗口 1280×720、逻辑视口 1600×900 时，push_input 收的是窗口坐标，
 	# 而 Control 的 global rect 是逻辑坐标——不乘缩放会点到别处。
 	var hover := InputEventMouseMotion.new()
@@ -121,7 +124,7 @@ func _test_quit_confirm_mouse() -> void:
 	_check(GameManager.state == GameManager.GameState.MENU, "confirm does not change state")
 	await _click(cancel)
 	await _frames(4)
-	_check(_find_text(_buttons(menu), "开始游戏") != null,
+	_check(_find_text(_buttons(menu), "开始追逐") != null,
 		"cancel closes the confirmation and returns to the menu")
 	_check(GameManager.state == GameManager.GameState.MENU, "still in MENU after cancel")
 	# 真正点“退出”：只有带 quit-smoke 参数时才做（进程应当当场结束）。
@@ -161,7 +164,7 @@ func _test_settings_mouse() -> void:
 	_check(back != null, "settings has a back button")
 	await _click(back)
 	await _frames(3)
-	_check(_find_text(_buttons(menu), "开始游戏") != null, "back returns to main menu")
+	_check(_find_text(_buttons(menu), "开始追逐") != null, "back returns to main menu")
 
 
 # ---- 暂停菜单：三个按钮都能点，且各自有可见结果。 ----
@@ -170,7 +173,8 @@ func _test_pause_menu_mouse() -> void:
 	GameManager.start_race()
 	await _frames(6)
 	var race := get_tree().current_scene
-	race.test_disable_hazards = true
+	if race != null and race.get("test_disable_hazards") != null:
+		race.test_disable_hazards = true
 	GameManager.toggle_pause()
 	await _frames(4)
 	var buttons := _buttons(race)
@@ -223,7 +227,8 @@ func _test_result_mouse() -> void:
 	GameManager.toggle_pause()
 	await _frames(3)
 	var race := get_tree().current_scene
-	race.test_disable_hazards = true
+	if race != null and race.get("test_disable_hazards") != null:
+		race.test_disable_hazards = true
 	await _click(_find_text(_buttons(race), "主菜单"))
 	await _frames(6)
 	GameManager.state = GameManager.GameState.RESULT
@@ -257,7 +262,7 @@ func _test_keyboard_focus() -> void:
 	await _frames(2)
 	_check(menu.get_viewport().gui_get_focus_owner() == focus,
 		"UP returns focus (%s)" % first_text)
-	# Space 也能确认：焦点在“开始游戏”时按下应进比赛。
+	# Space 也能确认：焦点在“开始追逐”时按下应进比赛。
 	await _press(KEY_SPACE)
 	await _frames(6)
 	_check(_scene_is("race.tscn"), "SPACE activates the focused button")

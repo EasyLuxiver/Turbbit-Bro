@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/test/stage101_feel_extras.gd" id="1"]
+
+[node name="Stage101FeelExtras" type="Node"]
+script = ExtResource("1")

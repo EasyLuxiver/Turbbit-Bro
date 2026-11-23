@@ -1,0 +1,56 @@
+{
+  "bird": [
+    {
+      "code": "S1",
+      "pose": "俯冲（基础版）",
+      "file": "art_source\\scene\\generated\\obstacle_seagull.png"
+    },
+    {
+      "code": "S2",
+      "pose": "滑翔",
+      "file": "art_source\\scene\\generated\\obstacle_seagull_v2.png"
+    },
+    {
+      "code": "S3",
+      "pose": "急停扬翅",
+      "file": "art_source\\scene\\generated\\obstacle_seagull_v3.png"
+    },
+    {
+      "code": "S4",
+      "pose": "正面俯冲",
+      "file": "art_source\\scene\\generated\\obstacle_seagull_v4.png"
+    },
+    {
+      "code": "S5",
+      "pose": "栖在木桩",
+      "file": "art_source\\scene\\generated\\obstacle_seagull_v5.png"
+    }
+  ],
+  "shark": [
+    {
+      "code": "K1",
+      "pose": "张口（基础版）",
+      "file": "art_source\\scene\\generated\\obstacle_shark.png"
+    },
+    {
+      "code": "K2",
+      "pose": "侧游",
+      "file": "art_source\\scene\\generated\\obstacle_shark_v2.png"
+    },
+    {
+      "code": "K3",
+      "pose": "自下上冲",
+      "file": "art_source\\scene\\generated\\obstacle_shark_v3.png"
+    },
+    {
+      "code": "K4",
+      "pose": "正面大嘴",
+      "file": "art_source\\scene\\generated\\obstacle_shark_v4.png"
+    },
+    {
+      "code": "K5",
+      "pose": "虎纹老鲨",
+      "file": "art_source\\scene\\generated\\obstacle_shark_v5.png"
+    }
+  ]
+}

@@ -6,20 +6,20 @@
   },
   "totals": {
     "boost_lanes": 9,
-    "groups": 55,
+    "groups": 54,
     "kinds": {
       "DIVE_GATE": 8,
       "FLOATING_LOG": 8,
       "HIGH_WALL": 3,
-      "LOW_BEAM": 9,
-      "LOW_BIRD": 9,
+      "LOW_BEAM": 8,
+      "LOW_BIRD": 11,
       "SHARK": 6,
-      "SURFACE_ROCK": 12
+      "SURFACE_ROCK": 10
     },
     "must_both": 8,
-    "must_crouch": 18,
+    "must_crouch": 19,
     "must_dive": 8,
-    "must_jump": 12,
+    "must_jump": 10,
     "must_leap": 6,
     "must_ollie": 3,
     "no_solution_groups": 0
@@ -35,14 +35,14 @@
           "start": 2550.0
         },
         {
-          "end": 14400.0,
+          "end": 7700.0,
           "length": 700.0,
           "seconds": 3.18,
-          "start": 13700.0
+          "start": 7000.0
         }
       ],
-      "clusters": 6,
-      "end": 15000.0,
+      "clusters": 1,
+      "end": 10000.0,
       "entries": [
         {
           "cluster": 0,
@@ -60,189 +60,175 @@
         },
         {
           "cluster": 0,
-          "end": 2610.0,
-          "gap_px": 820.0,
-          "gap_s": 3.73,
-          "group": "rock1",
-          "i": 2,
-          "kind": "SURFACE_ROCK",
-          "options": [
-            "jump"
-          ],
-          "start": 2500.0,
-          "width": 110.0
-        },
-        {
-          "cluster": 1,
-          "end": 3980.0,
-          "gap_px": 1190.0,
-          "gap_s": 5.41,
+          "end": 2580.0,
+          "gap_px": 720.0,
+          "gap_s": 3.27,
           "group": "gate1",
-          "i": 3,
+          "i": 2,
           "kind": "DIVE_GATE",
           "options": [
             "dive"
           ],
-          "start": 3800.0,
+          "start": 2400.0,
           "width": 180.0
         },
         {
-          "cluster": 2,
-          "end": 5240.0,
-          "gap_px": 1120.0,
-          "gap_s": 5.09,
+          "cluster": 0,
+          "end": 3350.0,
+          "gap_px": 660.0,
+          "gap_s": 3.0,
           "group": "rock2",
-          "i": 4,
+          "i": 3,
           "kind": "SURFACE_ROCK",
           "options": [
             "jump"
           ],
-          "start": 5100.0,
-          "width": 140.0
+          "start": 3240.0,
+          "width": 110.0
         },
         {
-          "cluster": 3,
-          "end": 6432.0,
-          "gap_px": 1160.0,
-          "gap_s": 5.27,
+          "cluster": 0,
+          "end": 4112.0,
+          "gap_px": 730.0,
+          "gap_s": 3.32,
           "group": "log1",
-          "i": 5,
+          "i": 4,
           "kind": "FLOATING_LOG",
           "options": [
             "jump",
             "dive"
           ],
-          "start": 6400.0,
+          "start": 4080.0,
           "width": 32.0
         },
         {
-          "cluster": 3,
-          "end": 7320.0,
-          "gap_px": 818.0,
-          "gap_s": 3.72,
+          "cluster": 0,
+          "end": 4990.0,
+          "gap_px": 808.0,
+          "gap_s": 3.67,
           "group": "shark1",
-          "i": 6,
+          "i": 5,
           "kind": "SHARK",
           "options": [
             "leap"
           ],
-          "start": 7250.0,
+          "start": 4920.0,
           "width": 70.0
         },
         {
-          "cluster": 3,
-          "end": 8520.0,
-          "gap_px": 1080.0,
-          "gap_s": 4.91,
+          "cluster": 0,
+          "end": 5880.0,
+          "gap_px": 770.0,
+          "gap_s": 3.5,
           "group": "rock3",
-          "i": 7,
+          "i": 6,
           "kind": "SURFACE_ROCK",
           "options": [
             "jump"
           ],
-          "start": 8400.0,
+          "start": 5760.0,
           "width": 120.0
         },
         {
-          "cluster": 3,
-          "end": 9780.0,
-          "gap_px": 1080.0,
-          "gap_s": 4.91,
-          "group": "beam2",
-          "i": 8,
-          "kind": "LOW_BEAM",
+          "cluster": 0,
+          "end": 6210.0,
+          "gap_px": 220.0,
+          "gap_s": 1.0,
+          "group": "birdC",
+          "i": 7,
+          "kind": "LOW_BIRD",
           "options": [
             "crouch"
           ],
-          "start": 9600.0,
-          "width": 180.0
+          "start": 6100.0,
+          "width": 110.0
         },
         {
-          "cluster": 4,
-          "end": 10890.0,
-          "gap_px": 1080.0,
-          "gap_s": 4.91,
+          "cluster": 0,
+          "end": 6630.0,
+          "gap_px": 390.0,
+          "gap_s": 1.77,
           "group": "wall1",
-          "i": 9,
+          "i": 8,
           "kind": "HIGH_WALL",
           "options": [
             "leap",
             "jump"
           ],
-          "start": 10860.0,
+          "start": 6600.0,
           "width": 30.0
         },
         {
-          "cluster": 4,
-          "end": 12180.0,
-          "gap_px": 1110.0,
-          "gap_s": 5.05,
+          "cluster": 0,
+          "end": 7620.0,
+          "gap_px": 810.0,
+          "gap_s": 3.68,
           "group": "gate2",
-          "i": 10,
+          "i": 9,
           "kind": "DIVE_GATE",
           "options": [
             "dive"
           ],
-          "start": 12000.0,
+          "start": 7440.0,
           "width": 180.0
         },
         {
-          "cluster": 4,
-          "end": 12960.0,
-          "gap_px": 670.0,
-          "gap_s": 3.05,
+          "cluster": 0,
+          "end": 8390.0,
+          "gap_px": 660.0,
+          "gap_s": 3.0,
           "group": "bird2",
-          "i": 11,
+          "i": 10,
           "kind": "LOW_BIRD",
           "options": [
             "crouch"
           ],
-          "start": 12850.0,
+          "start": 8280.0,
           "width": 110.0
         },
         {
-          "cluster": 5,
-          "end": 14720.0,
-          "gap_px": 1590.0,
-          "gap_s": 7.23,
+          "cluster": 0,
+          "end": 9290.0,
+          "gap_px": 730.0,
+          "gap_s": 3.32,
           "group": "beam1",
-          "i": 12,
+          "i": 11,
           "kind": "LOW_BEAM",
           "options": [
             "crouch"
           ],
-          "start": 14550.0,
+          "start": 9120.0,
           "width": 170.0
         }
       ],
-      "groups": 12,
+      "groups": 11,
       "kinds": {
         "DIVE_GATE": 2,
         "FLOATING_LOG": 1,
         "HIGH_WALL": 1,
-        "LOW_BEAM": 2,
-        "LOW_BIRD": 2,
+        "LOW_BEAM": 1,
+        "LOW_BIRD": 3,
         "SHARK": 1,
-        "SURFACE_ROCK": 3
+        "SURFACE_ROCK": 2
       },
-      "length_px": 15000.0,
+      "length_px": 10000.0,
       "must_crouch_groups": 4,
       "must_dive_groups": 3,
-      "must_jump_groups": 5,
+      "must_jump_groups": 4,
       "must_leap_groups": 2,
       "name": "SUNNY COAST",
       "no_input_fraction": 0.0,
       "no_input_groups": 0,
-      "nominal_seconds": 68.18,
+      "nominal_seconds": 45.45,
       "options": {
         "crouch": 4,
         "dive": 3,
-        "jump": 5,
+        "jump": 4,
         "leap": 2
       },
       "start": 0.0,
-      "threat_fraction": 0.44,
-      "threat_seconds": 30.01,
+      "threat_fraction": 0.571,
+      "threat_seconds": 25.96,
       "top_bigrams": [
         {
           "count": 1,
@@ -262,7 +248,7 @@
         },
         {
           "count": 1,
-          "pattern": "LOW_BEAM/HIGH_WALL"
+          "pattern": "LOW_BIRD/DIVE_GATE"
         }
       ],
       "top_trigrams": [
@@ -284,40 +270,40 @@
         },
         {
           "count": 1,
-          "pattern": "LOW_BEAM/HIGH_WALL/DIVE_GATE"
+          "pattern": "LOW_BIRD/DIVE_GATE/SURFACE_ROCK"
         }
       ],
-      "unique_bigrams": 11,
-      "unique_trigrams": 10
+      "unique_bigrams": 10,
+      "unique_trigrams": 9
     },
     "2": {
       "base_speed": 240.0,
       "boost_lanes": [
         {
-          "end": 19100.0,
+          "end": 14100.0,
           "length": 700.0,
           "seconds": 2.92,
-          "start": 18400.0
+          "start": 13400.0
         },
         {
-          "end": 26500.0,
+          "end": 21500.0,
           "length": 700.0,
           "seconds": 2.92,
-          "start": 25800.0
+          "start": 20800.0
         },
         {
-          "end": 34100.0,
+          "end": 29100.0,
           "length": 700.0,
           "seconds": 2.92,
-          "start": 33400.0
+          "start": 28400.0
         }
       ],
-      "clusters": 7,
-      "end": 39000.0,
+      "clusters": 10,
+      "end": 34000.0,
       "entries": [
         {
           "cluster": 0,
-          "end": 15870.0,
+          "end": 10670.0,
           "gap_px": 0.0,
           "gap_s": 0.0,
           "group": "shark3",
@@ -326,70 +312,70 @@
           "options": [
             "leap"
           ],
-          "start": 15800.0,
+          "start": 10600.0,
           "width": 70.0
         },
         {
           "cluster": 0,
-          "end": 17170.0,
-          "gap_px": 1130.0,
-          "gap_s": 4.71,
+          "end": 11334.0,
+          "gap_px": 494.0,
+          "gap_s": 2.06,
           "group": "beam3",
           "i": 2,
           "kind": "LOW_BEAM",
           "options": [
             "crouch"
           ],
-          "start": 17000.0,
+          "start": 11164.0,
           "width": 170.0
         },
         {
           "cluster": 0,
-          "end": 17890.0,
-          "gap_px": 600.0,
-          "gap_s": 2.5,
+          "end": 12370.400390625,
+          "gap_px": 916.400390625,
+          "gap_s": 3.82,
           "group": "rock4",
           "i": 3,
           "kind": "SURFACE_ROCK",
           "options": [
             "jump"
           ],
-          "start": 17770.0,
+          "start": 12250.400390625,
           "width": 120.0
         },
         {
-          "cluster": 1,
-          "end": 19580.0,
-          "gap_px": 1510.0,
-          "gap_s": 6.29,
+          "cluster": 0,
+          "end": 13491.7001953125,
+          "gap_px": 941.2998046875,
+          "gap_s": 3.92,
           "group": "gate3",
           "i": 4,
           "kind": "DIVE_GATE",
           "options": [
             "dive"
           ],
-          "start": 19400.0,
+          "start": 13311.7001953125,
           "width": 180.0
         },
         {
           "cluster": 1,
-          "end": 20720.0,
-          "gap_px": 1020.0,
-          "gap_s": 4.25,
+          "end": 14659.2001953125,
+          "gap_px": 1047.5,
+          "gap_s": 4.36,
           "group": "bird3",
           "i": 5,
           "kind": "LOW_BIRD",
           "options": [
             "crouch"
           ],
-          "start": 20600.0,
+          "start": 14539.2001953125,
           "width": 120.0
         },
         {
           "cluster": 2,
-          "end": 21982.0,
-          "gap_px": 1230.0,
-          "gap_s": 5.13,
+          "end": 15869.2001953125,
+          "gap_px": 1178.0,
+          "gap_s": 4.91,
           "group": "log2",
           "i": 6,
           "kind": "FLOATING_LOG",
@@ -397,42 +383,42 @@
             "jump",
             "dive"
           ],
-          "start": 21950.0,
+          "start": 15837.2001953125,
           "width": 32.0
         },
         {
           "cluster": 3,
-          "end": 23330.0,
-          "gap_px": 1218.0,
-          "gap_s": 5.08,
+          "end": 17341.599609375,
+          "gap_px": 1342.3994140625,
+          "gap_s": 5.59,
           "group": "rock5",
           "i": 7,
           "kind": "SURFACE_ROCK",
           "options": [
             "jump"
           ],
-          "start": 23200.0,
+          "start": 17211.599609375,
           "width": 130.0
         },
         {
-          "cluster": 3,
-          "end": 24580.0,
-          "gap_px": 1070.0,
-          "gap_s": 4.46,
+          "cluster": 4,
+          "end": 18613.19921875,
+          "gap_px": 1091.599609375,
+          "gap_s": 4.55,
           "group": "beam4",
           "i": 8,
           "kind": "LOW_BEAM",
           "options": [
             "crouch"
           ],
-          "start": 24400.0,
+          "start": 18433.19921875,
           "width": 180.0
         },
         {
-          "cluster": 3,
-          "end": 25630.0,
-          "gap_px": 1020.0,
-          "gap_s": 4.25,
+          "cluster": 4,
+          "end": 19618.69921875,
+          "gap_px": 975.5,
+          "gap_s": 4.06,
           "group": "wall2",
           "i": 9,
           "kind": "HIGH_WALL",
@@ -440,56 +426,56 @@
             "leap",
             "jump"
           ],
-          "start": 25600.0,
+          "start": 19588.69921875,
           "width": 30.0
         },
         {
-          "cluster": 3,
-          "end": 26940.0,
-          "gap_px": 1170.0,
-          "gap_s": 4.88,
+          "cluster": 4,
+          "end": 20719.0,
+          "gap_px": 960.30078125,
+          "gap_s": 4.0,
           "group": "rock6",
           "i": 10,
           "kind": "SURFACE_ROCK",
           "options": [
             "jump"
           ],
-          "start": 26800.0,
+          "start": 20579.0,
           "width": 140.0
         },
         {
-          "cluster": 3,
-          "end": 28180.0,
-          "gap_px": 1060.0,
-          "gap_s": 4.42,
+          "cluster": 4,
+          "end": 21603.099609375,
+          "gap_px": 704.099609375,
+          "gap_s": 2.93,
           "group": "gate4",
           "i": 11,
           "kind": "DIVE_GATE",
           "options": [
             "dive"
           ],
-          "start": 28000.0,
+          "start": 21423.099609375,
           "width": 180.0
         },
         {
-          "cluster": 3,
-          "end": 29310.0,
-          "gap_px": 1020.0,
-          "gap_s": 4.25,
+          "cluster": 5,
+          "end": 22892.69921875,
+          "gap_px": 1179.599609375,
+          "gap_s": 4.91,
           "group": "bird4",
           "i": 12,
           "kind": "LOW_BIRD",
           "options": [
             "crouch"
           ],
-          "start": 29200.0,
+          "start": 22782.69921875,
           "width": 110.0
         },
         {
-          "cluster": 4,
-          "end": 30582.0,
-          "gap_px": 1240.0,
-          "gap_s": 5.17,
+          "cluster": 6,
+          "end": 24273.19921875,
+          "gap_px": 1348.5,
+          "gap_s": 5.62,
           "group": "log3",
           "i": 13,
           "kind": "FLOATING_LOG",
@@ -497,70 +483,70 @@
             "jump",
             "dive"
           ],
-          "start": 30550.0,
+          "start": 24241.19921875,
           "width": 32.0
         },
         {
-          "cluster": 5,
-          "end": 31920.0,
-          "gap_px": 1218.0,
-          "gap_s": 5.08,
+          "cluster": 6,
+          "end": 25517.599609375,
+          "gap_px": 1094.400390625,
+          "gap_s": 4.56,
           "group": "rock7",
           "i": 14,
-          "kind": "SURFACE_ROCK",
+          "kind": "LOW_BIRD",
           "options": [
-            "jump"
+            "crouch"
           ],
-          "start": 31800.0,
-          "width": 120.0
+          "start": 25367.599609375,
+          "width": 150.0
         },
         {
-          "cluster": 5,
-          "end": 33170.0,
-          "gap_px": 1080.0,
-          "gap_s": 4.5,
+          "cluster": 6,
+          "end": 26634.69921875,
+          "gap_px": 947.099609375,
+          "gap_s": 3.95,
           "group": "beam5",
           "i": 15,
           "kind": "LOW_BEAM",
           "options": [
             "crouch"
           ],
-          "start": 33000.0,
+          "start": 26464.69921875,
           "width": 170.0
         },
         {
-          "cluster": 5,
-          "end": 34270.0,
-          "gap_px": 1030.0,
-          "gap_s": 4.29,
+          "cluster": 6,
+          "end": 27665.69921875,
+          "gap_px": 961.0,
+          "gap_s": 4.0,
           "group": "shark5",
           "i": 16,
           "kind": "SHARK",
           "options": [
             "leap"
           ],
-          "start": 34200.0,
+          "start": 27595.69921875,
           "width": 70.0
         },
         {
-          "cluster": 5,
-          "end": 35520.0,
-          "gap_px": 1130.0,
-          "gap_s": 4.71,
+          "cluster": 6,
+          "end": 28839.400390625,
+          "gap_px": 1053.701171875,
+          "gap_s": 4.39,
           "group": "bird5",
           "i": 17,
           "kind": "LOW_BIRD",
           "options": [
             "crouch"
           ],
-          "start": 35400.0,
+          "start": 28719.400390625,
           "width": 120.0
         },
         {
-          "cluster": 6,
-          "end": 36782.0,
-          "gap_px": 1230.0,
-          "gap_s": 5.13,
+          "cluster": 7,
+          "end": 30051.400390625,
+          "gap_px": 1180.0,
+          "gap_s": 4.92,
           "group": "log4",
           "i": 18,
           "kind": "FLOATING_LOG",
@@ -568,52 +554,66 @@
             "jump",
             "dive"
           ],
-          "start": 36750.0,
+          "start": 30019.400390625,
           "width": 32.0
         },
         {
-          "cluster": 6,
-          "end": 37660.0,
-          "gap_px": 698.0,
-          "gap_s": 2.91,
+          "cluster": 8,
+          "end": 31574.30078125,
+          "gap_px": 1342.900390625,
+          "gap_s": 5.6,
           "group": "gate5",
           "i": 19,
           "kind": "DIVE_GATE",
           "options": [
             "dive"
           ],
-          "start": 37480.0,
+          "start": 31394.30078125,
+          "width": 180.0
+        },
+        {
+          "cluster": 9,
+          "end": 33133.1015625,
+          "gap_px": 1378.80078125,
+          "gap_s": 5.75,
+          "group": "beam6",
+          "i": 20,
+          "kind": "LOW_BEAM",
+          "options": [
+            "crouch"
+          ],
+          "start": 32953.1015625,
           "width": 180.0
         }
       ],
-      "groups": 19,
+      "groups": 20,
       "kinds": {
         "DIVE_GATE": 3,
         "FLOATING_LOG": 3,
         "HIGH_WALL": 1,
-        "LOW_BEAM": 3,
-        "LOW_BIRD": 3,
+        "LOW_BEAM": 4,
+        "LOW_BIRD": 4,
         "SHARK": 2,
-        "SURFACE_ROCK": 4
+        "SURFACE_ROCK": 3
       },
       "length_px": 24000.0,
-      "must_crouch_groups": 6,
+      "must_crouch_groups": 8,
       "must_dive_groups": 6,
-      "must_jump_groups": 8,
+      "must_jump_groups": 7,
       "must_leap_groups": 3,
-      "name": "CORAL CHAOS",
+      "name": "DOCK CHAOS",
       "no_input_fraction": 0.0,
       "no_input_groups": 0,
       "nominal_seconds": 100.0,
       "options": {
-        "crouch": 6,
+        "crouch": 8,
         "dive": 6,
-        "jump": 8,
+        "jump": 7,
         "leap": 3
       },
-      "start": 15000.0,
-      "threat_fraction": 0.432,
-      "threat_seconds": 43.15,
+      "start": 10000.0,
+      "threat_fraction": 0.458,
+      "threat_seconds": 45.82,
       "top_bigrams": [
         {
           "count": 3,
@@ -625,15 +625,15 @@
         },
         {
           "count": 2,
-          "pattern": "FLOATING_LOG/SURFACE_ROCK"
-        },
-        {
-          "count": 2,
           "pattern": "SURFACE_ROCK/DIVE_GATE"
         },
         {
-          "count": 2,
-          "pattern": "SURFACE_ROCK/LOW_BEAM"
+          "count": 1,
+          "pattern": "DIVE_GATE/LOW_BEAM"
+        },
+        {
+          "count": 1,
+          "pattern": "FLOATING_LOG/DIVE_GATE"
         }
       ],
       "top_trigrams": [
@@ -643,58 +643,58 @@
         },
         {
           "count": 2,
-          "pattern": "FLOATING_LOG/SURFACE_ROCK/LOW_BEAM"
-        },
-        {
-          "count": 2,
-          "pattern": "LOW_BIRD/FLOATING_LOG/SURFACE_ROCK"
-        },
-        {
-          "count": 2,
           "pattern": "SURFACE_ROCK/DIVE_GATE/LOW_BIRD"
         },
         {
           "count": 1,
-          "pattern": "HIGH_WALL/SURFACE_ROCK/DIVE_GATE"
+          "pattern": "FLOATING_LOG/DIVE_GATE/LOW_BEAM"
+        },
+        {
+          "count": 1,
+          "pattern": "FLOATING_LOG/LOW_BIRD/LOW_BEAM"
+        },
+        {
+          "count": 1,
+          "pattern": "FLOATING_LOG/SURFACE_ROCK/LOW_BEAM"
         }
       ],
-      "unique_bigrams": 12,
-      "unique_trigrams": 13
+      "unique_bigrams": 15,
+      "unique_trigrams": 16
     },
     "3": {
       "base_speed": 260.0,
       "boost_lanes": [
         {
-          "end": 53500.0,
+          "end": 48500.0,
           "length": 500.0,
           "seconds": 1.92,
-          "start": 53000.0
+          "start": 48000.0
         },
         {
-          "end": 54900.0,
+          "end": 49900.0,
           "length": 700.0,
           "seconds": 2.69,
-          "start": 54200.0
+          "start": 49200.0
         },
         {
-          "end": 59400.0,
+          "end": 54400.0,
           "length": 500.0,
           "seconds": 1.92,
-          "start": 58900.0
+          "start": 53900.0
         },
         {
-          "end": 62600.0,
+          "end": 57600.0,
           "length": 500.0,
           "seconds": 1.92,
-          "start": 62100.0
+          "start": 57100.0
         }
       ],
-      "clusters": 6,
-      "end": 67600.0,
+      "clusters": 7,
+      "end": 58850.0,
       "entries": [
         {
           "cluster": 0,
-          "end": 39270.0,
+          "end": 34288.8984375,
           "gap_px": 0.0,
           "gap_s": 0.0,
           "group": "shark6",
@@ -703,411 +703,397 @@
           "options": [
             "leap"
           ],
-          "start": 39200.0,
+          "start": 34218.8984375,
           "width": 70.0
         },
         {
-          "cluster": 0,
-          "end": 40450.0,
-          "gap_px": 1000.0,
-          "gap_s": 3.85,
-          "group": "beam6",
-          "i": 2,
-          "kind": "LOW_BEAM",
-          "options": [
-            "crouch"
-          ],
-          "start": 40270.0,
-          "width": 180.0
-        },
-        {
-          "cluster": 0,
-          "end": 41580.0,
-          "gap_px": 1000.0,
-          "gap_s": 3.85,
+          "cluster": 1,
+          "end": 35802.80078125,
+          "gap_px": 1383.90234375,
+          "gap_s": 5.32,
           "group": "rock8",
-          "i": 3,
+          "i": 2,
           "kind": "SURFACE_ROCK",
           "options": [
             "jump"
           ],
-          "start": 41450.0,
+          "start": 35672.80078125,
           "width": 130.0
         },
         {
-          "cluster": 0,
-          "end": 42760.0,
-          "gap_px": 1000.0,
-          "gap_s": 3.85,
+          "cluster": 1,
+          "end": 36733.30078125,
+          "gap_px": 750.5,
+          "gap_s": 2.89,
           "group": "gate6",
-          "i": 4,
+          "i": 3,
           "kind": "DIVE_GATE",
           "options": [
             "dive"
           ],
-          "start": 42580.0,
+          "start": 36553.30078125,
           "width": 180.0
         },
         {
           "cluster": 1,
-          "end": 44142.0,
-          "gap_px": 1350.0,
-          "gap_s": 5.19,
+          "end": 37329.80078125,
+          "gap_px": 564.5,
+          "gap_s": 2.17,
           "group": "log5",
-          "i": 5,
+          "i": 4,
           "kind": "FLOATING_LOG",
           "options": [
             "jump",
             "dive"
           ],
-          "start": 44110.0,
+          "start": 37297.80078125,
           "width": 32.0
         },
         {
           "cluster": 1,
-          "end": 45370.0,
-          "gap_px": 1108.0,
-          "gap_s": 4.26,
+          "end": 38066.3984375,
+          "gap_px": 616.59765625,
+          "gap_s": 2.37,
           "group": "bird6",
-          "i": 6,
+          "i": 5,
           "kind": "LOW_BIRD",
           "options": [
             "crouch"
           ],
-          "start": 45250.0,
+          "start": 37946.3984375,
           "width": 120.0
         },
         {
-          "cluster": 1,
-          "end": 46400.0,
-          "gap_px": 1000.0,
-          "gap_s": 3.85,
+          "cluster": 2,
+          "end": 39252.30078125,
+          "gap_px": 1155.90234375,
+          "gap_s": 4.45,
           "group": "wall3",
-          "i": 7,
+          "i": 6,
           "kind": "HIGH_WALL",
           "options": [
             "leap",
             "jump"
           ],
-          "start": 46370.0,
+          "start": 39222.30078125,
           "width": 30.0
         },
         {
-          "cluster": 1,
-          "end": 47610.0,
-          "gap_px": 1040.0,
-          "gap_s": 4.0,
+          "cluster": 2,
+          "end": 39876.3984375,
+          "gap_px": 454.09765625,
+          "gap_s": 1.75,
           "group": "beam7",
-          "i": 8,
+          "i": 7,
           "kind": "LOW_BEAM",
           "options": [
             "crouch"
           ],
-          "start": 47440.0,
+          "start": 39706.3984375,
           "width": 170.0
         },
         {
-          "cluster": 1,
-          "end": 48750.0,
-          "gap_px": 1000.0,
-          "gap_s": 3.85,
+          "cluster": 2,
+          "end": 41034.0,
+          "gap_px": 1017.6015625,
+          "gap_s": 3.91,
           "group": "rock9",
-          "i": 9,
+          "i": 8,
           "kind": "SURFACE_ROCK",
           "options": [
             "jump"
           ],
-          "start": 48610.0,
+          "start": 40894.0,
           "width": 140.0
         },
         {
-          "cluster": 1,
-          "end": 50510.0,
-          "gap_px": 1000.0,
-          "gap_s": 3.85,
+          "cluster": 2,
+          "end": 42474.3984375,
+          "gap_px": 1020.3984375,
+          "gap_s": 3.92,
           "group": "gate7",
-          "i": 10,
+          "i": 9,
           "kind": "DIVE_GATE",
           "options": [
             "dive"
           ],
-          "start": 49750.0,
-          "width": 760.0
+          "start": 42054.3984375,
+          "width": 420.0
         },
         {
-          "cluster": 2,
-          "end": 51322.0,
-          "gap_px": 780.0,
-          "gap_s": 3.0,
+          "cluster": 3,
+          "end": 43740.0,
+          "gap_px": 1233.6015625,
+          "gap_s": 4.74,
           "group": "log6",
-          "i": 11,
+          "i": 10,
           "kind": "FLOATING_LOG",
           "options": [
             "jump",
             "dive"
           ],
-          "start": 51290.0,
+          "start": 43708.0,
           "width": 32.0
         },
         {
-          "cluster": 2,
-          "end": 52550.0,
-          "gap_px": 1118.0,
-          "gap_s": 4.3,
+          "cluster": 3,
+          "end": 44923.1015625,
+          "gap_px": 1113.1015625,
+          "gap_s": 4.28,
+          "group": "shark8",
+          "i": 11,
+          "kind": "SHARK",
+          "options": [
+            "leap"
+          ],
+          "start": 44853.1015625,
+          "width": 70.0
+        },
+        {
+          "cluster": 4,
+          "end": 46187.69921875,
+          "gap_px": 1154.59765625,
+          "gap_s": 4.44,
           "group": "bird7",
           "i": 12,
           "kind": "LOW_BIRD",
           "options": [
             "crouch"
           ],
-          "start": 52440.0,
+          "start": 46077.69921875,
           "width": 110.0
         },
         {
-          "cluster": 2,
-          "end": 53620.0,
-          "gap_px": 1000.0,
-          "gap_s": 3.85,
-          "group": "shark8",
-          "i": 13,
-          "kind": "SHARK",
-          "options": [
-            "leap"
-          ],
-          "start": 53550.0,
-          "width": 70.0
-        },
-        {
-          "cluster": 3,
-          "end": 55220.0,
-          "gap_px": 1420.0,
-          "gap_s": 5.46,
+          "cluster": 4,
+          "end": 47421.6015625,
+          "gap_px": 1053.90234375,
+          "gap_s": 4.05,
           "group": "beam8",
-          "i": 14,
+          "i": 13,
           "kind": "LOW_BEAM",
           "options": [
             "crouch"
           ],
-          "start": 55040.0,
+          "start": 47241.6015625,
           "width": 180.0
         },
         {
-          "cluster": 3,
-          "end": 56300.0,
-          "gap_px": 960.0,
-          "gap_s": 3.69,
+          "cluster": 4,
+          "end": 48471.0,
+          "gap_px": 1017.3984375,
+          "gap_s": 3.91,
+          "group": "log7",
+          "i": 14,
+          "kind": "FLOATING_LOG",
+          "options": [
+            "jump",
+            "dive"
+          ],
+          "start": 48439.0,
+          "width": 32.0
+        },
+        {
+          "cluster": 4,
+          "end": 49120.0,
+          "gap_px": 529.0,
+          "gap_s": 2.03,
           "group": "rock10",
           "i": 15,
           "kind": "SURFACE_ROCK",
           "options": [
             "jump"
           ],
-          "start": 56180.0,
+          "start": 49000.0,
           "width": 120.0
         },
         {
           "cluster": 4,
-          "end": 57672.0,
-          "gap_px": 1340.0,
-          "gap_s": 5.15,
-          "group": "log7",
+          "end": 50135.0,
+          "gap_px": 945.0,
+          "gap_s": 3.63,
+          "group": "shark9",
           "i": 16,
-          "kind": "FLOATING_LOG",
+          "kind": "SHARK",
           "options": [
-            "jump",
-            "dive"
+            "leap"
           ],
-          "start": 57640.0,
-          "width": 32.0
+          "start": 50065.0,
+          "width": 70.0
         },
         {
           "cluster": 4,
-          "end": 58770.0,
-          "gap_px": 968.0,
-          "gap_s": 3.72,
+          "end": 50778.1015625,
+          "gap_px": 513.1015625,
+          "gap_s": 1.97,
           "group": "bird8",
           "i": 17,
           "kind": "LOW_BIRD",
           "options": [
             "crouch"
           ],
-          "start": 58640.0,
+          "start": 50648.1015625,
           "width": 130.0
         },
         {
-          "cluster": 4,
-          "end": 59790.0,
-          "gap_px": 950.0,
-          "gap_s": 3.65,
-          "group": "shark9",
-          "i": 18,
-          "kind": "SHARK",
-          "options": [
-            "leap"
-          ],
-          "start": 59720.0,
-          "width": 70.0
-        },
-        {
-          "cluster": 4,
-          "end": 60990.0,
-          "gap_px": 1030.0,
-          "gap_s": 3.96,
+          "cluster": 5,
+          "end": 52102.69921875,
+          "gap_px": 1154.59765625,
+          "gap_s": 4.44,
           "group": "beam9",
-          "i": 19,
+          "i": 18,
           "kind": "LOW_BEAM",
           "options": [
             "crouch"
           ],
-          "start": 60820.0,
+          "start": 51932.69921875,
           "width": 170.0
         },
         {
-          "cluster": 4,
-          "end": 62090.0,
-          "gap_px": 950.0,
-          "gap_s": 3.65,
+          "cluster": 6,
+          "end": 53188.6015625,
+          "gap_px": 1053.90234375,
+          "gap_s": 4.05,
+          "group": "log8",
+          "i": 19,
+          "kind": "FLOATING_LOG",
+          "options": [
+            "jump",
+            "dive"
+          ],
+          "start": 53156.6015625,
+          "width": 32.0
+        },
+        {
+          "cluster": 6,
+          "end": 54356.0,
+          "gap_px": 1017.3984375,
+          "gap_s": 3.91,
           "group": "rock11",
           "i": 20,
           "kind": "SURFACE_ROCK",
           "options": [
             "jump"
           ],
-          "start": 61940.0,
+          "start": 54206.0,
           "width": 150.0
         },
         {
-          "cluster": 4,
-          "end": 63220.0,
-          "gap_px": 950.0,
-          "gap_s": 3.65,
+          "cluster": 6,
+          "end": 55556.3984375,
+          "gap_px": 1020.3984375,
+          "gap_s": 3.92,
           "group": "gate8",
           "i": 21,
           "kind": "DIVE_GATE",
           "options": [
             "dive"
           ],
-          "start": 63040.0,
+          "start": 55376.3984375,
           "width": 180.0
         },
         {
-          "cluster": 5,
-          "end": 64592.0,
-          "gap_px": 1340.0,
-          "gap_s": 5.15,
-          "group": "log8",
-          "i": 22,
-          "kind": "FLOATING_LOG",
-          "options": [
-            "jump",
-            "dive"
-          ],
-          "start": 64560.0,
-          "width": 32.0
-        },
-        {
-          "cluster": 5,
-          "end": 65720.0,
-          "gap_px": 1008.0,
-          "gap_s": 3.88,
+          "cluster": 6,
+          "end": 56270.0,
+          "gap_px": 593.6015625,
+          "gap_s": 2.28,
           "group": "bird9",
-          "i": 23,
+          "i": 22,
           "kind": "LOW_BIRD",
           "options": [
             "crouch"
           ],
-          "start": 65600.0,
+          "start": 56150.0,
           "width": 120.0
         },
         {
-          "cluster": 5,
-          "end": 66840.0,
-          "gap_px": 1000.0,
-          "gap_s": 3.85,
+          "cluster": 6,
+          "end": 56820.0,
+          "gap_px": 430.0,
+          "gap_s": 1.65,
           "group": "rock12",
-          "i": 24,
+          "i": 23,
           "kind": "SURFACE_ROCK",
           "options": [
             "jump"
           ],
-          "start": 66720.0,
+          "start": 56700.0,
           "width": 120.0
         }
       ],
-      "groups": 24,
+      "groups": 23,
       "kinds": {
         "DIVE_GATE": 3,
         "FLOATING_LOG": 4,
         "HIGH_WALL": 1,
-        "LOW_BEAM": 4,
+        "LOW_BEAM": 3,
         "LOW_BIRD": 4,
         "SHARK": 3,
         "SURFACE_ROCK": 5
       },
-      "length_px": 28600.0,
-      "must_crouch_groups": 8,
+      "length_px": 24850.0,
+      "must_crouch_groups": 7,
       "must_dive_groups": 7,
       "must_jump_groups": 10,
       "must_leap_groups": 4,
       "name": "MUSCLE MAYHEM",
       "no_input_fraction": 0.0,
       "no_input_groups": 0,
-      "nominal_seconds": 110.0,
+      "nominal_seconds": 95.58,
       "options": {
-        "crouch": 8,
+        "crouch": 7,
         "dive": 7,
         "jump": 10,
         "leap": 4
       },
-      "start": 39000.0,
-      "threat_fraction": 0.477,
-      "threat_seconds": 52.49,
+      "start": 34000.0,
+      "threat_fraction": 0.511,
+      "threat_seconds": 48.84,
       "top_bigrams": [
-        {
-          "count": 4,
-          "pattern": "FLOATING_LOG/LOW_BIRD"
-        },
-        {
-          "count": 4,
-          "pattern": "LOW_BEAM/SURFACE_ROCK"
-        },
-        {
-          "count": 3,
-          "pattern": "DIVE_GATE/FLOATING_LOG"
-        },
-        {
-          "count": 3,
-          "pattern": "SHARK/LOW_BEAM"
-        },
         {
           "count": 3,
           "pattern": "SURFACE_ROCK/DIVE_GATE"
+        },
+        {
+          "count": 2,
+          "pattern": "DIVE_GATE/FLOATING_LOG"
+        },
+        {
+          "count": 2,
+          "pattern": "FLOATING_LOG/SURFACE_ROCK"
+        },
+        {
+          "count": 2,
+          "pattern": "LOW_BEAM/FLOATING_LOG"
+        },
+        {
+          "count": 2,
+          "pattern": "LOW_BIRD/LOW_BEAM"
         }
       ],
       "top_trigrams": [
         {
-          "count": 3,
-          "pattern": "DIVE_GATE/FLOATING_LOG/LOW_BIRD"
-        },
-        {
-          "count": 3,
-          "pattern": "LOW_BEAM/SURFACE_ROCK/DIVE_GATE"
-        },
-        {
-          "count": 3,
-          "pattern": "SHARK/LOW_BEAM/SURFACE_ROCK"
-        },
-        {
-          "count": 3,
-          "pattern": "SURFACE_ROCK/DIVE_GATE/FLOATING_LOG"
+          "count": 2,
+          "pattern": "LOW_BEAM/FLOATING_LOG/SURFACE_ROCK"
         },
         {
           "count": 2,
-          "pattern": "FLOATING_LOG/LOW_BIRD/SHARK"
+          "pattern": "LOW_BIRD/LOW_BEAM/FLOATING_LOG"
+        },
+        {
+          "count": 2,
+          "pattern": "SHARK/LOW_BIRD/LOW_BEAM"
+        },
+        {
+          "count": 2,
+          "pattern": "SURFACE_ROCK/DIVE_GATE/FLOATING_LOG"
+        },
+        {
+          "count": 1,
+          "pattern": "DIVE_GATE/FLOATING_LOG/LOW_BIRD"
         }
       ],
-      "unique_bigrams": 10,
-      "unique_trigrams": 12
+      "unique_bigrams": 15,
+      "unique_trigrams": 17
     }
   }
 }

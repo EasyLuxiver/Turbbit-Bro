@@ -33,6 +33,8 @@ var TURTLE_RESPONSE := {
 }
 
 const SURFACE_Y := 300.0
+## 水面画法整体上移 8 px：判定仍是 300，只把视觉水线抬高一点（制作人要求）。
+const WATER_DRAW_Y := 292.0
 ## PHASE-ART：Z1 用制作人提供的室外码头图；切掉平蓝水面，换成玩法水柱。
 const Z1_DOCK_TEX = preload("res://assets/art/z1_dock_cutout.png")
 const Z1_DOCK_REFLECT = preload("res://assets/art/z1_dock_reflection.png")
@@ -43,15 +45,37 @@ const Z1_ART_Y := -30.0
 const Z1_ART_H := 1080.0
 ## 制作人质检：先撤掉 Z1 码头贴图，回到灰盒；判定/水面/视差不动。
 const USE_Z1_ART := false
+## 开场分镜的木桥：制作人选定的侧平视码头，底/前两层。
+## 前层只含木桩，画在角色之后，兔子/乌龟走过时会被挡住一截。
+const INTRO_DOCK_BACK = preload("res://assets/art/intro_dock_back.png")
+const INTRO_DOCK_FRONT_SCRIPT = preload("res://scripts/ui/intro_dock_front.gd")
+const INTRO_DOCK_RECT := Rect2(-2400.0, 202.64, 2800.0, 117.36)
 const WORLD_END := LevelDataScript.WORLD_END
 const HAZARD_WARN := 270.0
 ## 表演需要的空档：1.8 s 表演 + 1.0 s 结束宽限 + 换人/起跳提前量，按 260 px/s 取约 900 px。
 const SHOWTIME_CLEAR := 900.0
+## 合拍后的短暂“顺”状态：奖励力度略高于失控惩罚；速度比海藻慢，且会提高难度。
+const FLOW_TIME := 2.4
+const FLOW_SPEED_SCALE := 1.05
+const FLOW_SPEED_STACK := 1.03
+const FLOW_RESPONSE := 1.18
+## 镜头速度感：基线 1.0，竞速区/合拍最多推近 4%，不改判定也不改跟随目标。
+const CAMERA_ZOOM_MAX := 1.04
+## 近景视差层：比世界快 1.15x 的水草/珊瑚剪影，只压屏幕下沿。
+const NEAR_PARALLAX_RATE := 1.15
+## 制作人 2026-11-23：水草先不加，代码留着，开关放这里。
+const NEAR_PARALLAX_ENABLED := false
+const NEAR_PARALLAX_PERIOD := 460.0
+## 龟壳尾迹：按时间戳采样，不按渲染帧；水面是短线，水下是气泡。
+const TRAIL_SAMPLE := 0.04
+const TRAIL_LIFE := 0.45
+const TRAIL_MAX := 12
+const TRAIL_MIN_SPEED := 180.0
 ## 下沉门没有手动潜深，换人的时机就是全部：预警牌放在换人的最佳位置
 ## （灰盒实测 180–220 px 可过，200 px 余量最大），而不是通用 270 px。
 const GATE_WARN := 200.0
 const FINISH_DELAY := 1.6
-## PHASE-2：终点后的沙滩缓冲。镜头跟到世界终点后还要展示大表哥，
+## PHASE-2：终点后的沙滩缓冲。镜头跟到世界终点后还要展示飞毯，
 ## 这段必须继续有背景，否则会露出默认黑色清屏。
 const FINISH_BEACH_EXTRA := 2200.0
 
@@ -103,12 +127,116 @@ var turtle
 var rabbit
 var mount
 var camera: Camera2D
+var cutout_rig: Node2D
+var _intro_dock_front: Node2D
+var art_preview := false
+var _art_obstacle_scale := 1.0
+var _art_bg_tex: Texture2D
+var _art_bg_crop_tex: Texture2D
+var _art_reef_tex: Texture2D
+var _art_soft_shadow_tex: Texture2D
+var _art_seaweed_tex: Texture2D
+var _art_coral_tex: Texture2D
+var _art_z1_bg_tex: Texture2D
+var _art_z3_bg_tex: Texture2D
+var _art_wave1_tex: Texture2D
+var _art_wave2_tex: Texture2D
+var _art_wave1_z3_tex: Texture2D
+var _art_wave2_z3_tex: Texture2D
+var _art_z1_islands_tex: Texture2D
+## ART-AI：Z1/Z2/Z3 的 4096×1024 横向全景（ComfyUI Anima 生成 + 4x 放大）。
+var _art_pano_z1_tex: Texture2D
+## 制作人 2026-11-21 提供的漂浮木障碍物（三根正常 + 一堆碎木）。
+var _art_log_texs: Array[Texture2D] = []
+## 制作人 2026-11-21 提供的石头障碍物（02 低岩 / 01 石墙 / 04 宽墙 / 05 小块）。
+var _art_stone_flat_tex: Texture2D
+var _art_stone_wall_tex: Texture2D
+var _art_stone_wide_tex: Texture2D
+var _art_stone_block_tex: Texture2D
+## 连续水面层：每个区域一张“水纹理顶部 + 波浪 alpha + 白泡沫边”的高清条带。
+var _art_wl_z1_tex: Texture2D
+var _art_wl_z1_far_tex: Texture2D
+var _art_wl_z2_tex: Texture2D
+var _art_wl_z2_far_tex: Texture2D
+var _art_wl_z3_tex: Texture2D
+var _art_wl_z3_far_tex: Texture2D
+## ComfyUI 毒触手 + 毒气泡（HIGH_WALL 第一/第二阶段）。
+var _art_tentacle_tex: Texture2D
+var _art_bubble_tex: Texture2D
+var _art_puffer_tex: Texture2D
+var _art_puffer_frames: Array[Texture2D] = []
+## 制作人 2026-11-22：丝滑版河豚。只保留 4 张关键美术帧（01/02/03/04），
+## 中间过渡短、先“嘭”起来；04 重复三次做 1.10 过冲 → 1.03 回落 → 0.995 微沉 → 1.0。
+const PUFFER_FRAME_PATHS := [
+	"res://assets/art/puffer_anim_01_runtime.png",
+	"res://assets/art/puffer_anim_02_runtime.png",
+	"res://assets/art/puffer_anim_03_runtime.png",
+	"res://assets/art/puffer_anim_04_runtime.png",
+	"res://assets/art/puffer_anim_04_runtime.png",
+	"res://assets/art/puffer_anim_04_runtime.png",
+	"res://assets/art/puffer_anim_04_runtime.png",
+]
+## 7 个姿势：蓄力压扁 → 快速展开 → 1.10 过冲 → 1.03 回落 → 0.995 微沉 → 1.0 保持。
+const PUFFER_STAGE_SCALE := [
+	Vector2(1.02, 0.97),
+	Vector2(1.0, 1.0),
+	Vector2(0.99, 1.02),
+	Vector2(1.08, 1.12),
+	Vector2(1.03, 1.02),
+	Vector2(1.0, 0.995),
+	Vector2(1.0, 1.0),
+]
+## 前六段停留权重；220 px/s 下约 0.10/0.05/0.05/0.06/0.09/0.09 秒，总约 0.45 秒。
+## 第七帧是最大帧，之后永久保持，不回缩、不循环。
+const PUFFER_FRAME_HOLD := [0.23, 0.12, 0.12, 0.13, 0.20, 0.20]
+const PUFFER_FRAME_TOTAL := 1.0
+## 600→500 px：0.45 秒完成“嘭 + 回弹”，之后有约 2.3 秒最大帧给玩家判断。
+const PUFFER_EXPAND_START := 600.0
+const PUFFER_EXPAND_DIST := 100.0
+## 最大帧不透明身体底边在画布 868/1132；缩放时锚这条边，水线不漂。
+const PUFFER_BODY_BOTTOM_FRAC := 868.0 / 1132.0
+const PUFFER_BODY_BOTTOM_OFFSET := 41.2
+## 七帧统一是 1168x1132 画布；最大帧不透明身体高 668 px。
+## 游戏里要的是最大身体高 80 px，所以画布高度按 80 * 1132 / 668 反推，不能直接画 80。
+const PUFFER_CANVAS_H := 80.0 * 1132.0 / 668.0
+var _art_clam_tex: Texture2D
+var _art_crab_tex: Texture2D
+## 制作人 2026-11-22：可先替换的障碍贴图（Z2 货箱 / 蟹钳 / 货网）。
+var _art_crate_tex: Texture2D
+var _art_crab_claw_tex: Texture2D
+## 制作人波浪图的上缘曲线（0..1），用于水线，不再平铺浪冠图。
+var _wave_profile := PackedFloat32Array()
+## 局部水面冲量：落水/落壳/跃起给水面一个短寿命的衰减波，只影响水面画法。
+var _wave_impulses: Array = []
+const WAVE_IMPULSE_MAX := 12
+const WAVE_IMPULSE_LIFE := 2.2
+var _wave_dive_prev := false
+## 每帧只取一次时钟：_wave_offset 每帧被上千个顶点调用。
+var _wave_t := 0.0
+var _last_wave_imp_ms := -9999
+var _last_wave_imp_x := -9999.0
+var _last_dive_sfx_ms := -9999
+## draw_mesh 只保存 RID，局部 ArrayMesh 会被释放；这里保留到本帧绘制结束。
+var _wave_mesh_keep: Array = []
+var _art_pano_z2_tex: Texture2D
+var _art_pano_z3_tex: Texture2D
+## 制作人 2026-11-21：水体用全景图里手绘的水，不再走程序着色器。
+var _art_water_z1_tex: Texture2D
+var _art_water_z2_tex: Texture2D
+var _art_water_z3_tex: Texture2D
+## 手绘泡沫带：沿浪头平铺，替代程序白点/白线。
+var _art_foam_tex: Texture2D
+var _art_foam2_tex: Texture2D
+## ART-V2：条带上沿过渡用的当前天空地平线色（每帧由 palette 更新）。
 var hud
 ## SHIFT 正式表现控制器（CanvasLayer 下的 Control，见 ui/shift_fx.gd）。
 var shift_fx
 ## 受激动作与镜头脉冲：由 shift_shocked 触发，只影响画法，不影响判定。
 var _shift_jolt_t := 0.0
 var _shift_jolt_who := ""
+## 换人反馈：在刚接管的角色周围淡淡亮一下，不再用大字点名。
+var _last_control := ""
+var _switch_glow_t := 0.0
 ## REFINE-06 P1：上一帧双方的神游阶段，用来只在“真的回到 CALM”时报一次。
 var _last_drift_state := {"rabbit": "CALM", "turtle": "CALM"}
 ## FEEL-47：纯表现的三段压力状态（0..3），不参与判定/分数/控制。
@@ -147,6 +275,10 @@ var _hitstop_t := 0.0
 var _hitstop_dur := 0.0
 var _hitstop_who := ""
 var _hitstop_draw := Vector2.ZERO
+var _hit_flash_t := 0.0
+var _hit_flash_total := 0.10
+var _hit_flash_who := ""
+var _hit_flash_on := false
 ## 供探针读取：每次停顿的时长与位置。
 var hitstop_log: Array = []
 ## 普通碰撞 2–3 px，重大碰撞（浪击/落水）5–8 px；只叠加在相机位置，不移动判定。
@@ -202,8 +334,9 @@ var z3_warn_t := 0.0
 ## ---- TBB-SHIFT-FEEL-03 §3：输入宽容 ----
 ## 只缓存“上”（兔子跳 / 乌龟跃起）这一种瞬时动作。
 ## ↓ 是按住生效的持续输入，交接时只要还按着就自然生效，不需要缓存。
-const INPUT_BUFFER_TIME := 0.12
-const JUMP_COYOTE_TIME := 0.10
+## A/B：B 组 0.15 / 0.13；A 组基线 0.12 / 0.10。当前采用 B，真人对照仍待制作人。
+const INPUT_BUFFER_TIME := 0.15
+const JUMP_COYOTE_TIME := 0.13
 ## 测试用：临时替换输入缓冲窗口（-1 = 用正式 INPUT_BUFFER_TIME）。
 ## 只给 A/B 探针证明“无缓冲 → 120 ms”的差别，正式流程从不改它。
 var input_buffer_override := -1.0
@@ -278,6 +411,15 @@ var _bonk_lock_t := 0.0
 var _showtime_cd := 0.0
 var _showtime_turtle_y := 0.0
 var _showtime_turtle_spin := 0.0
+## 合拍 flow：0.7s 表演结束后仍然保持的短期手感/速度奖励。
+var _flow_t := 0.0
+## 尾迹历史：{pos, t, underwater}；绘制只读，不挂 cutout rig。
+var _trail_pts: Array = []
+var _trail_clock := 0.0
+var _trail_last_sample := -1.0
+var _trail_was_diving := false
+var _trail_exit_t := -1.0
+var _trail_exit_pos := Vector2.ZERO
 const BONK_BACK_LIGHT := 150.0
 const BONK_BACK_HEAVY := 200.0
 const BONK_CD := 0.8
@@ -340,17 +482,17 @@ const BIRD_TELEGRAPH := 1.15
 const BIRD_ACTION := 0.65
 const BIRD_RECOVER := 0.55
 ## FEEL-32：小头目三段的时间轴（不是“攻击间隔”，是分别计时）。
-const PACK_LEAD_WARN := 1.05
-const PACK_WARN_FAT := 1.05
-const PACK_WARN_THIN := 1.15
-const PACK_SAFETY := 0.70
+const PACK_WARN_NORMAL := 0.90
+const PACK_WARN_FAT := 0.90
+const PACK_WARN_BOSS := 1.10
+const PACK_SAFETY := 0.60
 ## FEEL-49：三只实体共用的攻击动作。上冲 0.12 s，压顶 0.55 s，下潜 0.45 s；
 ## 攻击体不再有独立寿命，生命周期完全由同一只鲨鱼的相位驱动。
 const PACK_FOLLOW_TIME := 0.85
 ## 制作人质检：上冲放慢、压顶缩短、退回留余量；预警加长，给反应时间。
 const PACK_ACTOR_RISE := 0.30
 const PACK_ACTOR_HOLD := 0.60
-const PACK_ACTOR_RETREAT := 0.55
+const PACK_ACTOR_RETREAT := 0.40
 ## 预警期间跟踪目标：必须至少跟得上乌龟自动前进（Z3 约 240–260 px/s），
 ## 否则三拍都会咬在壳后面，真正变成“不用躲也能过”。
 ## 锁定圈/攻击矩形都画在 tx 上，所以“圈在哪、鱼咬哪”始终一致。
@@ -364,6 +506,8 @@ var rabbit_grace := 0.0
 var rabbit_stun := 0.0
 var emergency_timer := 0.0
 var test_disable_hazards := false
+## AUDIO-DEBUG：制作组音乐试玩。关掉失败/氧气/力竭/漏电，但仍保留命中音效。
+var audio_debug_god := false
 var test_no_finish := false
 ## FEEL-31：测试场从菜单进入时没有命令行场景参数，race 会误播 6 s 开场卡片。
 ## 测试场在 add_child 前置 true，正式流程不受影响。
@@ -573,6 +717,9 @@ var carry_real_catch := true
 ## 诊断：抬升期间的单帧最大位移（测试/探针读）。
 var carry_max_step := 0.0
 var _oxygen_phase := "SAFE"
+var _camera_zoom := 1.0
+var _turtle_diving_prev := false
+var _last_hit_ms := 0
 ## 障碍尾端的自动上浮闸：一旦在尾端窗口内触发，就锁到真正回到巡航水深为止。
 ## 只锁 260 px 的固定距离不够——从满潜深度带着下沉惯性上浮要将近 1 s，
 ## 窗口一过玩家还按着 ↓，壳又重新往下走，等于“自动上浮”没兑现。
@@ -607,9 +754,96 @@ func _ready() -> void:
 	rabbit = RabbitScript.new()
 	rabbit.name = "Rabbit"
 	add_child(rabbit)
+	# FEEL-AIR：空中水平上限三档 A/B（150 / 165 / 175）。默认 165。
+	for a in args:
+		if String(a).begins_with("--air="):
+			rabbit.air_max = clampf(float(String(a).substr(6)), 100.0, 220.0)
 	mount = MountScript.new()
 	mount.name = "MountController"
 	add_child(mount)
+
+	art_preview = "--art-preview" in args
+	# Cutout characters are now the real race characters, not only a preview.
+	cutout_rig = preload("res://scenes/cutout_rig.tscn").instantiate()
+	add_child(cutout_rig)
+	cutout_rig.race = self
+	# 前景木桩：必须排在 cutout_rig 之后，才能盖住角色。
+	_intro_dock_front = INTRO_DOCK_FRONT_SCRIPT.new()
+	add_child(_intro_dock_front)
+	_intro_dock_front.visible = false
+	if art_preview:
+		_art_reef_tex = _art_texture("res://art_source/scene/reef_v2.png")
+		_art_soft_shadow_tex = _art_texture("res://art_source/scene/soft_shadow.png")
+	# ART-V2：前景装饰与浪形贴图在正式 race 里也用，不再只属于 art preview。
+	_art_seaweed_tex = _art_texture("res://art_source/ui/generated/seaweed_cut.png")
+	_art_coral_tex = _art_texture("res://art_source/ui/generated/coral_cut.png")
+	# 制作人给的浪冠形状：body 已按统一水色重上色，只保留白浪冠。
+	_art_wave1_tex = _art_texture("res://art_source/scene/wave1_crest.png")
+	_art_wave2_tex = _art_texture("res://art_source/scene/wave2_crest.png")
+	_art_wave1_z3_tex = _art_texture("res://art_source/scene/wave1_crest_z3.png")
+	_art_wave2_z3_tex = _art_texture("res://art_source/scene/wave2_crest_z3.png")
+	# Scene strips are used by the normal race too, not only art preview.
+	_art_bg_tex = _art_texture("res://art_source/sheets/背景.png")
+	_art_bg_crop_tex = _art_texture("res://art_source/scene/dock_crop.png")
+	_art_z1_bg_tex = _art_texture("res://art_source/scene/z1_beach.png")
+	# 制作人 2026-11-21：Z1 改成真实开阔海面 + 远处海岛（ComfyUI Anima 生成）。
+	_art_z1_islands_tex = _art_texture(
+		"res://art_source/scene/generated/z1_islands_333333.png")
+	_art_pano_z1_tex = _art_texture(
+		"res://art_source/scene/generated/z1_pano.png")
+	# 制作人 2026-11-21：Z2 用他提供的 背景.png（手绘码头中景），不用 AI 日落版。
+	_art_pano_z2_tex = _art_texture(
+		"res://art_source/scene/generated/z2_dock_3x.png")
+	_art_pano_z3_tex = _art_texture(
+		"res://art_source/scene/generated/z3_pano.png")
+	# 手绘图水体：从对应全景的水面裁出，按透视拉伸，不再跑程序噪声。
+	_art_water_z1_tex = _art_texture(
+		"res://art_source/scene/generated/z1_water.png")
+	_art_water_z2_tex = _art_texture(
+		"res://art_source/scene/generated/z2_water_3x.png")
+	_art_water_z3_tex = _art_texture(
+		"res://art_source/scene/generated/z3_water.png")
+	_art_foam_tex = _art_texture(
+		"res://art_source/scene/generated/foam_strip.png")
+	_art_foam2_tex = _art_texture(
+		"res://art_source/scene/generated/foam_strip2.png")
+	for i in 3:
+		_art_log_texs.append(_art_texture(
+			"res://art_source/scene/floating_log/log_%02d_cut.png" % (i + 1)))
+	_art_stone_flat_tex = _art_texture(
+		"res://art_source/scene/stone_obstacles/rock_02_cut.png")
+	_art_stone_wall_tex = _art_texture(
+		"res://art_source/scene/stone_obstacles/rock_01_cut.png")
+	_art_stone_wide_tex = _art_texture(
+		"res://art_source/scene/stone_obstacles/rock_04_cut.png")
+	_art_stone_block_tex = _art_texture(
+		"res://art_source/scene/stone_obstacles/rock_05_cut.png")
+	_wave_profile = _load_wave_profile()
+	_art_wl_z1_tex = _art_texture("res://art_source/scene/generated/z1_waterline.png")
+	_art_wl_z1_far_tex = _art_texture("res://art_source/scene/generated/z1_waterline_far.png")
+	_art_wl_z2_tex = _art_texture("res://art_source/scene/generated/z2_waterline.png")
+	_art_wl_z2_far_tex = _art_texture("res://art_source/scene/generated/z2_waterline_far.png")
+	_art_wl_z3_tex = _art_texture("res://art_source/scene/generated/z3_waterline.png")
+	_art_wl_z3_far_tex = _art_texture("res://art_source/scene/generated/z3_waterline_far.png")
+	_art_tentacle_tex = _art_texture("res://art_source/scene/generated/poison_tentacle.png")
+	_art_bubble_tex = _art_texture("res://art_source/scene/generated/poison_bubble.png")
+	_art_puffer_tex = _art_texture("res://art_source/scene/generated/pufferfish.png")
+	_art_puffer_frames.clear()
+	for path in PUFFER_FRAME_PATHS:
+		var puffer_tex := _art_texture(String(path))
+		if puffer_tex != null:
+			_art_puffer_frames.append(puffer_tex)
+	if _art_puffer_frames.size() != PUFFER_FRAME_PATHS.size():
+		push_warning("河豚动画帧不完整：%d/%d" % [
+			_art_puffer_frames.size(), PUFFER_FRAME_PATHS.size()])
+	_art_clam_tex = _art_texture("res://art_source/scene/generated/clam.png")
+	_art_crab_tex = _art_texture("res://art_source/scene/generated/crab.png")
+	_art_crate_tex = _art_texture(
+		"res://art_source/scene/generated/obstacle_drift_crate_cut.png")
+	_art_crab_claw_tex = _art_texture(
+		"res://art_source/scene/generated/obstacle_crab_claw_cut.png")
+	# Z3 条带做背景抠除：只留礁岩，天空交给统一落日渐变，彻底没有接缝。
+	_art_z3_bg_tex = _art_texture("res://art_source/scene/z3_rock_cutout.png")
 
 	camera = Camera2D.new()
 	camera.position_smoothing_enabled = false
@@ -626,6 +860,7 @@ func _ready() -> void:
 	shift_fx.name = "ShiftFX"
 	shift_fx.race = self
 	fx_layer.add_child(shift_fx)
+	GameManager.feedback.connect(_on_audio_feedback)
 	GameManager.shift_shocked.connect(shift_fx.on_shift_shocked)
 	GameManager.shift_shocked.connect(_on_shift_take)
 
@@ -657,9 +892,38 @@ func _ready() -> void:
 	rabbit.reset()
 	rabbit.attach(turtle.get_mount_point())
 	mount.reset()
+	if art_preview:
+		_hide_art_dock.call_deferred()
+		hide_control_ring = true
+		_art_obstacle_scale = 1.33
+		turtle.position = Vector2(12700.0, surface_ref())
+		rabbit.reset()
+		rabbit.attach(turtle.get_mount_point())
+		current_zone = LevelDataScript.zone_by_id(2)
+		GameManager.note_zone(2, current_zone["name"])
+		GameManager.state = GameManager.GameState.RUNNING
+		opening_active = false
+		if cutout_rig != null:
+			cutout_rig.sync_positions(turtle.position, rabbit.position)
+	if "--zone2-shot" in args or "--zone3-shot" in args:
+		_hide_art_dock.call_deferred()
+		var zid := 2 if "--zone2-shot" in args else 3
+		turtle.position = Vector2(13050.0 if zid == 2 else 36520.0, surface_ref())
+		rabbit.reset()
+		rabbit.attach(turtle.get_mount_point())
+		mount.reset()
+		current_zone = LevelDataScript.zone_by_id(zid)
+		GameManager.note_zone(zid, current_zone["name"])
+		GameManager.state = GameManager.GameState.RUNNING
+		opening_active = false
+		print("ZONESHOT zid=", zid, " pos=", turtle.position,
+			" zone=", GameManager.zone, " name=", current_zone["name"])
 	reset_brains()
+	MusicManager.play_zone(int(current_zone["id"]))
 	_update_camera()
 	queue_redraw()
+	if art_preview and "--capture-art-preview" in args:
+		_capture_art_preview.call_deferred()
 
 	# PHASE-FIX：教学→正赛时从黑场淡入，不要硬切。
 	if GameManager.race_fade_in:
@@ -713,6 +977,16 @@ func _ready() -> void:
 		_capture_finish(_arg_after(args, "--capture-finish", "phase2_finish.png"))
 	if "--capture-race" in args:
 		_capture_after(1.0, _arg_after(args, "--capture-race", "stage4_race.png"))
+	if "--capture-jump" in args:
+		_capture_real_jump.call_deferred()
+	if "--capture-parallax" in args:
+		_capture_parallax.call_deferred()
+	if "--capture-boundary" in args:
+		_capture_boundary.call_deferred()
+	if "--capture-stone" in args:
+		_capture_stone.call_deferred()
+	if "--capture-fps" in args:
+		_capture_fps.call_deferred()
 	if "--capture-leap" in args:
 		_capture_leap(_arg_after(args, "--capture-leap", "stage4_leap.png"))
 	if "--capture-debug" in args:
@@ -757,6 +1031,8 @@ func _ready() -> void:
 	if "--capture-shift" in args:
 		_capture_shift(_arg_after(args, "--capture-shift",
 			"phase-v-shift.png"))
+	if "--capture-switch-gif" in args:
+		_capture_switch_gif.call_deferred()
 	if "--capture-bird" in args:
 		_capture_bird(_arg_after(args, "--capture-bird", "rebuild05-bird"))
 	if "--capture-motion" in args:
@@ -1046,6 +1322,37 @@ func setup_rescue_proto() -> void:
 	test_no_finish = true
 
 
+## AUDIO-DEBUG：把兔子/乌龟从事故里拉回当前 x，保持赛道进度。
+func audio_debug_reset() -> void:
+	GameManager.accident_state = "NONE"
+	GameManager.pickup_window = false
+	GameManager.set_oxygen(GameManager.oxygen_capacity())
+	GameManager.oxygen_phase = "SAFE"
+	rabbit_grace = 0.0
+	rabbit_stun = 0.0
+	turtle_grace = 0.0
+	turtle_repair = 0.0
+	turtle.accident = false
+	turtle.daze_time = 0.0
+	turtle.flip_t = 0.0
+	turtle.flip_lock = 0.0
+	turtle.dunk_timer = 0.0
+	turtle.stamina = 100.0
+	turtle.stamina_debt = 0.0
+	turtle.stamina_stopped = false
+	carry_kind = ""
+	carry_t = 0.0
+	rabbit.reset()
+	turtle.position.y = surface_ref()
+	rabbit.attach(turtle.get_mount_point())
+	mount.reset()
+	mount.mark_riding()
+	GameManager.current_control = "rabbit"
+	GameManager.state = GameManager.GameState.RUNNING
+	_update_camera()
+	queue_redraw()
+
+
 ## 供 --rescue-proto 和自动探针调用：把场景重置到“兔子刚落水/刚被抛起”的瞬间。
 func start_rescue_proto(air: bool = false) -> void:
 	rescue_proto_mode = true
@@ -1086,6 +1393,15 @@ func _arm_rescue_proto(air: bool = false) -> void:
 	joint_show_t = 0.0
 	showtime_active = false
 	GameManager.showtime_active = false
+	_flow_t = 0.0
+	GameManager.flow_shift_free = false
+	turtle.flow_response = 1.0
+	turtle.flow_speed_scale = 1.0
+	_trail_pts.clear()
+	_trail_clock = 0.0
+	_trail_last_sample = -1.0
+	_trail_was_diving = false
+	_trail_exit_t = -1.0
 	hit_groups.clear()
 	hit_roles.clear()
 	accident_event_time = 0.0
@@ -1102,6 +1418,7 @@ func _arm_rescue_proto(air: bool = false) -> void:
 	rabbit.reset()
 	# §6：原型也从真实离壳位置开始。兔子真的起跳、没人接，落点由这一跳决定；
 	# 不再把兔子直接摆到乌龟前方 520 px / 深度 460。
+	AudioManager.play("rabbit_jump_01", -4.0)
 	rabbit.launch(turtle.get_mount_point(), turtle.speed)
 	mount.reset()
 	mount.mark_airborne()
@@ -1112,11 +1429,39 @@ func _arm_rescue_proto(air: bool = false) -> void:
 
 
 func _process(_delta: float) -> void:
+	_wave_t = Time.get_ticks_msec() * 0.001
 	# 慢镜头按真实时间计时：Engine.time_scale 会缩放 delta，不能用它数 0.7 s。
 	var now := Time.get_ticks_msec()
 	var real_dt := float(now - _od_last_ms) / 1000.0
 	_od_last_ms = now
 	_overdrive_tick_real(real_dt)
+	# 换人瞬间：在刚接管的角色周围亮一下（纯绘制，不改判定）。
+	var cur_ctrl: String = GameManager.current_control
+	if _last_control == "":
+		_last_control = cur_ctrl
+	elif cur_ctrl != _last_control:
+		_last_control = cur_ctrl
+		_switch_glow_t = 0.55
+		# 玩家常常按住 ↑ 起跳后直接 SHIFT：新角色要能接住这个“还按着”的键，
+		# 否则会表现为“切到乌龟后跳不起来”。把它当成一次新的按下沿。
+		_up_was_pressed = false
+	if _switch_glow_t > 0.0:
+		_switch_glow_t = maxf(_switch_glow_t - real_dt, 0.0)
+		queue_redraw()
+	if cutout_rig != null:
+		var pulse := clampf(_switch_glow_t / 0.55, 0.0, 1.0)
+		cutout_rig.set_highlight(cur_ctrl, 0.55 + 0.45 * pulse)
+	if turtle != null:
+		var d := bool(turtle.diving)
+		if d != _turtle_diving_prev:
+			# 连按 ↓ 时不要每次翻转都叠一层音效；180 ms 内只播一次。
+			var now_ms := Time.get_ticks_msec()
+			if now_ms - _last_dive_sfx_ms >= 180:
+				AudioManager.play("turtle_dive" if d else "turtle_surface", -10.0)
+				if d:
+					AudioManager.play_or("splash_small", "", -6.0)
+				_last_dive_sfx_ms = now_ms
+			_turtle_diving_prev = d
 
 
 ## FEEL-12 补充 B：不做全局慢镜头。这里只维护 0.7 s 的视觉强调/残影/闪光；
@@ -1224,8 +1569,10 @@ func _physics_process(delta: float) -> void:
 	_shift_jolt_t = maxf(_shift_jolt_t - delta, 0.0)
 	_camera_pulse_t = maxf(_camera_pulse_t - delta, 0.0)
 	_hitstop_t = maxf(_hitstop_t - delta, 0.0)
+	_tick_hit_flash(delta)
 	_shake_t = maxf(_shake_t - delta, 0.0)
 	_knock_t = maxf(_knock_t - delta, 0.0)
+	_tick_wave_impulses(delta)
 	if land_splash_t >= 0.0:
 		land_splash_t += delta
 		if land_splash_t > LAND_SPLASH_TIME:
@@ -1315,9 +1662,11 @@ func _physics_process(delta: float) -> void:
 	# 乌龟跃起：整组上抛，兔子被带动，不需要再按跳。
 	# 只受控时触发；SHIFT 只交权，不提供免费动作。
 	if turtle_controlled and Tuning.SURFBOARD_PHYSICS \
-			and GameManager.accident_state in ["NONE", "RABBIT_AIR"] \
+			and GameManager.accident_state in ["NONE", "RABBIT_AIR", "RABBIT_WATER"] \
 			and not showtime_active and _buffered_ready("up"):
 		if turtle.start_leap():
+			AudioManager.play("turtle_leap", -4.0)
+			_wave_impulse(turtle.position.x, 9.0)
 			_consume_buffered("up", "turtle_leap")
 			GameManager.feedback.emit(Locale.t("feedback.leap"), "pop")
 		elif turtle.request_leap():
@@ -1332,9 +1681,17 @@ func _physics_process(delta: float) -> void:
 	var assist_vertical := _tick_dive_assist(delta, turtle_controlled)
 	if assist_vertical != 0:
 		vertical = assist_vertical
+	_tick_flow(delta)
 	turtle.tick(delta, turtle_controlled, boosting, vertical,
 		true, snack_boost_speed if boosting else Tuning.BOOST_SPEED)
+	_tick_trail(delta)
+	# 下潜/上浮给水面一个局部冲量：壳入水时压下去，浮上来时抬一下。
+	var diving_now := bool(turtle.diving)
+	if diving_now != _wave_dive_prev:
+		_wave_impulse(turtle.position.x, 7.0 if diving_now else -4.0)
+		_wave_dive_prev = diving_now
 	if turtle.stamina_just_exhausted:
+		AudioManager.play_or("stamina_exhausted", "", -4.0)
 		turtle.stamina_just_exhausted = false
 	_tick_bonk_anim(delta)
 	_tick_bro_catch(delta)
@@ -1401,12 +1758,49 @@ func _update_zone() -> void:
 	var zone := LevelDataScript.zone_at(turtle.position.x)
 	if zone["id"] != current_zone["id"]:
 		current_zone = zone
+		MusicManager.play_zone(int(current_zone["id"]))
+		AudioManager.play_or("zone_enter", "", -4.0)
 		GameManager.note_zone(zone["id"], zone["name"])
-		GameManager.center_message.emit(
-			Locale.t("center.zone_num", [zone["id"]]),
-			zone["grade_color"])
-		GameManager.hint.emit(Locale.zone_lesson(zone["id"]))
+		# 制作人要求屏幕上不再出现区域名和“鲨鱼领地/龟兔各走一条路”这类区域废话；
+		# 只在顶栏保留“区域 N/3”进度。
 		queue_redraw()
+	_apply_zone_light()
+
+
+## 角色轻法线跟背景太阳走：每区固定方向；Z3 落日在右上，所以从右上来。
+## 背景/水面完全不读 normal 贴图，只有角色拆件受影响。
+func _apply_zone_light() -> void:
+	if cutout_rig == null or not cutout_rig.has_method("set_zone_light"):
+		return
+	match int(current_zone.get("id", 1)):
+		1:
+			cutout_rig.set_zone_light(Vector2(-0.46, -0.89), 0.38,
+				Color(1.05, 1.03, 0.98, 1.0),
+				Color(0.90, 0.95, 1.0, 1.0))
+		2:
+			# 码头是顶棚漫射光：方向更垂直、强度更低，别把角色照成塑料。
+			cutout_rig.set_zone_light(Vector2(-0.12, -0.99), 0.30,
+				Color(1.04, 1.02, 0.99, 1.0),
+				Color(0.92, 0.95, 1.0, 1.0))
+		_:
+			cutout_rig.set_zone_light(Vector2(0.56, -0.83), 0.48,
+				Color(1.08, 1.03, 0.94, 1.0),
+				Color(0.92, 0.91, 0.98, 1.0))
+
+
+## 冲浪侧倾：浪面斜率 → 很小的整组倾斜；只影响 cutout rig 的视觉。
+func surf_visual_tilt() -> float:
+	if turtle == null:
+		return 0.0
+	var cam_x: float = camera.position.x if camera != null else turtle.position.x
+	_update_shadow_rgb(cam_x)
+	var a := _wave_offset(turtle.position.x + 38.0, cam_x)
+	var b := _wave_offset(turtle.position.x - 38.0, cam_x)
+	var k := clampf(float(turtle.speed) / 240.0, 0.0, 1.0)
+	var tilt := clampf((a - b) / 76.0, -0.10, 0.10) * (0.45 + 0.55 * k)
+	if turtle.diving:
+		tilt -= 0.035
+	return tilt
 
 
 ## 首次遇到某一类障碍时，底部中央只教一次“该按什么”，之后靠形状/高度/位置读。
@@ -1426,7 +1820,7 @@ func _update_lessons() -> void:
 			var d: float = _group_start(g) - turtle.position.x
 			if d >= 200.0 and d <= 760.0 and GameManager.current_control == "rabbit":
 				first_dive_hint_shown = true
-				GameManager.hint.emit(Locale.t("hint.first_bro_dive"))
+				pass  # bottom hint removed
 				break
 	if test_no_lessons or lesson_prompt_count >= 4:
 		return
@@ -1567,7 +1961,7 @@ func _update_snack_lesson() -> void:
 	if d < 0.0:
 		return
 	snack_lesson_seen = true
-	GameManager.hint.emit(Locale.t("hint.snack"))
+	pass  # bottom hint removed
 
 
 ## P1-6：Z3 复杂障碍（浮木/高墙）的屏幕右缘预警。
@@ -1775,6 +2169,7 @@ func _eat_snack(enc: Dictionary, by: String) -> void:
 func _begin_finish() -> void:
 	if finishing:
 		return
+	AudioManager.play("finish", -2.0)
 	finishing = true
 	finish_timer = FINISH_DELAY
 	GameManager.finalize_run()
@@ -1938,6 +2333,7 @@ func _apply_carry_result(kind: String, real_catch := true) -> void:
 		# REBUILD-05 D2：重聚本身是正向的一拍，不只是“事故结束”。
 		# 奖励只加不减：不追接的玩家不会因此被多扣，救援失败仍走原来的账。
 		GameManager.add_score(Tuning.RESCUE_SWITCH_BONUS, "rescue_switch")
+		AudioManager.play("catch", -3.0)
 		GameManager.feedback.emit(Locale.t("feedback.rescue_reunion"), "bro")
 		# G5：救回比接人重一档，弹跳也放在重聚这一刻（落水被抓回时还在水里，不动）。
 		_celebrate("rescue")
@@ -2001,6 +2397,7 @@ func _tick_rabbit(delta: float, rabbit_controlled: bool, boosting: bool) -> void
 	# 必须由玩家切到兔子补这一下，越过墙楣顶再落回壳上。
 	if rabbit_controlled and mount.state == "RIDING" and turtle.leap_active \
 			and _buffered_ready("up"):
+		AudioManager.play("rabbit_jump_01", -4.0)
 		rabbit.launch(turtle.get_mount_point(), turtle.speed,
 			Tuning.OLLIE_KICK_VELOCITY)
 		_consume_buffered("up", "ollie")
@@ -2011,6 +2408,7 @@ func _tick_rabbit(delta: float, rabbit_controlled: bool, boosting: bool) -> void
 	# 因为 tick_air 不看控制权，只受重力。
 	if rabbit_controlled and mount.state == "RIDING" and not turtle.leap_active \
 			and turtle.is_at_surface() and _buffered_ready("up"):
+		AudioManager.play("rabbit_jump_01", -4.0)
 		rabbit.launch(turtle.get_mount_point(), turtle.speed, 0.0, _log_jump_scale())
 		_consume_buffered("up", "jump")
 		_coyote_t = 0.0
@@ -2021,6 +2419,7 @@ func _tick_rabbit(delta: float, rabbit_controlled: bool, boosting: bool) -> void
 			and _buffered_ready("up"):
 		# 宽容跳：壳刚沉下去，但还在 100 ms 内——仍按“从壳上起跳”处理。
 		# 初速/重力不变，只是把“已经不能站”这件事晚 100 ms 生效。
+		AudioManager.play("rabbit_jump_01", -4.0)
 		rabbit.launch(turtle.get_mount_point(), turtle.speed, 0.0, _log_jump_scale())
 		_consume_buffered("up", "coyote_jump")
 		_coyote_t = 0.0
@@ -2089,6 +2488,7 @@ func _tick_rabbit(delta: float, rabbit_controlled: bool, boosting: bool) -> void
 				_apply_carry_result("pickup", false)
 				if rabbit_controlled and not turtle.leap_active \
 						and turtle.is_at_surface() and _buffered_ready("up"):
+					AudioManager.play("rabbit_jump_01", -4.0)
 					rabbit.launch(turtle.get_mount_point(), turtle.speed, 0.0,
 						_log_jump_scale())
 					_consume_buffered("up", "buffered_jump")
@@ -2179,7 +2579,10 @@ func _tick_recovery(delta: float) -> void:
 			_rescue_miss("passed_by")
 
 	if mount.state == "RESCUING":
-		if mount.tick_rescue(delta):
+		# 水事故中哪怕已经排进了回壳计时，也在这里取消；只保留可 SPACE 接的状态。
+		if GameManager.accident_state == "RABBIT_WATER":
+			_cancel_auto_return()
+		if mount.state == "RESCUING" and mount.tick_rescue(delta):
 			# §3：追到壳边时剩下的距离也要连续走完，不能在这里一帧吸附。
 			# 近距离直接吸附；还差得远就补一段抬升，运动轨迹始终可见。
 			var mp: Vector2 = turtle.get_mount_point()
@@ -2238,6 +2641,8 @@ func _tick_recovery(delta: float) -> void:
 
 ## 兔子穿过水线：水花记在真实落点（世界坐标），从这里开始算救援窗口。
 func _splash_water() -> void:
+	AudioManager.play("splash_big_02", -3.0)
+	_wave_impulse(rabbit.position.x, 11.0)
 	rescue_splash_pos = rabbit.position
 	rescue_splash_t = 0.0
 	rescue_prev_pos = rabbit.position
@@ -2246,15 +2651,23 @@ func _splash_water() -> void:
 	GameManager.note_fall()
 	GameManager.set_oxygen(GameManager.oxygen_capacity())
 	GameManager.oxygen_phase = "SAFE"
-	rescue_auto_disabled = false
+	# 水救援必须由玩家主动完成：换人/计时器都不能把兔子自己拉上壳。
+	rescue_auto_disabled = true
 	rescue_auto_blocked_t = 0.0
 	# 入水不是停住：保留下落速度的一大半，兔子先扎进去再被水拖住。
 	rabbit.velocity.y *= Tuning.RESCUE_ENTRY_KEEP_VY
 	mount.mark_rescue_active(Tuning.RESCUE_ACTIVE_TIME)
 
 
+## 救援必须由乌龟这一侧完成：切到兔子后按 SPACE 不应把水里的兔子拉回壳上。
+func _rescue_driven_by_turtle() -> bool:
+	return GameManager.current_control == "turtle" or _catch_active
+
+
 ## 主动救援成功：兔子抓住壳，回到骑乘；这是一次玩家动作，不是计时器放回。
 func _rescue_catch(mp: Vector2) -> void:
+	if not _rescue_driven_by_turtle():
+		return
 	GameManager.complaint_role = ""
 	GameManager.complaint_t = 0.0
 	rescue_last_result = "caught"
@@ -2286,8 +2699,19 @@ func _rescue_catch(mp: Vector2) -> void:
 ## 没接住：兔子被水流冲回壳上（有限恢复，不再触发第二次事故）。
 ## reason 记录实际原因（§6），供 HUD/探针/日志判断“为什么没接上”。
 func _rescue_miss(reason: String = "timeout") -> void:
+	# RABBIT_WATER 不再走自动回壳：乌龟开过去、玩家按几次 SHIFT 都不算救援。
+	# 只有壳真的碰到兔子，或玩家按 SPACE 追近后碰到，才把它拉上来。
+	if GameManager.accident_state == "RABBIT_WATER":
+		_rescue_auto_blocked()
+		return
+	# 玩家已经切到兔子时，不做“自动回壳”：水里的兔子留在水里，
+	# 等玩家切回乌龟按 SPACE 来接；否则会看到兔子自己跑上壳。
+	if mount.state == "RESCUE_ACTIVE" and not _rescue_driven_by_turtle():
+		_rescue_auto_blocked()
+		return
 	rescue_last_result = "missed"
 	rescue_last_reason = reason
+	AudioManager.play_or("rescue_fail", "hit_soft_01", -4.0)
 	mount.mark_rescuing(Tuning.RESCUE_RETURN_TIME)
 	GameManager.prompt.emit("")
 	GameManager.feedback.emit(Locale.t("feedback.rescue_miss"), "hit")
@@ -2563,7 +2987,7 @@ func _turtle_dynamic_bump(key: String, group: Dictionary) -> void:
 	_trigger_shake(false)
 	# 和其他乌龟层障碍一致：弹开 + 状态锁，而不是原地下沉/推退抽搐。
 	_apply_bounce(key, "SURFACE_ROCK")
-	GameManager.hint.emit(Locale.t("hint.buoy_hit"))
+	pass  # bottom hint removed
 
 
 func _can_accident() -> bool:
@@ -2580,7 +3004,11 @@ func _rabbit_contact(kind: String = "", charge: bool = true) -> bool:
 	if kind in ["LOW_BEAM", "LOW_BIRD", "SURFACE_ROCK"] \
 			and GameManager.current_control == "turtle" and not _wrong_role_hinted:
 		_wrong_role_hinted = true
-		GameManager.hint.emit(Locale.t("hint.take_rabbit"))
+		pass  # bottom hint removed
+	var rslot: String = String({"LOW_BEAM": "rock_bump", "LOW_BIRD": "bird_dive",
+		"SURFACE_ROCK": "rock_bump"}.get(kind, ""))
+	if rslot != "":
+		AudioManager.play_or(rslot, "", -4.0)
 	# P1-5：先给一次 50 ms 的表现停顿 + 2–3 px 震动；物理判定完全不动。
 	_trigger_hitstop("rabbit")
 	if mount.state == "AIRBORNE" or rabbit.is_airborne():
@@ -2610,6 +3038,10 @@ func _knock_offset(who: String) -> Vector2:
 
 
 func _turtle_contact(_key: String, kind: String = "", charge: bool = true) -> void:
+	var tslot: String = String({"HIGH_WALL": "wall_hit", "SURFACE_ROCK": "rock_bump",
+		"FLOATING_LOG": "log_hit", "DIVE_GATE": "sluice_creak"}.get(kind, ""))
+	if tslot != "":
+		AudioManager.play_or(tslot, "", -4.0)
 	_knock_apart()
 	# FEEL-17：自动回壳途中撞上真实障碍，属于高优先级中断；立即取消抬升，
 	# 回到“兔子还在水里、可 SPACE 接”的状态，不让自动回壳续命。
@@ -2618,7 +3050,11 @@ func _turtle_contact(_key: String, kind: String = "", charge: bool = true) -> vo
 	# P1-5：乌龟更重——90 ms 停顿 + 5–8 px 震动；判定/减速数值保持原样。
 	_trigger_hitstop("turtle")
 	_trigger_shake(true)
-	turtle.add_imbalance(Tuning.TURTLE_HIT_IMBALANCE)
+	# 鲨鱼撞击的硬直比礁石短一点：不是钉在原地，给玩家留出重新起步的窗口。
+	var hit_imbalance := Tuning.TURTLE_HIT_IMBALANCE
+	if kind == "SHARK":
+		hit_imbalance *= 0.7
+	turtle.add_imbalance(hit_imbalance)
 	# 制作人质检：高墙是“顶住/弹回”，不再套用浪击的下沉；
 	# 浪击下沉也从 115 px / 1.8 s 压到 55 px / 0.9 s，速度损失 0.6→0.78。
 	# 乌龟层实体障碍统一走弹开；不再翻肚皮/下沉，避免咬住/墙前抽搐。
@@ -2687,6 +3123,7 @@ func _apply_bounce(key: String, kind: String) -> void:
 	turtle.leap_cooldown = 0.0
 	turtle.dunk_timer = 0.0
 	_bounce_cd = BONK_CD
+	AudioManager.play_or("bonk", "", -4.0)
 	# 状态锁：这段时间内不再接受新的乌龟碰撞判定；
 	# 壳从弹回目标继续由 turtle.tick 向前加速，不会被同一次接触每帧重复触发。
 	_bonk_lock_t = BONK_LOCK
@@ -2724,6 +3161,9 @@ func _tick_bonk_anim(delta: float) -> void:
 
 
 func _bonk_fail() -> void:
+	# 音频调试：保留撞击声，但不进失败页。
+	if audio_debug_god:
+		return
 	GameManager.failure_role = "turtle"
 	GameManager.finish_failure("BONK_OUT")
 
@@ -2842,8 +3282,8 @@ func _turtle_collision_ctx() -> Dictionary:
 		"body": turtle.get_body_rect(),
 		"head": _turtle_head_rect(),
 		"leap_active": turtle.leap_active,
-		"body_inset": 3.0,
-		"head_inset": 2.0,
+		"body_inset": 1.0,
+		"head_inset": 0.5,
 	}
 
 
@@ -2910,8 +3350,8 @@ func _shadow_head() -> void:
 func _check_hazards() -> void:
 	if test_disable_hazards or _sleep_phase == "ACTION":
 		return
-	var t_rect := _inset(_turtle_head_rect(), 2.0)
-	var r_rect := _inset(rabbit.get_body_rect(), 3.0)
+	var t_rect := _inset(_turtle_head_rect(), 0.5)
+	var r_rect := _inset(rabbit.get_body_rect(), 0.5)
 	# PHASE2：乌龟头部的几何判定交给裁决层；这里只做事件策略。
 	var head_hits := _turtle_head_hit_index()
 	# REBUILD-05 B2：两个角色各记各的。
@@ -2953,7 +3393,7 @@ func _check_hazards() -> void:
 					# FEEL-49：只有鸟真正扎到攻击窗口时才判。
 					# 鸟已经飞过/拉起（RECOVER/CIRCLE）时，固定判定带不再伤人。
 					var bird_live := true
-					if String(group.get("identity", "")) not in ["state_net", "cargo_net"]:
+					if String(group.get("identity", "")) != "state_net":
 						var bp: Dictionary = bird_pose(group)
 						bird_live = String(bp.get("phase", "")) == "DIVE" \
 							and float(bp.get("d", 0.0)) > -18.0
@@ -3214,6 +3654,9 @@ func _resolve_turtle_solid() -> void:
 func _update_oxygen(delta: float) -> void:
 	if GameManager.state != GameManager.GameState.RUNNING:
 		return
+	if audio_debug_god:
+		GameManager.set_oxygen(GameManager.oxygen_capacity())
+		return
 	# 氧气只服务“兔子真的落水/正在被救援”；正常骑壳下潜不再扣氧。
 	# 乌龟的下潜成本改由 stamina 力竭值承担，避免双重惩罚。
 	# 接住后的救援抬升不再扣氧：兔子已经在回到壳上的路径里。
@@ -3227,10 +3670,8 @@ func _update_oxygen(delta: float) -> void:
 		GameManager.recover_oxygen(delta)
 	var phase := oxygen_phase()
 	if phase != _oxygen_phase:
-		if phase == "LOW":
-			GameManager.hint.emit(Locale.t("hint.air_low"))
-		elif phase == "CRITICAL":
-			GameManager.hint.emit(Locale.t("hint.air_critical"))
+		if phase in ["LOW", "CRITICAL"]:
+			AudioManager.play("oxygen_low", -5.0)
 		_oxygen_phase = phase
 	GameManager.oxygen_phase = phase
 
@@ -3406,6 +3847,7 @@ func _guard_precise_bounce(precise: bool) -> void:
 		GameManager.feedback.emit(Locale.t("feedback.guard_block"), "pop")
 		return
 	if rabbit.state in ["RIDING", "CROUCHING"]:
+		AudioManager.play("rabbit_jump_01", -4.0)
 		rabbit.launch(turtle.get_mount_point(), turtle.speed, 0.0, 0.75)
 		mount.mark_airborne()
 	else:
@@ -3417,6 +3859,13 @@ func _guard_precise_bounce(precise: bool) -> void:
 
 ## BITT 主动接近 TUBO：真实移动，不是传送；玩家 ↑/↓ 仍可覆盖垂直自动。
 func _tick_bro_catch(delta: float) -> void:
+	if GameManager.current_control != "turtle":
+		# 切到兔子后，乌龟不再继续替玩家追兔子；否则 SPACE 接人会在
+		# 切角色之后仍把水里的兔子拖上壳。
+		if _catch_active:
+			_catch_active = false
+			turtle.catch_target_y = -1.0
+		return
 	if not _catch_active or _sleep_lock_catch:
 		return
 	if mount.state == "RIDING" or rabbit.state == "RIDING" \
@@ -3545,6 +3994,7 @@ func _activate_overdrive(shifted: bool) -> void:
 func _spring_overdrive() -> void:
 	_od_spring_t = OD_ACTIVE
 	if rabbit.state in ["RIDING", "CROUCHING"]:
+		AudioManager.play("rabbit_jump_01", -4.0)
 		rabbit.launch(turtle.get_mount_point(), turtle.speed, 0.0, 1.55)
 		mount.mark_airborne()
 	elif rabbit.state in ["JUMPING", "FALLING"]:
@@ -3724,6 +4174,112 @@ func start_showtime() -> void:
 	# 表演由兔子自动完成，但不抢玩家的控制权：奖励不应该打断正在做的判断。
 	GameManager.center_message.emit(Locale.t("center.showtime"),
 		Color(1.0, 0.85, 0.25))
+	_start_flow()
+
+
+## 合拍奖励：短时间还回 SHIFT、提高下潜/上浮响应，并给乌龟一点速度。
+## 速度比海藻慢；海藻同时生效时只叠一小截，避免把障碍时机冲垮。
+func _start_flow() -> void:
+	_flow_t = FLOW_TIME
+	GameManager.shift_lock_t = 0.0
+	GameManager.shift_queued = false
+	GameManager.flow_shift_free = true
+	turtle.flow_response = FLOW_RESPONSE
+	turtle.flow_speed_scale = FLOW_SPEED_STACK if snack_boost_active() else FLOW_SPEED_SCALE
+
+
+func _tick_flow(delta: float) -> void:
+	if _flow_t <= 0.0:
+		return
+	_flow_t = maxf(_flow_t - delta, 0.0)
+	if _flow_t <= 0.0 or GameManager.accident_state != "NONE":
+		_end_flow()
+		return
+	turtle.flow_response = FLOW_RESPONSE
+	turtle.flow_speed_scale = FLOW_SPEED_STACK if snack_boost_active() else FLOW_SPEED_SCALE
+
+
+func _end_flow() -> void:
+	_flow_t = 0.0
+	GameManager.flow_shift_free = false
+	turtle.flow_response = 1.0
+	turtle.flow_speed_scale = 1.0
+
+
+## 尾迹采样：水面记录壳底历史短线；水下记录壳后气泡；出水只做一次水滴。
+func _tick_trail(delta: float) -> void:
+	_trail_clock += delta
+	if _trail_exit_t >= 0.0:
+		_trail_exit_t += delta
+		if _trail_exit_t > 0.30:
+			_trail_exit_t = -1.0
+	var underwater: bool = bool(turtle.diving) \
+		or turtle.position.y > Tuning.NEUTRAL_DEPTH + 12.0
+	var p: Vector2 = turtle.position + Vector2(-28.0, 20.0)
+	if cutout_rig != null and cutout_rig.has_method("contact_point"):
+		p = cutout_rig.contact_point("turtle")
+	if not underwater:
+		# 水面尾迹贴着当前浪面，不跟着壳底沉到水下；x 仍在壳后。
+		var cam_x: float = camera.position.x if camera != null else p.x
+		p = Vector2(p.x - 18.0,
+			WATER_DRAW_Y - _wave_offset(p.x, cam_x) + 22.0)
+	if _trail_was_diving and not underwater:
+		_trail_exit_t = 0.0
+		_trail_exit_pos = p
+	_trail_was_diving = underwater
+	if _trail_last_sample < 0.0 or _trail_clock - _trail_last_sample >= TRAIL_SAMPLE:
+		_trail_last_sample = _trail_clock
+		_trail_pts.append({"pos": p, "t": _trail_clock, "underwater": underwater})
+	while _trail_pts.size() > TRAIL_MAX:
+		_trail_pts.pop_front()
+	while not _trail_pts.is_empty() \
+			and _trail_clock - float(_trail_pts[0]["t"]) > TRAIL_LIFE:
+		_trail_pts.pop_front()
+
+
+func _draw_trail() -> void:
+	if _trail_pts.is_empty() and _trail_exit_t < 0.0:
+		return
+	var speed_ramp := clampf((absf(turtle.speed) - TRAIL_MIN_SPEED) / 70.0, 0.0, 1.0)
+	var exit_ramp := 1.0
+	if _trail_exit_t >= 0.0:
+		exit_ramp = clampf(1.0 - _trail_exit_t / 0.30, 0.0, 1.0)
+		for i in 5:
+			var ang := -0.9 + i * 0.45
+			var off := Vector2(cos(ang) * (16.0 + i * 3.0),
+				sin(ang) * 9.0 - _trail_exit_t * 60.0)
+			draw_circle(_trail_exit_pos + off, 2.2,
+				Color(0.82, 0.97, 1.0, 0.20 * exit_ramp))
+	# 水面：短、断续、越老越细越淡；不是贴着壳的白沫圈。
+	for i in range(_trail_pts.size() - 1):
+		var a: Dictionary = _trail_pts[i]
+		var b: Dictionary = _trail_pts[i + 1]
+		if bool(a.get("underwater", false)) or bool(b.get("underwater", false)):
+			continue
+		var age := _trail_clock - float(a["t"])
+		if age < 0.0 or age > TRAIL_LIFE:
+			continue
+		var k := 1.0 - age / TRAIL_LIFE
+		var k2 := k * speed_ramp * exit_ramp
+		var width := lerpf(7.0, 2.5, age / TRAIL_LIFE)
+		# 深青描边 + 浅青芯：不然在白色浪线上完全看不见。
+		draw_line(a["pos"], b["pos"],
+			Color(0.10, 0.42, 0.52, 0.48 * k2), width + 2.0, true)
+		draw_line(a["pos"], b["pos"],
+			Color(0.88, 1.0, 1.0, 0.85 * k2), width, true)
+	# 水下：同样按历史点，但改为小气泡轨迹；不画白色水面条。
+	for a in _trail_pts:
+		if not bool(a.get("underwater", false)):
+			continue
+		var age2 := _trail_clock - float(a["t"])
+		if age2 < 0.0 or age2 > TRAIL_LIFE:
+			continue
+		var k2 := 1.0 - age2 / TRAIL_LIFE
+		var p2: Vector2 = a["pos"]
+		draw_circle(p2 + Vector2(0, -age2 * 28.0), 2.2,
+			Color(0.72, 0.94, 1.0, 0.20 * k2))
+		draw_circle(p2 + Vector2(5, -age2 * 20.0), 1.4,
+			Color(0.86, 0.98, 1.0, 0.12 * k2))
 
 
 func _tick_showtime(delta: float) -> void:
@@ -3851,17 +4407,19 @@ func _update_ambush_sharks(delta: float) -> void:
 		var t := float(st["t"]) + delta
 		var is_pack := key == "shark6"
 		# FEEL-32：小头目的第一段也必须给足 0.9 s 预警；普通鲨鱼保持原 0.55 s。
-		var telegraph_time := PACK_LEAD_WARN if is_pack else Tuning.SHARK_TELEGRAPH_TIME
+		var telegraph_time: float = PACK_WARN_NORMAL if is_pack else Tuning.SHARK_TELEGRAPH_TIME
 		var motion: Dictionary = g.get("motion", {})
 		if float(motion.get("warn", 0.0)) > 0.0:
 			telegraph_time = float(motion["warn"])
+		var lunge_time := float(motion.get("lunge", Tuning.SHARK_LUNGE_TIME))
+		var retreat_time := float(motion.get("retreat", Tuning.SHARK_RETREAT_TIME))
 		match phase:
 			"LUNGE":
-				if t >= Tuning.SHARK_LUNGE_TIME:
+				if t >= lunge_time:
 					phase = "RETREAT"
 					t = 0.0
 			"RETREAT":
-				if t >= Tuning.SHARK_RETREAT_TIME:
+				if t >= retreat_time:
 					phase = "DOWN"
 					t = 0.0
 			"DOWN":
@@ -3891,36 +4449,41 @@ func _update_ambush_sharks(delta: float) -> void:
 const LUNGE_ENTRY := 560.0
 const LUNGE_EXIT := 460.0
 
-func _ambush_lunge_offset(key: String) -> Vector2:
+func _ambush_lunge_offset(key: String, group: Dictionary = {}) -> Vector2:
 	var st: Dictionary = _ambush.get(key, {})
+	var dir := 1.0
+	if String(group.get("motion", {}).get("lunge_dir", "")) == "lr":
+		dir = -1.0
+	var entry := LUNGE_ENTRY * dir
+	var exit_x := -LUNGE_EXIT * dir
 	if st.is_empty():
-		return Vector2(LUNGE_ENTRY, Tuning.SHARK_DOWN_OFFSET)
+		return Vector2(entry, Tuning.SHARK_DOWN_OFFSET)
 	var t := float(st.get("t", 0.0))
 	match String(st.get("phase", "DOWN")):
 		"TELEGRAPH":
 			var p := clampf(t / Tuning.SHARK_TELEGRAPH_TIME, 0.0, 1.0)
-			return Vector2(LUNGE_ENTRY,
-				lerpf(Tuning.SHARK_DOWN_OFFSET, 0.0, p))
+			return Vector2(entry, lerpf(Tuning.SHARK_DOWN_OFFSET, 0.0, p))
 		"LUNGE":
 			var p2 := clampf(t / Tuning.SHARK_RISE_TIME, 0.0, 1.0)
-			return Vector2(lerpf(LUNGE_ENTRY, -LUNGE_EXIT, p2), 0.0)
+			return Vector2(lerpf(entry, exit_x, p2), 0.0)
 		"RETREAT":
-			return Vector2(-LUNGE_EXIT, 0.0)
+			return Vector2(exit_x, 0.0)
 		_:
-			return Vector2(LUNGE_ENTRY, Tuning.SHARK_DOWN_OFFSET)
+			return Vector2(entry, Tuning.SHARK_DOWN_OFFSET)
 
 
 ## 当前相位对应的纵向位移。画、判定、顶住三处都只从这里取位移。
-func _ambush_offset(key: String) -> float:
+func _ambush_offset(key: String, group: Dictionary = {}) -> float:
 	var st: Dictionary = _ambush.get(key, {})
 	if st.is_empty():
 		return Tuning.SHARK_DOWN_OFFSET
+	var retreat_time := float(group.get("motion", {}).get("retreat", Tuning.SHARK_RETREAT_TIME))
 	match String(st["phase"]):
 		"LUNGE":
 			var p := clampf(float(st["t"]) / Tuning.SHARK_RISE_TIME, 0.0, 1.0)
 			return lerpf(Tuning.SHARK_DOWN_OFFSET, 0.0, p)
 		"RETREAT":
-			var p := clampf(float(st["t"]) / Tuning.SHARK_RETREAT_TIME, 0.0, 1.0)
+			var p := clampf(float(st["t"]) / retreat_time, 0.0, 1.0)
 			return lerpf(0.0, Tuning.SHARK_DOWN_OFFSET, p)
 		_:
 			return Tuning.SHARK_DOWN_OFFSET
@@ -3931,23 +4494,30 @@ func _ambush_offset(key: String) -> float:
 ## 相位只看 hazard_clock（物理时间），不看玩家位置：这样同一个物体在
 ## 玩家眼里是“自己有节奏地动”，而不是“锁死在我的位置上的动画”。
 func hazard_offset(group: Dictionary) -> Vector2:
+	# 水面障碍跟着浪线走：画和判定读同一个 offset。
+	var wave := 0.0
+	if String(group.get("kind", "")) in ["SURFACE_ROCK", "FLOATING_LOG"]:
+		var rr: Rect2 = group["rects"][0]
+		var cx := rr.position.x + rr.size.x * 0.5
+		var cam_x: float = camera.position.x if camera != null else cx
+		wave = -_wave_offset(cx, cam_x)
 	if String(group.get("identity", "")) == "state_net":
-		return Vector2(0.0, _state_net_shift)
+		return Vector2(0.0, _state_net_shift + wave)
 	var motion: Dictionary = group.get("motion", {})
 	if motion.is_empty():
-		return Vector2.ZERO
+		return Vector2(0.0, wave)
 	if String(motion.get("name", "")) == "ambush_shark":
 		if String(motion.get("style", "")) == "lunge":
-			return _ambush_lunge_offset(String(group["group"]))
-		return Vector2(0.0, _ambush_offset(String(group["group"])))
+			return _ambush_lunge_offset(String(group["group"]), group)
+		return Vector2(0.0, _ambush_offset(String(group["group"]), group))
 	var amp := float(motion.get("amp", 0.0))
 	var bias := float(motion.get("bias", 0.0))
 	var period := maxf(float(motion.get("period", 1.0)), 0.2)
 	var phase := TAU * (hazard_clock / period + float(motion.get("phase", 0.0)))
 	var v := bias + sin(phase) * amp
 	if String(motion.get("axis", "y")) == "x":
-		return Vector2(v, 0.0)
-	return Vector2(0.0, v)
+		return Vector2(v, wave)
+	return Vector2(0.0, v + wave)
 
 
 ## 判定框只在这一处被“搬动”。_check_hazards、_draw_hazard、_draw_hitboxes 都走它。
@@ -4226,7 +4796,19 @@ func _update_camera() -> void:
 				sin(elapsed * 97.0) * 0.55) * _shake_amp * k2 * k2
 			_shake_peak = maxf(_shake_peak, absf(impact.x))
 			shake += impact
-		camera.position = Vector2(turtle.position.x + 300.0, 300.0) + shake
+		camera.position = Vector2(turtle.position.x + 300.0, 420.0 if art_preview else 300.0) + shake
+		# 速度感：Z1 220 → Z3 260 逐步推近到 1.04；合拍期间直接给满。
+		# 只改视野，不改相机跟随目标，也不参与任何判定。
+		var speed_k := clampf((turtle.speed - 220.0) / 40.0, 0.0, 1.0)
+		var z_target := lerpf(1.0, CAMERA_ZOOM_MAX, speed_k)
+		if _flow_t > 0.0:
+			z_target = CAMERA_ZOOM_MAX
+		if art_preview:
+			z_target = 1.0
+		var z_dt := get_physics_process_delta_time()
+		_camera_zoom = lerpf(_camera_zoom, z_target,
+			clampf(6.0 * z_dt, 0.0, 1.0))
+		camera.zoom = Vector2.ONE * _camera_zoom
 
 
 ## CORE-FEEL-08 P1-D：第二区域的分层背景只在这条路径上更新。
@@ -4237,19 +4819,64 @@ func _update_dock() -> void:
 	if dock == null or camera == null:
 		return
 	dock.update_cam(camera.position.x)
+	# ART-V2：Z2 的画面已由 _draw_world_v2 的码头条带层接管。占位色块节点
+	# 保留给 parallax 回归测试读数据，但不再参与画面，避免压在正式美术上。
+	dock.visible = false
 
 
 ## 撞击表现停顿：只冻结画法位置，物理与控制照常。who 决定“谁更重”。
+## 音效映射：只跟现有反馈 kind 走，不新增玩法事件。
+func _on_audio_feedback(_text: String, kind: String) -> void:
+	match kind:
+		"hit":
+			if Time.get_ticks_msec() - _last_hit_ms > 120:
+				AudioManager.play("hit_soft_02", -6.0)
+		"shark":
+			AudioManager.play("shark_tell", -5.0)
+		"clean":
+			AudioManager.play("ui_confirm", -10.0)
+
+
 func _trigger_hitstop(who: String) -> void:
+	_last_hit_ms = Time.get_ticks_msec()
+	AudioManager.play("hit_hard" if who == "turtle" else "hit_soft_01", -3.0)
 	_hitstop_dur = HITSTOP_TURTLE if who == "turtle" else HITSTOP_RABBIT
 	_hitstop_t = _hitstop_dur
 	_hitstop_who = who
 	_hitstop_draw = turtle.position if who == "turtle" else rabbit.position
+	_hit_flash_t = _hit_flash_total
+	_hit_flash_who = who
+	_hit_flash_on = true
+	if cutout_rig != null:
+		cutout_rig.clear_hit_flash()
 	hitstop_log.append({
 		"who": who, "s": _hitstop_dur,
 		"x": snappedf(_hitstop_draw.x, 1.0),
 		"accident": GameManager.accident_state,
 	})
+
+
+## 受击闪：0–50 ms 橙红，50–110 ms 暖白；只染被打的角色本体。
+func _tick_hit_flash(delta: float) -> void:
+	if not _hit_flash_on:
+		return
+	if cutout_rig == null:
+		_hit_flash_on = false
+		return
+	_hit_flash_t = maxf(_hit_flash_t - delta, 0.0)
+	var e := _hit_flash_total - _hit_flash_t
+	var col := Color.WHITE
+	var amt := 0.0
+	if e < 0.040:
+		col = Color(0.96, 0.28, 0.22)
+		amt = 0.52 * (1.0 - e / 0.040 * 0.28)
+	else:
+		col = Color(1.0, 0.98, 0.95)
+		amt = 0.46 * maxf(0.0, 1.0 - (e - 0.040) / 0.060)
+	cutout_rig.set_hit_flash(_hit_flash_who, col, amt)
+	if _hit_flash_t <= 0.0:
+		_hit_flash_on = false
+		cutout_rig.clear_hit_flash()
 
 
 ## 镜头震动：major 给浪击/落水，普通碰撞给 normal。不改任何物理量。
@@ -4267,7 +4894,9 @@ func _trigger_shake(major: bool) -> void:
 ## 落地水花记在真实落点；0.4 s 内扩散消失。
 func _spawn_land_splash(p: Vector2) -> void:
 	land_splash_pos = p
+	AudioManager.play("rabbit_land", -5.0)
 	land_splash_t = 0.0
+	_wave_impulse(p.x, -6.0)
 
 
 ## 主动动作成功演出：dive（BRO DIVE）与 ollie（BRO OLLIE）分开。
@@ -4312,6 +4941,14 @@ func shell_dip_offset() -> float:
 ## REFINE-06 P1：换到正在神游的角色时，立刻告诉玩家“这一手正在起效”。
 ## 只是反馈，不给任何加速/清零——真正的恢复仍要连续受控 0.5 s（bro_brain.gd）。
 func _on_shift_take(from: String, to: String) -> void:
+	# 玩家切到兔子：水里的自动回壳立刻停下，不再替玩家把兔子拉上壳；
+	# 想救就切回乌龟按 SPACE。切走时也停掉乌龟的自动追索。
+	if to == "rabbit" and (mount.state == "RESCUING"
+			or carry_kind == "rescue_return"):
+		_cancel_auto_return()
+	if to == "rabbit" and _catch_active:
+		_catch_active = false
+		turtle.catch_target_y = -1.0
 	# FEEL-12：预兆窗口里把“当前受控角色”换走 → BRO OVERDRIVE。
 	if _od_phase == "PRE" and from == _od_role:
 		_activate_overdrive(true)
@@ -4327,6 +4964,10 @@ func _on_shift_take(from: String, to: String) -> void:
 	_buf_age = 0.0
 	_buf_delay = 0.0
 	_down_delay = 0.0
+	# 按住 ↑ 起跳后直接 SHIFT 的常见操作：旧缓存丢弃，但“现在还按着”的 ↑
+	# 要对新角色重新算一次按下沿，否则切到乌龟后按着跳不起来。
+	_up_was_pressed = false
+	_buf_event_msec = -1000
 	# FEEL-47：如果这次是“浮木前兔子刚起跳 → SHIFT 乌龟”，保留辅助下潜并激活。
 	# 以前这里无条件清掉，玩家只能靠手速把乌龟按到足够深，晚半拍就卡在木前。
 	var armed_dive := dive_assist == "ARMED"
@@ -4608,7 +5249,7 @@ func _tubo_autodrift() -> float:
 
 ## PHASE-SLEEP：走神度。未控制的身体慢慢走神；满了会漏电，把意识电回它。
 func _tick_sleep(delta: float) -> void:
-	if test_no_mischief:
+	if test_no_mischief or audio_debug_god:
 		return
 	_sleep_cd = maxf(_sleep_cd - delta, 0.0)
 	_sleep_fx_t = maxf(_sleep_fx_t - delta, 0.0)
@@ -4668,7 +5309,8 @@ func _apply_sleep_event() -> void:
 	if turtle.stamina < 60.0:
 		turtle.stamina = minf(turtle.stamina + 20.0, 100.0)
 	# 弹飞/落水这 0.3–0.5 s 内不让玩家再 SHIFT 打断演出；落水后的救援交接用 set_control。
-	GameManager.shift_lock_t = 0.50
+	# 失控惩罚：短锁 0.8 s；锁内按 SHIFT 会排队，解锁后补发，不直接吞输入。
+	GameManager.shift_lock_t = maxf(GameManager.shift_lock_t, 0.80)
 	_sleep[zapper] = maxf(float(_sleep[zapper]) - 55.0, 0.0)
 	# 制作人质检：不再静默换人/兄弟喊话。放电 → 兔子弹飞 → 抓壳或落水；
 	# 只有抓壳失败才走一次正常落水。抓壳率按姿态微调，只掷一次。
@@ -4680,6 +5322,7 @@ func _apply_sleep_event() -> void:
 	_sleep_lock_catch = true
 	_sleep_splash_done = false
 	_sleep_handoff_done = false
+	AudioManager.play("rabbit_jump_01", -4.0)
 	rabbit.launch(turtle.get_mount_point(), turtle.speed, SLEEP_LAUNCH_VY, 1.0)
 	rabbit.velocity.x = turtle.speed + SLEEP_LAUNCH_VX
 	mount.mark_airborne()
@@ -4993,43 +5636,1028 @@ func _unhandled_input(event: InputEvent) -> void:
 			queue_redraw()
 
 
+# ============================================================================
+# ART-V2：统一的世界背景与水面。
+# 目标：三个区域共用同一套结构（天空 / 远景 / 中景条带 / 水体 / 近景），
+# 只按 zone 调色；视差速度分开；不出现平色天空带、硬横切或条带边缘。
+# 全部是绘制层，不读不写任何判定、关卡或角色状态。
+# ============================================================================
+
+## 水面统一色标：同一套亮度/饱和度贯穿三区，越深越冷，但顶部保持 A 档明亮。
+const ART_V2_WATER := [
+	[300.0, Color(0.56, 0.85, 0.94)],
+	[360.0, Color(0.47, 0.78, 0.90)],
+	[470.0, Color(0.35, 0.66, 0.82)],
+	[620.0, Color(0.23, 0.52, 0.70)],
+	[780.0, Color(0.14, 0.36, 0.53)],
+	[920.0, Color(0.09, 0.25, 0.38)],
+]
+const ART_V2_W := 1600.0
+
+
+## 单次竖直线性渐变：上边两点用 top_c，下边两点用 bot_c。
+func _v2_grad(x0: float, y0: float, x1: float, y1: float,
+		top_c: Color, bot_c: Color) -> void:
+	draw_polygon(PackedVector2Array([
+		Vector2(x0, y0), Vector2(x1, y0), Vector2(x1, y1), Vector2(x0, y1),
+	]), PackedColorArray([top_c, top_c, bot_c, bot_c]))
+
+
+## 三个区域的天色。Z3 是暖落日，但地平线收到淡蓝，和礁石条带里的天空接上。
+func _v2_palette(cam_x: float) -> Dictionary:
+	var p := {
+		"top": Color(0.36, 0.68, 0.90),
+		"mid": Color(0.60, 0.84, 0.96),
+		"hor": Color(0.82, 0.94, 0.99),
+		"cloud": Color(1.00, 1.00, 1.00),
+		"shadow": Color(0.70, 0.83, 0.93),
+		"sil": Color(0.57, 0.75, 0.86),
+		"strip_tint": Color(1.00, 1.00, 1.00),
+		"water_tint": Color(0.50, 0.80, 0.90),
+		"wave_tint": Color(1.00, 1.00, 1.00),
+		"sun": 0.0,
+	}
+	var warm := {
+		"top": Color(0.97, 0.64, 0.40),
+		"mid": Color(0.97, 0.82, 0.70),
+		"hor": Color(0.84, 0.92, 0.98),
+		"cloud": Color(1.00, 0.94, 0.88),
+		"shadow": Color(0.86, 0.72, 0.68),
+		"sil": Color(0.78, 0.60, 0.56),
+		"strip_tint": Color(1.00, 0.94, 0.88),
+		"water_tint": Color(0.62, 0.48, 0.52),
+		"wave_tint": Color(1.00, 0.80, 0.72),
+		"sun": 0.40,
+	}
+	# Z1 实验：只压天空顶端约 2.5%，让白兔从浅蓝天里跳出来；不动水面/角色。
+	var z1w := 1.0 - smoothstep(9000.0, 10600.0, cam_x)
+	var topc: Color = p["top"]
+	p["top"] = Color(topc.r * (1.0 - 0.025 * z1w),
+		topc.g * (1.0 - 0.025 * z1w),
+		topc.b * (1.0 - 0.025 * z1w), topc.a)
+	var t := smoothstep(33200.0, 34800.0, cam_x)
+	for k in p.keys():
+		if k == "sun":
+			p[k] = lerpf(float(p[k]), float(warm[k]), t)
+		else:
+			p[k] = (p[k] as Color).lerp(warm[k], t)
+	# Z2 码头阴影：水偏冷一点，和暖木/紫色水面对上；Z3 已由 warm 覆盖。
+	var z2w := smoothstep(9400.0, 10600.0, cam_x) \
+		* (1.0 - smoothstep(33400.0, 34600.0, cam_x))
+	p["water_tint"] = (p["water_tint"] as Color).lerp(
+		Color(0.38, 0.50, 0.60), 0.45 * z2w)
+	p["wave_tint"] = (p["wave_tint"] as Color).lerp(
+		Color(0.92, 0.95, 1.0), 0.50 * z2w)
+	# 制作人给的 Z2 条带天空是淡蓝 (197,222,238) + 米色云；
+	# 统一天空跟过去，条带上沿才不会出现两条不同的蓝。
+	p["top"] = (p["top"] as Color).lerp(Color(0.70, 0.82, 0.91), 0.62 * z2w)
+	p["mid"] = (p["mid"] as Color).lerp(Color(0.79, 0.88, 0.93), 0.62 * z2w)
+	p["hor"] = (p["hor"] as Color).lerp(Color(0.86, 0.91, 0.94), 0.62 * z2w)
+	p["cloud"] = (p["cloud"] as Color).lerp(Color(1.0, 0.97, 0.92), 0.55 * z2w)
+	return p
+
+
+func _v2_sky(cam_x: float, pal: Dictionary) -> void:
+	var l := cam_x - 900.0
+	var r := cam_x + 900.0
+	_v2_grad(l, -240.0, r, 104.0, pal["top"], pal["mid"])
+	_v2_grad(l, 104.0, r, 300.0, pal["mid"], pal["hor"])
+	# 落日：三层低透明度同心圆，靠近地平线。
+	var sun_a := float(pal["sun"])
+	if sun_a > 0.01:
+		var sx := cam_x + 300.0
+		draw_circle(Vector2(sx, 64.0), 34.0,
+			Color(1.0, 0.96, 0.80, 0.62 * sun_a))
+		for k in 3:
+			var rad := 86.0 + k * 58.0
+			draw_circle(Vector2(sx, 64.0), rad,
+				Color(1.0, 0.92, 0.70, 0.16 * sun_a * (1.0 - k * 0.28)))
+		if _pol(2):
+			# 大范围气氛晕：把太阳周围天空整体抬亮，不像贴了个圆。
+			for k in 4:
+				var r2 := 150.0 + k * 96.0
+				draw_circle(Vector2(sx, 64.0), r2,
+					Color(1.0, 0.86, 0.62, 0.09 * sun_a * (1.0 - k * 0.22)))
+			# 地平线暖压：太阳这一侧的水天线更亮。
+			var hz: Color = pal["hor"]
+			_v2_grad(sx - 520.0, 256.0, sx + 520.0, 300.0,
+				Color(hz.r, hz.g, hz.b, 0.0),
+				Color(1.0, 0.78, 0.52, 0.11 * sun_a))
+
+
+func _v2_cloud(pos: Vector2, s: float, pal: Dictionary) -> void:
+	var sh: Color = pal["shadow"]
+	sh.a = 0.30
+	var cw: Color = pal["cloud"]
+	cw.a = 0.92
+	# 先一圈略大的阴影，再压白色主体，得到薄描边的云。
+	draw_circle(pos + Vector2(0.0, 6.0) * s, 38.0 * s, sh)
+	draw_circle(pos + Vector2(42.0, 2.0) * s, 30.0 * s, sh)
+	draw_circle(pos + Vector2(-40.0, 4.0) * s, 26.0 * s, sh)
+	draw_circle(pos, 34.0 * s, cw)
+	draw_circle(pos + Vector2(38.0, -2.0) * s, 27.0 * s, cw)
+	draw_circle(pos + Vector2(-36.0, 0.0) * s, 23.0 * s, cw)
+	draw_circle(pos + Vector2(6.0, 18.0) * s, 24.0 * s, cw)
+
+
+func _v2_clouds(cam_x: float, pal: Dictionary) -> void:
+	var drift := _wave_t * 52.0 if _pol(4) else 0.0
+	var ps := _layer_screen_positions(cam_x + drift, 0.08, 620.0, 4, 120.0)
+	for idx in ps.size():
+		var sx: float = ps[idx]
+		var cy := -112.0 + float(idx % 3) * 30.0
+		var s := 0.85 + 0.20 * float((idx * 5) % 3)
+		_v2_cloud(Vector2(sx, cy), s, pal)
+	# 第二排云：更慢、更低；Z1/Z2 的条带会盖住它，Z3 的大天空里能看到。
+	var ps2 := _layer_screen_positions(cam_x + drift * 0.7, 0.05, 820.0, 3, 380.0)
+	for idx in ps2.size():
+		var sx2: float = ps2[idx]
+		var cy2 := 26.0 + float(idx % 2) * 34.0
+		_v2_cloud(Vector2(sx2, cy2), 0.72 + 0.12 * float(idx % 3), pal)
+
+
+## 远景陆地/礁影：慢速层，给地平线一个“远处还有东西”的底。
+func _v2_far_land(cam_x: float, pal: Dictionary) -> void:
+	var ps := _layer_screen_positions(cam_x, 0.14, 1250.0, 3, 60.0)
+	var col: Color = pal["sil"]
+	col.a = 0.62
+	if _pol(4):
+		# 大气透视：远处礁影往地平线色退 45%，并压低不透明度。
+		var hz0: Color = pal["hor"]
+		col = Color(lerpf(col.r, hz0.r, 0.45), lerpf(col.g, hz0.g, 0.45),
+			lerpf(col.b, hz0.b, 0.45), 0.50)
+	for idx in ps.size():
+		var sx: float = ps[idx]
+		var h := 30.0 + float((idx * 7) % 3) * 24.0
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(sx - 260.0, 300.0), Vector2(sx - 190.0, 300.0 - h),
+			Vector2(sx - 110.0, 300.0 - h * 0.62), Vector2(sx - 30.0, 300.0 - h * 1.12),
+			Vector2(sx + 70.0, 300.0 - h * 0.72), Vector2(sx + 150.0, 300.0 - h),
+			Vector2(sx + 250.0, 300.0), Vector2(sx, 300.0),
+		]), col)
+	if _pol(4):
+		# 水天线前一整条极淡的空气雾，把远景和近水分开。
+		var hz1: Color = pal["hor"]
+		_v2_grad(cam_x - 900.0, 244.0, cam_x + 900.0, 312.0,
+			Color(hz1.r, hz1.g, hz1.b, 0.0),
+			Color(hz1.r, hz1.g, hz1.b, 0.16))
+
+
+## 中景条带：生产者给的条带图，按视差横向镜像平铺。
+## 同一张图的左右边缘经镜像后相接，所以循环处没有硬缝。
+## 画一块条带；fade_top > 0 时，顶部若干像素按条带自己的像素淡入天空。
+func _v2_tile(tex: Texture2D, px: float, py: float, w: float, target_h: float,
+		tint: Color, alpha: float, fade_top: float) -> void:
+	var tw := float(tex.get_width())
+	var th := float(tex.get_height())
+	if fade_top <= 1.0:
+		var c := tint
+		c.a = alpha
+		draw_texture_rect_region(tex, Rect2(px, py, w, target_h),
+			Rect2(0.0, 0.0, tw, th), c)
+		return
+	# 薄带要够密，否则会在大条带上留下可见横纹。
+	var steps := 36
+	var src_fade := fade_top * th / target_h
+	for k in steps:
+		var f0 := float(k) / float(steps)
+		var f1 := float(k + 1) / float(steps)
+		var cc := tint
+		cc.a = alpha * f1
+		draw_texture_rect_region(tex,
+			Rect2(px, py + fade_top * f0, w, fade_top * (f1 - f0)),
+			Rect2(0.0, src_fade * f0, tw, src_fade * (f1 - f0)), cc)
+	var c2 := tint
+	c2.a = alpha
+	draw_texture_rect_region(tex,
+		Rect2(px, py + fade_top, w, target_h - fade_top),
+		Rect2(0.0, src_fade, tw, th - src_fade), c2)
+
+
+func _v2_strip(cam_x: float, tex: Texture2D, target_h: float, base_y: float,
+		parallax: float, alpha: float, tint: Color, fade_top: float = 0.0) -> void:
+	if tex == null or alpha <= 0.01:
+		return
+	var tw := float(tex.get_width())
+	var th := float(tex.get_height())
+	var w := target_h * tw / th
+	if w <= 1.0:
+		return
+	var view_l := cam_x - 800.0
+	var period := w * 2.0
+	var off := fposmod(cam_x * parallax, period)
+	var x := view_l - off
+	var i := 0
+	while x < view_l + ART_V2_W + w:
+		if (i % 2) == 1:
+			draw_set_transform(Vector2(x + w, base_y), 0.0, Vector2(-1.0, 1.0))
+			_v2_tile(tex, 0.0, 0.0, w, target_h, tint, alpha, fade_top)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		else:
+			_v2_tile(tex, x, base_y, w, target_h, tint, alpha, fade_top)
+		x += w
+		i += 1
+
+## 浪冠层：同一张制作人浪形、同一个朝向连续平铺，不镜像翻面。
+## 制作人反馈：镜像/交替会让浪头一会朝左一会朝右，看起来杂乱。
+func _v2_wave_line(cam_x: float, tex: Texture2D, target_h: float,
+		base_y: float, parallax: float, alpha: float,
+		tint: Color = Color(1, 1, 1)) -> void:
+	var w := target_h * float(tex.get_width()) / float(tex.get_height())
+	if w <= 1.0:
+		return
+	var view_l := cam_x - 800.0
+	var off := fposmod(cam_x * parallax + Time.get_ticks_msec() * 0.008, w)
+	var x := view_l - off
+	while x < view_l + ART_V2_W + w:
+		_v2_tile(tex, x, base_y, w, target_h, tint, alpha, 0.0)
+		x += w
+
+
+func _v2_water(cam_x: float, wipe: float, incoming: int) -> void:
+	# 制作人 2026-11-21：水面直接用全景里手绘的那层水，按透视往近处拉伸；
+	# 不再跑程序噪声/着色器。只留很慢的横向漂移和 2 px 呼吸，避免死图。
+	var t := Time.get_ticks_msec() * 0.001
+	var bob := sin(t * 0.9) * 2.0
+	var drift := sin(t * 0.35) * 10.0
+	_v2_zone_water(cam_x, _art_water_z1_tex, 0.0, 0.08, 3400.0, bob, drift, 0,
+		wipe, _v2_keep_right(incoming, 1))
+	_v2_zone_water(cam_x, _art_water_z2_tex, 10000.0, 0.17, 5763.0, bob,
+		drift * 0.5, 1, wipe, _v2_keep_right(incoming, 2))
+	_v2_zone_water(cam_x, _art_water_z3_tex, 34000.0, 0.048, 2900.0, bob,
+		drift, 2, wipe, _v2_keep_right(incoming, 3))
+	# 水面层已由 _v2_zone_water 的条带绘制，不再叠旧水线。
+
+
+## 制作人 2026-11-21：从 波浪.png 取上缘曲线，做一条连续平滑的水线。
+## 不再平铺浪冠图（会变成狗啃锯齿），也不额外铺色带（会一块一块）。
+func _load_wave_profile() -> PackedFloat32Array:
+	var path := "res://art_source/sheets/波浪.png"
+	var tex := load(path) as Texture2D
+	var img: Image = tex.get_image() if tex != null else null
+	if img == null:
+		img = Image.load_from_file(ProjectSettings.globalize_path(path))
+	if img == null:
+		return PackedFloat32Array()
+	img.convert(Image.FORMAT_RGBA8)
+	var tops: Array[int] = []
+	for x in range(114, 611, 2):
+		for y in range(100, 250):
+			if img.get_pixel(x, y).a > 0.2:
+				tops.append(y)
+				break
+	if tops.is_empty():
+		return PackedFloat32Array()
+	var mn: int = tops.min()
+	var mx: int = tops.max()
+	var out := PackedFloat32Array()
+	var span := maxf(float(mx - mn), 1.0)
+	for v in tops:
+		out.append((float(v) - float(mn)) / span)
+	return out
+
+
+func _sample_wave(u: float) -> float:
+	if _wave_profile.is_empty():
+		return 0.5
+	var n := _wave_profile.size()
+	var f := clampf(u, 0.0, 0.99999) * float(n - 1)
+	var i := int(f)
+	var k := f - float(i)
+	return lerpf(_wave_profile[i], _wave_profile[mini(i + 1, n - 1)], k)
+
+
+## 返回水线相对 300 的竖直位移：正值向上（浪峰），负值向下（浪谷）。
+## 2026-11-22 重做：不再让一张固定剪影整体平移，而是三层方向浪叠加：
+## 长涌（430 px）+ 中浪（210 px）+ 碎浪（95 px），各自有不同速度；
+## 再叠加局部冲量（落水/落壳/跃起），让水面会对角色动作有反应。
+func _wave_offset(screen_x: float, cam_x: float) -> float:
+	var t := _wave_t
+	var wx := screen_x + cam_x * 0.22
+	var h := 0.0
+	h += sin(wx / 620.0 - t * 0.95) * 10.0
+	h += sin(wx / 300.0 + t * 1.45 + 1.1) * 4.0
+	h += sin(wx / 120.0 - t * 2.30 + 0.4) * 1.4
+	# 包络：让浪高有慢慢起伏，不是永远同一个振幅。
+	h *= 0.85 + 0.15 * sin(wx / 1400.0 + t * 0.30)
+	for imp in _wave_impulses:
+		var d := screen_x - float(imp["x"])
+		# 冲量只在局部生效；离得远的顶点直接跳过，连续下潜时不拖慢整条水面。
+		if absf(d) > 240.0:
+			continue
+		var g := exp(-(d * d) / (2.0 * 90.0 * 90.0))
+		h += float(imp["amp"]) * g \
+			* sin(d / 42.0 - float(imp["age"]) * 6.0) \
+			* exp(-float(imp["age"]) * 1.2)
+	return clampf(h, -16.0, 10.0)
+
+
+## 水面坡度（dy/dx，世界坐标），用于只在浪头/陡坡出泡沫。
+func _wave_slope(screen_x: float, cam_x: float) -> float:
+	var d := 6.0
+	return (_wave_offset(screen_x + d, cam_x)
+		- _wave_offset(screen_x - d, cam_x)) / (2.0 * d)
+
+
+## 水面局部冲量：amp 正=先压后弹，负=先抬后落；寿命 2.2 s，最多 12 个。
+func _wave_impulse(x: float, amp: float) -> void:
+	# 连续快速下潜/上浮时合并同一位置的冲量，避免每次按键都新建一个波源。
+	var now := Time.get_ticks_msec()
+	if now - _last_wave_imp_ms < 140 and absf(x - _last_wave_imp_x) < 70.0:
+		return
+	_last_wave_imp_ms = now
+	_last_wave_imp_x = x
+	_wave_impulses.append({"x": x, "age": 0.0, "amp": amp})
+	if _wave_impulses.size() > WAVE_IMPULSE_MAX:
+		_wave_impulses.pop_front()
+
+
+func _tick_wave_impulses(delta: float) -> void:
+	for i in range(_wave_impulses.size() - 1, -1, -1):
+		var imp: Dictionary = _wave_impulses[i]
+		imp["age"] = float(imp["age"]) + delta
+		imp["amp"] = float(imp["amp"]) * exp(-1.8 * delta)
+		if float(imp["age"]) > WAVE_IMPULSE_LIFE:
+			_wave_impulses.remove_at(i)
+
+
+## 水面按 6 px 竖切片绘制，每片顶边跟着波浪曲线上/下；颜色完全来自水纹理本身。
+func _v2_draw_water_wavy(tex: Texture2D, x: float, y: float, w: float,
+		wipe: float, keep_right: bool, cam_x: float) -> void:
+	if tex == null or w <= 1.0:
+		return
+	var tex_w := float(tex.get_width())
+	var tex_h := float(tex.get_height())
+	var slices := 128
+	var sw := w / float(slices)
+	for i in slices:
+		var sx0 := x + float(i) * sw
+		var sx1 := sx0 + sw
+		if keep_right:
+			if sx1 <= wipe:
+				continue
+		else:
+			if sx0 >= wipe:
+				continue
+		var off := _wave_offset(sx0 + sw * 0.5, cam_x)
+		var top := y - off
+		var crop_top := maxf(0.0, top - y)
+		var grow_top := maxf(0.0, y - top)
+		var src_y := crop_top / 600.0 * tex_h
+		var src_h := tex_h - src_y
+		var dh := 600.0 + grow_top - crop_top
+		var src_x := (sx0 - x) / w * tex_w
+		var src_w := sw / w * tex_w
+		var dx := sx0
+		var dw := sw
+		if keep_right and sx0 < wipe:
+			var cut := wipe - sx0
+			dx += cut
+			dw -= cut
+			src_x += cut / w * tex_w
+			src_w -= cut / w * tex_w
+		elif not keep_right and sx1 > wipe:
+			var cut2 := sx1 - wipe
+			dw -= cut2
+			src_w -= cut2 / w * tex_w
+		if dw <= 0.1 or src_w <= 0.1:
+			continue
+		draw_texture_rect_region(tex, Rect2(dx, top, dw, dh),
+			Rect2(src_x, src_y, src_w, src_h), Color(1, 1, 1, 1))
+
+
+## 水线：一条深色压边 + 一条白泡沫线 + 随时间漂移的小泡沫团。
+## 深色压边让水面和天空/远景分开；Z3 的暖色水面也能读出地平线。
+## 泡沫交给手绘浪冠贴图，这里只留一条很薄的压边/高光，不再画程序白点。
+func _v2_waterline(cam_x: float) -> void:
+	# 制作人 2026-11-22：不要一条 1.6 px 的直白线。
+	# 改成有厚度、有起伏的手绘泡沫浪边：底边深色压住，白边带小浪冠。
+	var l := cam_x - 800.0
+	var r := cam_x + 800.0
+	var t := Time.get_ticks_msec() * 0.001
+	var n := 260
+	var top := PackedVector2Array()
+	var bot := PackedVector2Array()
+	for i in n + 1:
+		var px := lerpf(l, r, float(i) / float(n))
+		var base := WATER_DRAW_Y - _wave_offset(px, cam_x)
+		var swell := 3.4 * sin(px / 150.0 + t * 1.1) \
+			+ 2.0 * sin(px / 61.0 - t * 1.7)
+		var cap := 9.0 * pow(maxf(0.0, sin(px / 190.0 + t * 0.55)), 6.0)
+		var y := base - 3.0 - swell - cap
+		var thick := 8.0 + 2.4 * (0.5 + 0.5 * sin(px / 46.0 + t * 1.9)) \
+			+ 2.0 * (0.5 + 0.5 * sin(px / 119.0 - t * 0.8))
+		top.append(Vector2(px, y))
+		bot.append(Vector2(px, y + thick))
+	# 深色下沿：让白浪有厚度，不是悬在水面上的线。
+	var lower := PackedVector2Array()
+	for p in bot:
+		lower.append(p + Vector2(0.0, 2.0))
+	draw_polyline(lower, Color(0.05, 0.25, 0.32, 0.36), 3.0, true)
+	var band := PackedVector2Array()
+	for p in top:
+		band.append(p)
+	for i in range(bot.size() - 1, -1, -1):
+		band.append(bot[i])
+	draw_colored_polygon(band, Color(0.97, 0.99, 0.95, 0.88))
+	draw_polyline(top, Color(1.0, 0.995, 0.96, 0.92), 1.5, true)
+
+
+func _v2_keep_right(incoming: int, zone_id: int) -> bool:
+	return incoming == 0 or incoming == zone_id
+
+
+## 按水线高度生成一整块连续网格：顶边逐点跟随浪形，底边留在屏幕外。
+## 这样不会出现竖切片之间的接缝/截断，贴图 UV 也是连续插值的。
+func _make_wave_mesh(x0: float, x1: float, top_base: float, height: float,
+		tex_x: float, disp_w: float, uv_y0: float, uv_y1: float,
+		cam_x: float, steps: int = 200, wobble: float = 0.0,
+		foam_alpha: bool = false) -> ArrayMesh:
+	var verts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var idx := PackedInt32Array()
+	var cols := PackedColorArray()
+	var n := maxi(steps, 8)
+	var dw := maxf(disp_w, 1.0)
+	var t := Time.get_ticks_msec() * 0.001
+	for i in n + 1:
+		var f := float(i) / float(n)
+		var wx := lerpf(x0, x1, f)
+		var off := _wave_offset(wx, cam_x)
+		var top := top_base - off
+		verts.append(Vector2(wx, top))
+		verts.append(Vector2(wx, top + height))
+		var u := clampf((wx - tex_x) / dw, 0.0, 1.0)
+		var v0 := uv_y0
+		var v1 := uv_y1
+		if wobble > 0.0:
+			# 贴图内部也有轻微横向/纵向起伏，水体不再是“整块平移的蓝板”。
+			u = clampf(u + sin(wx / 240.0 + t * 1.25) * wobble, 0.0, 1.0)
+			v0 = clampf(v0 + sin(wx / 170.0 - t * 0.9) * wobble * 1.4, 0.0, 1.0)
+			v1 = clampf(v1 + sin(wx / 170.0 - t * 0.9) * wobble * 1.4, 0.0, 1.0)
+		uvs.append(Vector2(u, v0))
+		uvs.append(Vector2(u, v1))
+		# 泡沫只落在浪峰/陡坡上，并逐顶点打碎，不会是一条均匀白带。
+		var ca := 1.0
+		if foam_alpha:
+			var p := 0.5 + 0.5 * sin(wx / 135.0 + t * 0.9)
+			var q := 0.5 + 0.5 * sin(wx / 53.0 - t * 1.35 + 1.2)
+			var crest := smoothstep(4.0, 20.0, off)
+			var steep := smoothstep(0.10, 0.45, absf(_wave_slope(wx, cam_x)))
+			ca = clampf((0.15 + 0.85 * p * q)
+				* (0.55 + 0.45 * crest) * (0.70 + 0.30 * steep), 0.0, 1.0)
+		cols.append(Color(1, 1, 1, ca))
+		cols.append(Color(1, 1, 1, ca))
+	for i in n:
+		var a := i * 2
+		idx.append(a)
+		idx.append(a + 1)
+		idx.append(a + 2)
+		idx.append(a + 2)
+		idx.append(a + 1)
+		idx.append(a + 3)
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_COLOR] = cols
+	arrays[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	_wave_mesh_keep.append(mesh)
+	return mesh
+
+
+func _v2_zone_water(cam_x: float, tex: Texture2D, zone_start: float,
+		parallax: float, disp_w: float, bob: float, drift: float,
+		zid: int, wipe: float, keep_right: bool) -> void:
+	if tex == null:
+		return
+	var a := _zone_layer_fade(cam_x, LevelDataScript.ZONES[zid])
+	if a <= 0.001:
+		return
+	var x := cam_x - 800.0 - (cam_x - zone_start) * parallax + drift
+	var y := WATER_DRAW_Y + bob
+	var near_tex: Texture2D = _art_wl_z1_tex
+	if zid == 1:
+		near_tex = _art_wl_z2_tex
+	elif zid == 2:
+		near_tex = _art_wl_z3_tex
+	# 只画 wipe 允许的一侧；网格本身连续，不再有竖切片缝。
+	var left := x
+	var right := x + disp_w
+	if keep_right:
+		left = maxf(left, wipe)
+	else:
+		right = minf(right, wipe)
+	if right - left <= 1.0:
+		return
+	# 手绘水体先铺在下面：顶边抬到浪线以上，由浪冠盖住接缝，
+	# 不再出现一条硬邦邦的“水面上沿截断线”。
+	var body := _make_wave_mesh(left, right, y - 10.0, 700.0, x, disp_w,
+		0.0, 1.0, cam_x, 220, 0.012)
+	draw_mesh(body, tex)
+	var sh := fmod(Time.get_ticks_msec() * 0.000012, 0.04)
+	var shimmer := _make_wave_mesh(left, right, y - 10.0, 700.0, x, disp_w,
+		0.04 + sh, 1.0 + sh, cam_x, 220, 0.018)
+	draw_mesh(shimmer, tex, Transform2D.IDENTITY, Color(1.0, 1.0, 1.0, 0.13))
+	# 手绘浪冠不再单独铺一条 80 px 的蓝色条带：它会在水线下方留一条硬边。
+	# 表面改由完整水体纹理 + 手绘泡沫带构成，顶边连续。
+	# 手绘泡沫带：两张不同种子的白沫沿浪头铺开，避免一条均匀白线。
+	if _art_foam_tex != null:
+		var foam1 := _make_wave_mesh(left, right, y - 46.0, 80.0, x, disp_w,
+			0.0, 1.0, cam_x, 220, 0.0, true)
+		draw_mesh(foam1, _art_foam_tex, Transform2D.IDENTITY,
+			Color(1, 1, 1, 0.95))
+	if _art_foam2_tex != null:
+		var foam2 := _make_wave_mesh(left, right, y - 34.0, 70.0, x, disp_w,
+			0.0, 1.0, cam_x, 220, 0.0, true)
+		draw_mesh(foam2, _art_foam2_tex, Transform2D.IDENTITY,
+			Color(1, 1, 1, 0.55))
+	_draw_water_flow_fx(cam_x, _v2_palette(cam_x), zid)
+
+
+## Z3 的暖色水面和落日天空同色，必须压一层冷色深水 + 明确地平线，
+## 否则角色看起来像在天上移动。Z1/Z2 只加流动高光。
+func _draw_water_flow_fx(cam_x: float, pal: Dictionary, zid: int) -> void:
+	var l := cam_x - 800.0
+	if zid == 2:
+		# 冷色深水：从水线附近透明，到深处变成青绿，和橙色天空分开。
+		_v2_grad(l, 298.0, l + 1600.0, 782.0,
+			Color(0.13, 0.40, 0.48, 0.16), Color(0.03, 0.17, 0.28, 0.55))
+		# 紧贴水线的一条冷色暗带：让地平线在暖色画面里仍然读得出来。
+		_v2_grad(l, 292.0, l + 1600.0, 384.0,
+			Color(0.04, 0.24, 0.32, 0.30), Color(0.04, 0.24, 0.32, 0.08))
+	else:
+		# 水面反光：上浅下深，Z1/Z2 的平色水体也有体积。
+		_v2_grad(l, 284.0, l + 1600.0, 422.0,
+			Color(0.78, 0.96, 1.0, 0.16), Color(0.78, 0.96, 1.0, 0.0))
+		_v2_grad(l, 332.0, l + 1600.0, 792.0,
+			Color(0.08, 0.30, 0.40, 0.0), Color(0.02, 0.13, 0.22, 0.20))
+
+
+## 只画 clip_x 一侧的部分：keep_right=true 留右边（新区），
+## false 留左边（旧区）。交界浪幕两侧各留一套景物，不叠加。
+func _v2_draw_tex_clipped(tex: Texture2D, x: float, y: float, w: float,
+		h: float, clip_x: float, color: Color, keep_right: bool = true) -> void:
+	if tex == null:
+		return
+	var tw := float(tex.get_width())
+	if keep_right:
+		if clip_x >= x + w:
+			return
+		var sx := 0.0
+		var sw := tw
+		var dx := x
+		var dw := w
+		if clip_x > x:
+			var f := (clip_x - x) / w
+			sx = f * sw
+			sw *= (1.0 - f)
+			dx = clip_x
+			dw = w - (clip_x - x)
+		if sw <= 0.5 or dw <= 0.5:
+			return
+		draw_texture_rect_region(tex, Rect2(dx, y, dw, h),
+			Rect2(sx, 0.0, sw, float(tex.get_height())), color)
+	else:
+		if clip_x <= x:
+			return
+		var dw2 := minf(w, clip_x - x)
+		if dw2 <= 0.5:
+			return
+		draw_texture_rect_region(tex, Rect2(x, y, dw2, h),
+			Rect2(0.0, 0.0, tw * dw2 / w, float(tex.get_height())), color)
+
+
+## 和 _v2_draw_tex_clipped 一样，但只取源纹理的 src_y..src_y+src_h。
+func _v2_draw_tex_region_clipped(tex: Texture2D, x: float, y: float, w: float,
+		h: float, clip_x: float, color: Color, keep_right: bool,
+		src_y: float, src_h: float) -> void:
+	if tex == null:
+		return
+	var tw := float(tex.get_width())
+	var th := float(tex.get_height())
+	if keep_right:
+		if clip_x >= x + w:
+			return
+		var sx := 0.0
+		var sw := tw
+		var dx := x
+		var dw := w
+		if clip_x > x:
+			var f := (clip_x - x) / w
+			sx = f * sw
+			sw *= (1.0 - f)
+			dx = clip_x
+			dw = w - (clip_x - x)
+		if sw <= 0.5 or dw <= 0.5:
+			return
+		draw_texture_rect_region(tex, Rect2(dx, y, dw, h),
+			Rect2(sx, src_y, sw, src_h), color)
+	else:
+		if clip_x <= x:
+			return
+		var dw2 := minf(w, clip_x - x)
+		if dw2 <= 0.5:
+			return
+		draw_texture_rect_region(tex, Rect2(x, y, dw2, h),
+			Rect2(0.0, src_y, tw * dw2 / w, src_h), color)
+
+
+## Z2 用制作人给的 1921×358 手绘码头条带：三份平铺成 5763 px，
+## 条带左右边缘本来就是天空缺口，三份平铺接缝落在缺口上；视差 0.17。
+func _v2_z2_x(cam_x: float) -> float:
+	return cam_x - 810.0 - (cam_x - 10000.0) * 0.17
+
+
+func _v2_z2_dock(cam_x: float, alpha: float, wipe: float,
+		keep_right: bool) -> void:
+	if _art_pano_z2_tex == null or alpha <= 0.001:
+		return
+	_v2_draw_tex_clipped(_art_pano_z2_tex, _v2_z2_x(cam_x),
+		SURFACE_Y - 450.0, 7245.0, 450.0, wipe, Color(1, 1, 1, 1), keep_right)
+
+
+## 交界浪幕：从右往左扫过；白色浪幕盖住硬切缝，读作一道浪过去，
+## 而不是整屏色块闪一下。
+func _v2_wipe_state(cam_x: float) -> Dictionary:
+	var zx := cam_x - 300.0
+	var m := 210.0
+	var b := 0.0
+	if absf(zx - 10000.0) < m:
+		b = 10000.0
+	elif absf(zx - 34000.0) < m:
+		b = 34000.0
+	else:
+		return {"x": -1.0e9, "incoming": 0,
+			"tint": Color(0.16, 0.52, 0.60)}
+	var p := clampf((zx - (b - m)) / (2.0 * m), 0.0, 1.0)
+	return {"x": lerpf(cam_x + 1000.0, cam_x - 1000.0, p),
+		"incoming": 2 if b < 20000.0 else 3,
+		"tint": Color(0.16, 0.52, 0.60) if b < 20000.0
+			else Color(0.92, 0.46, 0.28)}
+
+
+func _v2_wipe_foam(cam_x: float, wipe: float, tint: Color) -> void:
+	if wipe <= -90000.0:
+		return
+	var t := Time.get_ticks_msec() * 0.001
+	# 浪幕本体：用水色（不是白色）做三层软边，只有浪冠/浪沫是白的。
+	_v2_wipe_curtain(wipe, t, tint, 1.0, 0.62)
+	_v2_wipe_curtain(wipe, t, tint, 1.45, 0.28)
+	_v2_wipe_curtain(wipe, t, tint, 1.95, 0.12)
+	var foam := Color(0.98, 0.99, 0.96)
+	# 浪沫团：位置打散，不做成一串等距气泡。
+	for i in 26:
+		var fx := sin(float(i) * 12.9898) * 0.5 + 0.5
+		var fy := fposmod(float(i) * 0.6180339, 1.0)
+		var yy := -150.0 + fy * 1080.0 + sin(t * 1.6 + float(i) * 1.7) * 18.0
+		var rr := 16.0 + fposmod(float(i) * 0.381966, 1.0) * 44.0
+		var px := wipe + (fx * 2.0 - 1.0) * 104.0 + sin(t * 1.1 + float(i)) * 10.0
+		draw_circle(Vector2(px, yy), rr, Color(foam.r, foam.g, foam.b, 0.16))
+		draw_circle(Vector2(px - rr * 0.35, yy + rr * 0.25),
+			rr * 0.58, Color(foam.r, foam.g, foam.b, 0.14))
+	# 横向飞沫，把竖缝打散。
+	for i in 9:
+		var fy2 := fposmod(float(i) * 0.47 + 0.11, 1.0)
+		var yy2 := -120.0 + fy2 * 1000.0
+		var len2 := 36.0 + fposmod(float(i) * 0.71, 1.0) * 80.0
+		var px2 := wipe + sin(float(i) * 3.1) * 70.0
+		draw_line(Vector2(px2 - len2 * 0.5, yy2),
+			Vector2(px2 + len2 * 0.5, yy2 - 6.0),
+			Color(foam.r, foam.g, foam.b, 0.18), 3.0)
+	# 水线处的一团白浪，和手绘水面接上；只在这里保留纯白泡沫。
+	for i in 9:
+		draw_circle(Vector2(wipe + float(i - 4) * 18.0,
+			300.0 - 8.0 - float(i % 3) * 12.0),
+			14.0 + float(i % 4) * 8.0, Color(foam.r, foam.g, foam.b, 0.46))
+	# 浪冠线：横着压一道白边，读作“浪头”，不是整屏闪光。
+	draw_line(Vector2(wipe - 70.0, 300.0 - 18.0),
+		Vector2(wipe + 70.0, 300.0 - 18.0),
+		Color(foam.r, foam.g, foam.b, 0.55), 4.0)
+
+
+func _v2_wipe_curtain(wipe: float, t: float, tint: Color,
+		wscale: float, alpha: float) -> void:
+	var pts := PackedVector2Array()
+	var n := 20
+	for i in n + 1:
+		var y := lerpf(-170.0, 760.0, float(i) / float(n))
+		var hw := lerpf(70.0, 210.0, clampf((y + 170.0) / 930.0, 0.0, 1.0))
+		pts.append(Vector2(wipe - hw * wscale + sin(y * 0.017 + t * 2.4) * 12.0, y))
+	for i in n + 1:
+		var y := lerpf(760.0, -170.0, float(i) / float(n))
+		var hw := lerpf(70.0, 210.0, clampf((y + 170.0) / 930.0, 0.0, 1.0))
+		pts.append(Vector2(wipe + hw * wscale + sin(y * 0.017 + t * 2.4 + 1.7) * 12.0, y))
+	draw_colored_polygon(pts, Color(tint.r, tint.g, tint.b, alpha))
+
+
+func _v2_panorama(cam_x: float, tex: Texture2D, zone_start: float,
+		parallax: float, alpha: float, base_y: float,
+		disp_w: float = 4000.0, disp_h: float = 1000.0,
+		tint: Color = Color(1, 1, 1), wipe: float = -1.0e9,
+		keep_right: bool = true) -> void:
+	if tex == null or alpha <= 0.001:
+		return
+	var x := cam_x - 800.0 - (cam_x - zone_start) * parallax
+	_v2_draw_tex_clipped(tex, x, base_y, disp_w, disp_h, wipe,
+		Color(tint.r, tint.g, tint.b, 1.0), keep_right)
+
+
+## 区域交界用白色浪幕硬切：浪幕左边是旧区、右边是新区，两套景物不叠加。
+## POLISH 2026-11-23：五条画面统一，每条可由环境变量 POLISH 的位掩码单独关闭。
+## 1 角色环境光 / 2 太阳光晕+水面闪点 / 4 大气雾+云漂 / 8 影子环境色 / 16 暗角颗粒
+var polish_mask := -1
+var _shadow_rgb := Color(0.03, 0.09, 0.12)
+var _overlay_done := false
+
+
+func _polish_ready() -> void:
+	if polish_mask >= 0:
+		return
+	var sv := OS.get_environment("POLISH")
+	polish_mask = 31
+	if sv.is_valid_int():
+		polish_mask = int(sv)
+	if (polish_mask & 16) != 0:
+		_setup_polish_overlay()
+
+
+func _pol(n: int) -> bool:
+	return (polish_mask & n) != 0
+
+
+## 三区权重；归一化后用于角色光、影子色。
+func _zone_weights(cam_x: float) -> Array:
+	var z := LevelDataScript.ZONES
+	return [maxf(0.0, _zone_layer_fade(cam_x, z[0])),
+		maxf(0.0, _zone_layer_fade(cam_x, z[1])),
+		maxf(0.0, _zone_layer_fade(cam_x, z[2]))]
+
+
+func _mix3(a: Color, b: Color, c: Color, w: Array) -> Color:
+	var tot: float = float(w[0]) + float(w[1]) + float(w[2])
+	if tot < 0.001:
+		return a
+	return (a * float(w[0]) + b * float(w[1]) + c * float(w[2])) * (1.0 / tot)
+
+
+## POLISH-1：角色跟着区域光走。Z3 落日下再白就成贴纸。
+func _apply_actor_tint(cam_x: float) -> void:
+	if cutout_rig == null or not _pol(1):
+		return
+	var w := _zone_weights(cam_x)
+	cutout_rig.modulate = _mix3(Color(1.12, 1.10, 1.06),
+		Color(1.05, 1.09, 1.13), Color(1.10, 1.01, 0.96), w)
+
+
+## POLISH-8：影子颜色跟区域走。落日下影子偏紫褐，不是冷青。
+func _update_shadow_rgb(cam_x: float) -> void:
+	if not _pol(8):
+		_shadow_rgb = Color(0.03, 0.09, 0.12)
+		return
+	var w := _zone_weights(cam_x)
+	_shadow_rgb = _mix3(Color(0.03, 0.09, 0.12),
+		Color(0.03, 0.10, 0.13), Color(0.12, 0.05, 0.10), w)
+
+
+## POLISH-2：落日水面的闪点，只在水是暖色时出现。
+func _v2_sun_glints(cam_x: float, pal: Dictionary) -> void:
+	if not _pol(2):
+		return
+	var sun_a := float(pal["sun"])
+	if sun_a <= 0.01:
+		return
+	var sx := cam_x + 300.0
+	for i in 18:
+		var gy := 468.0 + float((i * 43) % 8) * 48.0
+		var spread := 70.0 + (gy - 468.0) * 0.55
+		var gx := sx + sin(float(i) * 1.73) * spread
+		var tw := _wave_t * 1.7 + float(i) * 2.31
+		var a := (0.38 + 0.26 * sin(tw)) * sun_a
+		if a <= 0.02:
+			continue
+		draw_set_transform(Vector2(gx, gy), 0.0, Vector2(3.4, 1.0))
+		draw_circle(Vector2.ZERO, 3.6, Color(1.0, 0.97, 0.86, a))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## POLISH-16：极轻暗角 + 极淡颗粒，压掉矢量平涂的塑料感。
+func _setup_polish_overlay() -> void:
+	if _overlay_done:
+		return
+	_overlay_done = true
+	var layer := CanvasLayer.new()
+	layer.name = "PolishOverlay"
+	layer.layer = 12
+	add_child(layer)
+	var rect := ColorRect.new()
+	rect.name = "Grade"
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rect.size = get_viewport_rect().size
+	var sh := Shader.new()
+	sh.code = """shader_type canvas_item;
+uniform float vig_strength = 0.13;
+uniform float grain_strength = 0.022;
+
+float hash(vec2 p) {
+	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+void fragment() {
+	vec2 uv = SCREEN_UV;
+	vec2 d = uv - vec2(0.5);
+	float v = clamp(length(d * vec2(1.0, 0.80)) * 1.30, 0.0, 1.0);
+	float vig = smoothstep(0.42, 1.04, v) * vig_strength;
+	float g = hash(uv * vec2(1920.0, 1080.0) + vec2(floor(TIME * 12.0), floor(TIME * 9.0)));
+	COLOR = vec4(0.02, 0.03, 0.05, vig + abs(g - 0.5) * grain_strength);
+}
+"""
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	rect.material = mat
+	layer.add_child(rect)
+
+
+func _draw_world_v2(cam_x: float) -> void:
+	var pal := _v2_palette(cam_x)
+	_v2_sky(cam_x, pal)
+	_v2_clouds(cam_x, pal)
+	_v2_far_land(cam_x, pal)
+	var ws := _v2_wipe_state(cam_x)
+	var wipe := float(ws["x"])
+	var incoming := int(ws["incoming"])
+	var wipe_tint: Color = ws["tint"]
+	# ART-AI：Z1/Z3 用 4:1 全景（手绘水体已从图里裁出，见 _v2_water）。
+	var z1a := _zone_layer_fade(cam_x, LevelDataScript.ZONES[0])
+	if z1a > 0.001:
+		_v2_panorama(cam_x, _art_pano_z1_tex, 0.0, 0.08, z1a,
+			-227.0, 3400.0, 850.0, Color(1, 1, 1), wipe,
+			_v2_keep_right(incoming, 1))
+	# Z2 用制作人提供的 背景.png 条带，不重复、不镜像。
+	var z2a := _zone_layer_fade(cam_x, LevelDataScript.ZONES[1])
+	if z2a > 0.001:
+		_v2_z2_dock(cam_x, z2a, wipe, _v2_keep_right(incoming, 2))
+	var z3a := _zone_layer_fade(cam_x, LevelDataScript.ZONES[2])
+	if z3a > 0.001:
+		_v2_panorama(cam_x, _art_pano_z3_tex, 34000.0, 0.048, z3a,
+			-159.0, 2900.0, 725.0, Color(1, 1, 1), wipe,
+			_v2_keep_right(incoming, 3))
+	_v2_water(cam_x, wipe, incoming)
+	# 关键：水线必须真的画出来。此前 _v2_waterline 只有定义没有调用，
+	# Z3 暖色水面和天空同色时就读不出地平线。
+	_v2_waterline(cam_x)
+	_v2_wipe_foam(cam_x, wipe, wipe_tint)
+
+
 func _draw() -> void:
+	_wave_t = Time.get_ticks_msec() * 0.001
+	_wave_mesh_keep.clear()
+	_polish_ready()
 	# PHASE-2：终点后至少留一屏沙滩，不能再让镜头滑进默认黑色清屏。
 	var finish_extra := FINISH_BEACH_EXTRA
 	var world_width := world_end + finish_extra
 	var cam_x: float = camera.position.x if camera != null else turtle.position.x
-	# 三个区域各画一段背景；区域边界和名字直接画在世界里。
-	# CORE-FEEL-08 P1-D：第二区域改成室内木质码头，背景由 Zone2Dock 的六层节点负责
-	# （z_index 都在本节点之下）。这里如果继续铺平色块，会把那些层整个盖住。
-	for zone in LevelDataScript.ZONES:
-		var x0: float = zone["start"] - 400.0
-		var w: float = zone["end"] - zone["start"] + 400.0
-		if int(zone["id"]) == 3:
-			w += finish_extra
-		# P0-D：Z1 的平色背景提前 400 px 让位给渐变带；否则它在 15000 的
-		# 硬边会从渐变带底下露出来，接缝只是变淡而没有消失。
-		if int(zone["id"]) == 1:
-			w -= 400.0
-		if int(zone["id"]) != 2:
-			draw_rect(Rect2(x0, -200, w, 500), zone["sky"])
-			draw_rect(Rect2(x0, SURFACE_Y, w, 700), zone["water"])
-			draw_rect(Rect2(x0, 460, w, 440), zone["deep"])
-			draw_rect(Rect2(x0, 820, w, 120), zone["seabed"])
-			draw_line(Vector2(x0, SURFACE_Y), Vector2(x0 + w, SURFACE_Y),
-				Color(0.7, 0.95, 1.0), 4.0)
-		if zone["id"] > 1:
-			draw_line(Vector2(zone["start"], -200), Vector2(zone["start"], 940),
-				Color(1, 1, 1, 0.25), 3.0)
-		# 2026-11-20：制作人要求背景上不再写区域名，区域只在切区横幅里出现。
+	# ART-V2：三区共用的天空/远景/中景/水面由 _draw_world_v2 统一绘制，
+	# 不再铺平色块，也不再有区域边界竖线。绘制层不改任何判定。
 
 	# FEEL-10 P0-D：Z1 平色背景在 15000 硬切，Z2 的六层从 15000 开始画，
 	# 两段之间会留下一条竖直的“图层跳变”。这里用 800 px 的 Z1→透明渐变带
 	# 把接缝化开：14600 还是完整 Z1，15400 完全交给码头，第一组障碍 15800 之前完成。
 	# 先画 Z1/Z3 的程序化远景，再用 Z2 渐变盖住接缝；
 	# 反过来画时 Z1 远景会在 Z2 上面淡出，看起来像“靠近就消失”。
-	_draw_zone1_layers(cam_x)
-	_draw_zone3_layers(cam_x)
-	_draw_zone2_blend()
+	if art_preview:
+		# sky gradient
+		draw_polygon(PackedVector2Array([
+			Vector2(14000.0, -400.0), Vector2(18200.0, -400.0),
+			Vector2(18200.0, 300.0), Vector2(14000.0, 300.0)]),
+			PackedColorArray([
+				Color(0.48, 0.71, 0.88), Color(0.48, 0.71, 0.88),
+				Color(0.82, 0.91, 0.96), Color(0.82, 0.91, 0.96)]))
+		# native background, screen-locked; the camera is lowered in art preview
+		if _art_bg_tex != null:
+			var bw := 1921.0
+			var bh := 358.0
+			var bg_shift := 52.0 * sin(cam_x * 0.0006)
+			var bx := cam_x - bw * 0.5 + bg_shift
+			var by := 300.0 - bh
+			draw_texture_rect(_art_bg_tex, Rect2(bx, by, bw, bh), false)
+		# water body with a continuous wavy top edge; white crest is the waterline
+		var wt := Time.get_ticks_msec() * 0.001
+		var left := cam_x - 900.0
+		var right := cam_x + 900.0
+		var top: PackedVector2Array = PackedVector2Array()
+		for i in 81:
+			var x := lerpf(left, right, float(i) / 80.0)
+			var y := _art_waterline_y(x, wt)
+			top.append(Vector2(x, y))
+		# One continuous gradient; the stops share colors at the seams so
+		# there is no hard line where the old two water polygons met.
+		var stops := [
+			[360.0, Color(0.435, 0.682, 0.812)],
+			[480.0, Color(0.369, 0.608, 0.753)],
+			[650.0, Color(0.298, 0.525, 0.675)],
+			[900.0, Color(0.200, 0.373, 0.502)],
+		]
+		var first_y: float = stops[0][0]
+		var first_c: Color = stops[0][1]
+		var upper: PackedVector2Array = top.duplicate()
+		upper.append(Vector2(right, first_y))
+		upper.append(Vector2(left, first_y))
+		var upper_cols: PackedColorArray = PackedColorArray()
+		for p in top:
+			upper_cols.append(Color(0.561, 0.776, 0.871))
+		upper_cols.append(first_c)
+		upper_cols.append(first_c)
+		draw_polygon(upper, upper_cols)
+		var prev_y := first_y
+		var prev_c := first_c
+		for i in range(1, stops.size()):
+			var ny: float = stops[i][0]
+			var nc: Color = stops[i][1]
+			draw_polygon(PackedVector2Array([
+				Vector2(left, prev_y), Vector2(right, prev_y),
+				Vector2(right, ny), Vector2(left, ny)]),
+				PackedColorArray([prev_c, prev_c, nc, nc]))
+			prev_y = ny
+			prev_c = nc
+		# far: mirrored dock reflection just below the waterline
+		if _art_bg_tex != null:
+			var rbx := cam_x - 1921.0 * 0.5 + 52.0 * sin(cam_x * 0.0006)
+			var refl_h := 130.0
+			draw_set_transform(Vector2(0.0, 600.0), 0.0, Vector2(1.0, -1.0))
+			draw_texture_rect_region(_art_bg_tex,
+				Rect2(rbx, 300.0 - refl_h, 1921.0, refl_h),
+				Rect2(0.0, 358.0 - refl_h, 1921.0, refl_h),
+				Color(0.72, 0.86, 0.98, 0.10), false)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		# mid: light shafts through the water column
+		for si in 4:
+			var sx := cam_x - 760.0 + float(si) * 440.0 + 90.0 * sin(wt * 0.25 + float(si) * 1.7)
+			draw_polygon(PackedVector2Array([
+				Vector2(sx, 315.0), Vector2(sx + 130.0, 315.0),
+				Vector2(sx + 330.0, 800.0), Vector2(sx + 50.0, 800.0)]),
+				PackedColorArray([
+					Color(0.85, 0.95, 1.0, 0.085), Color(0.85, 0.95, 1.0, 0.085),
+					Color(0.85, 0.95, 1.0, 0.0), Color(0.85, 0.95, 1.0, 0.0)]))
+		# far/mid particles, slow
+		for pi in 40:
+			var px := left + fposmod(float(pi) * 137.0 + wt * 5.0 - cam_x * 0.10, 1800.0)
+			var py := 330.0 + fposmod(float(pi) * 73.0 + wt * 1.6, 520.0)
+			draw_circle(Vector2(px, py), 1.4, Color(0.82, 0.94, 1.0, 0.10))
+		for pi in 30:
+			var px := left + fposmod(float(pi) * 191.0 + wt * 8.0 - cam_x * 0.20, 1800.0)
+			var py := 325.0 + fposmod(float(pi) * 89.0 + wt * 2.4, 400.0)
+			draw_circle(Vector2(px, py), 2.0, Color(0.86, 0.96, 1.0, 0.13))
+		# surface highlight just under the white crest
+		var surf := PackedVector2Array()
+		for sp in top:
+			surf.append(sp + Vector2(0.0, 9.0))
+		draw_polyline(surf, Color(0.90, 0.98, 1.0, 0.12), 5.0)
+		draw_polyline(top, Color(1, 1, 1, 1), 3.0)
+		# one stretched copy of each wave strip, no tiling/seams
+		if _art_wave1_tex != null:
+			var drift1 := 40.0 * sin(wt * 0.15)
+			draw_texture_rect(_art_wave1_tex,
+				Rect2(left - 200.0 + drift1, 315.0, 2200.0, 164.0), false)
+		if _art_wave2_tex != null:
+			var drift2 := 55.0 * sin(wt * 0.18 + 1.6)
+			draw_texture_rect(_art_wave2_tex,
+				Rect2(left - 200.0 + drift2, 335.0, 2200.0, 87.0), false)
+		# deep caustic lines, continuous and faint
+		for ci in 5:
+			var cy := 520.0 + float(ci) * 85.0
+			var cpts := PackedVector2Array()
+			for i in 61:
+				var cx := lerpf(left, right, float(i) / 60.0)
+				var yy := cy + 6.0 * sin(cx * 0.02 + wt * 0.5 + float(ci) * 1.7) 					+ 2.0 * sin(cx * 0.07 - wt * 0.8)
+				cpts.append(Vector2(cx, yy))
+			draw_polyline(cpts, Color(0.80, 0.94, 1.0, 0.080), 2.4)
+		# near bubbles: slow rising foreground layer
+		for bi in 12:
+			var bx := left + fposmod(float(bi) * 173.0 + wt * 4.0 - cam_x * 0.25, 1800.0)
+			var by := 320.0 + fposmod(float(bi) * 131.0 - wt * 18.0, 520.0)
+			var br := 2.0 + fmod(float(bi) * 0.7, 4.0)
+			draw_circle(Vector2(bx, by), br, Color(0.85, 0.95, 1.0, 0.12))
+			draw_arc(Vector2(bx, by), br, 0.0, TAU, 10,
+				Color(0.95, 0.99, 1.0, 0.20), 1.0)
+		# near particles, faster and larger
+		for pi in 20:
+			var px := left + fposmod(float(pi) * 211.0 + wt * 12.0 - cam_x * 0.36, 1800.0)
+			var py := 320.0 + fposmod(float(pi) * 97.0 + wt * 3.2, 300.0)
+			draw_circle(Vector2(px, py), 3.0, Color(0.92, 0.98, 1.0, 0.18))
+		# 制作人 2026-11-21：水草/珊瑚跟着镜头一起走显得廉价，先全部去掉。
+	else:
+		# ART-V2：正式 race 的全部背景/水面。天空、远景、中景条带、水体、
+		# 近景装饰三区共用一套绘制；区域之间按 palette 平滑过渡。
+		_draw_world_v2(cam_x)
+	# Z2/Z3 的水底也补一层很淡的焦散/气泡，避免长赛段下半屏是一整块平色。
+	# Z1 已有 _draw_z1_water_fx；这里只用 Z2/Z3 的 alpha，避免叠两层。
+	var zz := maxf(_zone_layer_fade(cam_x, LevelDataScript.ZONES[1]),
+		_zone_layer_fade(cam_x, LevelDataScript.ZONES[2]))
+	if not art_preview and zz > 0.001:
+		_draw_deep_water_fx(cam_x, _v2_palette(cam_x), zz)
 	# PHASE-ART：只铺一次码头图，叠在原有海岸背景上；700–1400 px 淡出回海岸。
 	if USE_Z1_ART and not hide_dock_art:
 		_draw_z1_water_base(cam_x)
@@ -5046,7 +6674,15 @@ func _draw() -> void:
 			Locale.t("world.danger_depth"), HORIZONTAL_ALIGNMENT_LEFT, -1, 14,
 			Color(1.0, 0.5, 0.45, 0.7))
 
+	_v2_sun_glints(cam_x, _v2_palette(cam_x))
+	_draw_intro_dock()
+	_draw_contact_shadows()
+	_draw_water_surface_fx()
+	_draw_near_parallax(cam_x)
+	_draw_switch_glow()
 	_draw_snacks()
+	# 尾迹在障碍/角色之前画：天然被障碍和身体盖住，不会穿模。
+	_draw_trail()
 	_draw_z3_warning()
 
 	for g in hazard_groups:
@@ -5058,8 +6694,20 @@ func _draw() -> void:
 		var ge := _group_end(group)
 		if ge < cam_x - 1800.0 or gs > cam_x + 2200.0:
 			continue
+		if art_preview and String(group["group"]) == "gate3":
+			continue
 		for i in group["rects"].size():
+			var scaled := false
+			if art_preview and _art_obstacle_scale != 1.0:
+				var rr := hazard_rect_live(group, i)
+				var cc := rr.get_center()
+				draw_set_transform(cc * (1.0 - _art_obstacle_scale), 0.0,
+					Vector2(_art_obstacle_scale, _art_obstacle_scale))
+				scaled = true
+			_draw_hazard_ground(group, i)
 			_draw_hazard(group, i)
+			if scaled:
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		if not group.get("motion", {}).is_empty():
 			_draw_motion_cue(group)
 		if debug_mode and absf(LevelDataScript.group_start(group) - cam_x) <= 1700.0:
@@ -5068,12 +6716,23 @@ func _draw() -> void:
 	_draw_action_fx()
 	_draw_relay_fx()
 	_draw_overdrive_fx()
-	_draw_turtle()
+	if art_preview and _art_reef_tex != null:
+		# Big rock at gate3. The front face is the producer's reef art, unchanged;
+		# the top/side faces and the waterline give it thickness. The rabbit cannot
+		# jump over it, the turtle dives through the gap under it. Collision stays
+		# the existing gate.
+		for g in hazard_groups:
+			if String(g.get("group", "")) == "gate3":
+				_draw_art_boulder(hazard_rect_live(g, 0))
+				break
+	if cutout_rig == null:
+		_draw_turtle()
 	_draw_stamina_follow()
 	# 吞食反馈画在乌龟之后：食物被“吸进嘴里”，不是糊在壳后面。
 	if snack_gulp_t > 0.0:
 		_draw_gulp_fx()
-	_draw_rabbit()
+	if cutout_rig == null:
+		_draw_rabbit()
 	_draw_bird_attacks()
 	_draw_shark_pack_fx()
 	_draw_oxygen_bubbles()
@@ -5083,10 +6742,12 @@ func _draw() -> void:
 	if snack_rabbit_boost_active():
 		_draw_rabbit_boost_fx()
 	_draw_land_splash()
-	_draw_control_ring()
+	# 黄色操控圆环已删除：只保留 HUD 头像光/三角和换人火花。
 	if show_hitboxes or debug_mode:
 		_draw_hitboxes()
 
+	if cutout_rig != null:
+		_apply_actor_tint(cam_x)
 	# 制作人质检：去掉全屏泛白；撞击反馈只保留 hitstop/震动/角色局部表现。
 
 
@@ -5126,11 +6787,21 @@ func _draw_z1_water_base(cam_x: float) -> void:
 	var r := minf(Z1_ART_RIGHT, cam_x + vw * 0.5)
 	if r <= l:
 		return
-	for i in 12:
-		var k := float(i) / 11.0
-		var c := Color(0.24, 0.58, 0.69).lerp(Color(0.035, 0.12, 0.22), k)
+	# 原来 12 个 56 px 硬矩形（间距 54.5 px）会读出 12 条色阶带。
+	# 拆成 48 段细分：相邻色差 <1.2%，视觉上是连续渐变而不是条带。
+	var top_c := Color(0.24, 0.58, 0.69)
+	var bot_c := Color(0.035, 0.12, 0.22)
+	var steps := 48
+	for i in steps:
+		var k := float(i) / float(steps - 1)
+		var c := top_c.lerp(bot_c, k * k * 0.72 + k * 0.28)
 		c.a = alpha
-		draw_rect(Rect2(l, SURFACE_Y + k * 600.0, r - l, 56.0), c)
+		draw_rect(Rect2(l, SURFACE_Y + k * 600.0, r - l, 14.5), c)
+	# 透光带：水线下方 26..156 px 微微提亮，浅水才有“光打穿”的体积。
+	for i in 8:
+		var k2 := float(i) / 7.0
+		draw_rect(Rect2(l, SURFACE_Y + 26.0 + k2 * 130.0, r - l, 16.0),
+			Color(0.58, 0.92, 0.96, 0.085 * (1.0 - k2) * alpha))
 	draw_rect(Rect2(l, SURFACE_Y, r - l, 22.0),
 		Color(0.36, 0.73, 0.80, 0.85 * alpha))
 
@@ -5167,6 +6838,39 @@ func _draw_z1_art(cam_x: float) -> void:
 		Color(1, 1, 1, alpha))
 
 
+## Z2/Z3 的深水层：只加低透明度焦散、气泡和几道水纹，不改水色。
+## 目的不是“程序水”，而是让码头/日落下半屏不再像一块平色底。
+func _draw_deep_water_fx(cam_x: float, pal: Dictionary, alpha: float) -> void:
+	var t := Time.get_ticks_msec() * 0.001
+	var l := cam_x - 900.0
+	var r := cam_x + 900.0
+	var base: Color = (pal["water_tint"] as Color).darkened(0.38)
+	for j in 3:
+		var cy := 560.0 + float(j) * 95.0
+		var pts := PackedVector2Array()
+		for i in 31:
+			var x := lerpf(l, r, float(i) / 30.0)
+			var y := cy + sin(x * 0.021 + t * (0.8 + float(j) * 0.17)) * 7.0
+			pts.append(Vector2(x, y))
+		draw_polyline(pts, Color(base.r, base.g, base.b, 0.10 * alpha), 2.0, true)
+	for j in 2:
+		var sx := l + fmod(float(j) * 520.0 + t * 8.0, 1800.0)
+		draw_colored_polygon(PackedVector2Array([
+			Vector2(sx, SURFACE_Y + 8.0), Vector2(sx + 80.0, SURFACE_Y + 8.0),
+			Vector2(sx + 190.0, 760.0), Vector2(sx + 60.0, 760.0),
+		]), Color(0.90, 0.96, 1.0, 0.028 * alpha))
+	for i in 12:
+		var bx := l + fmod(float(i) * 173.0 + t * 6.0, 1800.0)
+		var by := 850.0 - fmod(float(i) * 61.0 + t * (18.0 + float(i)), 480.0)
+		var br := 1.5 + float(i % 3)
+		draw_circle(Vector2(bx, by), br, Color(0.82, 0.95, 1.0, 0.14 * alpha))
+	for i in 7:
+		var sx2 := l + fmod(float(i) * 257.0 + t * 11.0, 1800.0)
+		draw_line(Vector2(sx2, SURFACE_Y + 32.0),
+			Vector2(sx2 + 24.0, SURFACE_Y + 32.0),
+			Color(0.95, 0.99, 1.0, 0.14 * alpha), 2.0)
+
+
 func _draw_z1_water_fx(cam_x: float) -> void:
 	var alpha := _z1_art_alpha(cam_x)
 	if alpha <= 0.0:
@@ -5186,14 +6890,37 @@ func _draw_z1_water_fx(cam_x: float) -> void:
 			pts.append(Vector2(x, y))
 		draw_polyline(pts, Color(0.88, 0.98, 1.0, (0.95 - layer * 0.35) * alpha),
 			3.2 - layer, true)
-	for j in 4:
-		var cy := SURFACE_Y + 90.0 + j * 105.0
-		var ca := PackedVector2Array()
+	# 规整正弦线读不出“水”，改成带宽度的起伏暗带：有上下边、有厚度。
+	for j in 5:
+		var cy := SURFACE_Y + 74.0 + j * 116.0
+		var amp := 7.5 + float(j) * 3.2
+		var ph := t * (0.33 + float(j) * 0.09)
+		var up := PackedVector2Array()
+		var dn := PackedVector2Array()
+		for i in 40:
+			var x := lerpf(l - 12.0, r + 12.0, float(i) / 39.0)
+			var wob := sin(x * 0.013 + ph) * amp \
+				+ sin(x * 0.031 + ph * 1.7) * (amp * 0.32) \
+				+ sin(x * 0.073 + ph * 2.6) * (amp * 0.12)
+			up.append(Vector2(x, cy + wob))
+			dn.append(Vector2(x, cy + 12.5 + float(j) * 2.6 + wob * 0.55))
+		var poly := PackedVector2Array()
+		for p in up:
+			poly.append(p)
+		for i in range(dn.size() - 1, -1, -1):
+			poly.append(dn[i])
+		draw_colored_polygon(poly,
+			Color(0.03, 0.17, 0.27, (0.044 + float(j) * 0.009) * alpha))
+	# 两条贴着浪面的高光，给水面一点“反光亮边”。
+	for j in 2:
+		var pts := PackedVector2Array()
 		for i in 28:
-			var x := l - 10.0 + float(i) * (width + 20.0) / 27.0
-			var y := cy + sin(x * 0.022 + t * (1.1 + j * 0.27)) * 9.0
-			ca.append(Vector2(x, y))
-		draw_polyline(ca, Color(0.58, 0.90, 1.0, 0.13 * alpha), 2.2, true)
+			var x := lerpf(l - 10.0, r + 10.0, float(i) / 27.0)
+			pts.append(Vector2(x, SURFACE_Y + 34.0 + float(j) * 9.0
+				+ sin(x * 0.024 + t * (1.3 + float(j)) + float(j) * 1.4) * 5.0))
+		draw_polyline(pts,
+			Color(0.82, 0.97, 1.0, (0.15 - float(j) * 0.055) * alpha),
+			2.4 - float(j) * 0.6, true)
 	for j in 3:
 		var sx := l + fmod(float(j) * 430.0 + t * 10.0, maxf(width, 1.0))
 		draw_colored_polygon(PackedVector2Array([
@@ -5205,19 +6932,37 @@ func _draw_z1_water_fx(cam_x: float) -> void:
 		var by := 850.0 - fmod(float(i) * 57.0 + t * (26.0 + i), 520.0)
 		draw_circle(Vector2(bx, by), 1.8 + float(i % 3),
 			Color(0.78, 0.95, 1.0, 0.26 * alpha))
-	for i in 10:
-		var sx := l + fmod(float(i) * 227.0 + t * 14.0, maxf(width, 1.0))
+	for i in 14:
+		var sx := l + fmod(float(i) * 173.0 + t * 14.0, maxf(width, 1.0))
+		var seg := 14.0 + float(i % 4) * 7.0
 		draw_line(Vector2(sx, SURFACE_Y + 3.0),
-			Vector2(sx + 20.0, SURFACE_Y + 3.0),
-			Color(0.95, 1.0, 1.0, 0.38 * alpha), 2.0)
+			Vector2(sx + seg, SURFACE_Y + 3.0),
+			Color(0.95, 1.0, 1.0, 0.42 * alpha), 2.0)
+	# 成团白沫：沿浪头分布，大小不一，读作被打碎的浪而不是一条画好的白线。
+	for i in 26:
+		var bx2 := l - 20.0 + fmod(float(i) * 137.0 + t * 9.0
+			+ fmod(float(i) * 71.0, 210.0), maxf(width + 40.0, 1.0))
+		var by2 := SURFACE_Y - 3.0 + sin(float(i) * 2.3) * 3.2
+		var bw := 3.0 + float(i % 5) * 2.2
+		draw_circle(Vector2(bx2, by2), bw,
+			Color(0.97, 1.0, 1.0, (0.34 - float(i % 4) * 0.06) * alpha))
 
 
+## 区域交界：玩家位置（镜头比玩家快 300 px）为中心，520 px 交叉淡入。
+## 不再用水色洗场遮双重曝光——那会像画面 BUG；手绘全景同一条地平线，
+## 直接溶接更自然。
 func _zone_layer_fade(cam_x: float, z: Dictionary) -> float:
-	# PHASE-5：区域边界不再硬裁剪；前后各 600 px 把整层 alpha 淡到 0。
+	var zx := cam_x - 300.0
 	var start := float(z["start"])
 	var end := float(z["end"])
-	var m := 600.0
-	return clampf(minf((cam_x - (start - m)) / m, ((end + m) - cam_x) / m), 0.0, 1.0)
+	var m := 210.0
+	var a_in := 1.0
+	if start > 0.0:
+		a_in = (zx - (start - m)) / (2.0 * m)
+	var a_out := 1.0
+	if end < float(WORLD_END) - 0.5:
+		a_out = ((end + m) - zx) / (2.0 * m)
+	return clampf(minf(a_in, a_out), 0.0, 1.0)
 
 
 func _draw_zone1_layers(cam_x: float) -> void:
@@ -5312,7 +7057,7 @@ func _draw_zone2_blend() -> void:
 			false, c)
 
 
-## PHASE-2：终点不是黑屏。沙滩从水平线一直铺到屏幕底部，大表哥站在
+## PHASE-2：终点不是黑屏。沙滩从水平线一直铺到屏幕底部，飞毯在前方
 ## 终点门后等他们冲线；全部用灰盒几何，后续只换美术。
 func _draw_finish_beach() -> void:
 	var x0 := world_end
@@ -5359,16 +7104,9 @@ func _draw_finish_beach() -> void:
 		Vector2(x0 + 980.0, SURFACE_Y), Vector2(x0 + 1160.0, SURFACE_Y - 34.0),
 		Vector2(x0 + 1360.0, SURFACE_Y - 12.0), Vector2(x0 + 1520.0, SURFACE_Y),
 	]), Color(0.72, 0.60, 0.40))
-	# 大表哥：开场漫画同一轮廓。冲线时举手。
-	var cousin_p := Vector2(x0 + 470.0, 174.0)
-	draw_set_transform(cousin_p + Vector2(0, 126), 0.0, Vector2(1.0, 0.28))
-	draw_circle(Vector2.ZERO, 48.0, Color(0.22, 0.18, 0.12, 0.30))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	_draw_cousin(cousin_p, 1.05, finishing)
-	# 大表哥的提示/欢呼
+	# 正赛里不画飞毯；飞毯只存在于开场漫画。终点只留龟壳喊话。
 	var cue := Locale.t("world.finish_cousin" if not finishing else "world.finish_cheer")
-	# 气泡放在头顶、向左展开；镜头刚带到终点时也不会被右边缘切掉。
-	var bubble := Rect2(cousin_p + Vector2(-128, -170), Vector2(250, 34))
+	var bubble := Rect2(Vector2(x0 + 210.0, 72.0), Vector2(250, 34))
 	draw_rect(bubble, Color(0.05, 0.08, 0.10, 0.78))
 	draw_string(ThemeDB.fallback_font, bubble.position + Vector2(10, 23), cue,
 		HORIZONTAL_ALIGNMENT_LEFT, 230, 17, Color(1.0, 0.88, 0.48))
@@ -5379,31 +7117,6 @@ func _draw_finish_beach() -> void:
 		draw_colored_polygon(PackedVector2Array([
 			Vector2(fx2 + 4, 218), Vector2(fx2 + 74, 238), Vector2(fx2 + 4, 258),
 		]), Color(0.94, 0.42, 0.32) if i % 2 == 0 else Color(0.30, 0.70, 0.78))
-
-
-## 与 opening_comic 的大表哥同一套灰盒轮廓；cheer=true 时抬手。
-func _draw_cousin(p: Vector2, s: float, cheer: bool) -> void:
-	var skin := Color(0.95, 0.72, 0.52)
-	var shirt := Color(1.0, 0.38, 0.3)
-	var line := Color(0.12, 0.08, 0.06)
-	draw_circle(p + Vector2(0, 40) * s, 58 * s, shirt)
-	draw_rect(Rect2(p + Vector2(-42, 48) * s, Vector2(84, 70) * s), shirt)
-	draw_circle(p + Vector2(0, -30) * s, 38 * s, skin)
-	draw_arc(p + Vector2(0, -36) * s, 26 * s, PI, TAU, 16, line, 4 * s)
-	draw_line(p + Vector2(-28, -30) * s, p + Vector2(-8, -30) * s, line, 5 * s)
-	draw_line(p + Vector2(8, -30) * s, p + Vector2(28, -30) * s, line, 5 * s)
-	if cheer:
-		draw_line(p + Vector2(-48, 20) * s, p + Vector2(-84, -42) * s, skin, 24 * s)
-		draw_line(p + Vector2(48, 20) * s, p + Vector2(84, -42) * s, skin, 24 * s)
-		draw_circle(p + Vector2(-88, -46) * s, 14 * s, skin)
-		draw_circle(p + Vector2(88, -46) * s, 14 * s, skin)
-	else:
-		draw_line(p + Vector2(-48, 20) * s, p + Vector2(-78, -18) * s, skin, 24 * s)
-		draw_line(p + Vector2(48, 20) * s, p + Vector2(78, -18) * s, skin, 24 * s)
-		draw_circle(p + Vector2(-80, -20) * s, 14 * s, skin)
-		draw_circle(p + Vector2(80, -20) * s, 14 * s, skin)
-	draw_line(p + Vector2(0, -6) * s, p + Vector2(0, 14) * s, line, 3 * s)
-	draw_circle(p + Vector2(0, 16) * s, 6 * s, Color(0.85, 0.85, 0.8))
 
 
 ## 主动垂直动作的灰盒演出：跃起是壳下破水 + 上抛水花；下潜是壳边气泡下压。
@@ -5476,6 +7189,8 @@ func _draw_z3_warning() -> void:
 	var k: float = clampf(z3_warn_dist / Z3_WARN_RANGE, 0.0, 1.0)
 	var pulse := 0.55 + 0.45 * absf(sin(Time.get_ticks_msec() * 0.006))
 	var log_kind := z3_warn_kind == "FLOATING_LOG"
+	if log_kind:
+		return
 	var col := Color(0.55, 0.95, 1.0, pulse) if log_kind \
 		else Color(1.0, 0.85, 0.3, pulse)
 	var p := Vector2(wx, Z3_ICON_Y)
@@ -5526,6 +7241,231 @@ func _draw_land_splash() -> void:
 
 ## Phase O：能量海藻团。画在乌龟巡航深度（NEUTRAL_DEPTH），
 ## 因此“乌龟自然经过”和“兔子蹲在壳上”都看得见它；后方 450 px 就是本次遭遇的障碍。
+## 换人时在刚接管的角色周围亮一下：浅金、短促、只画表现。
+
+## 角色附近的水面扰动：游动细纹、下潜涟漪/泡沫；只画表现。
+func _draw_water_surface_fx() -> void:
+	var t := Time.get_ticks_msec() * 0.001
+	if turtle != null:
+		# 只保留壳后几圈很短的水纹，不再画拖到远处的 V 形尾迹。
+		var base := Vector2(turtle.position.x - 26.0, WATER_DRAW_Y + 1.0)
+		var moving := absf(float(turtle.speed)) > 30.0
+		for i in 3:
+			var rr := 12.0 + float(i) * 7.0 + sin(t * 2.0 + float(i)) * 2.0
+			var a := 0.12 if moving else 0.06
+			draw_arc(base - Vector2(float(i) * 12.0, 0.0), rr,
+				PI * 1.05, PI * 1.95, 18,
+				Color(0.78, 0.94, 1.0, a), 1.8)
+		if turtle.diving:
+			for i in 4:
+				var k := fmod(t * 0.9 + float(i) * 0.25, 1.0)
+				draw_circle(base + Vector2(-30.0 + float(i) * 18.0, -k * 46.0),
+					3.0 - k * 1.5, Color(0.9, 1.0, 1.0, 0.45 * (1.0 - k)))
+	if rabbit != null and mount != null:
+		var st := String(rabbit.state)
+		if st.contains("WATER") or rabbit.position.y > 336.0:
+			var rp := Vector2(rabbit.position.x, WATER_DRAW_Y)
+			for i in 2:
+				draw_arc(rp, 12.0 + float(i) * 8.0, PI * 0.1, PI * 0.9, 16,
+					Color(0.85, 0.97, 1.0, 0.14), 2.0)
+
+
+## FEEL-PARALLAX：近景水草/珊瑚剪影。按世界坐标环绕、1.15x 比角色更快，
+## 只压屏幕下沿（角色/障碍都在水线附近，不会被它挡住）。
+## 只做画面，不参与判定；颜色取当前区域水色压暗，避免在 Z3 落日里突兀。
+func _draw_near_parallax(cam_x: float) -> void:
+	if not NEAR_PARALLAX_ENABLED:
+		return
+	if art_preview or _art_seaweed_tex == null:
+		return
+	var t := Time.get_ticks_msec() * 0.001
+	var pal := _v2_palette(cam_x)
+	var wc: Color = pal.get("water_tint", Color(0.40, 0.70, 0.80))
+	var tint := Color(wc.r * 0.30, wc.g * 0.38, wc.b * 0.48, 0.30)
+	var xs := _layer_screen_positions(cam_x, NEAR_PARALLAX_RATE,
+		NEAR_PARALLAX_PERIOD, 5, 220.0)
+	var i := 0
+	for x in xs:
+		var tex: Texture2D = _art_seaweed_tex if i % 2 == 0 else _art_coral_tex
+		if tex == null:
+			i += 1
+			continue
+		var h := 300.0 if i % 2 == 0 else 250.0
+		var w := h * float(tex.get_width()) / maxf(float(tex.get_height()), 1.0)
+		var sway := sin(t * 0.9 + float(i) * 2.1) * 0.03
+		var flip := -1.0 if i % 2 == 1 else 1.0
+		draw_set_transform(Vector2(x, 706.0), sway, Vector2(flip, 1.0))
+		draw_texture_rect(tex, Rect2(-w * 0.5, -h, w, h), false, tint)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		i += 1
+
+
+func _draw_switch_glow() -> void:
+	# 开场分镜不要角色背后的控制光晕；正式比赛保留。
+	if hide_control_ring:
+		return	# 常亮：当前操控角色脚下一圈细金环；切换后 0.55 s 内加亮并散出小星。
+	var a := clampf(_switch_glow_t / 0.55, 0.0, 1.0)
+	var who: String = GameManager.current_control
+	var p: Vector2
+	var ring_y := 0.0
+	if who == "rabbit" and rabbit != null:
+		p = rabbit.position
+		ring_y = 20.0
+	elif turtle != null:
+		p = turtle.position
+		ring_y = 30.0
+	else:
+		return
+	var t := Time.get_ticks_msec() * 0.001
+	var ring_a := 0.34 + 0.52 * a
+	var rx := 34.0 if who == "rabbit" else 52.0
+	# 角色周围的光晕：三圈很淡的金色，让“现在控的是谁”在远景也读得出。
+	for i in 3:
+		draw_circle(p + Vector2(0.0, -14.0), rx + 22.0 + float(i) * 16.0,
+			Color(1.0, 0.74, 0.20, 0.07 + 0.05 * a - float(i) * 0.015))
+	# 脚底双环（外环粗一点、带脉冲）。
+	draw_set_transform(p + Vector2(0.0, ring_y), 0.0, Vector2(1.0, 0.26))
+	draw_arc(Vector2.ZERO, rx + 10.0, 0.0, TAU, 36,
+		Color(1.0, 0.70, 0.16, ring_a * 0.68), 4.0 + 2.0 * a)
+	draw_arc(Vector2.ZERO, rx, 0.0, TAU, 32,
+		Color(1.0, 0.84, 0.30, ring_a), 2.6 + 1.6 * a)
+	draw_arc(Vector2.ZERO, rx * 0.72, 0.0, TAU, 28,
+		Color(1.0, 0.95, 0.72, ring_a * 0.60), 1.6)
+	# 一圈很短的琥珀金符文：比一条纯色圆环更像“魔法控制”。
+	for i in 10:
+		var ang := TAU * float(i) / 10.0 + t * 0.35
+		var r0 := rx + 15.0
+		var r1 := rx + 20.0
+		draw_line(Vector2(cos(ang) * r0, sin(ang) * r0),
+			Vector2(cos(ang) * r1, sin(ang) * r1),
+			Color(1.0, 0.70, 0.16, ring_a * 0.55), 1.5)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if a <= 0.0:
+		return
+	# 切换瞬间：10 个四角小星从脚边/壳边向外散开。
+	for i in 10:
+		var ang := TAU * float(i) / 10.0 + sin(t * 0.7 + float(i)) * 0.18
+		var dist := 26.0 + (1.0 - a) * 46.0 + sin(t * 2.0 + float(i) * 1.7) * 5.0
+		var q := p + Vector2(cos(ang), sin(ang)) * dist
+		var sz := 2.5 + 1.8 * (0.5 + 0.5 * sin(t * 3.0 + float(i)))
+		var col := Color(1.0, 0.86, 0.45, 0.75 * a)
+		draw_line(q + Vector2(-sz, 0), q + Vector2(sz, 0), col, 1.6)
+		draw_line(q + Vector2(0, -sz), q + Vector2(0, sz), col, 1.6)
+		draw_circle(q, sz * 0.35, Color(1.0, 0.98, 0.85, 0.55 * a))
+
+
+## 角色与水的接触阴影：只画表现，不改位置/碰撞。
+
+## 开场分镜的码头画在 race 的绘制层里，这样角色接触阴影能压在甲板上、
+## 角色再压在阴影上；overlay 只负责黑缝/水花/淡出。
+func _draw_intro_dock() -> void:
+	var intro: bool = bool(get_meta("intro_dock", false))
+	if _intro_dock_front != null:
+		_intro_dock_front.visible = intro
+	if not intro:
+		return
+	# 桥在水面的影子只做一条窄带，不能用巨大椭圆盖到天空。
+	draw_rect(Rect2(-3600.0, 300.0, 3990.0, 6.0),
+		Color(0.02, 0.08, 0.10, 0.10))
+	draw_rect(Rect2(-3600.0, 306.0, 3990.0, 8.0),
+		Color(0.02, 0.08, 0.10, 0.06))
+	# 制作人 2026-11-23：改用选定侧平视码头图。底图（甲板）画在角色之前，
+	# 木桩在 intro_dock_front 里画在角色之后，走过时会被遮住。
+	draw_texture_rect(INTRO_DOCK_BACK, INTRO_DOCK_RECT, false)
+
+## 接触阴影取证：每次绘制记录位置/尺寸，供探针核对“阴影贴脚底”。
+var shadow_log: Array = []
+
+func _draw_contact_shadows() -> void:
+	shadow_log.clear()
+	# 影子只跟“身体中心 + 真实接触面”，不再用旋转贴图的某个角当锚点。
+	# 码头：影子落在甲板；骑乘：兔子影子落在壳面；入水：只画水线涟漪，不画悬空椭圆。
+	var intro_ground := float(get_meta("intro_actor_ground", -99999.0))
+	var intro_mode := intro_ground > -90000.0
+	var water_y := surface_ref()
+	if turtle != null:
+		var on_dock: bool = intro_mode and turtle.position.x <= 390.0 \
+			and turtle.position.y < 318.0
+		if on_dock:
+			shadow_log.append({"who": "turtle", "kind": "dock",
+				"x": turtle.position.x, "y": intro_ground + 2.0})
+			_draw_soft_shadow(Vector2(turtle.position.x, intro_ground + 2.0),
+				56.0, 0.20, 1.0)
+		else:
+			# 水面接触：以壳中心为圆心的一圈涟漪；深潜时变小变淡。
+			var depth := maxf(0.0, turtle.position.y - water_y)
+			var k := clampf(1.0 - depth / 160.0, 0.15, 1.0)
+			shadow_log.append({"who": "turtle", "kind": "ripple",
+				"x": turtle.position.x, "y": WATER_DRAW_Y})
+			draw_set_transform(Vector2(turtle.position.x, WATER_DRAW_Y), 0.0,
+				Vector2(1.0, 0.22))
+			draw_circle(Vector2.ZERO, 58.0 * k,
+				Color(_shadow_rgb.r, _shadow_rgb.g, _shadow_rgb.b, 0.24 * k))
+			draw_arc(Vector2.ZERO, 50.0 * k, 0.0, TAU, 28,
+				Color(0.85, 0.97, 1.0, 0.32 * k), 2.4)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			if depth > 24.0:
+				# 水下的壳底补一团很淡的环境暗部，贴着壳走，不浮到水面。
+				_draw_soft_shadow(Vector2(turtle.position.x,
+					turtle.position.y + 30.0), 50.0, 0.10, k)
+	if rabbit != null and mount != null:
+		var in_water: bool = rabbit.state in ["FALLING_WATER", "PASSED_OUT"]
+		if not in_water:
+			var riding: bool = mount.state == "RIDING" and not rabbit.is_airborne()
+			var foot := Vector2(rabbit.position.x, rabbit.position.y + 19.0)
+			var ground := water_y
+			var on_dock: bool = intro_mode and rabbit.position.x <= 390.0
+			var on_shell := false
+			if riding:
+				ground = foot.y + 2.0
+				on_shell = true
+			elif intro_mode and rabbit.position.x <= 435.0:
+				# 从码头边到壳上的 45 px 过渡：影子平滑滑过去，不突然跳 60 px。
+				var edge_k := clampf((rabbit.position.x - 390.0) / 45.0, 0.0, 1.0)
+				ground = lerpf(intro_ground,
+					turtle.get_mount_point().y + 8.0, edge_k)
+				on_shell = edge_k > 0.5
+				on_dock = edge_k < 0.5
+			elif absf(rabbit.position.x - turtle.position.x) <= 58.0:
+				# 起跳/下落时，影子投在正下方的壳面。
+				ground = turtle.get_mount_point().y + 8.0
+				on_shell = true
+			var lift := maxf(0.0, ground - foot.y)
+			var k2 := clampf(1.0 - lift / 150.0, 0.35, 1.0)
+			var w := 28.0 if on_shell else 26.0
+			var a := 0.20 if on_dock else (0.15 if on_shell else 0.12)
+			shadow_log.append({"who": "rabbit", "kind":
+				("dock" if on_dock else ("shell" if on_shell else "water")),
+				"x": foot.x, "y": ground + 1.0})
+			_draw_soft_shadow(Vector2(foot.x, ground + 1.0), w, a * k2, k2)
+		else:
+			# 兔子落水：水线处一圈急散的白环，不再画椭圆。
+			shadow_log.append({"who": "rabbit", "kind": "ripple",
+				"x": rabbit.position.x, "y": WATER_DRAW_Y})
+			var age := rescue_splash_t if rescue_splash_t >= 0.0 else 0.0
+			var k3 := clampf(age / 0.7, 0.0, 1.0)
+			draw_set_transform(Vector2(rabbit.position.x, WATER_DRAW_Y), 0.0,
+				Vector2(1.0, 0.22))
+			draw_arc(Vector2.ZERO, 26.0 + k3 * 44.0, 0.0, TAU, 24,
+				Color(0.86, 0.97, 1.0, 0.55 * (1.0 - k3)), 2.6)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 扁平软影：中心贴接触点，宽度/透明度随离地高度缩小；不越出水线。
+func _draw_soft_shadow(center: Vector2, width: float, alpha: float,
+		k: float) -> void:
+	if alpha <= 0.003 or width <= 1.0:
+		return
+	draw_set_transform(center, 0.0, Vector2(1.0, 0.26))
+	draw_circle(Vector2.ZERO, width * 0.56 * k,
+		Color(_shadow_rgb.r, _shadow_rgb.g, _shadow_rgb.b, alpha * 0.28))
+	draw_circle(Vector2.ZERO, width * 0.44 * k,
+		Color(_shadow_rgb.r, _shadow_rgb.g, _shadow_rgb.b, alpha))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 靠近障碍才出现的“判定边界 + 安全侧”提示：不常驻、不挡画面。
+## 画的是 hazard_rect_live 本身，和碰撞/绘制共用同一个矩形。
 func _draw_snacks() -> void:
 	var cam_x: float = camera.position.x if camera != null else turtle.position.x
 	for enc in _snack_list():
@@ -5635,20 +7575,29 @@ func _draw_snack(x: float, eaten: bool) -> void:
 		return
 	var bob := sin(t * 3.0) * 6.0
 	var cy := y + bob
-	# 软光晕：远处也能在障碍轮廓前认出“这是食物”。
-	draw_circle(Vector2(x, cy), 42.0, Color(0.3, 1.0, 0.6, 0.12))
-	draw_arc(Vector2(x, cy), 36.0, 0.0, TAU, 30, Color(0.7, 1.0, 0.85, 0.65), 3.0)
-	# 三片海藻叶 + 中心亮核，比加速带箭头更像“能咬的东西”。
-	for i in 3:
-		var a := -0.55 + i * 0.55 + sin(t * 2.0 + i) * 0.12
-		var tip := Vector2(x + sin(a) * 36.0, cy - 30.0 - cos(a) * 12.0)
-		draw_line(Vector2(x, cy + 8.0), tip, Color(0.22, 0.9, 0.5, 0.95), 8.0)
-		draw_circle(tip, 7.0, Color(0.55, 1.0, 0.7, 0.95))
-	draw_circle(Vector2(x, cy), 23.0, Color(0.14, 0.8, 0.42, 0.95))
-	draw_circle(Vector2(x, cy - 4.0), 12.0, Color(0.75, 1.0, 0.85, 0.95))
+	# 软光晕 + 正式海藻图；不再用绿色占位环。
+	draw_circle(Vector2(x, cy), 44.0, Color(0.3, 1.0, 0.6, 0.10))
+	if _art_seaweed_tex != null:
+		draw_texture_rect(_art_seaweed_tex,
+			Rect2(x - 32.0, cy - 46.0, 64.0, 88.0), false,
+			Color(1, 1, 1, 0.96))
+	else:
+		draw_arc(Vector2(x, cy), 36.0, 0.0, TAU, 30, Color(0.7, 1.0, 0.85, 0.65), 3.0)
+		for i in 3:
+			var a := -0.55 + i * 0.55 + sin(t * 2.0 + i) * 0.12
+			var tip := Vector2(x + sin(a) * 36.0, cy - 30.0 - cos(a) * 12.0)
+			draw_line(Vector2(x, cy + 8.0), tip, Color(0.22, 0.9, 0.5, 0.95), 8.0)
+			draw_circle(tip, 7.0, Color(0.55, 1.0, 0.7, 0.95))
+		draw_circle(Vector2(x, cy), 23.0, Color(0.14, 0.8, 0.42, 0.95))
+		draw_circle(Vector2(x, cy - 4.0), 12.0, Color(0.75, 1.0, 0.85, 0.95))
+	var food_label := Locale.t("world.snack")
+	# 浅绿字压在水上，Z2 的青色水面会把 16 px 标签吃掉；先描一圈深色再写亮色。
+	draw_string(ThemeDB.fallback_font, Vector2(x - 52 + 1, cy - 92 + 2),
+		food_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 17,
+		Color(0.03, 0.12, 0.12, 0.72))
 	draw_string(ThemeDB.fallback_font, Vector2(x - 52, cy - 92),
-		Locale.t("world.snack"), HORIZONTAL_ALIGNMENT_LEFT, -1, 16,
-		Color(0.7, 1.0, 0.85, 0.95))
+		food_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 17,
+		Color(0.78, 1.0, 0.90, 0.98))
 	# CORE-FEEL-07 P1-C：食物自己就标出两种效果（兔子 ↑ 更高跳 / 乌龟 » 加速），
 	# 当前操控的那一个更亮。玩家不吃也能先看懂“这一口会变成什么”。
 	var font := ThemeDB.fallback_font
@@ -5795,20 +7744,32 @@ func _init_shark_pack() -> void:
 		"lead_warn_t": -1.0, "now_cued": false}
 	# 队形：老大 bx+230，胖 bx+60，瘦 bx-110。
 	# attack_top/size 与旧三拍判定几何一致；上冲时从 PACK_DEEP_TOP 升到这里。
+	# 三拍顺序：普通鲨（左下→右上） → 胖鲨（从背后扑兔子） → 老大压轴（自下而上）。
 	_pack_actors = [
-		_make_pack_actor("leader", "turtle", 230.0, 288.0, Vector2(90, 192), false),
-		_make_pack_actor("fat", "rabbit", 60.0, 246.0, Vector2(116, 92), true),
-		_make_pack_actor("thin", "turtle", -110.0, 130.0, Vector2(90, 236), false),
+		_make_pack_actor("leader", "turtle", 230.0, 292.0, Vector2(90, 192), false,
+			"boss", 0.0, PACK_DEEP_TOP),
+		_make_pack_actor("fat", "rabbit", 60.0, 260.0, Vector2(116, 92), true,
+			"behind", 190.0, SURFACE_Y + 40.0),
+		_make_pack_actor("thin", "turtle", -110.0, 300.0, Vector2(90, 236), false,
+			# 左下→右上是一条贴着水面的斜线，不是从深水垂直窜上来。
+			"diagonal", 190.0, SURFACE_Y + 60.0),
 	]
 
 
 func _make_pack_actor(mode: String, target: String, offset: float,
-		attack_top: float, size: Vector2, fat: bool) -> Dictionary:
+		attack_top: float, size: Vector2, fat: bool,
+		style: String = "boss", approach_dx: float = 0.0,
+		approach_y: float = PACK_DEEP_TOP) -> Dictionary:
 	var x: float = turtle.position.x + offset if turtle != null else offset
 	var deep_top: float = PACK_DEEP_TOP
+	# 鱼身角度由真实扑咬轨迹算出来，嘴巴朝哪、身体就朝哪。
+	var lunge_rot: float = -atan2(approach_dx,
+		maxf(40.0, approach_y - attack_top))
 	return {
 		"mode": mode, "target": target, "offset": offset,
 		"attack_top": attack_top, "size": size, "fat": fat,
+		"style": style, "approach_dx": approach_dx, "approach_y": approach_y,
+		"lunge_rot": lunge_rot, "bite_checked": false,
 		"phase": "SWIM", "t": 0.0,
 		"x": x, "y": 620.0,
 		"tx": x, "hit_logged": false, "end_logged": false,
@@ -5892,23 +7853,36 @@ func _tick_shark_pack(delta: float) -> void:
 				"skipped_reason": "rescue_or_accident",
 				"t": snappedf(hazard_clock, 0.01)})
 		_pack_reset_actors()
-		st["phase"] = "CIRCLE"
+		# 被打断时不再整组重来：这一拍已经结算，恢复后直接接下一拍。
+		# 否则第一拍撞上后永远从老大重新开始，玩家看不到后两只。
+		var resume := "CIRCLE"
+		match phase:
+			"LEAD_LUNGE":
+				resume = "SAFE1"
+			"GAP1", "FAT_LUNGE":
+				resume = "SAFE2"
+			"GAP2", "THIN_LUNGE":
+				resume = "RETREAT"
+			"SAFE1", "SAFE2", "RETREAT":
+				resume = phase
+		st["phase"] = resume
 		st["t"] = 0.0
 		st["announced"] = false
 		st["lead_warned"] = false
 		st["lead_warn_t"] = -1.0
 		st["now_cued"] = false
 		return
-	# 玩家已经跑过整组时，仍在 CIRCLE 的鲨群放弃出场。
-	if phase == "CIRCLE" and turtle.position.x > _group_end(g) + 340.0:
+	# 玩家已经跑过整组时，仍在 CIRCLE 的鲨群放弃出场；
+	# 已经入场的鲨群不因为玩家跑过坐标就消失，三拍必须打完。
+	if phase == "CIRCLE" and not _shark_pack_entry_seen 			and turtle.position.x > _group_end(g) + 340.0:
 		st["phase"] = "DONE"
 		st["t"] = 0.0
 		return
 
 	_update_pack_swimmers(delta)
 	st["t"] = float(st["t"]) + delta
-	# FEEL-43：老大预警后 0.35 s 给“现在——跃起”第二拍提示。
-	if phase == "LEAD_LUNGE":
+	# FEEL-43：老大（第三拍）预警后 0.35 s 给“现在——跃起”第二拍提示。
+	if phase in ["GAP2", "THIN_LUNGE"]:
 		var la := _pack_actor("leader")
 		if String(la.get("phase", "")) == "WARN" and not bool(st.get("lead_warned", false)):
 			st["lead_warned"] = true
@@ -5922,9 +7896,10 @@ func _tick_shark_pack(delta: float) -> void:
 			if _shark_pack_entry_seen and float(st["t"]) >= PACK_FOLLOW_TIME:
 				st["phase"] = "LEAD_LUNGE"
 				st["t"] = 0.0
-				_pack_begin_warn("leader", PACK_LEAD_WARN)
+				# 第一拍是普通鲨，老大留到最后。
+				_pack_begin_warn("thin", PACK_WARN_NORMAL)
 		"LEAD_LUNGE":
-			var la: Dictionary = _pack_actor("leader")
+			var la: Dictionary = _pack_actor("thin")
 			_advance_pack_actor(la, delta)
 			if String(la.get("phase", "")) == "SWIM":
 				st["phase"] = "SAFE1"
@@ -5952,21 +7927,22 @@ func _tick_shark_pack(delta: float) -> void:
 				st["phase"] = "GAP2"
 				st["t"] = 0.0
 				st["target"] = "turtle"
-				_pack_begin_warn("thin", PACK_WARN_THIN)
+				# 第三拍老大压轴：预警更长，出手更重。
+				_pack_begin_warn("leader", PACK_WARN_BOSS)
 		"GAP2":
-			var ta: Dictionary = _pack_actor("thin")
+			var ta: Dictionary = _pack_actor("leader")
 			_advance_pack_actor(ta, delta)
 			if String(ta.get("phase", "")) in ["RISE", "HOLD", "RETREAT"]:
 				st["phase"] = "THIN_LUNGE"
 				st["t"] = 0.0
 		"THIN_LUNGE":
-			var ta: Dictionary = _pack_actor("thin")
+			var ta: Dictionary = _pack_actor("leader")
 			_advance_pack_actor(ta, delta)
 			if String(ta.get("phase", "")) == "SWIM":
 				st["phase"] = "RETREAT"
 				st["t"] = 0.0
 		"RETREAT":
-			if float(st["t"]) >= 0.60:
+			if float(st["t"]) >= 0.35:
 				st["phase"] = "DONE"
 				st["t"] = 0.0
 				_shark_attacks.clear()
@@ -6020,6 +7996,7 @@ func _pack_begin_warn(mode: String, duration: float) -> void:
 	a["skipped_reason"] = ""
 	# 每一拍重新开始：上一拍躲过不代表这一拍也躲过。
 	a["dodged"] = false
+	a["bite_checked"] = false
 	if mode == "leader":
 		_ambush["shark6"] = {"phase": "TELEGRAPH", "t": 0.0}
 	_shark_pack_log.append({"event": "warn", "phase": "WARN", "who": mode,
@@ -6035,7 +8012,8 @@ func _pack_begin_warn(mode: String, duration: float) -> void:
 			GameManager.bro_say.emit("turtle", Locale.t("bro.crouch"))
 		"thin":
 			GameManager.feedback.emit("", "shark")
-			GameManager.bro_say.emit("rabbit", Locale.t("bro.down"))
+			# 瘦鲨是纵向压顶，打乌龟；正确答案和老大一样是跃起。
+			GameManager.bro_say.emit("rabbit", Locale.t("bro.leap"))
 
 
 ## 同一只鲨鱼走完 WARN → RISE → HOLD → RETREAT → SWIM。
@@ -6046,19 +8024,19 @@ func _advance_pack_actor(a: Dictionary, delta: float) -> void:
 	var phase := String(a.get("phase", "SWIM"))
 	var t := float(a.get("t", 0.0)) + delta
 	a["t"] = t
-	# 躲避窗口：从预警到攻击结束，只要出现正确动作就记一次躲开。
-	# 乌龟目标＝跃起；胖鲨目标＝趴低。
-	var tgt := String(a.get("target", ""))
-	if tgt == "turtle" and turtle.leap_active:
-		a["dodged"] = true
-	elif tgt == "rabbit" and rabbit.state == "CROUCHING":
-		a["dodged"] = true
+	# 躲不躲只在咬合那一瞬判，见 _check_shark_attacks。
 	var size: Vector2 = a["size"]
+	var style := String(a.get("style", "boss"))
+	var approach := float(a.get("approach_dx", 0.0))
 	match phase:
 		"WARN":
-			# 锁定后不再改 tx：圈和判定都钉在预警开始时那个点。
-			var wp := clampf(t / maxf(float(a.get("warn", 1.0)), 0.01), 0.0, 1.0)
-			a["x"] = lerpf(float(a.get("x0", a["x"])), float(a["tx"]), wp)
+			# 预警时整条鱼在角色后方/下方压着追；水面只露隆起。
+			var live_warn: float = _pack_target_x(a) + float(turtle.speed) * 0.06
+			var hold_warn: float = live_warn - approach
+			a["tx"] = lerpf(float(a.get("tx", hold_warn)), hold_warn,
+				clampf(delta * 9.0, 0.0, 1.0))
+			a["x"] = lerpf(float(a.get("x", hold_warn)), float(a["tx"]),
+				clampf(delta * 9.0, 0.0, 1.0))
 			a["rect"] = Rect2(float(a["x"]) - size.x * 0.5,
 				PACK_DEEP_TOP, size.x, size.y)
 			# 预警必须走满：之前“靠近就上冲”会让预警只剩 0.08 秒，
@@ -6066,20 +8044,33 @@ func _advance_pack_actor(a: Dictionary, delta: float) -> void:
 			if t >= float(a.get("warn", 1.0)):
 				_begin_pack_attack(a)
 		"RISE":
+			# 上冲也在追：鱼头从角色正下方顶出来，而不是在旧坐标放空炮。
+			var live_rise: float = _pack_target_x(a) + float(turtle.speed) * 0.06
+			a["tx"] = lerpf(float(a["tx"]), live_rise,
+				clampf(delta * 16.0, 0.0, 1.0))
 			if t >= PACK_ACTOR_RISE:
 				a["phase"] = "HOLD"
 				a["t"] = 0.0
 				a["rect"] = Rect2(float(a["tx"]) - size.x * 0.5,
 					float(a["attack_top"]), size.x, size.y)
+				# 咬合冲击：咬没咬到都震一下，让玩家感到这一口的分量。
+				_trigger_shake(true)
+				if style == "boss":
+					_shake_amp *= 1.7
+					_shake_dur *= 1.1
 			else:
 				var p := smoothstep(0.0, 1.0, t / PACK_ACTOR_RISE)
-				var y := lerpf(PACK_DEEP_TOP, float(a["attack_top"]), p)
-				# 过冲 12 px 再回落，读作“整条鱼冲出水”。
+				# 每只鱼从不同方向扑上来：普通鲨左下斜扑，胖鲨从背后跃出，
+				# 老大从正下方顶上来。
+				var sx := float(a["tx"]) - approach
+				var sy := float(a.get("approach_y", PACK_DEEP_TOP))
+				var x := lerpf(sx, float(a["tx"]), p)
+				var y := lerpf(sy, float(a["attack_top"]), p)
+				# 过冲 20 px 再回落，读作“整条鱼冲出水”。
 				if p > 0.78:
-					y -= sin((p - 0.78) / 0.22 * PI) * 12.0
-				a["rect"] = Rect2(float(a["tx"]) - size.x * 0.5,
-					y, size.x, size.y)
-			a["x"] = float(a["tx"])
+					y -= sin((p - 0.78) / 0.22 * PI) * 20.0
+				a["rect"] = Rect2(x - size.x * 0.5, y, size.x, size.y)
+				a["x"] = x
 			a["y"] = (a["rect"] as Rect2).get_center().y
 		"HOLD":
 			a["rect"] = Rect2(float(a["tx"]) - size.x * 0.5,
@@ -6200,9 +8191,11 @@ func _check_shark_attacks(_delta: float) -> void:
 			continue
 		var target := String(a.get("target", ""))
 		var rect: Rect2 = a["rect"]
-		if bool(a.get("dodged", false)):
-			a["skipped_reason"] = "dodged"
+		if bool(a.get("bite_checked", false)):
 			continue
+		a["bite_checked"] = true
+		# 只认咬合这一瞬的身体位置：身份动作只是让身体离开咬合带。
+		var dodged_pose: bool = (target == "turtle" and turtle.leap_active) 			or (target == "rabbit" and rabbit.state == "CROUCHING")
 		var hit := false
 		if target == "turtle" \
 				and _inset(turtle.get_body_rect(), 3.0).intersects(rect):
@@ -6231,6 +8224,7 @@ func _check_shark_attacks(_delta: float) -> void:
 					else:
 						a["skipped_reason"] = "contact_blocked"
 		if hit:
+			AudioManager.play("shark_bite", -3.0)
 			_shark_pack_log.append({"event": "hit", "phase": "HOLD",
 				"who": String(a.get("mode", "")), "target": target,
 				"x": snappedf(float(a.get("x", 0.0)), 0.1),
@@ -6269,7 +8263,7 @@ func _draw_shark_pack_fx() -> void:
 	for a in _pack_actors:
 		var mode := String(a.get("mode", ""))
 		var aphase := String(a.get("phase", "SWIM"))
-		var scale := 1.02 if mode == "leader" else (0.78 if mode == "fat" else 0.72)
+		var scale := 1.16 if mode == "leader" else (0.95 if mode == "fat" else 0.72)
 		if aphase in ["SWIM", "WARN"]:
 			var p := Vector2(float(a["x"]), float(a["y"]))
 			_draw_pack_shark(p, scale, bool(a.get("fat", false)))
@@ -6278,11 +8272,17 @@ func _draw_shark_pack_fx() -> void:
 				# 圈画在实际咬点 tx 上，而不是角色实时位置；后者会与
 				# 锁定的攻击矩形错位，看起来像“圈在人身上、鱼咬旁边”。
 				var target: Vector2 = _pack_strike_point(a)
+				# 水下逼近只留水面隆起 + 上冒气泡；不再画平移的三角形背鳍。
 				draw_colored_polygon(PackedVector2Array([
-					Vector2(p.x - 24, SURFACE_Y + 4),
-					Vector2(p.x + 2, SURFACE_Y - 28),
-					Vector2(p.x + 28, SURFACE_Y + 4),
-				]), Color(0.3, 0.38, 0.46, 0.92))
+					Vector2(p.x - 46, SURFACE_Y + 2),
+					Vector2(p.x - 18, SURFACE_Y - 9),
+					Vector2(p.x + 18, SURFACE_Y - 9),
+					Vector2(p.x + 46, SURFACE_Y + 2),
+				]), Color(0.55, 0.82, 0.92, 0.30))
+				draw_arc(Vector2(p.x, SURFACE_Y + 3.0), 34.0, PI, TAU, 20,
+					Color(0.9, 0.97, 1.0, 0.40), 3.0)
+				draw_arc(Vector2(p.x, SURFACE_Y + 3.0), 50.0, PI, TAU, 24,
+					Color(0.9, 0.97, 1.0, 0.18), 2.0)
 				for i in 4:
 					var bt := fmod(float(a["t"]) * 2.1 + i * 0.25, 1.0)
 					draw_circle(Vector2(p.x - 20 + i * 13,
@@ -6290,10 +8290,28 @@ func _draw_shark_pack_fx() -> void:
 						Color(0.85, 0.96, 1.0, 0.65 * (1.0 - bt)))
 				draw_line(Vector2(p.x, SURFACE_Y), target + Vector2(0, -18),
 					Color(1.0, 0.5, 0.25, 0.38), 3.0)
-				# 预警阶段不画锁定圈，避免看起来像在“预判”玩家前方。
-				draw_string(ThemeDB.fallback_font, target + Vector2(-8, -96), "!",
-					HORIZONTAL_ALIGNMENT_LEFT, -1, 28,
-					Color(1.0, 0.55, 0.25, 0.95))
+				# 小 BOSS 预警：高亮正在攻击的那条鱼，并在目标角色头顶
+				# 画圈 + 动作图标（乌龟 ↑ 跃起 / 兔子 ↓ 趴低），不写文字。
+				var pulse := 0.55 + 0.45 * absf(sin(Time.get_ticks_msec() * 0.008))
+				# 把出手的那条鱼圈出来：圈半径要大于鱼身，否则会被身体盖住。
+				draw_arc(p, 58.0 * scale, 0.0, TAU, 28,
+					Color(1.0, 0.55, 0.2, 0.60 * pulse), 5.0)
+				draw_arc(p, 70.0 * scale, 0.0, TAU, 32,
+					Color(1.0, 0.45, 0.15, 0.25 * pulse), 2.0)
+				var tgt: String = String(a.get("target", "turtle"))
+				var body: Vector2 = rabbit.position if tgt == "rabbit" else turtle.position
+				var r: float = 28.0 if tgt == "rabbit" else 44.0
+				# 瞄准镜锁角色，只在预警阶段出现；鱼真正出手后收掉。
+				_draw_lock_reticle(body, Color(1.0, 0.32, 0.2), true, tgt)
+				# 图标放在圈右侧的实心徽章里，避开兔耳/龟壳，保证读得到。
+				var badge := Vector2(body.x + r + 22.0, body.y - r * 0.4)
+				draw_circle(badge, 15.0, Color(0.05, 0.08, 0.12, 0.92))
+				draw_arc(badge, 15.0, 0.0, TAU, 20,
+					Color(1.0, 0.78, 0.3, 0.95 * pulse), 2.5)
+				draw_string(ThemeDB.fallback_font,
+					badge + Vector2(-15, 8), "↓" if tgt == "rabbit" else "↑",
+					HORIZONTAL_ALIGNMENT_CENTER, 30, 24,
+					Color(1.0, 0.92, 0.45, 0.98))
 		else:
 			var rect: Rect2 = a["rect"]
 			if mode == "thin":
@@ -6312,11 +8330,34 @@ func _draw_shark_pack_fx() -> void:
 				draw_circle(Vector2(rect.get_center().x + 18.0 + i * 8.0,
 					rect.end.y + 10.0 + bt * 80.0), 3.0,
 					Color(0.85, 0.96, 1.0, 0.45 * (1.0 - bt)))
-			_draw_pack_shark_rising(rect, bool(a.get("fat", false)))
+			if String(a.get("style", "boss")) == "boss":
+				# 老大：正面从下往上顶，保留竖版鱼身。
+				_draw_pack_shark_rising_rot(rect, true, 0.0, 1.16)
+			else:
+				# 两小弟：侧视鲨鱼沿真实扑咬方向扑出去，不再把竖版鱼身拧歪。
+				_draw_pack_shark_lunge(rect, bool(a.get("fat", false)), a)
 			draw_rect(rect, Color(1.0, 0.5, 0.25, 0.16), false, 2.0)
-	_draw_pack_lock()
-
-
+			# 出水爆点 + 咬合白环：咬空也要有“这一口扑上来了”的重量。
+			if aphase in ["RISE", "HOLD"]:
+				var bx := rect.get_center().x
+				var erupt := clampf(float(a["t"]) / 0.55, 0.0, 1.0)
+				draw_arc(Vector2(bx, SURFACE_Y + 2), 26.0 + erupt * 82.0,
+					PI, TAU, 24, Color(0.92, 0.98, 1.0, 0.55 * (1.0 - erupt)), 4.0)
+				for i in 5:
+					var et := fmod(float(a["t"]) * 3.0 + i * 0.21, 1.0)
+					draw_circle(Vector2(bx - 44 + i * 22,
+						SURFACE_Y - 8.0 - et * 42.0), 3.0 * (1.0 - et),
+						Color(0.95, 0.99, 1.0, 0.65 * (1.0 - et)))
+			if aphase == "HOLD":
+				var k := clampf(float(a["t"]) / 0.22, 0.0, 1.0)
+				var mouth := Vector2(float(a["tx"]), float(a["attack_top"]) + 12.0)
+				draw_arc(mouth, 12.0 + k * 42.0, PI, TAU, 20,
+					Color(1.0, 1.0, 1.0, 0.85 * (1.0 - k)), 4.0)
+				for i in 7:
+					var ang := PI + i * PI / 6.0
+					draw_line(mouth,
+						mouth + Vector2(cos(ang), sin(ang)) * (16.0 + 54.0 * k),
+						Color(0.95, 0.99, 1.0, 0.75 * (1.0 - k)), 3.0)
 func _draw_lock_reticle(target: Vector2, col: Color, locked: bool,
 		who: String) -> void:
 	var r := 34.0
@@ -6327,16 +8368,6 @@ func _draw_lock_reticle(target: Vector2, col: Color, locked: bool,
 		draw_line(target + d * (r + 7.0), target + d * 12.0, col, 3.0)
 	draw_circle(target, 3.0, col)
 	# 制作人要求：圈下面不再写“兔子/乌龟”文字，圈和颜色已经说明目标。
-
-
-func _draw_pack_lock() -> void:
-	for a in _pack_actors:
-		var ap := String(a.get("phase", ""))
-		if ap not in ["RISE", "HOLD"]:
-			continue
-		var who := String(a.get("target", "turtle"))
-		var target: Vector2 = _pack_strike_point(a)
-		_draw_lock_reticle(target, Color(1.0, 0.32, 0.2), ap == "HOLD", who)
 
 
 ## 竖向上冲形态：复用普通伏击鲨的身体读法，头朝上、尾在深水。
@@ -6384,6 +8415,42 @@ func _draw_pack_shark_rising(rect: Rect2, fat: bool) -> void:
 			Color(0.85, 0.95, 1.0, 0.5))
 
 
+## 侧视鲨鱼沿扑咬向量扑出：头（嘴）落在 rect 顶端，身体向后拖。
+func _draw_pack_shark_lunge(rect: Rect2, fat: bool, a: Dictionary) -> void:
+	var mouth := Vector2(rect.get_center().x, rect.position.y)
+	var approach := float(a.get("approach_dx", 0.0))
+	var start_y := float(a.get("approach_y", PACK_DEEP_TOP))
+	var v := Vector2(approach, float(a.get("attack_top", mouth.y)) - start_y)
+	if v.length() < 1.0:
+		v = Vector2(0.0, -1.0)
+	var dir := v.normalized()
+	var s: float = 1.10 if fat else 0.80
+	var center := mouth - dir * (70.0 * s + 6.0)
+	draw_set_transform(center, dir.angle(), Vector2.ONE)
+	_draw_pack_shark(Vector2.ZERO, s, fat)
+	# 张开的嘴：白色楔形 + 三颗牙，咬点就在 rect 顶端。
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(54, -9), Vector2(92, -1), Vector2(54, 11),
+	]), Color(0.92, 0.92, 0.88))
+	for i in 3:
+		draw_line(Vector2(60 + i * 8, -3), Vector2(64 + i * 8, 4),
+			Color(0.12, 0.14, 0.16), 2.0)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 按扑咬方向旋转鱼身：普通鲨左下→右上，胖鲨从背后跃出，老大垂直。
+func _draw_pack_shark_rising_rot(rect: Rect2, fat: bool, rot: float,
+		bscale: float) -> void:
+	if is_zero_approx(rot) and is_equal_approx(bscale, 1.0):
+		_draw_pack_shark_rising(rect, fat)
+		return
+	var origin := Vector2(rect.get_center().x, rect.position.y)
+	draw_set_transform(origin, rot, Vector2(bscale, bscale))
+	_draw_pack_shark_rising(Rect2(Vector2(-rect.size.x * 0.5, 0.0),
+		rect.size), fat)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
 func show_shark_stands(seconds: float = 12.0) -> void:
 	_shark_stands_t = maxf(_shark_stands_t, seconds)
 	_shark_stands_taunt_t = 0.0
@@ -6414,7 +8481,7 @@ func _draw_shark_stands() -> void:
 
 func _draw_pack_shark(p: Vector2, s: float, fat: bool = false) -> void:
 	# 侧视鲨鱼，不是“虾米”：尖吻在右、尾鳍在左、背鳍/胸鳍/鳃裂都画出来。
-	var h := 30.0 if fat else 22.0
+	var h := 42.0 if fat else 22.0
 	var body_col := Color(0.34, 0.43, 0.50, 0.96)
 	var belly_col := Color(0.62, 0.69, 0.72, 0.96)
 	var fin_col := Color(0.27, 0.35, 0.42, 0.96)
@@ -6444,18 +8511,17 @@ func _draw_pack_shark(p: Vector2, s: float, fat: bool = false) -> void:
 		p + Vector2(12, h * 0.38) * s, p + Vector2(2, h * 1.18) * s,
 		p + Vector2(38, h * 0.30) * s,
 	]), fin_col)
-	# 眼 + 鳃裂 + 嘴线
+	# 眼 + 嘴线（不再画三条鳃裂，避免被看成条纹）
 	draw_circle(p + Vector2(45, -5) * s, 4.2 * s, Color(0.95, 0.96, 0.9))
 	draw_circle(p + Vector2(46, -5) * s, 1.8 * s, Color(0.05, 0.07, 0.09))
-	for i in 3:
-		draw_line(p + Vector2(24 + i * 6, -h * 0.35) * s,
-			p + Vector2(21 + i * 6, h * 0.28) * s,
-			Color(0.20, 0.28, 0.34, 0.55), 1.2 * s)
 	draw_line(p + Vector2(52, h * 0.12) * s, p + Vector2(67, h * 0.05) * s,
 		Color(0.12, 0.16, 0.18, 0.8), 1.5 * s)
 	if fat:
-		draw_circle(p + Vector2(-4, h * 0.18) * s, 12.0 * s,
-			Color(0.38, 0.46, 0.52, 0.95))
+		# 真正把胖鲨画胖：高身、厚肚、浅色肚皮。
+		draw_circle(p + Vector2(-2, h * 0.20) * s, 19.0 * s,
+			Color(0.52, 0.58, 0.58, 0.96))
+		draw_circle(p + Vector2(6, h * 0.30) * s, 9.0 * s,
+			Color(0.70, 0.73, 0.70, 0.9))
 
 
 ## FEEL-20 P0：行为选择改为“遭遇级”而不是固定实例名。
@@ -6554,12 +8620,14 @@ func _tick_bird_behaviors(delta: float) -> void:
 			if d < 820.0 and d > -260.0:
 				st["phase"] = "TELEGRAPH"
 				st["t"] = 0.0
+				AudioManager.play_or("bird_screech", "", -4.0)
 				# FEEL-30：攻击路线不锁定某个角色；报点只用于画预警。
 				st["target"] = "any"
 		elif phase == "TELEGRAPH":
 			if float(st["t"]) >= BIRD_TELEGRAPH:
 				st["phase"] = "ACTION"
 				st["t"] = 0.0
+				AudioManager.play_or("bird_dive", "", -4.0)
 				_spawn_bird_attack(g, st)
 		elif phase == "ACTION":
 			if float(st["t"]) >= BIRD_ACTION:
@@ -6640,8 +8708,8 @@ func _check_bird_attacks(delta: float) -> void:
 	if _rescue_context() != "NONE" or rabbit.state in ["FALLING_WATER", "PASSED_OUT"]:
 		_bird_attacks.clear()
 		return
-	var r_rect := _inset(rabbit.get_body_rect(), 3.0)
-	var t_rect := _inset(_turtle_head_rect(), 2.0)
+	var r_rect := _inset(rabbit.get_body_rect(), 0.5)
+	var t_rect := _inset(_turtle_head_rect(), 0.5)
 	for i in range(_bird_attacks.size() - 1, -1, -1):
 		var a: Dictionary = _bird_attacks[i]
 		var ga := _group_by_name(String(a.get("group", "")))
@@ -6927,85 +8995,24 @@ func _draw_state_net(group: Dictionary) -> void:
 ## 复用 bird_pose() 的节拍（900 px 外收在屋顶 → 240 px 内放下 → 网底压住
 ## 兔子层 → 拉回），所以判定框、俯冲空域、时机全都不变；变的只有画法。
 ## 运动来源画在屋顶绞盘上：两根吊索把网从梁下放下来。
-func _draw_cargo_net(group: Dictionary) -> void:
-	var pose := bird_pose(group)
-	var band: Rect2 = pose["band"]
-	var cx := band.position.x + band.size.x * 0.5
-	var phase: String = pose["phase"]
-	var flare: float = pose["flare"]
-	var span: float = pose["span_x"]
-	var top_y: float = pose["wing_top"]
-	var bottom_y: float = pose["wing_bottom"]
-	var t := Time.get_ticks_msec() * 0.001
-	var sway := sin(t * 1.6) * (3.0 + flare * 3.0)
-	cx += sway
-
-	# 屋顶绞盘（画出“为什么它上下动”）。
-	var anchor := Vector2(cx, 26.0)
-	draw_circle(anchor, 12.0, Color(0.3, 0.23, 0.15))
-	draw_circle(anchor, 4.5, Color(0.13, 0.11, 0.08))
-	for i in 4:
-		var a := i * PI * 0.5 + t * 0.8
-		draw_line(anchor, anchor + Vector2(cos(a), sin(a)) * 10.0,
-			Color(0.5, 0.4, 0.27), 2.0)
-	# 两根吊索：上端在绞盘，下端在网杆两端。
-	var bar_l := Vector2(cx - span * 0.86, top_y)
-	var bar_r := Vector2(cx + span * 0.86, top_y)
-	draw_line(anchor, bar_l, Color(0.33, 0.27, 0.19), 3.0)
-	draw_line(anchor, bar_r, Color(0.33, 0.27, 0.19), 3.0)
-	draw_line(bar_l, bar_r, Color(0.28, 0.22, 0.15), 5.0)
-	# 网体：上沿是网杆，下沿就是判定带底沿——看得见的边就是撞得到的边。
-	var net_pts := PackedVector2Array([
-		bar_l, bar_r, Vector2(cx + span * 0.9, bottom_y),
-		Vector2(cx + span * 0.4, bottom_y - 4.0),
-		Vector2(cx, bottom_y),
-		Vector2(cx - span * 0.4, bottom_y - 4.0),
-		Vector2(cx - span * 0.9, bottom_y),
-	])
-	draw_colored_polygon(net_pts, Color(0.56, 0.5, 0.32, 0.92))
-	# 网眼：斜线交叉，读作“渔网/货网”，不是一块板。
-	var rows := 4 if flare < 0.5 else 5
-	for i in rows:
-		var q := float(i + 1) / float(rows + 1)
-		var yy := lerpf(top_y, bottom_y, q)
-		var half := lerpf(span * 0.86, span * 0.9, q)
-		draw_line(Vector2(cx - half, yy), Vector2(cx + half, yy),
-			Color(0.36, 0.31, 0.2, 0.7), 1.5)
-	for i in 6:
-		var fx := cx - span * 0.8 + i * span * 0.32
-		draw_line(Vector2(fx, top_y), Vector2(fx + 10.0, bottom_y),
-			Color(0.36, 0.31, 0.2, 0.55), 1.5)
-	# 网底浮子：网真的在“垂着”，不是漂浮的矩形。
-	for i in 5:
-		draw_circle(Vector2(cx - span * 0.72 + i * span * 0.36, bottom_y + 1.0),
-			3.6, Color(0.95, 0.62, 0.28, 0.95))
-	# 前摇：网要放下来之前先亮“！”，落点竖线拉到攻击带。
-	# 网收在屋顶时 top_y 几乎是负的，警告不能画在网顶——画在梁下可见处。
-	if phase == "TELEGRAPH":
-		draw_string(ThemeDB.fallback_font, Vector2(cx + span + 12.0, 96.0), "!",
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(1.0, 0.55, 0.3, 0.95))
-		draw_line(Vector2(cx, 70.0), Vector2(cx, pose["strike_y"] - 18.0),
-			Color(1.0, 0.55, 0.3, 0.25), 2.0)
-		draw_circle(anchor, 14.0 + sin(t * 9.0) * 2.0,
-			Color(1.0, 0.55, 0.3, 0.35))
-	if phase == "STRIKE":
-		draw_arc(Vector2(cx, pose["strike_y"]), 46.0, 0.15, PI - 0.15, 20,
-			Color(1.0, 0.5, 0.32, 0.35), 3.0)
-	# 网里装的是货：一块小木箱，读作“货网”而不是一条布。
-	var cw := minf(span * 1.2, 54.0)
-	var ch := maxf((bottom_y - top_y) * 0.5, 18.0)
-	var crate := Rect2(cx - cw * 0.5, bottom_y - ch, cw, ch)
-	draw_rect(crate, Color(0.58, 0.4, 0.22, 0.95))
-	draw_rect(crate, Color(0.34, 0.23, 0.13, 0.9), false, 2.0)
-	draw_line(Vector2(crate.position.x + 4.0, crate.position.y + 4.0),
-		Vector2(crate.end.x - 4.0, crate.end.y - 4.0),
-		Color(0.42, 0.28, 0.14, 0.8), 2.0)
-	# 网脚扬起的灰尘/木屑：读作“网底扫过这一带”。
-	if flare > 0.6:
+## 货网状态提示：换乌龟时网升起，读作“网被绞盘拉起”。
+func _draw_net_status(cx: float, band_w: float, top: float, bottom: float,
+		t: float) -> void:
+	if _state_net_shift < -10.0:
 		for i in 3:
-			var q := fmod(t * 0.9 + i * 0.33, 1.0)
-			draw_circle(Vector2(cx - 30.0 + i * 30.0, bottom_y + q * 16.0), 2.5,
-				Color(0.85, 0.72, 0.45, 0.5 * (1.0 - q)))
+			var q := fmod(t * 1.4 + i * 0.3, 1.0)
+			draw_line(Vector2(cx - 18.0 + i * 18.0, bottom - 18.0 - q * 28.0),
+				Vector2(cx - 18.0 + i * 18.0, bottom - 34.0 - q * 28.0),
+				Color(0.55, 1.0, 0.9, 0.75 * (1.0 - q)), 3.0)
+		draw_string(ThemeDB.fallback_font,
+			Vector2(cx + band_w * 0.5 + 8.0, top + 20.0),
+			Locale.t("world.winch_up"), HORIZONTAL_ALIGNMENT_LEFT, -1, 18,
+			Color(0.55, 1.0, 0.9, 0.95))
+	else:
+		draw_string(ThemeDB.fallback_font,
+			Vector2(cx + band_w * 0.5 + 8.0, top + 20.0),
+			Locale.t("world.net_low"), HORIZONTAL_ALIGNMENT_LEFT, -1, 18,
+			Color(1.0, 0.78, 0.35, 0.95))
 
 
 ## REBUILD-05 E2：动态障碍的“行程线”。
@@ -7068,40 +9075,124 @@ func _draw_rock_identity(rect: Rect2, identity: String, submerged: bool) -> void
 
 
 func _draw_plain_rock(rect: Rect2, submerged: bool) -> void:
-	# 制作人：主礁石必须实色；水下延伸段也不能透明到看不出轮廓。
-	var a := 0.82 if submerged else 1.0
-	draw_rect(rect, Color(0.31, 0.3, 0.29, a))
-	draw_circle(rect.position + Vector2(rect.size.x * 0.3, rect.size.y * 0.5),
-		28.0, Color(0.38, 0.36, 0.34, a))
-	draw_circle(rect.position + Vector2(rect.size.x * 0.72, rect.size.y * 0.45),
-		24.0, Color(0.35, 0.33, 0.31, a))
-	if submerged:
+	# 制作人 2026-11-22：六帧河豚替换程序河豚；靠近时鼓到最大，之后保持。
+	var cx := rect.position.x + rect.size.x * 0.5
+	var cam_x: float = camera.position.x if camera != null else cx
+	# 相机中心在乌龟右侧 300 px，所以 camera.x - 300 就是玩家所在的世界 x。
+	var player_x := camera.position.x - 300.0 if camera != null else cx
+	var lead := cx - player_x
+	var stage := _puffer_frame_for_lead(lead)
+	var tex := _puffer_texture_for_stage(stage)
+	if tex == null:
 		return
-	draw_line(Vector2(rect.position.x, rect.end.y),
-		Vector2(rect.end.x, rect.end.y), Color(0.13, 0.12, 0.11), 6.0)
-	for i in 4:
-		var fx := rect.position.x + 18.0 + i * 34.0
-		draw_circle(Vector2(fx, rect.end.y + 4.0), 5.0,
-			Color(0.7, 0.95, 1.0, 0.7))
+	# 制作人 2026-11-23：视觉与判定统一——河豚身体落在判定框里：
+	# 身体底边贴判定框底边（水线），最大姿势的身体高 = 框高；只跟浪轻微起伏 ±3 px。
+	# 之前固定在浪线下 41 px，壳/兔子会从河豚肚子下面穿过去，看起来像撞上了。
+	var wave_y := WATER_DRAW_Y - _wave_offset(cx, cam_x)
+	var pose_scale := _puffer_scale_for_lead(lead)
+	var h := rect.size.y * 1132.0 / 668.0
+	var w := h * float(tex.get_width()) / float(tex.get_height())
+	var body_bottom := rect.end.y - clampf(_wave_offset(cx, cam_x) * 0.6, -3.0, 3.0)
+	var c := Vector2(cx, body_bottom - (PUFFER_BODY_BOTTOM_FRAC - 0.5) * h * pose_scale.y)
+	var tilt := clampf(_wave_slope(cx, cam_x) * 0.35, -0.07, 0.07)
+	# 河豚是水面障碍，不能吃其他岩石的 submerged 灰绿 tint；保持原画颜色。
+	var tint := Color(1, 1, 1, 1)
+	draw_set_transform(c, tilt, pose_scale)
+	draw_texture_rect(tex,
+		Rect2(-Vector2(w, h) * 0.5, Vector2(w, h)), false, tint)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if not submerged:
+		draw_set_transform(Vector2(cx, wave_y + 3.0), 0.0, Vector2(1.0, 0.22))
+		draw_circle(Vector2.ZERO, w * pose_scale.x * 0.52, Color(0.75, 0.95, 1.0, 0.18))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+func _puffer_texture_for_stage(stage: int) -> Texture2D:
+	if _art_puffer_frames.is_empty():
+		return _art_puffer_tex
+	var idx := mini(stage, _art_puffer_frames.size() - 1)
+	return _art_puffer_frames[idx]
+
+
+func _puffer_scale_for_stage(stage: int) -> Vector2:
+	return PUFFER_STAGE_SCALE[clampi(stage, 0, PUFFER_STAGE_SCALE.size() - 1)]
+
+
+## 在关键姿势之间插值，避免 50–100 ms 的缩放跳变；纹理仍只用 4 张关键帧。
+## 鼓气/过冲段用 ease-out（先快后慢），回落段用 smoothstep，最后落到 1.0。
+func _puffer_scale_for_lead(lead: float) -> Vector2:
+	var p := clampf((PUFFER_EXPAND_START - lead) / PUFFER_EXPAND_DIST, 0.0, 1.0)
+	if p >= 1.0 - 0.0001:
+		return Vector2.ONE
+	var stage := _puffer_frame_for_lead(lead)
+	if stage <= 0:
+		return PUFFER_STAGE_SCALE[0]
+	var acc := 0.0
+	for i in PUFFER_FRAME_HOLD.size():
+		var w := float(PUFFER_FRAME_HOLD[i]) / PUFFER_FRAME_TOTAL
+		var start := acc
+		acc += w
+		if p < acc and w > 0.0001:
+			var t := clampf((p - start) / w, 0.0, 1.0)
+			var eased := 1.0 - pow(1.0 - t, 2.0) if i <= 3 else t * t * (3.0 - 2.0 * t)
+			return PUFFER_STAGE_SCALE[i - 1].lerp(PUFFER_STAGE_SCALE[i], eased)
+	return Vector2.ONE
+
+
+func _puffer_texture_for_lead(lead: float) -> Texture2D:
+	return _puffer_texture_for_stage(_puffer_frame_for_lead(lead))
+
+
+## 距离驱动的膨胀：玩家前方 600→500 px 之间完成前六段，之后停在最大帧。
+## 用距离而不是全局时钟，河豚才会在进入视野、靠近玩家时才鼓起来。
+func _puffer_frame_for_lead(lead: float) -> int:
+	var p := clampf((PUFFER_EXPAND_START - lead) / PUFFER_EXPAND_DIST, 0.0, 1.0)
+	# 浮点累加可能让最后一段略大于 1.0；到最大距离后必须落到最后一帧。
+	if p >= 1.0 - 0.0001:
+		return PUFFER_FRAME_PATHS.size() - 1
+	var acc := 0.0
+	for i in PUFFER_FRAME_HOLD.size():
+		acc += float(PUFFER_FRAME_HOLD[i]) / PUFFER_FRAME_TOTAL
+		if p < acc:
+			return i
+	return PUFFER_FRAME_PATHS.size() - 1
+
+## 把一张图按“铺满 rect、中心裁切”的方式画进去：不拉伸石头纹理。
+func _draw_stone_fill(tex: Texture2D, rect: Rect2, tint: Color) -> void:
+	if tex == null or rect.size.x <= 0.5 or rect.size.y <= 0.5:
+		return
+	var ta := float(tex.get_width()) / float(tex.get_height())
+	var ra := rect.size.x / rect.size.y
+	var sx := 0.0
+	var sy := 0.0
+	var sw := float(tex.get_width())
+	var sh := float(tex.get_height())
+	if ta > ra:
+		sw = sh * ra
+		sx = (float(tex.get_width()) - sw) * 0.5
+	else:
+		sh = sw / ra
+		sy = (float(tex.get_height()) - sh) * 0.5
+	draw_texture_rect_region(tex, rect, Rect2(sx, sy, sw, sh), tint)
 
 
 ## 浮起来的东西要有“浪”：水线本身是平的，所以浮标/货箱被顶到浪峰时
 ## 底下必须画一鼓浪，否则看起来像悬在空中。浪只是画，不参与判定。
 func _draw_swell_hump(base: Rect2, tint: Color) -> void:
 	var cx := base.position.x + base.size.x * 0.5
-	var rise := clampf(SURFACE_Y - base.end.y, 0.0, 80.0)
+	var rise := clampf(WATER_DRAW_Y - base.end.y, 0.0, 80.0)
 	if rise <= 4.0:
 		# 浪谷里：不画浪，只画一道水线，读作“它半沉在水里”。
-		draw_line(Vector2(base.position.x - 8.0, SURFACE_Y),
-			Vector2(base.end.x + 8.0, SURFACE_Y), Color(0.85, 0.97, 1.0, 0.55), 3.0)
+		draw_line(Vector2(base.position.x - 8.0, WATER_DRAW_Y),
+			Vector2(base.end.x + 8.0, WATER_DRAW_Y), Color(0.85, 0.97, 1.0, 0.55), 3.0)
 		return
 	var half := base.size.x * 0.5 + 46.0
 	var pts := PackedVector2Array([
-		Vector2(cx - half, SURFACE_Y + 26.0),
-		Vector2(cx - half * 0.62, SURFACE_Y - rise * 0.55),
-		Vector2(cx, SURFACE_Y - rise - 4.0),
-		Vector2(cx + half * 0.62, SURFACE_Y - rise * 0.55),
-		Vector2(cx + half, SURFACE_Y + 26.0),
+		Vector2(cx - half, WATER_DRAW_Y + 26.0),
+		Vector2(cx - half * 0.62, WATER_DRAW_Y - rise * 0.55),
+		Vector2(cx, WATER_DRAW_Y - rise - 4.0),
+		Vector2(cx + half * 0.62, WATER_DRAW_Y - rise * 0.55),
+		Vector2(cx + half, WATER_DRAW_Y + 26.0),
 	])
 	draw_colored_polygon(pts, tint)
 
@@ -7118,7 +9209,8 @@ func _draw_buoy(rect: Rect2, submerged: bool) -> void:
 		draw_circle(Vector2(cx, rect.end.y - 12.0), 8.0,
 			Color(0.3, 0.26, 0.2, 0.5))
 		return
-	_draw_swell_hump(rect, Color(0.42, 0.72, 0.86, 0.5))
+	# 制作人 2026-11-22：浮标回到原版程序化桶身；不要生成图、不要
+	# 固定三颗蓝点和程序化鼓起的浪。
 	draw_rect(rect, Color(0.82, 0.26, 0.22))
 	draw_rect(Rect2(rect.position.x, rect.position.y + rect.size.y * 0.44,
 		rect.size.x, rect.size.y * 0.28), Color(0.94, 0.91, 0.85))
@@ -7128,15 +9220,19 @@ func _draw_buoy(rect: Rect2, submerged: bool) -> void:
 	draw_line(Vector2(cx, rect.position.y), Vector2(cx, rect.position.y - 34.0),
 		Color(0.3, 0.26, 0.2), 3.0)
 	draw_circle(Vector2(cx, rect.position.y - 40.0), 5.0, Color(1.0, 0.86, 0.36))
-	for i in 3:
-		draw_circle(Vector2(rect.position.x + rect.size.x * (0.2 + 0.3 * i),
-			rect.end.y + 3.0), 4.5, Color(0.75, 0.95, 1.0, 0.65))
 
 
 ## Z2 吊装货箱：吊索收在滑轮上、再通到上方，箱体随吊臂上下。
 ## “为什么会上下动”就写在吊索上——这是最能解释运动的画法。
 func _draw_dock_crate(rect: Rect2, submerged: bool) -> void:
 	var cx := rect.position.x + rect.size.x * 0.5
+	if _art_crate_tex != null:
+		var tint := Color(0.55, 0.62, 0.66, 0.55) if submerged else Color.WHITE
+		if not submerged:
+			draw_line(Vector2(cx, rect.position.y - 70.0), Vector2(cx, 18.0),
+				Color(0.28, 0.24, 0.18), 4.0)
+		_draw_stone_fill(_art_crate_tex, rect, tint)
+		return
 	if submerged:
 		draw_rect(Rect2(rect.position.x + 8.0, rect.position.y + 4.0,
 			rect.size.x - 16.0, rect.size.y - 8.0), Color(0.34, 0.23, 0.13, 0.4))
@@ -7162,6 +9258,10 @@ func _draw_dock_crate(rect: Rect2, submerged: bool) -> void:
 
 ## Z3 漂流货箱：从码头冲出去的箱子，半沉半浮，浪花拍在箱侧。
 func _draw_drift_crate(rect: Rect2, submerged: bool) -> void:
+	if _art_crate_tex != null:
+		var tint := Color(0.58, 0.66, 0.70, 0.55) if submerged else Color.WHITE
+		_draw_stone_fill(_art_crate_tex, rect, tint)
+		return
 	var a := 0.4 if submerged else 1.0
 	draw_rect(Rect2(rect.position.x + 8.0, rect.position.y + 2.0,
 		rect.size.x - 16.0, rect.size.y - 4.0), Color(0.58, 0.4, 0.22, a))
@@ -7220,7 +9320,7 @@ func _draw_mooring_pontoon(rect: Rect2, submerged: bool) -> void:
 	# 水面拍在浮台边上的白沫。
 	for i in 4:
 		draw_circle(Vector2(rect.position.x + 10.0 + i * (rect.size.x - 20.0) / 3.0,
-			SURFACE_Y - 4.0), 4.0, Color(0.82, 0.97, 1.0, 0.5))
+			WATER_DRAW_Y - 4.0), 4.0, Color(0.82, 0.97, 1.0, 0.5))
 
 
 ## FEEL-09 P0-A：室内水渠鳗鱼。
@@ -7308,6 +9408,10 @@ func _draw_canal_eel(group: Dictionary, rect: Rect2) -> void:
 ## FEEL-09 P0-A：室内船闸。木质闸板从上方码头结构吊下来，底部留出下潜通道；
 ## 两侧导轨、铁箍、绞盘都画出来，回答“为什么这里必须往下钻”。
 func _draw_sluice_gate(rect: Rect2) -> void:
+	# 制作人 2026-11-22：Z2 船闸先换成巨蚌贴图（清单允许），不再画木质小车/闸板。
+	if _art_clam_tex != null:
+		_draw_clam_gate(rect)
+		return
 	var cx := rect.position.x + rect.size.x * 0.5
 	# 吊链：从上方结构到闸板顶，证明闸板不是浮空的。
 	for sx_off in [-rect.size.x * 0.32, rect.size.x * 0.32]:
@@ -7383,6 +9487,31 @@ func _draw_broken_log(group: Dictionary) -> void:
 			4.0 - i, Color(0.65, 0.9, 1.0, 0.45))
 
 
+## 障碍接地：所有障碍在与水面接触的地方压一条暗带 + 泡沫环。
+## 只画表现，不改 rect；作用是让贴图不再像“贴上去的贴纸”。
+func _draw_hazard_ground(group: Dictionary, index: int) -> void:
+	var kind := String(group.get("kind", ""))
+	if kind == "LOW_BIRD":
+		return
+	# 巨蚌自己画软影/水线，避免再叠一圈通用椭圆。
+	if kind == "DIVE_GATE" and String(group.get("identity", "")) == "reef_arch":
+		return
+	var rect := hazard_rect_live(group, index)
+	if rect.size.x <= 0.0 or rect.size.y <= 0.0:
+		return
+	var cx := rect.position.x + rect.size.x * 0.5
+	var t := Time.get_ticks_msec() * 0.001
+	# 只保留水线泡沫。障碍会上下移动，跟着画一块椭圆阴影一定是错的，
+	# 所以这里不再给任何障碍叠通用接触影。
+	if rect.position.y < WATER_DRAW_Y + 2.0 and rect.end.y > WATER_DRAW_Y - 4.0:
+		draw_set_transform(Vector2(cx, WATER_DRAW_Y), 0.0, Vector2(1.0, 0.18))
+		for i in 2:
+			draw_arc(Vector2.ZERO, maxf(rect.size.x * 0.75, 34.0)
+				+ float(i) * 14.0 + sin(t * 1.6 + i) * 3.0, 0.0, TAU, 26,
+				Color(0.90, 0.99, 1.0, 0.34 - float(i) * 0.12), 2.4)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
 func _draw_hazard(group: Dictionary, index: int) -> void:
 	var kind: String = group["kind"]
 	# shark6 由 _draw_shark_pack_fx 的同一只实体鱼绘制。
@@ -7402,8 +9531,6 @@ func _draw_hazard(group: Dictionary, index: int) -> void:
 			var id := String(group.get("identity", ""))
 			if id == "state_net":
 				_draw_state_net(group)
-			elif id == "cargo_net":
-				_draw_cargo_net(group)
 			else:
 				# FEEL-23：特殊攻击的 ACTION 由攻击体本身绘制，避免同屏两只鸟。
 				var bst: Dictionary = _bird_states.get(String(group["group"]), {})
@@ -7433,6 +9560,14 @@ func _draw_hazard(group: Dictionary, index: int) -> void:
 				var by := rect.position.y + 18.0 + i * 16.0
 				draw_line(Vector2(rect.position.x + 6, by), Vector2(rect.end.x - 6, by),
 					Color(0.33, 0.25, 0.16, 0.7), 2.0)
+			# 制作人 2026-11-22：优先用蟹钳贴图；旧蟹图保留兜底。
+			var claw_tex: Texture2D = _art_crab_claw_tex 				if _art_crab_claw_tex != null else _art_crab_tex
+			if claw_tex != null and rect.position.y < 320.0:
+				var ch := 142.0
+				var cw := ch * float(claw_tex.get_width()) / float(claw_tex.get_height())
+				var cx2 := rect.position.x + rect.size.x * 0.5
+				draw_texture_rect(claw_tex,
+					Rect2(cx2 - cw * 0.5, rect.end.y - ch, cw, ch), false)
 		"LOW_BIRD":
 			# 由 _draw_bird 单独画（要按距离播下潜轨迹），这里不会走到。
 			pass
@@ -7525,19 +9660,8 @@ func _draw_hazard(group: Dictionary, index: int) -> void:
 				_draw_sluice_gate(rect)
 				pass
 			else:
-				# 水下拱岩：从水面上方横压下来，底沿要画清楚，下面留出安全通道。
-				draw_rect(rect, Color(0.3, 0.29, 0.3, 0.95))
-				draw_circle(rect.position + Vector2(rect.size.x * 0.25, 20.0), 34.0,
-					Color(0.36, 0.34, 0.35))
-				draw_circle(rect.position + Vector2(rect.size.x * 0.7, 34.0), 30.0,
-					Color(0.33, 0.32, 0.33))
-				draw_line(Vector2(rect.position.x, rect.end.y),
-					Vector2(rect.end.x, rect.end.y), Color(0.14, 0.13, 0.16), 8.0)
-				# 底沿的海草：暗示“这里要往下钻”。
-				for i in 6:
-					var gx := rect.position.x + 10.0 + i * (rect.size.x - 20.0) / 5.0
-					draw_line(Vector2(gx, rect.end.y), Vector2(gx + sin(i * 2.1) * 10.0,
-						rect.end.y + 34.0), Color(0.18, 0.4, 0.26), 5.0)
+				# 制作人 2026-11-22：水下礁拱换成巨蚌，保留原下潜判定。
+				_draw_clam_gate(rect)
 			# 下方通道：两列向上气泡，方向就是“往下走”。
 			for i in 5:
 				var t := fmod(Time.get_ticks_msec() * 0.0006 + i * 0.2, 1.0)
@@ -7549,130 +9673,184 @@ func _draw_hazard(group: Dictionary, index: int) -> void:
 			# 组合障碍必须能看出“上面挡兔子、下面挡乌龟”。
 			var lx := rect.position.x
 			var lw := rect.size.x
-			# REBUILD-05 E2 涨落浮木：局部浪涌线跟着浮木上下，读作“这片水在变”。
-			# 浪高 → 下水道更浅、上沿更高；浪低 → 相反。两条路都在，选哪条要读浪。
-			if not group.get("motion", {}).is_empty():
-				# 冲浪板模型的水线是 surface_ref()（=334），不是旧常量 300；
-				# 用 300 画浪线/水下段会整体高出真实水面 34 px。
-				var swell_y := surface_ref() + hazard_offset(group).y
-				var swell := PackedVector2Array()
-				for i in 17:
-					var px := lx - 150.0 + i * (lw + 300.0) / 16.0
-					swell.append(Vector2(px,
-						swell_y + sin(px * 0.045 + hazard_clock * 2.4) * 5.0))
-				draw_polyline(swell, Color(0.75, 0.96, 1.0, 0.55), 3.0)
-				draw_line(Vector2(lx, swell_y), Vector2(lx + lw, swell_y),
-					Color(0.75, 0.96, 1.0, 0.5), 2.0)
-				# FEEL-10 P0-C：强水流段画出方向与相位，玩家据此选“跳上面”还是“潜下面”。
-				if String(group["motion"].get("name", "")) == "current_log":
-					var dir := signf(hazard_offset(group).y)
-					for i in 4:
-						var ay := swell_y + 34.0 + i * 18.0
-						var ax := lx + 10.0 + fmod(hazard_clock * 55.0 + i * 40.0,
-							maxf(lw + 90.0, 40.0))
-						draw_line(Vector2(ax, ay), Vector2(ax + 22.0 * dir, ay),
-							Color(0.55, 0.95, 1.0, 0.55), 3.0)
-						draw_line(Vector2(ax + 22.0 * dir, ay),
-							Vector2(ax + 14.0 * dir, ay - 5.0),
-							Color(0.55, 0.95, 1.0, 0.55), 3.0)
-					draw_string(ThemeDB.fallback_font, Vector2(lx + lw + 6.0, swell_y - 10.0),
-						Locale.t("world.current"), HORIZONTAL_ALIGNMENT_LEFT, -1, 14,
-						Color(0.55, 0.95, 1.0, 0.8))
-					# 读得出的“这一拍该走哪条”：上沿压到跳跃顶点 → 只能潜；
-					# 下沿伸进下潜壳层 → 只能跳。字和箭头都画在同一根浮木旁边。
-					var jump_blocked := rect.position.y < 114.0
-					var dive_blocked := rect.end.y > 456.0
-					var bx := lx + lw + 14.0
-					if jump_blocked and not dive_blocked:
-						for i in 3:
-							var ay := rect.end.y + 26.0 + i * 16.0
-							draw_line(Vector2(bx, ay), Vector2(bx, ay + 10.0),
-								Color(0.55, 1.0, 0.95, 0.9), 4.0)
-							draw_line(Vector2(bx - 7.0, ay + 4.0),
-								Vector2(bx, ay + 10.0),
-								Color(0.55, 1.0, 0.95, 0.9), 4.0)
-							draw_line(Vector2(bx + 7.0, ay + 4.0),
-								Vector2(bx, ay + 10.0),
-								Color(0.55, 1.0, 0.95, 0.9), 4.0)
-						draw_string(ThemeDB.fallback_font,
-							Vector2(bx + 14.0, rect.end.y + 58.0), Locale.t("world.dive_here"),
-							HORIZONTAL_ALIGNMENT_LEFT, -1, 20,
-							Color(0.55, 1.0, 0.95))
-					elif dive_blocked and not jump_blocked:
-						for i in 3:
-							var ay := rect.position.y - 56.0 + i * 16.0
-							draw_line(Vector2(bx, ay + 10.0), Vector2(bx, ay),
-								Color(1.0, 0.88, 0.45, 0.95), 4.0)
-							draw_line(Vector2(bx - 7.0, ay + 6.0),
-								Vector2(bx, ay),
-								Color(1.0, 0.88, 0.45, 0.95), 4.0)
-							draw_line(Vector2(bx + 7.0, ay + 6.0),
-								Vector2(bx, ay),
-								Color(1.0, 0.88, 0.45, 0.95), 4.0)
-						draw_string(ThemeDB.fallback_font,
-							Vector2(bx + 14.0, rect.position.y - 30.0), Locale.t("world.jump_here"),
-							HORIZONTAL_ALIGNMENT_LEFT, -1, 20,
-							Color(1.0, 0.88, 0.45))
-					elif jump_blocked and dive_blocked:
-						draw_string(ThemeDB.fallback_font,
-							Vector2(bx + 12.0, rect.position.y + 20.0), Locale.t("world.blocked"),
-							HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(1.0, 0.35, 0.3))
 			var water_y := surface_ref()
-			var log_above := Rect2(lx, rect.position.y,
-				lw, maxf(water_y - rect.position.y, 0.0))
 			var log_under := Rect2(lx, maxf(water_y, rect.position.y),
 				lw, rect.end.y - maxf(water_y, rect.position.y))
-			draw_rect(log_above, Color(0.5, 0.36, 0.2))
-			draw_rect(Rect2(lx, rect.position.y, lw, 10), Color(0.34, 0.24, 0.13))
-			for i in 4:
-				draw_line(Vector2(lx + 8.0, rect.position.y + 22.0 + i * 18.0),
-					Vector2(lx + lw - 8.0, rect.position.y + 22.0 + i * 18.0),
-					Color(0.36, 0.25, 0.14, 0.8), 2.0)
-			draw_rect(log_under, Color(0.2, 0.26, 0.26, 0.92))
-			draw_rect(log_under, Color(0.55, 0.9, 0.95, 0.85), false, 3.0)
-			draw_line(Vector2(lx, rect.end.y), Vector2(lx + lw, rect.end.y),
-				Color(0.65, 0.95, 1.0, 0.9), 4.0)
-			# 水下段的附着物：一眼能看出它不是浅色背景。
-			for i in 5:
-				var wx := lx + 12.0 + i * (lw - 24.0) / 4.0
-				draw_circle(Vector2(wx, rect.end.y - 12.0), 4.0,
-					Color(0.35, 0.55, 0.5, 0.9))
+			# 制作人 2026-11-21：漂浮木改用他给的手绘木头，不再铺程序色块。
+			var log_tex: Texture2D = null
+			if not _art_log_texs.is_empty():
+				log_tex = _art_log_texs[absi(String(group["group"]).hash())
+					% _art_log_texs.size()]
+			if log_tex != null:
+				var dh := rect.size.y
+				var dw := dh * float(log_tex.get_width()) / float(log_tex.get_height())
+				var dx := lx + lw * 0.5 - dw * 0.5
+				draw_texture_rect(log_tex, Rect2(dx, rect.position.y, dw, dh), false)
+				# 水下段用同一张图的剪影压暗，不要盖成一个方块。
+				var uw := maxf(water_y, rect.position.y)
+				var ur := Rect2(dx, uw, dw, rect.end.y - uw)
+				if ur.size.y > 0.01:
+					var sf := clampf((uw - rect.position.y) / maxf(dh, 1.0), 0.0, 1.0)
+					draw_texture_rect_region(log_tex, ur,
+						Rect2(0.0, sf * float(log_tex.get_height()),
+							float(log_tex.get_width()),
+							(1.0 - sf) * float(log_tex.get_height())),
+						Color(0.35, 0.62, 0.68, 0.62))
+			else:
+				draw_rect(Rect2(lx, rect.position.y, lw,
+					maxf(water_y - rect.position.y, 0.0)), Color(0.5, 0.36, 0.2))
+				draw_rect(Rect2(lx, rect.position.y, lw, 10), Color(0.34, 0.24, 0.13))
+				for i in 4:
+					draw_line(Vector2(lx + 8.0, rect.position.y + 22.0 + i * 18.0),
+						Vector2(lx + lw - 8.0, rect.position.y + 22.0 + i * 18.0),
+						Color(0.36, 0.25, 0.14, 0.8), 2.0)
+				draw_rect(log_under, Color(0.2, 0.26, 0.26, 0.92))
+				draw_rect(log_under, Color(0.55, 0.9, 0.95, 0.85), false, 3.0)
+				draw_line(Vector2(lx, rect.end.y), Vector2(lx + lw, rect.end.y),
+					Color(0.65, 0.95, 1.0, 0.9), 4.0)
+				for i in 5:
+					var wx := lx + 12.0 + i * (lw - 24.0) / 4.0
+					draw_circle(Vector2(wx, rect.end.y - 12.0), 4.0,
+						Color(0.35, 0.55, 0.5, 0.9))
 			for i in 3:
 				var t := fmod(Time.get_ticks_msec() * 0.0007 + i * 0.3, 1.0)
 				draw_circle(Vector2(lx + 26.0 + i * 38.0, rect.end.y + 40.0 - t * 34.0),
 					3.0, Color(0.8, 0.95, 1.0, 0.4 * (1.0 - t)))
 		"HIGH_WALL":
-			# 高墙：墙楣与墙身是两段石头，中间窗口只放得下跃起到顶的壳。
-			# 判定框就是这两块石头的形状，画的和判的是同一份 rect。
-			draw_rect(rect, Color(0.38, 0.39, 0.42))
-			draw_rect(rect, Color(0.12, 0.13, 0.15), false, 3.0)
-			var rows := 2 if rect.size.y < 40.0 else 7
-			for i in rows:
-				var by := rect.position.y + rect.size.y * float(i + 1) / float(rows + 1)
-				draw_line(Vector2(rect.position.x + 3.0, by),
-					Vector2(rect.end.x - 3.0, by),
-					Color(0.24, 0.25, 0.28, 0.95), 2.0)
-				var bx := rect.position.x + (8.0 if i % 2 == 0 else rect.size.x * 0.55)
-				draw_line(Vector2(bx, by - rect.size.y / float(rows + 1)),
-					Vector2(bx, by), Color(0.24, 0.25, 0.28, 0.95), 2.0)
-			# 灰色石块 + 墙齿，和棕色浮木彻底区分；它是“跃墙”，不是“下潜”。
-			if rect.size.y < 40.0:
-				for i in 3:
-					var cx := rect.position.x + 4.0 + i * (rect.size.x - 8.0) / 2.0
-					draw_rect(Rect2(cx, rect.position.y - 8.0, rect.size.x * 0.22, 8.0),
-						Color(0.38, 0.39, 0.42))
-			# FEEL-47：墙身要有水下基座，不能看起来悬空；基座只是画法，
-			# 判定仍是原来的两段 rect。
-			if rect.size.y > 40.0:
-				draw_rect(Rect2(rect.position.x - 10.0, rect.end.y - 4.0,
-					rect.size.x + 20.0, 760.0 - rect.end.y + 4.0),
-					Color(0.22, 0.24, 0.26, 0.95))
-				for i in 5:
-					var by2 := rect.end.y + 12.0 + i * 24.0
-					draw_line(Vector2(rect.position.x - 10.0, by2),
-						Vector2(rect.end.x + 10.0, by2),
-						Color(0.16, 0.17, 0.19, 0.8), 2.0)
+			# 制作人 2026-11-22：二段高墙先换成巨型章鱼触手。
+			# 判定仍是原来的墙楣(86..102) + 墙身(236..486)，触手只换表现。
+			_draw_octopus_wall(rect)
 
+
+
+
+## 巨型章鱼触手：真正的“从屏幕下缘外伸进来”，不是墙框里的一张竖图。
+## 墙身下段是一条从 y=900 往上长的粗触手柱；上段从屏幕顶垂下卷尖；
+## 中间 116..270 的跳跃窗口保持空，左侧用一条细触手绕过去补连续性。
+## 判定仍是 HIGH_WALL 的墙楣 + 墙身，这里只改画法。
+func _draw_octopus_wall(rect: Rect2) -> void:
+	var t := Time.get_ticks_msec() * 0.001
+	var cx := rect.position.x + rect.size.x * 0.5
+	if rect.size.y < 40.0:
+		_draw_octopus_bubble(cx, rect.position.y, t)
+		return
+	if _art_tentacle_tex == null:
+		return
+	var tex := _art_tentacle_tex
+	var tw := float(tex.get_width())
+	var th := float(tex.get_height())
+	# 只有一根主触手：底端在屏幕外 940，顶端正好到墙身判定上沿。
+	var sway := sin(t * 1.05) * 0.045
+	var tent_h := 940.0 - rect.position.y
+	_draw_big_tentacle(tex, Vector2(cx + 10.0, 940.0), tent_h, sway, 1.0)
+	# 墙楣与触手顶之间是唯一的安全窗：用向上的淡气泡把“从这里过”画出来。
+	var gap_bottom := rect.position.y - 12.0
+	var gap_top := rect.position.y - 142.0
+	for i in 5:
+		var k := fmod(t * 0.42 + float(i) * 0.18, 1.0)
+		var gy := lerpf(gap_bottom, gap_top, k)
+		var gx := cx + sin(t * 1.1 + float(i) * 1.9) * (12.0 + float(i) * 5.0)
+		draw_circle(Vector2(gx, gy), 2.2 + float(i % 2),
+			Color(0.82, 1.0, 1.0, 0.20 * (1.0 - k)))
+	# 水面处的泡沫环，触手“破水”而不是贴上去。
+	draw_set_transform(Vector2(cx + 10.0, WATER_DRAW_Y), 0.0, Vector2(1.0, 0.20))
+	for i in 3:
+		draw_arc(Vector2.ZERO, 84.0 + float(i) * 26.0 + sin(t * 2.0 + i) * 4.0,
+			0.0, TAU, 30, Color(0.88, 0.98, 1.0, 0.28 - float(i) * 0.07), 2.6)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# 毒气泡：从触手根部往上冒。
+	if _art_bubble_tex != null:
+		for i in 5:
+			var k := fmod(t * 0.55 + float(i) * 0.21, 1.0)
+			var bx := cx + sin(float(i) * 2.3 + t) * 46.0
+			var by := WATER_DRAW_Y - k * 210.0
+			var s := 10.0 + float(i % 3) * 5.0
+			draw_texture_rect(_art_bubble_tex,
+				Rect2(bx - s * 0.5, by - s * 0.5, s, s), false,
+				Color(0.78, 1.0, 0.45, 0.45 * (1.0 - k)))
+	# 水下段压暗：按触手剪影裁，不盖方块。
+	var uw := WATER_DRAW_Y
+	var top_y := rect.position.y
+	var frac := clampf((uw - top_y) / maxf(940.0 - top_y, 1.0), 0.0, 1.0)
+	draw_texture_rect_region(tex,
+		Rect2(cx + 10.0 - tent_h * tw / th * 0.5, uw,
+			tent_h * tw / th, 940.0 - uw),
+		Rect2(0.0, frac * th, tw, (1.0 - frac) * th),
+		Color(0.30, 0.52, 0.58, 0.46))
+
+
+## 单条大触手：整张纹理以底端为轴摆动；分段画会在段缝处露出楔形缺口，
+## 这里用一次整图旋转，摆动幅度小（≤3°），边缘不会断开。
+func _draw_big_tentacle(tex: Texture2D, base: Vector2, height: float,
+		sway: float, alpha: float) -> void:
+	var w := height * float(tex.get_width()) / float(tex.get_height())
+	var t := Time.get_ticks_msec() * 0.001
+	var bob := sin(t * 0.9 + base.x * 0.01) * 4.0
+	draw_set_transform(Vector2(base.x, base.y + bob), sway, Vector2.ONE)
+	draw_texture_rect(tex, Rect2(-w * 0.5, -height, w, height), false,
+		Color(1, 1, 1, alpha))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## 墙楣：带毒气泡，不再画第二根触手尖。
+func _draw_octopus_bubble(cx: float, lintel_y: float, t: float) -> void:
+	if _art_bubble_tex == null:
+		return
+	var s := 92.0 + sin(t * 1.7) * 3.0
+	var c := Vector2(cx, lintel_y - 28.0 + sin(t * 1.2) * 5.0)
+	draw_texture_rect(_art_bubble_tex,
+		Rect2(c - Vector2(s, s) * 0.5, Vector2(s, s)), false,
+		Color(1, 1, 1, 0.96))
+	# 气泡里的毒光/小气泡，读作“带毒”，不是普通水泡。
+	for i in 4:
+		var a := t * 0.9 + float(i) * 1.7
+		draw_circle(c + Vector2(cos(a), sin(a)) * (s * 0.62),
+			3.0 + float(i % 2), Color(0.78, 1.0, 0.45, 0.55))
+	draw_arc(c, s * 0.42, PI * 1.05, PI * 1.75, 18,
+		Color(0.85, 1.0, 0.55, 0.35), 2.0)
+
+
+## 巨蚌水门：一整扇贝壳挡在上方，玩家从壳底下方潜过去；判定仍是原 DIVE_GATE rect。
+func _draw_clam_gate(rect: Rect2) -> void:
+	if _art_clam_tex != null:
+		var t := Time.get_ticks_msec() * 0.001
+		var h := 230.0 + sin(t * 1.1) * 4.0
+		var w := h * float(_art_clam_tex.get_width()) / float(_art_clam_tex.get_height())
+		var c := rect.get_center() + Vector2(0, 10)
+		# 不再叠通用椭圆阴影；只保留水线泡沫，避免“壳动了影子不动”。
+		# 水线泡沫：沿壳底边缘一圈，读作“泡在水里”。
+		draw_set_transform(Vector2(c.x, WATER_DRAW_Y), 0.0, Vector2(1.0, 0.20))
+		draw_arc(Vector2.ZERO, w * 0.46, 0.0, TAU, 30,
+			Color(0.88, 0.99, 1.0, 0.30), 2.6)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		draw_texture_rect(_art_clam_tex,
+			Rect2(c - Vector2(w, h) * 0.5, Vector2(w, h)), false)
+		return
+	var c := rect.get_center()
+	var w := rect.size.x
+	var h := rect.size.y
+	var dark := Color(0.16, 0.08, 0.14, 0.96)
+	var shell := Color(0.66, 0.43, 0.62, 0.98)
+	var light := Color(0.90, 0.72, 0.84, 0.98)
+	var hinge := c + Vector2(0.0, -h * 0.34)
+	draw_set_transform(c, 0.0, Vector2(1.0, 0.86))
+	draw_circle(Vector2.ZERO, w * 0.56, dark)
+	draw_circle(Vector2.ZERO, w * 0.52, shell)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	for i in 7:
+		var a := PI * (0.08 + 0.84 * float(i) / 6.0)
+		var tip := c + Vector2(cos(a) * w * 0.50, sin(a) * h * 0.44)
+		draw_line(hinge, tip, light, 3.5)
+		draw_line(hinge, tip, Color(0.80, 0.58, 0.72, 0.55), 1.2)
+	draw_circle(hinge, 10.0, dark)
+	draw_circle(hinge, 6.0, light)
+	draw_rect(Rect2(rect.position.x + 8.0, rect.end.y - 10.0,
+		rect.size.x - 16.0, 10.0), Color(0.18, 0.10, 0.16, 0.95))
+	for i in 5:
+		var t := fmod(Time.get_ticks_msec() * 0.0006 + i * 0.2, 1.0)
+		draw_circle(Vector2(rect.position.x + 30.0 + i * 30.0,
+			rect.end.y + 96.0 - t * 70.0), 3.5,
+			Color(0.8, 0.95, 1.0, 0.4 * (1.0 - t)))
 
 
 func _turtle_phase_text() -> String:
@@ -8342,7 +10520,7 @@ func _draw_hitboxes() -> void:
 	draw_rect(rabbit.get_body_rect(), Color(0.2, 1.0, 0.5, 0.9), false, 2.0)
 
 
-## PHASE-2：终点沙滩/大表哥截图。只为视觉自检，不写 best。
+## PHASE-2：终点沙滩截图。只为视觉自检，不写 best。
 func _capture_finish(file_name: String) -> void:
 	opening_active = false
 	finishing = false
@@ -8499,6 +10677,25 @@ func _capture_shift(file_name: String) -> void:
 
 ## P1-5 证据：在正式赛道第一块低岩上撞一次，抓碰撞后的后果画面
 ## （事故闪白 / HUD 事故与提示），不是脚本假造的暂停帧。
+
+## 换人反馈取证：兔子→乌龟、乌龟→兔子各 12 帧。
+func _capture_switch_gif() -> void:
+	GameManager.state = GameManager.GameState.RUNNING
+	opening_active = false
+	await get_tree().create_timer(0.5).timeout
+	GameManager.set_control("rabbit")
+	await get_tree().create_timer(0.2).timeout
+	GameManager.toggle_control()
+	for i in 12:
+		await get_tree().create_timer(0.05).timeout
+		_save_shot("art_v2/switch_gif_a_%02d.png" % i)
+	await get_tree().create_timer(0.3).timeout
+	GameManager.toggle_control()
+	for i in 12:
+		await get_tree().create_timer(0.05).timeout
+		_save_shot("art_v2/switch_gif_b_%02d.png" % i)
+	get_tree().quit(0)
+
 func _capture_collision(file_name: String) -> void:
 	await get_tree().create_timer(0.4).timeout
 	test_disable_hazards = false
@@ -8739,21 +10936,8 @@ func _capture_z2(prefix: String) -> void:
 	await get_tree().create_timer(0.4).timeout
 	test_disable_hazards = true
 	GameManager.set_control("rabbit")
-	# 吊网按距离分四段：巡航 / 前摇 / 放下 / 收回。
-	var net_shots := [[1000.0, "net_cruise"], [500.0, "net_telegraph"],
-		[120.0, "net_dive"], [-80.0, "net_strike"], [-300.0, "net_recover"]]
 	# 注意：9 个“食物锚点”组会按种子重抽 kind（plan_snack_draws），
 	# 所以不能按组名假设 gate3 一定是 DIVE_GATE。按 Z2 实际出现的种类找。
-	var net_group := _first_with_identity("cargo_net", 2)
-	if not net_group.is_empty():
-		var band: Rect2 = net_group["rects"][0]
-		for shot in net_shots:
-			var pin_x: float = band.position.x - float(shot[0])
-			for i in 45:
-				turtle.position = Vector2(pin_x, surface_ref())
-				rabbit.position = turtle.get_mount_point()
-				await get_tree().process_frame
-			await _capture_still("%s_%s.png" % [prefix, shot[1]])
 	# 鳗鱼两个状态：预警（带电）与窜起。按相位等，不按固定时长。
 	var eel := _first_with_identity("canal_eel", 2)
 	if not eel.is_empty():
@@ -9012,3 +11196,273 @@ func _save_shot(file_name: String) -> void:
 	var path := dir.path_join(file_name)
 	image.save_png(path)
 	print("CAPTURE ", path)
+
+
+func _hide_art_dock() -> void:
+	var dock_node := get_node_or_null("Zone2Dock")
+	if dock_node == null:
+		return
+	dock_node.visible = false
+	for c in dock_node.get_children():
+		c.visible = false
+
+
+static var _art_tex_cache := {}
+const ART_TEX_PATHS := [
+	"res://art_source/scene/reef_v2.png",
+	"res://art_source/scene/soft_shadow.png",
+	"res://art_source/ui/generated/seaweed_cut.png",
+	"res://art_source/ui/generated/coral_cut.png",
+	"res://art_source/scene/wave1_crest.png",
+	"res://art_source/scene/wave2_crest.png",
+	"res://art_source/scene/wave1_crest_z3.png",
+	"res://art_source/scene/wave2_crest_z3.png",
+	"res://art_source/sheets/背景.png",
+	"res://art_source/scene/dock_crop.png",
+	"res://art_source/scene/z1_beach.png",
+	"res://art_source/scene/generated/z1_islands_333333.png",
+	"res://art_source/scene/generated/z1_pano.png",
+	"res://art_source/scene/generated/z2_dock_3x.png",
+	"res://art_source/scene/generated/z3_pano.png",
+	"res://art_source/scene/generated/z1_water.png",
+	"res://art_source/scene/generated/z2_water_3x.png",
+	"res://art_source/scene/generated/z3_water.png",
+	"res://art_source/scene/generated/foam_strip.png",
+	"res://art_source/scene/generated/foam_strip2.png",
+	"res://art_source/scene/floating_log/log_01_cut.png",
+	"res://art_source/scene/floating_log/log_02_cut.png",
+	"res://art_source/scene/floating_log/log_03_cut.png",
+	"res://art_source/scene/stone_obstacles/rock_02_cut.png",
+	"res://art_source/scene/stone_obstacles/rock_01_cut.png",
+	"res://art_source/scene/stone_obstacles/rock_04_cut.png",
+	"res://art_source/scene/stone_obstacles/rock_05_cut.png",
+	"res://art_source/scene/generated/z1_waterline.png",
+	"res://art_source/scene/generated/z1_waterline_far.png",
+	"res://art_source/scene/generated/z2_waterline.png",
+	"res://art_source/scene/generated/z2_waterline_far.png",
+	"res://art_source/scene/generated/z3_waterline.png",
+	"res://art_source/scene/generated/z3_waterline_far.png",
+	"res://art_source/scene/generated/poison_tentacle.png",
+	"res://art_source/scene/generated/poison_bubble.png",
+	"res://art_source/scene/generated/pufferfish.png",
+	"res://art_source/scene/generated/puffer_anim_01.png",
+	"res://art_source/scene/generated/puffer_anim_02.png",
+	"res://art_source/scene/generated/puffer_anim_25.png",
+	"res://art_source/scene/generated/puffer_anim_03.png",
+	"res://art_source/scene/generated/puffer_anim_35.png",
+	"res://art_source/scene/generated/puffer_anim_04_overshoot.png",
+	"res://art_source/scene/generated/puffer_anim_04.png",
+	"res://assets/art/puffer_anim_01_runtime.png",
+	"res://assets/art/puffer_anim_02_runtime.png",
+	"res://assets/art/puffer_anim_03_runtime.png",
+	"res://assets/art/puffer_anim_04_runtime.png",
+	"res://art_source/scene/generated/clam.png",
+	"res://art_source/scene/generated/crab.png",
+	"res://art_source/scene/generated/obstacle_drift_crate_cut.png",
+	"res://art_source/scene/generated/obstacle_crab_claw_cut.png",
+	"res://art_source/scene/z3_rock_cutout.png",
+]
+static var _warm_i := 0
+
+## 菜单空闲时逐帧预热，避免第一次进比赛一次解码 40 张大图造成 1.7 s 卡顿。
+static func warm_textures_step(max_count := 1) -> bool:
+	for i in max_count:
+		if _warm_i >= ART_TEX_PATHS.size():
+			return true
+		var path := String(ART_TEX_PATHS[_warm_i])
+		if not _art_tex_cache.has(path):
+			var tex := load(path) as Texture2D
+			if tex != null:
+				_art_tex_cache[path] = tex
+		_warm_i += 1
+	return _warm_i >= ART_TEX_PATHS.size()
+
+func _art_texture(path: String) -> Texture2D:
+	# 场景切换时 race 会重新 _ready；贴图按路径缓存，切场景不再重新解码大图。
+	# 优先用 Godot 已导入的 .ctex（load），没有再退回原始 PNG。
+	if _art_tex_cache.has(path):
+		return _art_tex_cache[path]
+	var tex := load(path) as Texture2D
+	if tex == null:
+		var img := Image.load_from_file(ProjectSettings.globalize_path(path))
+		if img == null:
+			push_error("art preview: cannot load " + path)
+			return null
+		tex = ImageTexture.create_from_image(img)
+	_art_tex_cache[path] = tex
+	return tex
+
+
+func _art_waterline_y(x: float, wt: float) -> float:
+	return 300.0 - 8.0 - 7.0 * sin(x * 0.035 + wt * 0.8)
+
+
+## The reef art, uncut. Only a soft shadow under the bottom; smaller than the
+## first pass. No side shadow, no extruded faces.
+func _draw_art_boulder(rr: Rect2) -> void:
+	var rw := 180.0
+	var rh := 217.0
+	var x := rr.get_center().x - rw * 0.5
+	var y := rr.end.y - rh
+	var bottom := rr.end.y
+	if _art_soft_shadow_tex != null:
+		draw_texture_rect(_art_soft_shadow_tex,
+			Rect2(x + 8.0, bottom - 10.0, rw - 16.0, 44.0), false)
+	draw_texture_rect(_art_reef_tex, Rect2(x, y, rw, rh), false)
+
+
+func _capture_art_preview() -> void:
+	await get_tree().create_timer(1.2).timeout
+	if "--capture-pause" in OS.get_cmdline_user_args():
+		GameManager.toggle_pause()
+		await get_tree().create_timer(0.35).timeout
+		await get_tree().process_frame
+		await get_tree().process_frame
+	if "--capture-anim" in OS.get_cmdline_user_args():
+		if cutout_rig != null:
+			cutout_rig.demo_t = 0.0
+		await get_tree().process_frame
+		var anim_dir := ProjectSettings.globalize_path("res://screenshots/anim")
+		DirAccess.make_dir_recursive_absolute(anim_dir)
+		for i in 14:
+			await get_tree().process_frame
+			var shot := get_viewport().get_texture().get_image()
+			shot.save_png(anim_dir.path_join("rig_%02d.png" % i))
+			await get_tree().create_timer(0.11).timeout
+	await RenderingServer.frame_post_draw
+	var dir := ProjectSettings.globalize_path("res://screenshots")
+	DirAccess.make_dir_recursive_absolute(dir)
+	get_viewport().get_texture().get_image().save_png(
+		dir.path_join("art-preview.png"))
+	print("CAPTURE art-preview ", dir.path_join("art-preview.png"))
+
+
+## Scripted real-race jump capture: exercises the actual rabbit state machine
+## and the cutout rig's state-driven accents, not the art-preview demo.
+func _capture_real_jump() -> void:
+	# 真实入口：从 menu 的 start_race 进入时 state 已经是 RUNNING。
+	# 这里不强制改 state；只等待真正进入 RUNNING，再走真实输入路径。
+	for i in 240:
+		if GameManager.state == GameManager.GameState.RUNNING:
+			break
+		await get_tree().process_frame
+	await get_tree().create_timer(0.6).timeout
+	if GameManager.state != GameManager.GameState.RUNNING:
+		print("CAPTURE jump skipped: race never reached RUNNING")
+		return
+	if rabbit == null or mount == null or mount.state != "RIDING":
+		print("CAPTURE jump skipped: not riding")
+		return
+	opening_active = false
+	GameManager.set_control("rabbit")
+	await get_tree().physics_frame
+	Input.action_press("up")
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	Input.action_release("up")
+	var dir := ProjectSettings.globalize_path("res://screenshots/anim_real")
+	DirAccess.make_dir_recursive_absolute(dir)
+	for i in 14:
+		await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png(
+			dir.path_join("jump_%02d.png" % i))
+		await get_tree().create_timer(0.09).timeout
+	print("CAPTURE real jump ", dir)
+	get_tree().quit(0)
+
+
+## 视差取证：真实 RUNNING 状态下让乌龟匀速前进，连续截 12 帧。
+## 只用于证据，不改关卡/判定；障碍判定关掉只为不打断镜头。
+func _capture_parallax() -> void:
+	for i in 240:
+		if GameManager.state == GameManager.GameState.RUNNING:
+			break
+		await get_tree().process_frame
+	await get_tree().create_timer(0.4).timeout
+	test_disable_hazards = true
+	if turtle != null:
+		turtle.force_speed(240.0)
+	var dir := ProjectSettings.globalize_path("res://screenshots/art_v2/parallax")
+	DirAccess.make_dir_recursive_absolute(dir)
+	for i in 12:
+		await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png(
+			dir.path_join("parallax_%02d.png" % i))
+		await get_tree().create_timer(0.22).timeout
+	print("CAPTURE parallax ", dir)
+	get_tree().quit(0)
+
+
+## 取证：区域交界的三张截图，检查水色洗场是否遮住双重曝光。
+
+## 石头障碍物取证：把角色放到 wall1 / rock3 前，各拍一张。
+func _capture_stone() -> void:
+	await get_tree().create_timer(0.5).timeout
+	test_disable_hazards = true
+	for spec in [[6100.0, "wall1"], [2940.0, "rock2"], [10664.0, "crab"]]:
+		turtle.position = Vector2(float(spec[0]), surface_ref())
+		rabbit.reset()
+		rabbit.attach(turtle.get_mount_point())
+		mount.reset()
+		GameManager.state = GameManager.GameState.RUNNING
+		opening_active = false
+		for i in 30:
+			await get_tree().process_frame
+		await _capture_still("art_v2/stone_%s.png" % String(spec[1]))
+	print("CAPTURE stone")
+	get_tree().quit(0)
+
+func _capture_boundary() -> void:
+	await get_tree().create_timer(0.5).timeout
+	test_disable_hazards = true
+	var dir := ProjectSettings.globalize_path("res://screenshots/art_v2")
+	DirAccess.make_dir_recursive_absolute(dir)
+	for x in [9400.0, 9700.0, 10000.0, 33700.0, 34000.0, 34300.0]:
+		turtle.position = Vector2(x, surface_ref())
+		rabbit.reset()
+		rabbit.attach(turtle.get_mount_point())
+		mount.reset()
+		current_zone = LevelDataScript.zone_by_id(2 if x >= 10000.0 else 1)
+		if x >= 34000.0:
+			current_zone = LevelDataScript.zone_by_id(3)
+		GameManager.note_zone(int(current_zone["id"]), current_zone["name"])
+		GameManager.state = GameManager.GameState.RUNNING
+		opening_active = false
+		for i in 4:
+			await get_tree().process_frame
+		_save_shot("art_v2/boundary_%d.png" % int(x))
+	print("CAPTURE boundary ", dir)
+	get_tree().quit(0)
+
+
+## 帧率取证：真实 RUNNING 状态下采样 3 s，打印 min/avg/max。
+func _capture_fps() -> void:
+	# 帧率取证期间关掉障碍判定：采样要跑 8 s，不能让角色中途失败切场景，
+	# 否则 race 节点被释放，计时器永远不会回来。
+	test_disable_hazards = true
+	for i in 240:
+		if GameManager.state == GameManager.GameState.RUNNING:
+			break
+		await get_tree().process_frame
+	await get_tree().create_timer(1.0).timeout
+	# 先让大纹理完成首帧上传/驱动编译，再采样；否则 1 s 内的上传尖峰会把
+	# 平均值拉低，测出来的是加载抖动，不是稳态帧率。
+	await get_tree().create_timer(2.5).timeout
+	var samples: Array[float] = []
+	for i in 100:
+		await get_tree().create_timer(0.05).timeout
+		samples.append(Engine.get_frames_per_second())
+	var mn := 9999.0
+	var mx := 0.0
+	var sum := 0.0
+	for v in samples:
+		mn = minf(mn, v)
+		mx = maxf(mx, v)
+		sum += v
+	var sorted := samples.duplicate()
+	sorted.sort()
+	var med: float = sorted[sorted.size() / 2]
+	var p95: float = sorted[int(sorted.size() * 0.95)]
+	print("FPS samples=%d min=%.1f avg=%.1f med=%.1f p95=%.1f max=%.1f" % [
+		samples.size(), mn, sum / float(samples.size()), med, p95, mx])
+	get_tree().quit(0)

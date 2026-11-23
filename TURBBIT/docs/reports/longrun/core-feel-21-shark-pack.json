@@ -1,8 +1,8 @@
 {
   "checks": [
     {
-      "detail": "pack=LEAD_LUNGE leader=WARN",
-      "name": "first_is_leader",
+      "detail": "pack=LEAD_LUNGE thin=WARN",
+      "name": "first_is_normal",
       "ok": true
     },
     {
@@ -26,22 +26,22 @@
       "ok": true
     },
     {
-      "detail": "target=turtle mode=thin",
-      "name": "third_is_thin",
+      "detail": "target=turtle mode=leader",
+      "name": "third_is_boss",
       "ok": true
     },
     {
       "detail": "same=true",
-      "name": "thin_is_same_entity",
+      "name": "boss_is_same_entity",
       "ok": true
     },
     {
-      "detail": "dive=true cruise=true leap=true",
-      "name": "thin_dive_only",
+      "detail": "cruise=true leap=true",
+      "name": "boss_cruise_hit_leap_safe",
       "ok": true
     },
     {
-      "detail": "phase=CIRCLE attacks=0",
+      "detail": "phase=RETREAT attacks=0",
       "name": "rescue_clears_pack",
       "ok": true
     },

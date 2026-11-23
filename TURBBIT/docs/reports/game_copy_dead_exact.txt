@@ -1,0 +1,119 @@
+﻿files 477 used exact 213 dead exact 156
+menu.subtitle | menu | �ҵ��ֵ�ȥ���ˣ���
+menu.tagline | menu | һ�����ӣ��������壬����һ������Ĺ�ǡ�
+menu.best | menu | ��� {0} ��   ���� {1}
+menu.no_record | menu | ��û�м�¼
+opening.hint | opening | �� ��Ծ    �� ſ��
+menu.settings | menu | S  -  ����
+menu.quit | menu | Q / ESC  -  �˳���Ϸ
+menu.start_game | menu | ��ʼ׷��
+menu.producer | menu | �����˲���
+menu.settings_button | menu | ����
+menu.quit_button | menu | �˳���Ϸ
+menu.keys | menu | ���� ѡ��   Enter ȷ��
+comic.skip | comic | K ����
+tutorial.done | tutorial | ׷��ħ��ʦ֮ǰ�������ˤ�ˡ�
+tutorial.skip | tutorial | K ������ѧ
+menu.hint | menu | SHIFT ����    �� �� / Ծ��    �� ſ�� / ��Ǳ
+settings.language | settings | ����    L - �л�����ǰ���������ģ�
+settings.back | settings | ESC / S  -  ����
+settings.note | settings | ����ֻ�����֣������淨��Ҳ��Ӱ�������¼��
+who.rabbit | who | ����
+who.turtle | who | �ڹ�
+hud.speed | hud | �ٶ�    {0}
+hud.cruise | hud | Ѳ��
+hud.boost | hud | ����
+hud.surface | hud | �������ˣ����ڻ���
+hud.emergency | hud | ����ϸ�
+hud.airborne | hud | ���С�����������
+hud.rescuing | hud | ��Ԯ�� {0}s �� Ǳ������
+hud.rescuing_air | hud | ��Ԯ�� {0}s - Ծ���ס
+hud.rescue_return | hud | �ؿ��� {0}s
+hud.underwater | hud | ˮ�¡��������ڵ�
+hud.stamina | hud | ���� {0}
+hud.control_now | hud | SHIFT ����
+hud.coop_prepare | hud | {0}  ׼��
+hud.coop_now | hud | {0}  ���ڣ�
+hud.coop_missed | hud | {0}  �Ѵ��
+hud.coop_tag | hud | �� {0}
+hud.bond | hud | �ֵ���� {0}/{1}
+state.RIDING | state | ���
+state.RECOVERING | state | �ָ���
+state.RELAXED | state | �е㷢Ʈ
+state.NO_POWER | state | �޶���
+state.TOO_DEEP | state | ����
+state.SLIDING | state | ���ڻ���
+state.EDGE | state | �����
+state.STUNNED | state | ѣ��
+state.SHOWTIME | state | ������
+state.AIRBORNE | state | ����
+state.WAITING_CATCH | state | ��ˮ �� �Ƚ�Ӧ
+state.CRUISING | state | Ѳ��
+state.BOOSTING | state | ����
+state.SURFACING | state | �ϸ�
+state.DIVING | state | ��Ǳ
+state.CROUCHING | state | ſ��
+state.GRIPPING | state | ץ��
+state.LEAPING | state | Ծ��
+state.DUNKED | state | ����ѹ��ˮ��
+state.BELLY_UP | state | ����Ƥ
+state.UNSTEADY | state | ��΢�ζ�
+state.WOBBLING | state | ����ҡ��
+state.FLIP_RISK | state | Ҫ����
+state.DAZED | state | ���
+state.SINKING | state | �³�
+state.DEEP | state | ����
+state.DANGER | state | Σ��
+state.UNCONSCIOUS | state | ����
+state.EMERGENCY | state | ���
+state.JUMPING | state | ��Ծ
+state.FALLING | state | ����
+state.RESCUING | state | ��Ԯ
+state.SAFE | state | ��ȫ
+state.LOW | state | ƫ��
+state.CRITICAL | state | �漱
+state.EMPTY | state | �ľ�
+accident.RABBIT_SLIP | accident | ����
+accident.RABBIT_WATER | accident | ��ˮ
+accident.RABBIT_AIR | accident | ���׵�����
+accident.OXYGEN_OUT | accident | �����ľ�
+accident.TURTLE_REEF | accident | ײ�� / �³�
+accident.RABBIT_STUN | accident | Ӳֱ
+grade.S | grade | �������ֵܣ�
+grade.A | grade | �����ֵܣ�
+grade.B | grade | �����ǣ�
+grade.C | grade | �����ֵ��飡
+grade.D | grade | ������ϸ��������ϣ�
+hazard.low_rock | hazard | ����
+hazard.low_beam | hazard | ����
+hazard.low_bird | hazard | �ͷɺ���
+hazard.dock_beam | hazard | ��ͷ����
+hazard.shark | hazard | ����
+hazard.dive_gate | hazard | ˮ�¹���
+hazard.reef | hazard | ����
+hazard.reef_chain | hazard | ����
+hazard.long_wall | hazard | ��ǽ
+hazard.sink_gate | hazard | �³���
+hazard.final_gate | hazard | �յ���
+hazard.low_bar | hazard | �͸�
+hazard.rock_beam | hazard | ��ʯ + ����
+action.jump_or_dive | action | ����ȥ
+action.crouch_or_dive | action | ſ��
+action.leap | action | �� Ծ��
+action.dive | action | �� ��Ǳ
+action.jump_and_dive | action | �� + Ǳ
+action.stay_high | action | ����ˮ��
+action.dive_through | action | �����ÿǳ�
+action.take_rabbit | action | ����
+action.dont_jump | action | ����
+action.jump_then_crouch | action | ������ſ
+action.crouch_after_landing | action | ��غ�ſ��
+lesson.reef | lesson | ��ˮ����
+lesson.airbar | lesson | ���� ���ڿ���
+lesson.combo | lesson | �ɾ�ͨ��
+world.current | world | ����
+world.dive_here | world | Ǳ��ȥ
+world.ollie | world | Ծǽ
+world.jump_here | world | ����ȥ
+world.blocked | world | ����ȥ
+pause.food | pause | 

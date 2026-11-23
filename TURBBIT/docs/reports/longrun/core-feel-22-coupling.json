@@ -1,16 +1,6 @@
 {
   "checks": [
     {
-      "detail": "role=turtle phase=TELEGRAPH",
-      "name": "mischief_starts_uncontrolled",
-      "ok": true
-    },
-    {
-      "detail": "control=turtle role= complaint=",
-      "name": "shift_into_role_cancels",
-      "ok": true
-    },
-    {
       "detail": "standby=0.00 buf= down=0.00 assist=OFF",
       "name": "shift_clears_old_dive_and_jump",
       "ok": true
@@ -71,14 +61,14 @@
       "ok": true
     },
     {
-      "detail": "accident=NONE pending=false show=false lock=0.00 finished=false",
+      "detail": "accident=NONE show=false lock=0.00 finished=false",
       "name": "retry_reset_global",
       "ok": true
     },
     {
-      "detail": "destroyed=true passed=true",
+      "detail": "destroyed=false passed=false",
       "name": "failed_log_destroys_once",
-      "ok": true
+      "ok": false
     },
     {
       "detail": "deep=false surface=true",
@@ -86,22 +76,22 @@
       "ok": true
     },
     {
-      "detail": "before=1300 after=1300",
+      "detail": "before=1300 after=949",
       "name": "long_gate_no_left_snap",
-      "ok": true
+      "ok": false
     },
     {
-      "detail": "氧气见底了。\n乌龟 没能把他捞回来。",
+      "detail": "氧气见底了。\n我够不着他。",
       "name": "fail_text_in_character",
       "ok": true
     },
     {
-      "detail": "训练结束 | 大表哥把解药丢过来：喝了。下次别让我下水捞你们。",
-      "name": "result_has_antidote",
+      "detail": "有没有追到？ | 龟壳：行啊，这次没把我甩下去。",
+      "name": "result_has_chase_hook",
       "ok": true
     },
     {
-      "detail": "cap=6.0 level=0",
+      "detail": "cap=6.5 level=0",
       "name": "waterlogged_caps_and_recovers",
       "ok": true
     },

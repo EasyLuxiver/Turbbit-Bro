@@ -1,8 +1,18 @@
 # 网页版试玩部署
 
+## 最新版（2026-11-22）
+
+- 链接：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/20261122d/**
+- 内容：失控条新样式、兔子/乌龟配色、教学龟壳（sheets/龟壳.png）、K 跳过移至右上、开场字幕改用完整 Noto、兔子站位上移、受击分开闪、Z2/Z3 箱子改浮标、鲨群后摇加安全距、贴图缓存/场景预热。
+- 说明：这个目录直接读同目录 `index.pck` / `index.wasm`，不依赖旧 gh-pages CDN；PCK 约 74 MB，WASM 约 38 MB（gzip 传递约 10 MB）。
+- 实测：Edge headless GPU RAF 130 FPS；本地连续下潜 stage82 104–108 FPS。
+- 国内测试域名首次打开会提示“确定访问”，点一次即可。
+
 ## 国内链接（CloudBase）
 
-- 最新版（HUD 气泡/拳头图标 + 先回满再还债）：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/20261120x/**
+- 最新版（鲨群三拍换序 + 咬合统一）：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/20261120y/**
+  （2026-11-20，第一拍普通鲨左下→右上、第二拍胖鲨从背后扑兔子、第三拍老大压轴；咬合只看身体在不在嘴里；胖鲨加肥、去掉鳃纹；两小弟改侧视沿轨迹扑）
+- 上一版（HUD 气泡/拳头图标 + 先回满再还债）：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/20261120x/**
   （2026-11-20，氧气/体力改 HUD 三图标；欠债在满上限后还；低氧才显示头顶气泡）
 - 上一版（水面还债 + 跃起 60% 恢复）：**https://turbbit-bro-d9g2a2xh1229108f2-1463989963.tcloudbaseapp.com/20261120w/**
   （2026-11-20，欠债在巡航水面 5/s 还；跃起时恢复降到 60%）

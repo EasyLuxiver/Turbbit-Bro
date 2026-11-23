@@ -256,7 +256,7 @@ func _result_checks() -> void:
 	if res == null:
 		return
 	var zh := _joined(res)
-	_check(_line_with(zh, "比赛时间").contains("296.63"), "zh result shows time")
+	_check(_line_with(zh, "追逐时间").contains("296.63"), "zh result shows time")
 	_check(_line_with(zh, "干净通过").contains("55"), "zh result shows clean passes")
 	_check(zh.contains("失误"), "zh result shows mistakes")
 	_check(zh.contains("S"), "zh result shows final grade")
@@ -273,8 +273,8 @@ func _result_checks() -> void:
 	Locale.set_language("en")
 	await _frames(4)
 	var en := _joined(res)
-	_check(_line_with(en, "RACE TIME").contains("296.63"), "en result shows time")
-	_check(_line_with(en, "CLEAN PASSES").contains("55"), "en result shows clean passes")
+	_check(_line_with(en, "CHASE TIME").contains("296.63"), "en result shows time")
+	_check(_line_with(en, "OBSTACLES CLEARED").contains("55"), "en result shows clean passes")
 	_check(en.contains("MISTAKES"), "en result shows mistakes")
 	_check(not en.contains("TOTAL SCORE") and not en.contains("12460"),
 		"en result hides fixed total score")
@@ -342,6 +342,8 @@ func _panel_area_ratio(hud) -> float:
 	var vp := get_viewport().get_visible_rect().size
 	var area := 0.0
 	for c in ["tl", "tr", "bl", "br"]:
+		if not hud._panels.has(c):
+			continue
 		var panel: Control = hud._panels[c]
 		var r := panel.get_global_rect()
 		area += r.size.x * r.size.y

@@ -117,7 +117,7 @@ func _run() -> void:
 	race = get_tree().current_scene
 	# 第二圈是新的 race 实例：回归基线必须和第一圈同条件。
 	# 过载/教学单独由 stage12_* 覆盖，这里关掉，否则会把“新实例默认开”误算成手感差异。
-	if race != null:
+	if _race_ok() and _scene_is("race.tscn"):
 		race.test_no_overdrive = true
 		race.test_no_lessons = true
 		race.test_no_mischief = true
@@ -201,7 +201,7 @@ func _run_once(index: int, retry: bool) -> Dictionary:
 	var total_cache := 0
 	var hit_groups_cache: Array = []
 	var shark_log_cache: Array = []
-	if is_instance_valid(race):
+	if _race_ok():
 		passed_cache = race.passed_count()
 		total_cache = race.total_groups()
 		hit_groups_cache = race.hit_groups.keys()
@@ -257,19 +257,19 @@ func _run_once(index: int, retry: bool) -> Dictionary:
 		var joined := "\n".join(PackedStringArray(texts))
 		if zh_run:
 			_check(not joined.contains("总分") and joined.contains("干净通过")
-				and joined.contains("失误") and joined.contains("比赛时间"),
+				and joined.contains("失误") and joined.contains("追逐时间"),
 				"run %d result shows time/mistakes/clean, no score (zh)" % index)
-			_check(joined.contains("比赛时间")
+			_check(joined.contains("追逐时间")
 				and joined.contains(Locale.grade_title(GameManager.grade)),
 				"run %d result shows time and grade (zh)" % index)
 			_check(joined.contains("最佳时间") and joined.contains("最低事故"),
 				"run %d result shows best records (zh)" % index)
 		else:
 			_check(not joined.contains("TOTAL SCORE")
-				and joined.contains("CLEAN PASSES") and joined.contains("MISTAKES")
-				and joined.contains("RACE TIME"),
+				and joined.contains("OBSTACLES CLEARED") and joined.contains("MISTAKES")
+				and joined.contains("CHASE TIME"),
 				"run %d result shows time/mistakes/clean, no score" % index)
-			_check(joined.contains("RACE TIME")
+			_check(joined.contains("CHASE TIME")
 				and joined.contains(Locale.grade_title(GameManager.grade)),
 				"run %d result shows time and grade" % index)
 			_check(joined.contains("BEST TIME") and joined.contains("BEST ACCIDENTS"),
@@ -283,8 +283,13 @@ func _run_once(index: int, retry: bool) -> Dictionary:
 ## Phase P：本局实际障碍种类是装载时按种子抽定并写进 race.hazard_groups 的，
 ## 与 LevelData 的原始种类可能不同。自动驾驶必须读“抽到的那一份”，
 ## 否则 gate3/rock6/gate8 这类被换过种类的组仍按旧动作过，必然撞上。
+func _race_ok() -> bool:
+	# race 可能在事故/切换场景后被释放或替换成 fail.gd；先确认它还是 race。
+	return race != null and is_instance_valid(race) and race.get("turtle") != null
+
+
 func _live_groups() -> Array:
-	if race != null and is_instance_valid(race) and not race.hazard_groups.is_empty():
+	if _race_ok() and not race.hazard_groups.is_empty():
 		return race.hazard_groups
 	return LevelDataScript.groups()
 
@@ -292,7 +297,7 @@ func _live_groups() -> Array:
 func _autopilot() -> void:
 	var groups: Array = _live_groups()
 	for i in groups.size():
-		if GameManager.finished or not is_instance_valid(race):
+		if GameManager.finished or not _race_ok():
 			return
 		await _handle_group(groups[i])
 		if not is_instance_valid(race) or GameManager.finished:
@@ -304,7 +309,7 @@ func _autopilot() -> void:
 
 
 func _handle_group(g: Dictionary) -> void:
-	if not is_instance_valid(race) or GameManager.finished:
+	if not _race_ok() or GameManager.finished:
 		return
 	var kind: String = g["kind"]
 	var start := LevelDataScript.group_start(g)
@@ -577,6 +582,8 @@ func _wall_ollie(start: float, end: float) -> void:
 
 ## D. 水下拱门：乌龟受控按住 ↓ 潜过去；尾端之后不松手也会自动上浮。
 func _dive_gate(start: float, end: float) -> void:
+	if not _race_ok():
+		return
 	phase = "dive"
 	# 进门必须龟壳在巡航水深：上一段兔子握权时壳已经沉了，潜深会叠加。
 	# CORE-FEEL-08 P0-A：乌龟走神时 ↓ 晚半拍，提前 lead px 开始沉。
@@ -586,6 +593,8 @@ func _dive_gate(start: float, end: float) -> void:
 	Input.action_press("down")
 	var guard := 0
 	while guard < 600 and GameManager.accident_state == "NONE":
+		if not _race_ok():
+			return
 		if race.turtle.position.x >= end + 90.0:
 			break
 		await _step()
@@ -593,10 +602,14 @@ func _dive_gate(start: float, end: float) -> void:
 	# 尾端之后继续按着 ↓：自动上浮是动作的一部分，不能等玩家松手才回巡航。
 	var surf_start: float = sim_time
 	while sim_time - surf_start < 2.0 and GameManager.accident_state == "NONE":
+		if not _race_ok():
+			return
 		if race.turtle.position.y <= Tuning.NEUTRAL_DEPTH + 2.0:
 			break
 		await _step()
 	Input.action_release("down")
+	if not _race_ok():
+		return
 	_log("DIVE  exit x=%.0f y=%.0f tur=%.2f" % [
 		race.turtle.position.x, race.turtle.position.y, race.turtle.daze_time])
 	await _travel_to(end + 140.0, false)
@@ -670,6 +683,8 @@ func _calm_rabbit(limit: float, limit_x := 1.0e9, turtle_cap := 6.0) -> void:
 
 
 func _travel_to(target: float, prep := true, balance := true) -> void:
+	if not _race_ok():
+		return
 	# 开阔水域按“谁的风险高就控谁”平衡两人：不追求固定节拍，
 	# 只把 daze 差压在 0.4 s 内，避免一个人先到 3.6 s。
 	# 换人后至少守 0.9 s：恢复要站稳 0.5 s 才开始，来回点 SHIFT 等于谁都不恢复。
@@ -739,12 +754,16 @@ func _travel_to(target: float, prep := true, balance := true) -> void:
 ## 动作前先把控制权交回乌龟，让浮力把壳抬回 334、下沉计时落下去。
 func _settle_turtle(target_x: float, rabbit_target := 0.6, rise_px := 300.0,
 		depth_target := 400.0) -> void:
+	if not _race_ok():
+		return
 	# 动作前把局面收干净：乌龟回计时、壳尽量抬回 334，兔子计时也要低。
 	# 顺序很重要——兔子收计时的时候壳在沉，所以那一段必须离目标还有余量。
 	if GameManager.accident_state != "NONE":
 		await _wait_accident_clear(4.0)
 	# 1) 平衡走位到目标前 rise_px：这一段是乌龟回计时的地方。
 	await _travel_to(target_x - rise_px, false, true)
+	if not _race_ok():
+		return
 	# 2) 兔子计时按“最后一段没人管它会涨多少”预估，而不是看当前值。
 	#    旧写法只看当前 daze：兔子 0.05 时不做接管，最后一段 3 s 全按乌龟控，
 	#    到动作点正好 3.3（掉崖边上）。组合岩前那一次就是这么摔的。
@@ -803,6 +822,8 @@ func _prepare_turtle() -> void:
 
 
 func _wait_accident_clear(limit: float) -> void:
+	if not _race_ok():
+		return
 	var start: float = sim_time
 	while GameManager.accident_state != "NONE" and sim_time - start < limit:
 		await _step()
@@ -891,6 +912,8 @@ func _start_watchdog() -> void:
 
 
 func _reset_watchdog_baseline() -> void:
+	if not _race_ok():
+		return
 	_wd_last_x = race.turtle.position.x
 	_wd_last_t = GameManager.race_time
 	_wd_last_accident = "NONE"
@@ -899,6 +922,8 @@ func _reset_watchdog_baseline() -> void:
 
 
 func _watchdog_tick() -> void:
+	if not _race_ok():
+		return
 	# 结算/换场景期间 race 已被释放，定时器还会再响一次。
 	if race == null or not is_instance_valid(race):
 		return
