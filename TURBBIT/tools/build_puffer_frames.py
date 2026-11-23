@@ -12,8 +12,8 @@ from PIL import Image, ImageFilter
 SRC = r"d:\GAMESTUDIO\TURBBIT\art_source\scene\generated"
 OUT = r"d:\GAMESTUDIO\TURBBIT\assets\art"
 FRAMES = ["puffer_anim_01", "puffer_anim_02", "puffer_anim_03", "puffer_anim_04"]
-TARGET_H = 264
-OUTLINE_PX = 6  # at 264 px canvas -> ~2 px on screen
+TARGET_H = 320
+OUTLINE_PX = 3  # at 320 px canvas -> ~1 px on screen
 OUTLINE_RGB = (42, 26, 18)
 
 

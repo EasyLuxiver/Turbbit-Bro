@@ -9093,7 +9093,7 @@ func _draw_plain_rock(rect: Rect2, submerged: bool) -> void:
 	# 之前固定在浪线下 41 px，壳/兔子会从河豚肚子下面穿过去，看起来像撞上了。
 	var wave_y := WATER_DRAW_Y - _wave_offset(cx, cam_x)
 	var pose_scale := _puffer_scale_for_lead(lead)
-	var h := rect.size.y * 1132.0 / 668.0
+	var h := rect.size.y * 1.4 * 1132.0 / 668.0
 	var w := h * float(tex.get_width()) / float(tex.get_height())
 	var body_bottom := rect.end.y - clampf(_wave_offset(cx, cam_x) * 0.6, -3.0, 3.0)
 	var c := Vector2(cx, body_bottom - (PUFFER_BODY_BOTTOM_FRAC - 0.5) * h * pose_scale.y)
