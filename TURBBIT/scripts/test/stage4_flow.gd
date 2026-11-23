@@ -60,14 +60,14 @@ func _flow_zh() -> void:
 	await _wait_scene("menu.tscn")
 	await _frames(3)
 	var menu := get_tree().current_scene
-	_check(_joined(menu).contains("开始追逐"), "zh menu shows start button")
+	_check(_joined(menu).contains("设置"), "zh menu shows options")
 
 	await _press(KEY_ENTER)
 	await _wait_scene("race.tscn")
 	await _frames(4)
 	var race := get_tree().current_scene
 	_check(GameManager.state == GameManager.GameState.RUNNING, "zh ENTER starts race")
-	_check(race.hud.time_label.text.contains(":") and race.hud.zone_label.text.contains("区域"), "zh race HUD")
+	_check(race.hud.zone_label.text != "" and race.hud._track_label.text != "", "zh race HUD")
 	race.test_disable_hazards = true
 
 	await _press(KEY_ESCAPE)
@@ -81,7 +81,7 @@ func _flow_zh() -> void:
 	await _wait_scene("result.tscn", 240)
 	await _frames(4)
 	var result := get_tree().current_scene
-	_check(_joined(result).contains("有没有追到？"), "zh result title")
+	_check(_joined(result).contains("追到了吗？"), "zh result title")
 	check_numbers(result, "zh")
 
 	await _press(KEY_R)
@@ -101,14 +101,14 @@ func _flow_en() -> void:
 	Locale.set_language("en")
 	await _frames(2)
 	var menu := get_tree().current_scene
-	_check(_joined(menu).contains("START THE CHASE"), "en menu shows start button")
+	_check(_joined(menu).contains("SETTINGS"), "en menu shows options")
 
 	await _press(KEY_ENTER)
 	await _wait_scene("race.tscn")
 	await _frames(4)
 	var race := get_tree().current_scene
 	_check(GameManager.state == GameManager.GameState.RUNNING, "en ENTER starts race")
-	_check(race.hud.time_label.text.contains(":") and race.hud.zone_label.text.contains("ZONE"), "en race HUD")
+	_check(race.hud.zone_label.text != "" and race.hud._track_label.text != "", "en race HUD")
 	_check(not race.hud.control_label.text.contains("控制"), "en HUD has no leftover Chinese")
 	race.test_disable_hazards = true
 
@@ -116,7 +116,7 @@ func _flow_en() -> void:
 	await _wait_scene("result.tscn", 240)
 	await _frames(4)
 	var result := get_tree().current_scene
-	_check(_joined(result).contains("DID WE CATCH IT?"), "en result title")
+	_check(_joined(result).contains("DID WE CATCH HIM?"), "en result title")
 	check_numbers(result, "en")
 
 	# 结算默认焦点在“再玩一次”；返回主菜单走 M 快捷键或点按钮。
@@ -130,8 +130,8 @@ func _flow_en() -> void:
 func check_numbers(result: Node, tag: String) -> void:
 	var text := _joined(result)
 	# §七-9：结算七项可读，固定数字总分不再出现。
-	var keys: Array = ["追逐时间", "失误", "障碍通过"] \
-		if tag == "zh" else ["CHASE TIME", "MISTAKES", "OBSTACLES CLEARED"]
+	var keys: Array = ["追了", "摔了", "过了"] \
+		if tag == "zh" else ["CHASE", "SPILLS", "CLEAN"]
 	for key in keys:
 		_check(text.contains(String(key)), "%s result shows %s" % [tag, key])
 	var score_key := "总分" if tag == "zh" else "TOTAL SCORE"

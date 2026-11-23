@@ -234,3 +234,9 @@ TURBBIT/docs/reports/**/*.mp4
 
 # 美术参考截图：由 tools/stage_shots.tscn + 各场景 --capture 重出
 TURBBIT/docs/art-reference-*/
+
+# 测试临时输出
+TURBBIT/_t_out.txt
+TURBBIT/_t_err.txt
+TURBBIT/_test_out.txt
+TURBBIT/_test_err.txt

@@ -307,35 +307,14 @@ func _tick_surfboard(delta: float, controlled: bool, boosting: bool,
 	# 下潜只由“当前受控 + 此刻按住 ↓”成立；切走当帧就结束。
 	standby_dive_t = 0.0
 	stamina_exhausted_t = maxf(stamina_exhausted_t - delta, 0.0)
-	# FEEL-DIVE：三次短潜。↓ 花一格，固定时长后自动上浮；按住不会连发。
-	if controlled:
-		if dive_t > 0.0:
-			dive_t = maxf(dive_t - delta, 0.0)
-			if dive_t <= 0.0:
-				surface_lock_t = DIVE_LOCK_TIME
-		elif surface_lock_t > 0.0:
-			surface_lock_t = maxf(surface_lock_t - delta, 0.0)
-		if vertical <= 0.0:
-			dive_armed = true
-		if vertical > 0.0 and dive_armed and dive_t <= 0.0 				and surface_lock_t <= 0.0 and dive_charges > 0 				and dunk_timer <= 0.0 and zap_stun_t <= 0.0:
-			dive_charges -= 1
-			dive_t = DIVE_TIME
-			dive_armed = false
-	else:
-		if dive_t > 0.0:
-			dive_t = maxf(dive_t - delta, 0.0)
-	# 回格只认“当前操控兔子”。
-	if GameManager.current_control == "rabbit":
-		regen_t += delta
-		if regen_t >= CHARGE_REGEN_TIME:
-			regen_t = 0.0
-			dive_charges = mini(dive_charges + 1, DIVE_CHARGES)
-	else:
-		regen_t = 0.0
-	var diving_now: bool = controlled and dive_t > 0.0 		and dunk_timer <= 0.0 and zap_stun_t <= 0.0
-	diving = diving_now
-	# 旧体力字段按格数换算，供旧界面/测试读。
-	stamina = float(dive_charges) * (STAMINA_MAX / float(DIVE_CHARGES))
+	# 2026-11-23：体力系统先冻结——下潜恢复按住 ↓ / 松开上浮，三格只做展示。
+	var wants_down: bool = vertical > 0.0
+	diving = controlled and wants_down 		and dunk_timer <= 0.0 and zap_stun_t <= 0.0
+	dive_charges = DIVE_CHARGES
+	dive_t = 0.0
+	surface_lock_t = 0.0
+	regen_t = 0.0
+	stamina = STAMINA_MAX
 	stamina_debt = 0.0
 	stamina_recovering = false
 	stamina_requires_release = false

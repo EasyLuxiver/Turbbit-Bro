@@ -13,13 +13,15 @@ static func apply(b: Button, font_size: int) -> void:
 		b.add_theme_font_override("font", Locale.heading_font)
 	b.add_theme_font_size_override("font_size", font_size)
 	b.add_theme_color_override("font_color", CREAM)
-	b.add_theme_color_override("font_hover_color", INK)
-	b.add_theme_color_override("font_focus_color", INK)
+	# 制作人 2026-11-23：选中不改字色，只加白色笔触。
+	b.add_theme_color_override("font_hover_color", CREAM)
+	b.add_theme_color_override("font_focus_color", CREAM)
 	b.add_theme_color_override("font_pressed_color", Color(0.55, 0.18, 0.12))
 	b.add_theme_color_override("font_outline_color", Color(0.10, 0.05, 0.03, 0.92))
 	b.add_theme_constant_override("outline_size", 6)
 	var brush := StyleBoxTexture.new()
 	brush.texture = BRUSH
+	brush.modulate_color = Color(1.0, 1.0, 1.0, 0.55)
 	# 整张笔触拉伸到按钮宽度；不切九宫格，避免小按钮上切片被吃掉。
 	brush.texture_margin_left = 0
 	brush.texture_margin_right = 0
@@ -35,8 +37,4 @@ static func apply(b: Button, font_size: int) -> void:
 		b.add_theme_stylebox_override(st, empty)
 	b.add_theme_stylebox_override("hover", brush)
 	b.add_theme_stylebox_override("focus", brush)
-	# 有些状态组合下 Button 不会自己切 focus 字色；直接跟着焦点翻色，保证白笔触上是墨字。
-	b.focus_entered.connect(func() -> void:
-		b.add_theme_color_override("font_color", INK))
-	b.focus_exited.connect(func() -> void:
-		b.add_theme_color_override("font_color", CREAM))
+

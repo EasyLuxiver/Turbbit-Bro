@@ -67,26 +67,18 @@ func _run() -> void:
 		"state=%s" % tr.state) and ok
 	tr.queue_free()
 
-	# 三次短潜：花一格 → 1.35 s 自动上浮；操控兔子时回格。
+	# 体力系统冻结：按住 ↓ 就潜、松开就浮，三格不变。
 	var td = TurtleScript.new()
 	add_child(td)
 	td.reset(Vector2(0.0, 300.0))
-	ok = _check("dive_charges_full", td.dive_charges == 3,
+	ok = _check("dive_charges_frozen", td.dive_charges == 3,
 		"charges=%d" % td.dive_charges) and ok
 	td.tick(dt, true, false, 1.0, false)
-	ok = _check("dive_spends_one", td.dive_charges == 2,
-		"charges=%d" % td.dive_charges) and ok
-	var dove := 0.0
-	while dove < 1.9:
-		td.tick(dt, true, false, 1.0, false)
-		dove += dt
-	ok = _check("dive_auto_surfaces", not td.diving,
-		"diving=%s t=%.2f" % [str(td.diving), dove]) and ok
-	GameManager.current_control = "rabbit"
-	for i in 70:
-		td.tick(dt, false, false, 0.0, false)
-	ok = _check("charge_regens_on_rabbit", td.dive_charges == 3,
-		"charges=%d" % td.dive_charges) and ok
+	ok = _check("dive_holds", td.diving and td.dive_charges == 3,
+		"diving=%s charges=%d" % [str(td.diving), td.dive_charges]) and ok
+	td.tick(dt, true, false, 0.0, false)
+	ok = _check("dive_releases", not td.diving,
+		"diving=%s" % str(td.diving)) and ok
 	td.queue_free()
 	# 输入缓冲 / 土狼时间（B 组 0.15 / 0.13）的窗口契约。
 	GameManager.test_no_best = true

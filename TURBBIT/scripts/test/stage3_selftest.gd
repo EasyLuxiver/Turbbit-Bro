@@ -203,7 +203,11 @@ func _check_scoring() -> void:
 		"clean pass pays +100 (%d/clean %d)" % [
 			GameManager.total_score, GameManager.clean_pass_count])
 
-	_check(GameManager.grade_for_score(8000) == "S", "grade S at 8000")
+	GameManager.caught_wizard = false
+	_check(GameManager.grade_for_score(8000) == "A", "no S without catching the wizard")
+	GameManager.caught_wizard = true
+	_check(GameManager.grade_for_score(0) == "S", "grade S when the wizard is caught")
+	GameManager.caught_wizard = false
 	_check(GameManager.grade_for_score(7999) == "A", "grade A at 7999")
 	_check(GameManager.grade_for_score(6500) == "A", "grade A at 6500")
 	_check(GameManager.grade_for_score(6499) == "B", "grade B at 6499")
@@ -320,8 +324,8 @@ func _check_full_flow() -> void:
 		"zone 2 entered at 16000")
 	_check(is_equal_approx(race.turtle.base_speed, 240.0),
 		"zone 2 base speed 240 (%.0f)" % race.turtle.base_speed)
-	_check(race.hud.zone_label.text.contains("ZONE 2/3"),
-		"HUD shows ZONE 2/3")
+	_check(race.hud.zone_label.text == Locale.t("hud.zone_2"),
+		"HUD shows zone name 2")
 
 	race.turtle.position = Vector2(40000.0, 300.0)
 	await _physics_frames(3)
@@ -330,8 +334,8 @@ func _check_full_flow() -> void:
 		"zone 3 entered at 40000")
 	_check(is_equal_approx(race.turtle.base_speed, 260.0),
 		"zone 3 base speed 260 (%.0f)" % race.turtle.base_speed)
-	_check(race.hud.zone_label.text.contains("ZONE 3/3"),
-		"HUD shows ZONE 3/3")
+	_check(race.hud.zone_label.text == Locale.t("hud.zone_3"),
+		"HUD shows zone name 3")
 	_check(GameManager.zones_visited.has(1) and GameManager.zones_visited.has(2)
 		and GameManager.zones_visited.has(3), "all three zones recorded")
 

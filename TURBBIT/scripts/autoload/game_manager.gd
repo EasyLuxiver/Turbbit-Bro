@@ -93,6 +93,8 @@ var best_streak: int = 0
 var total_score: int = 0
 var grade: String = ""
 var grade_name: String = ""
+## 2026-11-23：S 等级 = 真的追上魔法师（54/54），不再按分数给 S。
+var caught_wizard := false
 var finish_time: float = 0.0
 var finished: bool = false
 var new_best_time := false
@@ -321,6 +323,7 @@ func _reset_run() -> void:
 	turtle_speed = 220.0
 	accident_state = "NONE"
 	accident_count = 0
+	caught_wizard = false
 	pickup_count = 0
 	slide_progress = 0.0
 	pickup_window = false
@@ -571,9 +574,9 @@ func compute_score() -> int:
 ## PHASE-1：S 不再只看分数。0 事故 + 8000 才是 S；1–2 次最高 A；
 ## 3–5 次最高 B。accidents < 0 时保留旧调用（测试/探针只测分数曲线）。
 func grade_for_score(score: int, accidents: int = -1) -> String:
+	if caught_wizard:
+		return "S"
 	if accidents >= 0:
-		if accidents == 0 and score >= 8000:
-			return "S"
 		if accidents <= 2 and score >= 6500:
 			return "A"
 		if accidents <= 5 and score >= 5000:
@@ -581,8 +584,6 @@ func grade_for_score(score: int, accidents: int = -1) -> String:
 		if accidents <= 8 and score >= 3000:
 			return "C"
 		return "D"
-	if score >= 8000:
-		return "S"
 	if score >= 6500:
 		return "A"
 	if score >= 5000:

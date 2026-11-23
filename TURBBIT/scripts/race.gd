@@ -1549,6 +1549,7 @@ func _physics_process(delta: float) -> void:
 		_update_camera()
 		queue_redraw()
 		if finish_timer <= 0.0:
+			GameManager.caught_wizard = passed_count() >= total_groups()
 			GameManager.finish_race()
 		return
 
@@ -6738,7 +6739,6 @@ func _draw() -> void:
 		_draw_rabbit()
 	_draw_bird_attacks()
 	_draw_shark_pack_fx()
-	_draw_oxygen_bubbles()
 	_draw_guard_and_catch()
 	_draw_sleep_fx()
 	# P4：跳跃强化的箭头必须在兔子之后画，否则被兔子身体盖住。

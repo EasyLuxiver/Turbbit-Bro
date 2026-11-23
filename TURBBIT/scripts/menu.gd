@@ -132,7 +132,7 @@ func _draw() -> void:
 		var hover := _start_btn != null and is_instance_valid(_start_btn) 			and _start_btn.has_focus()
 		var off2 := Vector2(0.0, sin(_t * 0.85 + 0.6) * 3.0)
 		var rot2 := sin(_t * 0.55) * 0.006
-		var sca2 := 1.0 + (0.028 if hover else 0.012) * sin(_t * 1.25)
+		var sca2 := (1.09 if hover else 1.06) + 0.012 * sin(_t * 1.25)
 		var col := Color(1.06, 1.04, 1.04, 1.0) if hover else Color(1, 1, 1, 1)
 		draw_set_transform(c2 * sc + off2 * sc, rot2, Vector2(sca2, sca2) * sc)
 		draw_texture_rect(_home_blob, Rect2(-c2, full), false, col)
@@ -248,7 +248,7 @@ func _layout_main(view: Vector2) -> void:
 	for b in _option_buttons:
 		if not is_instance_valid(b):
 			continue
-		b.position = Vector2(742.0 * sx, (756.0 + float(i) * 74.0) * sy)
+		b.position = Vector2(742.0 * sx, (700.0 + float(i) * 72.0) * sy)
 		b.size = Vector2(520.0 * sx, 58.0 * sy)
 		b.add_theme_font_size_override("font_size", maxi(20, int(round(44.0 * sy))))
 		i += 1

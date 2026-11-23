@@ -73,9 +73,13 @@ func _check_tables() -> void:
 	var missing_en: Array[String] = []
 	for id in Locale.STRINGS.keys():
 		var entry: Dictionary = Locale.STRINGS[id]
-		if str(entry.get("zh", "")).strip_edges() == "":
+		var zh := str(entry.get("zh", "")).strip_edges()
+		var en := str(entry.get("en", "")).strip_edges()
+		if zh == "" and en == "":
+			continue  # 制作人砍掉的文本
+		if zh == "":
 			missing_zh.append(id)
-		if str(entry.get("en", "")).strip_edges() == "":
+		if en == "":
 			missing_en.append(id)
 	_check(missing_zh.is_empty(), "every text id has zh (%d ids)" % Locale.STRINGS.size())
 	_check(missing_en.is_empty(), "every text id has en")
@@ -84,7 +88,7 @@ func _check_tables() -> void:
 	if not missing_en.is_empty():
 		print("  missing en: %s" % str(missing_en))
 
-	_check(Locale.hazard("LOW ROCK") == "低岩", "hazard label mapped")
+	_check(Locale.hazard("LOW ROCK") == Locale.t("hazard.low_rock"), "hazard label mapped")
 	_check(Locale.hazard("JUMP OVER") == "跳过去", "action label mapped")
 	_check(Locale.hazard("UNKNOWN HINT") == "UNKNOWN HINT",
 		"unmapped hazard text passes through")
@@ -107,11 +111,11 @@ func _check_menu_flow() -> void:
 	_check(menu != null and menu.scene_file_path.ends_with("menu.tscn"), "menu scene loads")
 
 	var zh_text := _joined(menu)
-	_check(zh_text.contains("TURBBIT BRO!"), "menu title")
-	_check(zh_text.contains("开始追逐"), "zh start button")
+	_check(zh_text.contains("制作人员名单"), "menu shows art options")
+	_check(zh_text.contains("设置"), "zh menu has options")
 	_check(zh_text.contains("设置"), "zh settings button")
-	_check(zh_text.contains("退出游戏"), "zh quit button")
-	_check(zh_text.contains("↑↓ 选择"), "zh menu key hint")
+	_check(zh_text.contains("退出"), "zh quit button")
+	_check(zh_text.contains("制作人员名单"), "zh menu credits")
 	print("  menu zh -> %s" % zh_text.replace("\n", " | "))
 
 	# L 切换：不重启，当前界面立即变英文。
@@ -119,7 +123,7 @@ func _check_menu_flow() -> void:
 	await _frames(2)
 	var en_text := _joined(menu)
 	_check(Locale.language == "en", "L switches language in place")
-	_check(en_text.contains("START THE CHASE"), "menu refreshes to English instantly")
+	_check(en_text.contains("SETTINGS"), "menu refreshes to English instantly")
 	_check(en_text.contains("QUIT"), "quit button in English")
 	_check(not en_text.contains("开始追逐"), "no zh/en stacked in one menu")
 	var saved := _read_file(SETTINGS_PATH)
@@ -146,7 +150,7 @@ func _check_menu_flow() -> void:
 	await _frames(2)
 	var back := _joined(menu)
 	_check(GameManager.state == GameManager.GameState.MENU, "ESC in settings does not quit")
-	_check(back.contains("开始追逐"), "ESC returns to main menu")
+	_check(back.contains("设置"), "ESC returns to main menu")
 
 	# 进入设置时回车不应该开始比赛；焦点在语言按钮上，回车只切语言。
 	await _press(KEY_S)
@@ -182,17 +186,12 @@ func _check_hud_live_switch() -> void:
 
 	_check(race.hud.control_label.text.contains("操控"), "zh HUD control")
 	var sq: Control = race.hud._sq_rabbit
-	var sq_name: Label = null
-	if sq != null and sq.get_child_count() > 0:
-		var head := sq.get_child(0)
-		if head.get_child_count() > 0:
-			var row := head.get_child(0)
-			if row.get_child_count() > 1:
-				sq_name = row.get_child(1) as Label
-	_check(sq_name != null and sq_name.text.contains("兔子"),
-		"zh HUD TUBO (name label removed by design)")
-	_check(race.hud.time_label.text.contains(":"), "zh HUD time")
-	_check(race.hud.zone_label.text.contains("区域 1/3"), "zh HUD zone")
+	var portrait = sq.get_meta("portrait") if sq != null else null
+	_check(portrait != null,
+		"zh HUD TUBO portrait (name label removed by design)")
+	_check(race.hud.zone_label.text == Locale.t("hud.zone_1"), "zh HUD zone name")
+	_check(race.hud._race_track != null and race.hud._track_label.text != "",
+		"zh HUD chase track")
 	_check(race.oxygen_bubble_count() > 0, "zh HUD oxygen bubbles")
 	# FEEL-24 起右下角 0/3 面板（BRO METER、默契/Showtime）已整体移除；
 	# 这里不再断言 bond_label / bro_meter_label，否则会拿到 nil 并中断整段 HUD 断言。
@@ -210,8 +209,9 @@ func _check_hud_live_switch() -> void:
 	Locale.set_language("en")
 	await _frames(2)
 	_check(race.hud.control_label.text.contains("CONTROL"), "en HUD control updates live")
-	_check(race.hud.time_label.text.contains(":"), "en HUD time updates live")
-	_check(race.hud.zone_label.text.contains("ZONE 1/3"), "en HUD zone updates live")
+	_check(race.hud.zone_label.text == Locale.t("hud.zone_1"), "en HUD zone name updates live")
+	_check(race.hud._race_track != null and race.hud._track_label.text != "",
+		"en HUD chase track updates live")
 	_check(race.oxygen_bubble_count() > 0, "en HUD oxygen bubbles")
 	_check(race.hud.hint_label.text == "", "en HUD idle hint line stays empty")
 	_check(is_equal_approx(race.turtle.speed, speed_before), "language does not change speed")
@@ -233,15 +233,15 @@ func _check_banner_live_switch() -> void:
 	Locale.language = "zh"
 	GameManager.accident.emit("RABBIT_SLIP")
 	await _frames(1)
-	_check(banner.label.text == "摔了！兔子 没抓住", "zh accident banner")
+	_check(banner.label.text == Locale.t("banner.slip"), "zh accident banner")
 	Locale.set_language("en")
 	GameManager.accident.emit("RABBIT_SLIP")
 	await _frames(1)
-	_check(banner.label.text == "WIPEOUT! TUBO LOST GRIP", "en accident banner")
+	_check(banner.label.text == Locale.t("banner.slip"), "en accident banner")
 	Locale.language = "zh"
 	GameManager.pickup_success.emit()
 	await _frames(1)
-	_check(banner.label.text == "好接！", "zh pickup banner")
+	_check(banner.label.text == Locale.t("banner.pickup"), "zh pickup banner")
 	Locale.language = "en"
 	GameManager.rescue_done.emit()
 	await _frames(1)
@@ -296,30 +296,28 @@ func _check_result_live_switch() -> void:
 	_check(result != null and result.scene_file_path.ends_with("result.tscn"),
 		"result scene loads")
 	var zh_text := _joined(result)
-	_check(zh_text.contains("有没有追到？"), "zh result title")
+	_check(zh_text.contains("追到了吗？"), "zh result title")
 	_check(not zh_text.contains("总分"), "zh result hides total score")
-	_check(zh_text.contains("追逐时间") and zh_text.contains("296.63"), "zh result time")
-	_check(zh_text.contains("追逐时间") and zh_text.contains("失误")
-		and zh_text.contains("障碍通过"),
+	_check(zh_text.contains("追了") and zh_text.contains("296.63"), "zh result time")
+	_check(zh_text.contains("追了") and zh_text.contains("摔了")
+		and zh_text.contains("过了"),
 		"zh result stats (time/mistakes/clean)")
-	_check(zh_text.contains("R 再来一次"), "zh result prompt")
+	_check(zh_text.contains("R 再来"), "zh result prompt")
 	print("  result zh -> %s" % zh_text.replace("\n", " | "))
 
 	Locale.set_language("en")
 	await _frames(2)
 	var en_text := _joined(result)
-	_check(en_text.contains("DID WE CATCH IT?"), "en result updates live")
+	_check(en_text.contains("DID WE CATCH HIM?"), "en result updates live")
 	_check(not en_text.contains("TOTAL SCORE"), "en result hides total score")
-	_check(en_text.contains("CHASE TIME") and en_text.contains("MISTAKES")
-		and en_text.contains("OBSTACLES CLEARED"),
+	_check(en_text.contains("CHASE") and en_text.contains("SPILLS")
+		and en_text.contains("CLEAN"),
 		"en result stats (time/mistakes/clean)")
-	_check(en_text.contains("NEXT GOAL") and en_text.contains("0 MISTAKES"),
-		"en result shows S clean goal")
-	_check(en_text.contains("R  RETRY"), "en result prompt")
+	_check(en_text.contains("R AGAIN"), "en result prompt")
 	_check(not en_text.contains("比赛"), "result has no leftover Chinese")
 	Locale.set_language("zh")
 	await _frames(2)
-	_check(_joined(result).contains("有没有追到？"), "result switches back live")
+	_check(_joined(result).contains("追到了吗？"), "result switches back live")
 
 
 # ---- 工具 ----

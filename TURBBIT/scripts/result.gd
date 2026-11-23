@@ -166,7 +166,7 @@ func _refresh() -> void:
 		if not _badge_tex.has(gg):
 			gg = "D"
 		_badge_panel.texture = _badge_tex.get(gg, null)
-	_chase_label.text = Locale.t("result.chase_result")
+	_chase_label.text = Locale.t("result.chase_caught" if GameManager.caught_wizard else "result.chase_result")
 	_total_label.text = Locale.t("result.total", ["%d" % GameManager.total_score])
 	_stats_label.text = "   ".join(PackedStringArray([
 		Locale.t("result.time", ["%6.2f" % GameManager.finish_time]),
@@ -287,6 +287,7 @@ func _focus_again() -> void:
 
 
 func _fill_sample() -> void:
+	GameManager.caught_wizard = true
 	GameManager.grade = "S"
 	GameManager.total_score = 9500
 	GameManager.score_log.clear()

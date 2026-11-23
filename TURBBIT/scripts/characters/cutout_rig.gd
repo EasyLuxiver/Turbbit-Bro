@@ -118,6 +118,8 @@ var rabbit_anchor_valid := false
 var turtle_root: Bone2D
 var turtle_base := Vector2.ZERO
 var phase := 0.0
+## 制作人 2026-11-23：比赛里角色整体上移 10 px 靠近浪线；开场木栈保持 0。
+var visual_y := -10.0
 @export var show_turtle := true
 @export var show_rabbit := true
 var demo_t := 0.0
@@ -431,7 +433,8 @@ func clear_highlight() -> void:
 
 func sync_positions(turtle_pos: Vector2, rabbit_pos: Vector2) -> void:
 	# The shell's visual centre in the pose stage is (330,470).
-	global_position = turtle_pos - Vector2(330.0, 470.0) * SCALE
+	var vy := 0.0 if (race != null and bool(race.get_meta("intro_dock", false))) else visual_y
+	global_position = turtle_pos - Vector2(330.0, 470.0) * SCALE + Vector2(0.0, vy)
 	if rabbit_root != null:
 		# while riding, use the approved pose's seat on the shell; the game
 		# rabbit.position is the mount point, not the cutout torso pivot.
@@ -635,12 +638,4 @@ func _drive_state(delta: float) -> void:
 		bones["r_leg_l"].rotation = base_rot["r_leg_l"] + deg_to_rad(leg_l)
 	if bones.has("r_leg_r"):
 		bones["r_leg_r"].rotation = base_rot["r_leg_r"] + deg_to_rad(leg_r)
-	# 待机眨眼：每 4.2 s 压扁一次眼睛层，不依赖新美术。
-	if sprites.has("r_face") and (st == "RIDING" or st == "IDLE"):
-		var bs := float(parts["r_face"]["s"])
-		var bt := fmod(Time.get_ticks_msec() * 0.001, 4.2)
-		var blink := 1.0
-		if bt < 0.16:
-			blink = 0.14 + 0.86 * absf(bt - 0.08) / 0.08
-		sprites["r_face"].scale = Vector2(bs, bs * blink)
 	last_state = st

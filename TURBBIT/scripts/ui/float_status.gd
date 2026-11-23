@@ -1,11 +1,13 @@
 extends Node2D
-## 乌龟三次短潜：壳下方三只小拳头。花掉一格会闪一下；
-## 只在操控兔子时回格（把下潜绑回换人循环）。
+## 角色身上的两个计量：
+##   · 兔子头顶：三颗氧气气泡（只有当前操控兔子时显示）
+##   · 乌龟壳下：三只拳头（只有当前操控乌龟时显示；体力系统冻结，先只展示）
+## 画在角色之后，不会被身体/耳朵挡住。没有闪烁或惩罚效果。
+
+const Tuning = preload("res://scripts/systems/tuning.gd")
 
 var race: Node
 var _fist_tex: Texture2D
-var _last_charges := -1
-var _flash_t := 0.0
 
 
 func _ready() -> void:
@@ -17,47 +19,61 @@ func _ready() -> void:
 			_fist_tex = ImageTexture.create_from_image(img)
 
 
-func _process(delta: float) -> void:
-	if race != null and race.turtle != null:
-		var c: int = int(race.turtle.dive_charges)
-		if _last_charges >= 0 and c < _last_charges:
-			_flash_t = 0.28
-		_last_charges = c
-	_flash_t = maxf(_flash_t - delta, 0.0)
+func _process(_delta: float) -> void:
 	queue_redraw()
 
 
 func _draw() -> void:
-	if race == null or race.turtle == null:
+	if race == null or race.turtle == null or race.rabbit == null:
 		return
 	if bool(race.get_meta("intro_dock", false)):
 		return
-	var anchor: Vector2 = race.turtle.position + Vector2(0.0, 34.0)
-	if race.cutout_rig != null and race.cutout_rig.has_method("part_rect_global"):
-		var sr: Rect2 = race.cutout_rig.part_rect_global("t_shell")
-		if sr.size.x > 1.0:
-			anchor = Vector2(sr.get_center().x, sr.end.y + 14.0)
-	var charges: int = int(race.turtle.dive_charges)
+	var control := String(GameManager.current_control)
+	if control == "rabbit":
+		_draw_oxygen()
+	elif control == "turtle":
+		_draw_charges()
+
+
+func _draw_oxygen() -> void:
+	var r: float = clampf(GameManager.oxygen / Tuning.OXYGEN_MAX, 0.0, 1.0)
+	if r <= 0.01:
+		return
+	var hr: Rect2 = race.cutout_rig.part_rect_global("r_head")
+	if hr.size.x <= 1.0:
+		return
+	var center := Vector2(hr.get_center().x, hr.position.y - 12.0)
+	var remaining: float = r * 3.0
+	var t := Time.get_ticks_msec() * 0.006
+	for i in 3:
+		var state: Dictionary = race.oxygen_bubble_state(i, remaining)
+		var fill: float = float(state["fill"])
+		if fill <= 0.02:
+			continue
+		var col: Color = state["color"]
+		col.a = 0.22 + 0.72 * fill
+		var p := center + Vector2(float(i - 1) * 17.0, -absf(float(i - 1)) * 3.0)
+		var pulse := 0.88 + 0.12 * absf(sin(t * 2.2 + float(i)))
+		draw_circle(p, 7.0, Color(col.r, col.g, col.b, col.a * pulse))
+		draw_circle(p - Vector2(2.0, 2.0), 2.2,
+			Color(1, 1, 1, 0.55 * col.a * pulse))
+		draw_arc(p, 8.5, 0, TAU, 14,
+			Color(col.r, col.g, col.b, 0.45 * col.a), 1.2)
+
+
+func _draw_charges() -> void:
+	var sr: Rect2 = race.cutout_rig.part_rect_global("t_shell")
+	if sr.size.x <= 1.0:
+		return
+	var anchor := Vector2(sr.get_center().x, sr.end.y + 14.0)
 	var gap := 24.0
 	var start := anchor - Vector2(gap, 0.0)
 	for i in 3:
 		var c := start + Vector2(float(i) * gap, 0.0)
-		var on := i < charges
-		# 空槽也留一个暗圆底，位置固定，方便读“还剩几格”。
 		draw_circle(c, 10.5, Color(0.07, 0.06, 0.05, 0.55))
 		draw_arc(c, 10.0, 0.0, TAU, 20, Color(0.08, 0.06, 0.04, 0.7), 1.4)
-		if on:
-			if _fist_tex != null:
-				draw_texture_rect(_fist_tex,
-					Rect2(c - Vector2(9, 9), Vector2(18, 18)), false)
-			else:
-				draw_circle(c, 8.0, Color(1.0, 0.74, 0.54))
-		if _flash_t > 0.0 and i == charges:
-			draw_arc(c, 10.5, 0.0, TAU, 22,
-				Color(1.0, 0.96, 0.78, _flash_t / 0.28), 2.2)
-	# 只剩最后一格：外圈红色提示。
-	if charges == 1:
-		for i in 3:
-			if i < charges:
-				draw_arc(start + Vector2(float(i) * gap, 0.0), 10.6, 0.0, TAU, 22,
-					Color(1.0, 0.35, 0.28, 0.75), 2.0)
+		if _fist_tex != null:
+			draw_texture_rect(_fist_tex,
+				Rect2(c - Vector2(9, 9), Vector2(18, 18)), false)
+		else:
+			draw_circle(c, 8.0, Color(1.0, 0.74, 0.54))

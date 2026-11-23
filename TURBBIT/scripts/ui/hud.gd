@@ -14,6 +14,7 @@ const RoleGlyphScript = preload("res://scripts/ui/role_glyph.gd")
 const BroPortraitScript = preload("res://scripts/ui/bro_portrait.gd")
 const StatusBarScript = preload("res://scripts/ui/status_bar.gd")
 const StatusIconsScript = preload("res://scripts/ui/status_icons.gd")
+const RaceTrackScript = preload("res://scripts/ui/race_track.gd")
 
 ## REBUILD-05 C2：协作窗口。数值来自实测，不是拍的：
 ##   BRO DIVE 有效起跳距 = 80–300 px（`REBUILD05-B3.md`，178/180 通过）
@@ -93,6 +94,8 @@ var coop_bar: ProgressBar
 var time_label: Label
 var zone_label: Label
 var progress_label: Label
+var _race_track
+var _track_label: Label
 
 ## Phase O：食物加速状态。只在“加速中 / 前方有海藻”时出现，不做常驻空行。
 var snack_label: Label
@@ -220,6 +223,14 @@ func _ready() -> void:
 	zone_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	progress_label = _label(tr, 22, MUTED)
 	progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	# 顶部赛程：玩家 vs 魔法师。
+	_race_track = RaceTrackScript.new()
+	add_child(_race_track)
+	_track_label = _label(self, 17, Color(1.0, 0.96, 0.84))
+	_track_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_track_label.add_theme_color_override("font_outline_color",
+		Color(0.06, 0.04, 0.03, 0.9))
+	_track_label.add_theme_constant_override("outline_size", 4)
 
 	var bl := _make_panel("bl")
 	# FEEL-12 E：氧气改画在 TUBO 头顶三颗气泡；左下只保留食物加速状态。
@@ -400,13 +411,19 @@ func _refresh() -> void:
 	_set_bar_color(turtle_risk_bar, _risk_color(turtle_risk))
 	_refresh_coop()
 
-	# ---- 右上：时间 / 区域 / 进度 ----
-	var t: float = GameManager.race_time
-	time_label.text = "%02d:%04.1f" % [int(t / 60.0), fmod(t, 60.0)]
-	# 2026-11-20：不在界面上写区域名，只保留区域进度。
-	zone_label.text = Locale.t("hud.zone_num", [race.zone_id(), 3])
-	progress_label.text = Locale.t("hud.progress", [
-		race.passed_count(), race.total_groups()])
+	# ---- 右上：当前区域名字（时间/进度改为顶部赛程）----
+	time_label.visible = false
+	progress_label.visible = false
+	zone_label.text = Locale.t("hud.zone_%d" % int(race.zone_id()))
+	zone_label.add_theme_font_size_override("font_size", 27)
+	if _race_track != null:
+		var total := maxi(race.total_groups(), 1)
+		var passed: int = race.passed_count()
+		_race_track.progress = clampf(float(passed) / float(total), 0.0, 1.0)
+		_race_track.caught = passed >= total
+		_race_track.queue_redraw()
+		if _track_label != null:
+			_track_label.text = Locale.t("hud.chase_caught") if passed >= total 				else Locale.t("hud.chase_remaining", [total - passed])
 
 	# ---- 左下：食物（氧气改为 TUBO 头顶气泡，不再显示数值） ----
 	snack_row.visible = false
@@ -834,6 +851,13 @@ func _feedback_color(kind: String) -> Color:
 
 func _layout() -> void:
 	var vp := get_viewport_rect().size
+	if _race_track != null:
+		var tw := minf(vp.x * 0.42, 700.0)
+		_race_track.position = Vector2((vp.x - tw) * 0.5, 10.0)
+		_race_track.size = Vector2(tw, 26.0)
+	if _track_label != null:
+		_track_label.position = Vector2((vp.x - 300.0) * 0.5, 40.0)
+		_track_label.size = Vector2(300.0, 22.0)
 	if _sq_rabbit != null:
 		_sq_rabbit.position = Vector2(14, 14)
 		_sq_rabbit.size = _sq_rabbit.get_combined_minimum_size()
@@ -1188,7 +1212,7 @@ func _sleep_bar(parent: Container) -> ProgressBar:
 	return bar
 
 
-func _label(parent: Container, font_size: int, color: Color,
+func _label(parent: Control, font_size: int, color: Color,
 		overlay := false) -> Label:
 	var label := Label.new()
 	label.add_theme_font_size_override("font_size", font_size)
