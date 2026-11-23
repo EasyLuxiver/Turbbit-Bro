@@ -5,6 +5,7 @@ extends Control
 
 const UiTheme = preload("res://scripts/ui/ui_theme.gd")
 const SlimeScript = preload("res://scripts/ui/menu_slime.gd")
+const BrushOption = preload("res://scripts/ui/brush_option_button.gd")
 const RaceScript = preload("res://scripts/race.gd")
 
 const OPT_UNSEL := Color(1.0, 0.96, 0.88)
@@ -226,29 +227,7 @@ func _build_main(layer: Control) -> void:
 func _bar_option(layer: Control, text: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.focus_mode = Control.FOCUS_ALL
-	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	if Locale.heading_font != null:
-		b.add_theme_font_override("font", Locale.heading_font)
-	# 平时只有字；鼠标移上去 / 键盘选中才出现这个边框。
-	b.add_theme_color_override("font_color", Color(1.0, 0.96, 0.84))
-	b.add_theme_color_override("font_hover_color", Color(1.0, 0.96, 0.84))
-	b.add_theme_color_override("font_focus_color", Color(1.0, 0.96, 0.84))
-	b.add_theme_color_override("font_pressed_color", Color(1.0, 0.90, 0.60))
-	b.add_theme_color_override("font_outline_color", Color(0.14, 0.06, 0.12, 0.92))
-	b.add_theme_constant_override("outline_size", 6)
-	var empty := StyleBoxEmpty.new()
-	var hot := StyleBoxFlat.new()
-	hot.bg_color = Color(0.46, 0.17, 0.72, 0.90)
-	hot.border_color = Color(1.0, 0.93, 0.70, 0.95)
-	hot.set_border_width_all(2)
-	hot.set_corner_radius_all(7)
-	hot.content_margin_left = 18
-	hot.content_margin_right = 18
-	for st in ["normal", "pressed", "disabled"]:
-		b.add_theme_stylebox_override(st, empty)
-	b.add_theme_stylebox_override("hover", hot)
-	b.add_theme_stylebox_override("focus", hot)
+	BrushOption.apply(b, 30)
 	b.mouse_entered.connect(func() -> void: b.grab_focus())
 	b.button_down.connect(func() -> void: _press_scale(b, 0.96))
 	b.button_up.connect(func() -> void: _press_scale(b, 1.0))
