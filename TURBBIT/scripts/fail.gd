@@ -141,10 +141,33 @@ func _build() -> void:
 	get_tree().process_frame.connect(func() -> void: again.grab_focus(), CONNECT_ONE_SHOT)
 
 
+## 和主菜单同一套：平时只有字，悬停/选中才出现紫色框。
 func _button(text: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
-	UiTheme.style_button(b)
+	b.focus_mode = Control.FOCUS_ALL
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	if Locale.heading_font != null:
+		b.add_theme_font_override("font", Locale.heading_font)
+	b.add_theme_font_size_override("font_size", 30)
+	b.add_theme_color_override("font_color", Color(1.0, 0.96, 0.84))
+	b.add_theme_color_override("font_hover_color", Color(1.0, 0.96, 0.84))
+	b.add_theme_color_override("font_focus_color", Color(1.0, 0.96, 0.84))
+	b.add_theme_color_override("font_pressed_color", Color(1.0, 0.90, 0.60))
+	b.add_theme_color_override("font_outline_color", Color(0.03, 0.08, 0.12, 0.95))
+	b.add_theme_constant_override("outline_size", 6)
+	var empty := StyleBoxEmpty.new()
+	var hot := StyleBoxFlat.new()
+	hot.bg_color = Color(0.46, 0.17, 0.72, 0.90)
+	hot.border_color = Color(1.0, 0.93, 0.70, 0.95)
+	hot.set_border_width_all(2)
+	hot.set_corner_radius_all(7)
+	hot.content_margin_left = 20
+	hot.content_margin_right = 20
+	for st in ["normal", "pressed", "disabled"]:
+		b.add_theme_stylebox_override(st, empty)
+	b.add_theme_stylebox_override("hover", hot)
+	b.add_theme_stylebox_override("focus", hot)
 	b.pressed.connect(cb)
 	return b
 

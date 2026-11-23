@@ -231,3 +231,6 @@ TURBBIT/**/*.before-text-pass
 # 录屏：结论写进 docs/reports 的 md/json，视频可重录
 TURBBIT/docs/reports/**/*.avi
 TURBBIT/docs/reports/**/*.mp4
+
+# 美术参考截图：由 tools/stage_shots.tscn + 各场景 --capture 重出
+TURBBIT/docs/art-reference-*/

@@ -69,8 +69,12 @@ func _draw() -> void:
 			Vector2(x, view.y * 0.60), Vector2(x + 34, view.y * 0.615),
 			Vector2(x, view.y * 0.635)]),
 			Color(1.0, 0.45 + 0.2 * (i % 2), 0.3, 0.85))
-	# 中央面板由 PanelContainer 画（和菜单/暂停共用同一套奶油纸 + 棕描边），
-	# 这里只保留终点背景，不再手画一块会和内容对不齐的半透明底。
+	# 文字底：一条上下渐隐的压暗带，不是纸面板；保证文字压在海面/沙滩上也读得清。
+	for i in 28:
+		var k := float(i) / 27.0
+		var a := 0.34 * sin(k * PI)
+		draw_rect(Rect2(0, view.y * k, view.x, view.y / 27.0 + 1.0),
+			Color(0.02, 0.07, 0.11, a))
 
 
 func _draw_shell(p: Vector2, s: float) -> void:
@@ -90,35 +94,21 @@ func _build_ui() -> void:
 	add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	# 和菜单/暂停同一套奶油纸面板；由内容撑高度，按钮不会再掉到面板外。
-	var panel := PanelContainer.new()
-	var ps := UiTheme.panel_style()
-	if ps is StyleBoxTexture:
-		ps.content_margin_left = 30
-		ps.content_margin_right = 30
-		ps.content_margin_top = 18
-		ps.content_margin_bottom = 18
-	elif ps is StyleBoxFlat:
-		ps.content_margin_left = 30
-		ps.content_margin_right = 30
-		ps.content_margin_top = 18
-		ps.content_margin_bottom = 18
-	panel.add_theme_stylebox_override("panel", ps)
-	panel.custom_minimum_size = Vector2(840, 0)
-	center.add_child(panel)
-
+	# 制作人 2026-11-23：结算不再是一张纸，文字直接落在终点海面上。
 	var box := VBoxContainer.new()
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_theme_constant_override("separation", 5)
-	panel.add_child(box)
+	box.custom_minimum_size = Vector2(840, 0)
+	box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	center.add_child(box)
 
 	_title_label = Label.new()
 	_title_label.text = Locale.t("result.title")
 	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_title_label.add_theme_font_size_override("font_size", 38)
-	_title_label.add_theme_color_override("font_color", Color(0.52, 0.31, 0.08))
+	_title_label.add_theme_color_override("font_color", Color(1.0, 0.96, 0.84))
 	# 背景的太阳圆会压在标题后面，加描边保证两种语言都读得清。
-	_title_label.add_theme_color_override("font_outline_color", Color(0.96, 0.90, 0.78, 0.95))
+	_title_label.add_theme_color_override("font_outline_color", Color(0.06, 0.03, 0.02, 0.95))
 	_title_label.add_theme_constant_override("outline_size", 8)
 	if Locale.heading_font != null:
 		_title_label.add_theme_font_override("font", Locale.heading_font)
@@ -127,7 +117,9 @@ func _build_ui() -> void:
 	_chase_label = Label.new()
 	_chase_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_chase_label.add_theme_font_size_override("font_size", 18)
-	_chase_label.add_theme_color_override("font_color", Color(0.38, 0.26, 0.15))
+	_chase_label.add_theme_color_override("font_color", Color(0.92, 0.96, 1.0))
+	_chase_label.add_theme_color_override("font_outline_color", Color(0.03, 0.06, 0.09, 0.92))
+	_chase_label.add_theme_constant_override("outline_size", 4)
 	box.add_child(_chase_label)
 
 	# S/A/B/C/D 徽章：圆形纸牌 + 粗棕描边 + 等级色，和奶油 UI 同族。
@@ -155,24 +147,32 @@ func _build_ui() -> void:
 	var sync_label := Label.new()
 	sync_label.text = Locale.t("result.sync")
 	sync_label.add_theme_font_size_override("font_size", 18)
-	sync_label.add_theme_color_override("font_color", Color(0.52, 0.36, 0.20))
+	sync_label.add_theme_color_override("font_color", Color(0.94, 0.94, 0.88))
+	sync_label.add_theme_color_override("font_outline_color", Color(0.03, 0.06, 0.09, 0.92))
+	sync_label.add_theme_constant_override("outline_size", 4)
 	grade_texts.add_child(sync_label)
 	_grade_label = Label.new()
 	_grade_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_grade_label.add_theme_font_size_override("font_size", 24)
 	_grade_label.add_theme_color_override("font_color", _grade_color(GameManager.grade))
+	_grade_label.add_theme_color_override("font_outline_color", Color(0.03, 0.06, 0.09, 0.95))
+	_grade_label.add_theme_constant_override("outline_size", 5)
 	grade_texts.add_child(_grade_label)
 
 	_total_label = Label.new()
 	_total_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_total_label.add_theme_font_size_override("font_size", 20)
-	_total_label.add_theme_color_override("font_color", Color(0.48, 0.29, 0.10))
+	_total_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.52))
+	_total_label.add_theme_color_override("font_outline_color", Color(0.08, 0.04, 0.02, 0.95))
+	_total_label.add_theme_constant_override("outline_size", 5)
 	box.add_child(_total_label)
 
 	_cousin_line = Label.new()
 	_cousin_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_cousin_line.add_theme_font_size_override("font_size", 18)
-	_cousin_line.add_theme_color_override("font_color", Color(0.42, 0.28, 0.13))
+	_cousin_line.add_theme_color_override("font_color", Color(1.0, 0.93, 0.78))
+	_cousin_line.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.02, 0.95))
+	_cousin_line.add_theme_constant_override("outline_size", 4)
 	box.add_child(_cousin_line)
 
 	var spacer := Control.new()
@@ -194,7 +194,9 @@ func _build_ui() -> void:
 	_stats_label = Label.new()
 	_stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_stats_label.add_theme_font_size_override("font_size", 18)
-	_stats_label.add_theme_color_override("font_color", Color(0.30, 0.21, 0.13))
+	_stats_label.add_theme_color_override("font_color", Color(0.96, 0.97, 0.96))
+	_stats_label.add_theme_color_override("font_outline_color", Color(0.03, 0.06, 0.09, 0.92))
+	_stats_label.add_theme_constant_override("outline_size", 4)
 	mid.add_child(_stats_label)
 
 	_breakdown_grid = GridContainer.new()
@@ -208,7 +210,9 @@ func _build_ui() -> void:
 	_best_label = Label.new()
 	_best_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_best_label.add_theme_font_size_override("font_size", 18)
-	_best_label.add_theme_color_override("font_color", Color(0.47, 0.35, 0.23))
+	_best_label.add_theme_color_override("font_color", Color(1.0, 0.92, 0.72))
+	_best_label.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.02, 0.95))
+	_best_label.add_theme_constant_override("outline_size", 4)
 	_best_label.add_theme_color_override("font_outline_color", Color(0.96, 0.90, 0.78, 0.95))
 	_best_label.add_theme_constant_override("outline_size", 4)
 	mid.add_child(_best_label)
@@ -218,7 +222,9 @@ func _build_ui() -> void:
 	_try_label.name = "TryNext"
 	_try_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_try_label.add_theme_font_size_override("font_size", 18)
-	_try_label.add_theme_color_override("font_color", Color(0.28, 0.42, 0.26))
+	_try_label.add_theme_color_override("font_color", Color(0.80, 1.0, 0.80))
+	_try_label.add_theme_color_override("font_outline_color", Color(0.03, 0.06, 0.04, 0.92))
+	_try_label.add_theme_constant_override("outline_size", 4)
 	_try_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	mid.add_child(_try_label)
 
@@ -229,7 +235,9 @@ func _build_ui() -> void:
 	_prompt_label = Label.new()
 	_prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_prompt_label.add_theme_font_size_override("font_size", 18)
-	_prompt_label.add_theme_color_override("font_color", Color(0.30, 0.21, 0.13))
+	_prompt_label.add_theme_color_override("font_color", Color(0.96, 0.97, 0.96))
+	_prompt_label.add_theme_color_override("font_outline_color", Color(0.03, 0.06, 0.09, 0.92))
+	_prompt_label.add_theme_constant_override("outline_size", 4)
 	_prompt_label.add_theme_color_override("font_outline_color", Color(0.96, 0.90, 0.78, 0.95))
 	_prompt_label.add_theme_constant_override("outline_size", 5)
 	box.add_child(_prompt_label)
@@ -378,10 +386,9 @@ func _add_cell(text: String, header: bool = false) -> void:
 	l.custom_minimum_size = Vector2(80, 0)
 	l.add_theme_font_size_override("font_size", 19 if header else 18)
 	l.add_theme_color_override("font_color",
-		Color(0.52, 0.31, 0.08) if header else Color(0.30, 0.21, 0.13))
-	if header:
-		l.add_theme_color_override("font_outline_color", Color(0.96, 0.90, 0.78, 0.95))
-		l.add_theme_constant_override("outline_size", 3)
+		Color(1.0, 0.88, 0.55) if header else Color(0.95, 0.96, 0.95))
+	l.add_theme_color_override("font_outline_color", Color(0.03, 0.06, 0.09, 0.92))
+	l.add_theme_constant_override("outline_size", 3)
 	_breakdown_grid.add_child(l)
 
 
@@ -390,9 +397,32 @@ func _on_language_changed(_code: String) -> void:
 
 
 func _button(box: Container, text: String, cb: Callable) -> Button:
+	# 和主菜单同一套：平时只有字，悬停/选中才出现紫色框。
 	var button := Button.new()
 	button.text = text
-	UiTheme.style_button(button)
+	button.focus_mode = Control.FOCUS_ALL
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	if Locale.heading_font != null:
+		button.add_theme_font_override("font", Locale.heading_font)
+	button.add_theme_font_size_override("font_size", 30)
+	button.add_theme_color_override("font_color", Color(1.0, 0.96, 0.84))
+	button.add_theme_color_override("font_hover_color", Color(1.0, 0.96, 0.84))
+	button.add_theme_color_override("font_focus_color", Color(1.0, 0.96, 0.84))
+	button.add_theme_color_override("font_pressed_color", Color(1.0, 0.90, 0.60))
+	button.add_theme_color_override("font_outline_color", Color(0.10, 0.06, 0.03, 0.95))
+	button.add_theme_constant_override("outline_size", 6)
+	var empty := StyleBoxEmpty.new()
+	var hot := StyleBoxFlat.new()
+	hot.bg_color = Color(0.46, 0.17, 0.72, 0.90)
+	hot.border_color = Color(1.0, 0.93, 0.70, 0.95)
+	hot.set_border_width_all(2)
+	hot.set_corner_radius_all(7)
+	hot.content_margin_left = 20
+	hot.content_margin_right = 20
+	for st in ["normal", "pressed", "disabled"]:
+		button.add_theme_stylebox_override(st, empty)
+	button.add_theme_stylebox_override("hover", hot)
+	button.add_theme_stylebox_override("focus", hot)
 	button.pressed.connect(cb)
 	box.add_child(button)
 	return button
