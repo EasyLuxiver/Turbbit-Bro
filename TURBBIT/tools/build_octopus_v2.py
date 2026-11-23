@@ -83,7 +83,7 @@ def main():
 
     seq = []
     order = [0, 1, 2, 1]  # ping-pong path
-    steps = 4
+    steps = 6
     for i in range(len(order) - 1):
         a, b = order[i], order[i + 1]
         for k in range(steps):

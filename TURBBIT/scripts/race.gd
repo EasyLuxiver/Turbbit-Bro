@@ -52,10 +52,10 @@ const INTRO_DOCK_FRONT_SCRIPT = preload("res://scripts/ui/intro_dock_front.gd")
 const INTRO_DOCK_RECT := Rect2(-2400.0, 202.64, 2800.0, 117.36)
 ## 制作人 2026-11-23：章鱼触手 v2——形变补帧后的 16 帧 ping-pong 条。
 const OCTOPUS_STRIP = preload("res://assets/art/octopus_strip.png")
-const OCT_FRAMES := 16
+const OCT_FRAMES := 24
 const OCT_FRAME_W := 258
 const OCT_FRAME_H := 500
-const OCT_FRAME_TIME := 0.09
+const OCT_FRAME_TIME := 0.06
 const WORLD_END := LevelDataScript.WORLD_END
 const HAZARD_WARN := 270.0
 ## 表演需要的空档：1.8 s 表演 + 1.0 s 结束宽限 + 换人/起跳提前量，按 260 px/s 取约 900 px。
@@ -174,13 +174,18 @@ var _art_puffer_frames: Array[Texture2D] = []
 ## 制作人 2026-11-22：丝滑版河豚。只保留 4 张关键美术帧（01/02/03/04），
 ## 中间过渡短、先“嘭”起来；04 重复三次做 1.10 过冲 → 1.03 回落 → 0.995 微沉 → 1.0。
 const PUFFER_FRAME_PATHS := [
-	"res://assets/art/puffer_anim_01_runtime.png",
-	"res://assets/art/puffer_anim_02_runtime.png",
-	"res://assets/art/puffer_anim_03_runtime.png",
-	"res://assets/art/puffer_anim_04_runtime.png",
-	"res://assets/art/puffer_anim_04_runtime.png",
-	"res://assets/art/puffer_anim_04_runtime.png",
-	"res://assets/art/puffer_anim_04_runtime.png",
+	"res://assets/art/puffer_silk_00.png",
+	"res://assets/art/puffer_silk_01.png",
+	"res://assets/art/puffer_silk_02.png",
+	"res://assets/art/puffer_silk_03.png",
+	"res://assets/art/puffer_silk_04.png",
+	"res://assets/art/puffer_silk_05.png",
+	"res://assets/art/puffer_silk_06.png",
+	"res://assets/art/puffer_silk_07.png",
+	"res://assets/art/puffer_silk_08.png",
+	"res://assets/art/puffer_silk_09.png",
+	"res://assets/art/puffer_silk_10.png",
+	"res://assets/art/puffer_silk_11.png",
 ]
 ## 7 个姿势：蓄力压扁 → 快速展开 → 1.10 过冲 → 1.03 回落 → 0.995 微沉 → 1.0 保持。
 const PUFFER_STAGE_SCALE := [
@@ -200,7 +205,7 @@ const PUFFER_FRAME_TOTAL := 1.0
 const PUFFER_EXPAND_START := 600.0
 const PUFFER_EXPAND_DIST := 100.0
 ## 最大帧不透明身体底边在画布 868/1132；缩放时锚这条边，水线不漂。
-const PUFFER_BODY_BOTTOM_FRAC := 868.0 / 1132.0
+const PUFFER_BODY_BOTTOM_FRAC := 303.0 / 360.0
 const PUFFER_BODY_BOTTOM_OFFSET := 41.2
 ## 七帧统一是 1168x1132 画布；最大帧不透明身体高 668 px。
 ## 游戏里要的是最大身体高 80 px，所以画布高度按 80 * 1132 / 668 反推，不能直接画 80。
@@ -9093,7 +9098,7 @@ func _draw_plain_rock(rect: Rect2, submerged: bool) -> void:
 	# 之前固定在浪线下 41 px，壳/兔子会从河豚肚子下面穿过去，看起来像撞上了。
 	var wave_y := WATER_DRAW_Y - _wave_offset(cx, cam_x)
 	var pose_scale := _puffer_scale_for_lead(lead)
-	var h := rect.size.y * 1.4 * 1132.0 / 668.0
+	var h := rect.size.y * 1.4 * 360.0 / 220.0
 	var w := h * float(tex.get_width()) / float(tex.get_height())
 	var body_bottom := wave_y - 1.0
 	var c := Vector2(cx, body_bottom - (PUFFER_BODY_BOTTOM_FRAC - 0.5) * h * pose_scale.y)
@@ -9124,6 +9129,10 @@ func _puffer_scale_for_stage(stage: int) -> Vector2:
 ## 在关键姿势之间插值，避免 50–100 ms 的缩放跳变；纹理仍只用 4 张关键帧。
 ## 鼓气/过冲段用 ease-out（先快后慢），回落段用 smoothstep，最后落到 1.0。
 func _puffer_scale_for_lead(lead: float) -> Vector2:
+	return Vector2.ONE
+
+
+func _puffer_scale_for_lead_unused(lead: float) -> Vector2:
 	var p := clampf((PUFFER_EXPAND_START - lead) / PUFFER_EXPAND_DIST, 0.0, 1.0)
 	if p >= 1.0 - 0.0001:
 		return Vector2.ONE
@@ -9150,15 +9159,11 @@ func _puffer_texture_for_lead(lead: float) -> Texture2D:
 ## 用距离而不是全局时钟，河豚才会在进入视野、靠近玩家时才鼓起来。
 func _puffer_frame_for_lead(lead: float) -> int:
 	var p := clampf((PUFFER_EXPAND_START - lead) / PUFFER_EXPAND_DIST, 0.0, 1.0)
-	# 浮点累加可能让最后一段略大于 1.0；到最大距离后必须落到最后一帧。
 	if p >= 1.0 - 0.0001:
-		return PUFFER_FRAME_PATHS.size() - 1
-	var acc := 0.0
-	for i in PUFFER_FRAME_HOLD.size():
-		acc += float(PUFFER_FRAME_HOLD[i]) / PUFFER_FRAME_TOTAL
-		if p < acc:
-			return i
-	return PUFFER_FRAME_PATHS.size() - 1
+		return _art_puffer_frames.size() - 1
+	return clampi(int(p * float(maxi(_art_puffer_frames.size() - 1, 1))),
+		0, maxi(_art_puffer_frames.size() - 1, 0))
+
 
 ## 把一张图按“铺满 rect、中心裁切”的方式画进去：不拉伸石头纹理。
 func _draw_stone_fill(tex: Texture2D, rect: Rect2, tint: Color) -> void:
