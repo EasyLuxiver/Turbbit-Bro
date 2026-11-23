@@ -22,8 +22,9 @@ def bake(name: str) -> None:
     f = TARGET_H / im.height
     im = im.resize((round(im.width * f), TARGET_H), Image.LANCZOS)
     # 源画偏奶油、缩到游戏尺寸后显灰；提饱和/对比，保持原画但不再发灰。
-    rgb = ImageEnhance.Color(im.convert("RGB")).enhance(1.45)
-    rgb = ImageEnhance.Contrast(rgb).enhance(1.08)
+    rgb = ImageEnhance.Color(im.convert("RGB")).enhance(1.75)
+    rgb = ImageEnhance.Contrast(rgb).enhance(1.1)
+    rgb = ImageEnhance.Brightness(rgb).enhance(1.04)
     a = im.split()[3]
     im = rgb.convert("RGBA")
     im.putalpha(a)

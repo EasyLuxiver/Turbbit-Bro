@@ -50,12 +50,12 @@ const USE_Z1_ART := false
 const INTRO_DOCK_BACK = preload("res://assets/art/intro_dock_back.png")
 const INTRO_DOCK_FRONT_SCRIPT = preload("res://scripts/ui/intro_dock_front.gd")
 const INTRO_DOCK_RECT := Rect2(-2400.0, 202.64, 2800.0, 117.36)
-## 制作人 2026-11-23：章鱼触手障碍的三帧（1→2→3→2 ping-pong）。
-const OCTOPUS_FRAMES = [
-	preload("res://assets/art/octopus_frames_1.png"),
-	preload("res://assets/art/octopus_frames_2.png"),
-	preload("res://assets/art/octopus_frames_3.png"),
-]
+## 制作人 2026-11-23：章鱼触手 v2——形变补帧后的 16 帧 ping-pong 条。
+const OCTOPUS_STRIP = preload("res://assets/art/octopus_strip.png")
+const OCT_FRAMES := 16
+const OCT_FRAME_W := 258
+const OCT_FRAME_H := 500
+const OCT_FRAME_TIME := 0.09
 const WORLD_END := LevelDataScript.WORLD_END
 const HAZARD_WARN := 270.0
 ## 表演需要的空档：1.8 s 表演 + 1.0 s 结束宽限 + 换人/起跳提前量，按 260 px/s 取约 900 px。
@@ -7325,10 +7325,7 @@ func _draw_switch_glow() -> void:
 	var t := Time.get_ticks_msec() * 0.001
 	var ring_a := 0.34 + 0.52 * a
 	var rx := 34.0 if who == "rabbit" else 52.0
-	# 角色周围的光晕：三圈很淡的金色，让“现在控的是谁”在远景也读得出。
-	for i in 3:
-		draw_circle(p + Vector2(0.0, -14.0), rx + 22.0 + float(i) * 16.0,
-			Color(1.0, 0.74, 0.20, 0.07 + 0.05 * a - float(i) * 0.015))
+	# 制作人 2026-11-23：取消角色背后的金色光晕（被当成阴影），只留脚底环。
 	# 脚底双环（外环粗一点、带脉冲）。
 	draw_set_transform(p + Vector2(0.0, ring_y), 0.0, Vector2(1.0, 0.26))
 	draw_arc(Vector2.ZERO, rx + 10.0, 0.0, TAU, 36,
@@ -9740,11 +9737,13 @@ func _draw_octopus_wall(rect: Rect2) -> void:
 	if rect.size.y < 40.0:
 		_draw_octopus_bubble(cx, rect.position.y, t)
 		return
-	# 三帧章鱼触手，ping-pong 循环；画幅严格等于判定框（96x250），
+	# 形变补帧后的章鱼触手：画幅严格等于判定框（129x250），
 	# 兔子和乌龟碰到这块都算撞。
-	var seq := [0, 1, 2, 1]
-	var fi := int(fmod(Time.get_ticks_msec() * 0.001 / 0.18, 4.0))
-	draw_texture_rect(OCTOPUS_FRAMES[seq[fi]], rect, false)
+	var fi := int(fmod(Time.get_ticks_msec() * 0.001 / OCT_FRAME_TIME,
+		float(OCT_FRAMES)))
+	draw_texture_rect_region(OCTOPUS_STRIP, rect,
+		Rect2(float(fi * OCT_FRAME_W), 0.0, float(OCT_FRAME_W),
+			float(OCT_FRAME_H)), Color.WHITE, false)
 	# 墙楣与触手顶之间是唯一的安全窗：用向上的淡气泡把“从这里过”画出来。
 	var gap_bottom := rect.position.y - 12.0
 	var gap_top := rect.position.y - 142.0
