@@ -16,6 +16,12 @@ const SURFACE_RECOVER_ACCEL := 3200.0
 const BODY_SIZE := Vector2(96, 56)
 ## PHASE2：乌龟下潜的力竭值。兔子用氧气，乌龟用肌肉；只影响下潜。
 const STAMINA_MAX := 100.0
+## 2026-11-23：体力改成“三次短潜”。↓ 花一格，潜 DIVE_TIME 秒后自动上浮；
+## 只在操控兔子时回格（把下潜绑回换人循环）。
+const DIVE_CHARGES := 3
+const DIVE_TIME := 1.70
+const DIVE_LOCK_TIME := 0.35
+const CHARGE_REGEN_TIME := 1.0
 ## 三格分档消耗：满格最慢、两格加快、一格最快。总时长仍约 7.5 s。
 const STAMINA_DRAIN_FULL := 10.0
 const STAMINA_DRAIN_MID := 16.0
@@ -44,6 +50,11 @@ var stamina_ramp_t := STAMINA_RAMP_TIME
 var stamina_speed_scale := 1.0
 ## 力竭后先停住，等玩家重新按一下 ↓ 才继续走（制作人要求）。
 var stamina_stopped := false
+var dive_charges := DIVE_CHARGES
+var dive_t := 0.0
+var surface_lock_t := 0.0
+var regen_t := 0.0
+var dive_armed := true
 var stamina_walking := false
 ## 在拱门/礁石里力竭：原地停住，不强推上浮也不被挤出去。
 var stamina_hold_in_place := false
@@ -135,6 +146,11 @@ func reset(start_pos: Vector2) -> void:
 	leap_pending_t = 0.0
 	stamina_ramp_t = STAMINA_RAMP_TIME
 	stamina_stopped = false
+	dive_charges = DIVE_CHARGES
+	dive_t = 0.0
+	surface_lock_t = 0.0
+	regen_t = 0.0
+	dive_armed = true
 	stamina_walking = false
 	stamina_hold_in_place = false
 	stamina_flip_pending = false
@@ -291,62 +307,40 @@ func _tick_surfboard(delta: float, controlled: bool, boosting: bool,
 	# 下潜只由“当前受控 + 此刻按住 ↓”成立；切走当帧就结束。
 	standby_dive_t = 0.0
 	stamina_exhausted_t = maxf(stamina_exhausted_t - delta, 0.0)
-	var wants_down: bool = vertical > 0.0
-	diving = controlled and wants_down 		and dunk_timer <= 0.0 and zap_stun_t <= 0.0
-	if diving and stamina <= 0.0:
-		# 体力已空：继续下潜，只记欠债；不会再自动上浮。
-		# 欠满 25 后仍能潜，但性能降到最低档。
-		stamina_debt = minf(stamina_debt + STAMINA_DEBT_DRAIN * delta,
-			STAMINA_DEBT_MAX)
-	elif diving:
-		var frac_now := clampf(stamina / STAMINA_MAX, 0.0, 1.0)
-		var drain := STAMINA_DRAIN_FULL
-		if frac_now <= 0.2:
-			drain = STAMINA_DRAIN_CRITICAL
-		elif frac_now <= 0.4:
-			drain = STAMINA_DRAIN_LOW
-		elif frac_now <= 0.8:
-			drain = STAMINA_DRAIN_MID
-		stamina = maxf(stamina - drain * delta, 0.0)
-		if stamina <= 0.0:
-			stamina = 0.0
-			stamina_just_exhausted = true
-			stamina_recovering = true
+	# FEEL-DIVE：三次短潜。↓ 花一格，固定时长后自动上浮；按住不会连发。
+	if controlled:
+		if dive_t > 0.0:
+			dive_t = maxf(dive_t - delta, 0.0)
+			if dive_t <= 0.0:
+				surface_lock_t = DIVE_LOCK_TIME
+		elif surface_lock_t > 0.0:
+			surface_lock_t = maxf(surface_lock_t - delta, 0.0)
+		if vertical <= 0.0:
+			dive_armed = true
+		if vertical > 0.0 and dive_armed and dive_t <= 0.0 				and surface_lock_t <= 0.0 and dive_charges > 0 				and dunk_timer <= 0.0 and zap_stun_t <= 0.0:
+			dive_charges -= 1
+			dive_t = DIVE_TIME
+			dive_armed = false
 	else:
-		# 不潜水就恢复；上限被欠债压低（100 - debt）。
-		# 跃起时不再中断恢复，只是降到 60% 速度。
-		var cap := STAMINA_MAX - stamina_debt
-		var rec := _stamina_recover_rate(clampf(stamina / STAMINA_MAX, 0.0, 1.0))
-		if leap_active:
-			rec *= 0.6
-		stamina = minf(stamina + rec * delta, cap)
-		# 先回满当前上限，满上限且在水面时才开始还债。
-		if stamina_debt > 0.0 and stamina >= cap - 0.05 				and position.y <= Tuning.NEUTRAL_DEPTH + 24.0:
-			stamina_debt = maxf(stamina_debt - STAMINA_DEBT_REPAY * delta, 0.0)
-			stamina = minf(STAMINA_MAX - stamina_debt, STAMINA_MAX)
-		if stamina > 10.0:
-			stamina_just_exhausted = false
-	if stamina >= STAMINA_MAX and stamina_recovering:
-		stamina_recovering = false
-	# 只有三格全空后才进入 30% 慢速；恢复从第一格开始提速，
-	# 单调递增但增速递减，直到恢复正常。
-	# 体力只影响下潜：速度 55–100%，深度 80–100%；前进速度不再掉。
-	# 透支期间按满体力性能；欠满后降到最低档，但不会上浮。
-	var perf_frac := clampf(stamina / STAMINA_MAX, 0.0, 1.0)
-	if stamina <= 0.0 and stamina_debt > 0.0 and stamina_debt < STAMINA_DEBT_MAX:
-		perf_frac = 1.0
-	var frac := perf_frac
+		if dive_t > 0.0:
+			dive_t = maxf(dive_t - delta, 0.0)
+	# 回格只认“当前操控兔子”。
+	if GameManager.current_control == "rabbit":
+		regen_t += delta
+		if regen_t >= CHARGE_REGEN_TIME:
+			regen_t = 0.0
+			dive_charges = mini(dive_charges + 1, DIVE_CHARGES)
+	else:
+		regen_t = 0.0
+	var diving_now: bool = controlled and dive_t > 0.0 		and dunk_timer <= 0.0 and zap_stun_t <= 0.0
+	diving = diving_now
+	# 旧体力字段按格数换算，供旧界面/测试读。
+	stamina = float(dive_charges) * (STAMINA_MAX / float(DIVE_CHARGES))
+	stamina_debt = 0.0
+	stamina_recovering = false
+	stamina_requires_release = false
 	var dive_speed_scale := 1.0
 	var depth_scale := 1.0
-	if frac <= 0.2:
-		dive_speed_scale = 0.55
-		depth_scale = 0.85
-	elif frac <= 0.4:
-		dive_speed_scale = 0.75
-		depth_scale = 0.92
-	elif frac <= 0.8:
-		dive_speed_scale = 0.90
-		depth_scale = 0.97
 	stamina_speed_scale = 1.0
 	if diving:
 		want_y = Tuning.NEUTRAL_DEPTH + Tuning.DIVE_DEPTH * depth_scale
@@ -526,6 +520,11 @@ func _stamina_recover_rate(frac: float) -> float:
 
 
 func refill_stamina() -> void:
+	dive_charges = DIVE_CHARGES
+	dive_t = 0.0
+	surface_lock_t = 0.0
+	regen_t = 0.0
+	dive_armed = true
 	stamina_debt = 0.0
 	stamina = STAMINA_MAX
 	stamina_recovering = false

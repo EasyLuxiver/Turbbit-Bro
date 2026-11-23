@@ -1,11 +1,8 @@
-extends SceneTree
-
-
-func _init() -> void:
-	for g in LevelData.GROUPS:
-		print("%s z%d %s x=%.0f w=%.0f identity=%s motion=%s" % [
-			String(g.get("group", "")), int(g.get("zone", 0)),
-			String(g.get("kind", "")), float(g.get("x", 0.0)),
-			float(g.get("w", 0.0)), String(g.get("identity", "")),
-			str(g.get("motion", {}))])
-	quit()
+extends Node
+func _ready() -> void:
+	var Level = preload("res://scripts/systems/level_data.gd")
+	for g in Level.groups():
+		var r: Rect2 = g["rects"][0]
+		print("GRP|%s|%d|%s|%.1f|%.1f|%s" % [g["group"], int(g["zone"]),
+			String(g["kind"]), r.position.x, r.size.x, String(g.get("identity", ""))])
+	get_tree().quit(0)
