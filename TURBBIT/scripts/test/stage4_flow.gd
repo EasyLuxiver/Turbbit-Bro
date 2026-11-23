@@ -67,7 +67,7 @@ func _flow_zh() -> void:
 	await _frames(4)
 	var race := get_tree().current_scene
 	_check(GameManager.state == GameManager.GameState.RUNNING, "zh ENTER starts race")
-	_check(race.hud.zone_label.text != "" and race.hud._track_label.text != "", "zh race HUD")
+	_check(race.hud.zone_label.text != "" and race.hud._race_track != null, "zh race HUD")
 	race.test_disable_hazards = true
 
 	await _press(KEY_ESCAPE)
@@ -108,7 +108,7 @@ func _flow_en() -> void:
 	await _frames(4)
 	var race := get_tree().current_scene
 	_check(GameManager.state == GameManager.GameState.RUNNING, "en ENTER starts race")
-	_check(race.hud.zone_label.text != "" and race.hud._track_label.text != "", "en race HUD")
+	_check(race.hud.zone_label.text != "" and race.hud._race_track != null, "en race HUD")
 	_check(not race.hud.control_label.text.contains("控制"), "en HUD has no leftover Chinese")
 	race.test_disable_hazards = true
 

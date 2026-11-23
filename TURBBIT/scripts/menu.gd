@@ -6,6 +6,7 @@ extends Control
 const UiTheme = preload("res://scripts/ui/ui_theme.gd")
 const SlimeScript = preload("res://scripts/ui/menu_slime.gd")
 const BrushOption = preload("res://scripts/ui/brush_option_button.gd")
+const SettingsPanelScript = preload("res://scripts/ui/settings_panel.gd")
 const RaceScript = preload("res://scripts/race.gd")
 
 const OPT_UNSEL := Color(1.0, 0.96, 0.88)
@@ -150,26 +151,18 @@ func _build_ui() -> void:
 		_root.queue_free()
 	_root = null
 	_focusables.clear()
+	BrushOption.reset()
 	var layer := Control.new()
 	add_child(layer)
 	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_root = layer
 
 	if _settings_open:
-		var shade := ColorRect.new()
-		shade.color = Color(0.02, 0.045, 0.07, 0.62)
-		shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		shade.mouse_filter = Control.MOUSE_FILTER_STOP
-		layer.add_child(shade)
-		var center := CenterContainer.new()
-		center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		layer.add_child(center)
-		var box := VBoxContainer.new()
-		box.alignment = BoxContainer.ALIGNMENT_CENTER
-		box.add_theme_constant_override("separation", 16)
-		center.add_child(box)
-		_build_settings(box)
-		_grab_focus.call_deferred()
+		# 制作人的设置包：底/云/四个标签/音量条/滑块/箭头/关闭。
+		var panel := SettingsPanelScript.new()
+		panel.closed.connect(_on_back)
+		layer.add_child(panel)
+		_focusables.clear()
 		return
 
 	if _credits_open:
@@ -431,6 +424,10 @@ func _build_quit_confirm(layer: Control) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if not BrushOption.armed and (event is InputEventMouseMotion 			or event is InputEventKey or event is InputEventMouseButton):
+		BrushOption.arm()
+		for b in _focusables:
+			BrushOption.refresh(b)
 	if not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	var key: int = event.keycode

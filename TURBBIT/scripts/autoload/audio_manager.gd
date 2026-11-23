@@ -11,6 +11,7 @@ var _pool: Array[AudioStreamPlayer] = []
 var _next := 0
 var _last_ms: Dictionary = {}
 var _paused := false
+var _sfx_bus := -1
 var _log := false
 ## 音频调试：允许从 ~/Documents/TURBBIT-Audio/sfx/ 覆盖内嵌音效。
 var debug_mode := false
@@ -35,9 +36,10 @@ func _ready() -> void:
 			if s != null:
 				_streams[name.get_basename()] = s
 	print("AUDIO streams=", _streams.size())
+	_ensure_sfx_bus()
 	for i in POOL:
 		var p := AudioStreamPlayer.new()
-		p.bus = "Master"
+		p.bus = "SFX" if _sfx_bus >= 0 else "Master"
 		add_child(p)
 		_pool.append(p)
 	if debug_mode:
@@ -45,6 +47,23 @@ func _ready() -> void:
 
 
 ## 暂停时停止所有正在播的音效；恢复时不续播旧尾巴。
+func _ensure_sfx_bus() -> void:
+	for i in AudioServer.bus_count:
+		if AudioServer.get_bus_name(i) == "SFX":
+			_sfx_bus = i
+			return
+	AudioServer.add_bus()
+	_sfx_bus = AudioServer.bus_count - 1
+	AudioServer.set_bus_name(_sfx_bus, "SFX")
+	AudioServer.set_bus_send(_sfx_bus, "Master")
+	AudioServer.set_bus_volume_db(_sfx_bus, -2.0)
+
+
+func set_sfx_volume(v: float) -> void:
+	if _sfx_bus >= 0:
+		AudioServer.set_bus_volume_db(_sfx_bus, linear_to_db(maxf(v, 0.001)))
+
+
 func set_paused(p: bool) -> void:
 	_paused = p
 	if p:

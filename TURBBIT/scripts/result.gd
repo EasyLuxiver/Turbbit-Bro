@@ -24,6 +24,7 @@ var _bg_tex: Texture2D
 
 
 func _ready() -> void:
+	BrushOption.reset()
 	MusicManager.play("result")
 	AudioManager.play_or("result_sting", "", -3.0)
 	_bg_tex = load("res://art_source/scene/generated/z1_islands_333333.png") as Texture2D
@@ -154,7 +155,6 @@ func _build_ui() -> void:
 		func() -> void: GameManager.go_to_menu())
 
 	_refresh()
-	get_tree().process_frame.connect(_focus_again, CONNECT_ONE_SHOT)
 
 
 func _refresh() -> void:
@@ -279,6 +279,13 @@ func _button(box: Container, text: String, cb: Callable) -> Button:
 	button.pressed.connect(cb)
 	box.add_child(button)
 	return button
+
+
+func _input(event: InputEvent) -> void:
+	if not BrushOption.armed and (event is InputEventMouseMotion 			or event is InputEventKey or event is InputEventMouseButton):
+		BrushOption.arm()
+		for b in [_again_button, _menu_button]:
+			BrushOption.refresh(b)
 
 
 func _focus_again() -> void:

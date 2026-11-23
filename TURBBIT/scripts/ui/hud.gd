@@ -853,8 +853,8 @@ func _layout() -> void:
 	var vp := get_viewport_rect().size
 	if _race_track != null:
 		var tw := minf(vp.x * 0.42, 700.0)
-		_race_track.position = Vector2((vp.x - tw) * 0.5, 10.0)
-		_race_track.size = Vector2(tw, 26.0)
+		_race_track.position = Vector2((vp.x - tw) * 0.5, 8.0)
+		_race_track.size = Vector2(tw, 36.0)
 	if _track_label != null:
 		_track_label.position = Vector2((vp.x - 300.0) * 0.5, 40.0)
 		_track_label.size = Vector2(300.0, 22.0)

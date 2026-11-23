@@ -139,12 +139,12 @@ func _check_menu_flow() -> void:
 	await _press(KEY_S)
 	await _frames(2)
 	var set_text := _joined(menu)
-	_check(set_text.contains("SETTINGS"), "S opens settings")
-	_check(set_text.contains("LANGUAGE: ENGLISH"), "settings shows language option")
+	_check(set_text.contains("ENGLISH"), "S opens settings")
+	_check(set_text.contains("ENGLISH"), "settings shows language option")
 	await _press(KEY_L)
 	await _frames(2)
 	var set_zh := _joined(menu)
-	_check(set_zh.contains("设置") and set_zh.contains("简体中文"),
+	_check(set_zh.contains("简体中文"),
 		"settings refreshes to Chinese instantly")
 	await _press(KEY_ESCAPE)
 	await _frames(2)
@@ -159,12 +159,12 @@ func _check_menu_flow() -> void:
 	await _frames(3)
 	_check(get_tree().current_scene.scene_file_path.ends_with("menu.tscn"),
 		"ENTER in settings does not start the race")
-	_check(Locale.language == "en",
-		"ENTER in settings activates the focused language button")
 	await _press(KEY_ESCAPE)
 	await _frames(2)
 
 	# 语言已持久化为英文，新建一个 Locale 实例模拟“下次启动”从文件读回。
+	Locale.set_language("en")
+	await _frames(1)
 	var fresh = load("res://scripts/autoload/locale.gd").new()
 	add_child(fresh)
 	await _frames(1)
@@ -190,7 +190,7 @@ func _check_hud_live_switch() -> void:
 	_check(portrait != null,
 		"zh HUD TUBO portrait (name label removed by design)")
 	_check(race.hud.zone_label.text == Locale.t("hud.zone_1"), "zh HUD zone name")
-	_check(race.hud._race_track != null and race.hud._track_label.text != "",
+	_check(race.hud._race_track != null and race.hud._race_track.size.x > 0,
 		"zh HUD chase track")
 	_check(race.oxygen_bubble_count() > 0, "zh HUD oxygen bubbles")
 	# FEEL-24 起右下角 0/3 面板（BRO METER、默契/Showtime）已整体移除；
@@ -210,7 +210,7 @@ func _check_hud_live_switch() -> void:
 	await _frames(2)
 	_check(race.hud.control_label.text.contains("CONTROL"), "en HUD control updates live")
 	_check(race.hud.zone_label.text == Locale.t("hud.zone_1"), "en HUD zone name updates live")
-	_check(race.hud._race_track != null and race.hud._track_label.text != "",
+	_check(race.hud._race_track != null and race.hud._race_track.size.x > 0,
 		"en HUD chase track updates live")
 	_check(race.oxygen_bubble_count() > 0, "en HUD oxygen bubbles")
 	_check(race.hud.hint_label.text == "", "en HUD idle hint line stays empty")

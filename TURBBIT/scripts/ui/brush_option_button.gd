@@ -4,6 +4,24 @@ extends RefCounted
 const BRUSH := preload("res://assets/ui/brush_white.png")
 const CREAM := Color(1.0, 0.96, 0.84)
 const INK := Color(0.14, 0.07, 0.05)
+## 打开界面时不要默认亮起选中态；等玩家真的动鼠标/按键后再启用笔触。
+static var armed := false
+
+
+static func reset() -> void:
+	armed = false
+
+
+static func arm() -> void:
+	armed = true
+
+
+static func refresh(b: Button) -> void:
+	if b == null or not is_instance_valid(b):
+		return
+	if not b.has_meta("brush_size"):
+		return
+	apply(b, int(b.get_meta("brush_size")))
 
 
 static func apply(b: Button, font_size: int) -> void:
@@ -11,6 +29,7 @@ static func apply(b: Button, font_size: int) -> void:
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	if Locale.heading_font != null:
 		b.add_theme_font_override("font", Locale.heading_font)
+	b.set_meta("brush_size", font_size)
 	b.add_theme_font_size_override("font_size", font_size)
 	b.add_theme_color_override("font_color", CREAM)
 	# 制作人 2026-11-23：选中不改字色，只加白色笔触。
@@ -35,6 +54,7 @@ static func apply(b: Button, font_size: int) -> void:
 	var empty := StyleBoxEmpty.new()
 	for st in ["normal", "pressed", "disabled"]:
 		b.add_theme_stylebox_override(st, empty)
-	b.add_theme_stylebox_override("hover", brush)
-	b.add_theme_stylebox_override("focus", brush)
+	var hot_style: StyleBox = brush if armed else empty
+	b.add_theme_stylebox_override("hover", hot_style)
+	b.add_theme_stylebox_override("focus", hot_style)
 

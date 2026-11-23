@@ -11,7 +11,11 @@ var _fail_rig: Node2D
 var _shell_tex: Texture2D
 
 
+var _brush_buttons: Array[Button] = []
+
+
 func _ready() -> void:
+	BrushOption.reset()
 	MusicManager.play("fail")
 	AudioManager.play_or("fail_sting", "", -3.0)
 	queue_redraw()
@@ -129,8 +133,10 @@ func _build() -> void:
 	box.add_child(_button_row)
 	var again := _button(Locale.t("fail.again"),
 		func() -> void: GameManager.start_race())
+	_brush_buttons.append(again)
 	var menu := _button(Locale.t("fail.menu"),
 		func() -> void: GameManager.go_to_menu())
+	_brush_buttons.append(menu)
 	_button_row.add_child(again)
 	_button_row.add_child(menu)
 	var hint := Label.new()
@@ -139,7 +145,6 @@ func _build() -> void:
 	hint.add_theme_font_size_override("font_size", 18)
 	hint.add_theme_color_override("font_color", Color(0.6, 0.78, 0.9))
 	box.add_child(hint)
-	get_tree().process_frame.connect(func() -> void: again.grab_focus(), CONNECT_ONE_SHOT)
 
 
 ## 和主菜单同一套：平时只有字，悬停/选中刷一道白色毛笔笔触。
@@ -149,6 +154,13 @@ func _button(text: String, cb: Callable) -> Button:
 	BrushOption.apply(b, 30)
 	b.pressed.connect(cb)
 	return b
+
+
+func _input(event: InputEvent) -> void:
+	if not BrushOption.armed and (event is InputEventMouseMotion 			or event is InputEventKey or event is InputEventMouseButton):
+		BrushOption.arm()
+		for b in _brush_buttons:
+			BrushOption.refresh(b)
 
 
 func _unhandled_input(event: InputEvent) -> void:
