@@ -42,8 +42,10 @@ func _draw_oxygen() -> void:
 	var hr: Rect2 = race.cutout_rig.part_rect_global("r_head")
 	if hr.size.x <= 1.0:
 		return
-	# 正上方：用头部实际的 AABB 中心。
+	# 正上方：角色正中间那条竖线（r_torso 骨骼的世界 X）。
 	var cx := hr.get_center().x
+	if race.cutout_rig != null and race.cutout_rig.bones.has("r_torso"):
+		cx = race.cutout_rig.bones["r_torso"].global_position.x
 	var center := Vector2(cx, hr.position.y - 12.0)
 	var remaining: float = r * 3.0
 	var t := Time.get_ticks_msec() * 0.006
@@ -67,7 +69,10 @@ func _draw_charges() -> void:
 	var sr: Rect2 = race.cutout_rig.part_rect_global("t_shell")
 	if sr.size.x <= 1.0:
 		return
-	var anchor := Vector2(sr.get_center().x, sr.end.y + 14.0)
+	var cx := sr.get_center().x
+	if race.cutout_rig != null and race.cutout_rig.bones.has("t_shell"):
+		cx = race.cutout_rig.bones["t_shell"].global_position.x
+	var anchor := Vector2(cx, sr.end.y + 14.0)
 	var gap := 24.0
 	var start := anchor - Vector2(gap, 0.0)
 	for i in 3:

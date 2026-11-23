@@ -13,7 +13,7 @@ const BroPortraitScript = preload("res://scripts/ui/bro_portrait.gd")
 const SPEED := 220.0
 ## 教学直接跑正式 Z1：前几组障碍就是教学素材，不另建/不删除关卡。
 const END_X := 6800.0
-const STEP_X := [2400.0, 4920.0, 6600.0, 6800.0]
+const STEP_X := [1900.0, 3600.0, 6000.0, 6800.0]
 
 var race: Node
 var step := 0

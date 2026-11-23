@@ -9099,7 +9099,7 @@ func _draw_plain_rock(rect: Rect2, submerged: bool) -> void:
 	var pose_scale := _puffer_scale_for_lead(lead)
 	var h := rect.size.y * 1.4 * 360.0 / 220.0
 	var w := h * float(tex.get_width()) / float(tex.get_height())
-	var body_bottom := wave_y - 1.0
+	var body_bottom := wave_y + 7.0
 	var c := Vector2(cx, body_bottom - (PUFFER_BODY_BOTTOM_FRAC - 0.5) * h * pose_scale.y)
 	var tilt := clampf(_wave_slope(cx, cam_x) * 0.35, -0.07, 0.07)
 	# 河豚是水面障碍，不能吃其他岩石的 submerged 灰绿 tint；保持原画颜色。
