@@ -6504,7 +6504,7 @@ func _draw_world_v2(cam_x: float) -> void:
 	# ART-AI：Z1/Z3 用 4:1 全景（手绘水体已从图里裁出，见 _v2_water）。
 	var z1a := _zone_layer_fade(cam_x, LevelDataScript.ZONES[0])
 	if z1a > 0.001:
-		_v2_panorama(cam_x, _art_pano_z1_tex, 0.0, 0.08, z1a,
+		_v2_panorama(cam_x, _art_pano_z1_tex, 0.0, 0.10, z1a,
 			-227.0, 3400.0, 850.0, Color(1, 1, 1), wipe,
 			_v2_keep_right(incoming, 1))
 	# Z2 用制作人提供的 背景.png 条带，不重复、不镜像。
@@ -6513,7 +6513,7 @@ func _draw_world_v2(cam_x: float) -> void:
 		_v2_z2_dock(cam_x, z2a, wipe, _v2_keep_right(incoming, 2))
 	var z3a := _zone_layer_fade(cam_x, LevelDataScript.ZONES[2])
 	if z3a > 0.001:
-		_v2_panorama(cam_x, _art_pano_z3_tex, 34000.0, 0.048, z3a,
+		_v2_panorama(cam_x, _art_pano_z3_tex, 34000.0, 0.065, z3a,
 			-159.0, 2900.0, 725.0, Color(1, 1, 1), wipe,
 			_v2_keep_right(incoming, 3))
 	_v2_water(cam_x, wipe, incoming)
