@@ -50,6 +50,12 @@ const USE_Z1_ART := false
 const INTRO_DOCK_BACK = preload("res://assets/art/intro_dock_back.png")
 const INTRO_DOCK_FRONT_SCRIPT = preload("res://scripts/ui/intro_dock_front.gd")
 const INTRO_DOCK_RECT := Rect2(-2400.0, 202.64, 2800.0, 117.36)
+## 制作人 2026-11-23：章鱼触手障碍的三帧（1→2→3→2 ping-pong）。
+const OCTOPUS_FRAMES = [
+	preload("res://assets/art/octopus_frames_1.png"),
+	preload("res://assets/art/octopus_frames_2.png"),
+	preload("res://assets/art/octopus_frames_3.png"),
+]
 const WORLD_END := LevelDataScript.WORLD_END
 const HAZARD_WARN := 270.0
 ## 表演需要的空档：1.8 s 表演 + 1.0 s 结束宽限 + 换人/起跳提前量，按 260 px/s 取约 900 px。
@@ -5481,10 +5487,7 @@ func _draw_sleep_fx() -> void:
 		if v < SLEEP_DOZE:
 			continue
 		var p: Vector2 = turtle.position if who == "turtle" else rabbit.position
-		var z := "Z" if v < SLEEP_ZZZ else ("ZZ" if v < SLEEP_PRE else "ZZZ")
-		var col := Color(0.62, 0.9, 1.0, 0.7 + 0.2 * sin(t * 2.0))
-		draw_string(ThemeDB.fallback_font, p + Vector2(26, -78 - sin(t * 2.2) * 3.0),
-			z, HORIZONTAL_ALIGNMENT_LEFT, -1, 18 + sleep_stage(who) * 4, col)
+		# 制作人 2026-11-23：取消 ZZZ 文字，只保留电弧/气泡。
 		if v >= SLEEP_PRE:
 			# 临界：身体周围开始冒小电弧，持续压力不只在条上。
 			for i in 4:
@@ -7440,7 +7443,7 @@ func _draw_contact_shadows() -> void:
 			shadow_log.append({"who": "rabbit", "kind":
 				("dock" if on_dock else ("shell" if on_shell else "water")),
 				"x": foot.x, "y": ground + 1.0})
-			_draw_soft_shadow(Vector2(foot.x, ground + 1.0), w, a * k2, k2)
+			# 制作人 2026-11-23：取消兔子身下的椭圆阴影，只保留影子记账。
 		else:
 			# 兔子落水：水线处一圈急散的白环，不再画椭圆。
 			shadow_log.append({"who": "rabbit", "kind": "ripple",
@@ -9095,7 +9098,7 @@ func _draw_plain_rock(rect: Rect2, submerged: bool) -> void:
 	var pose_scale := _puffer_scale_for_lead(lead)
 	var h := rect.size.y * 1.4 * 1132.0 / 668.0
 	var w := h * float(tex.get_width()) / float(tex.get_height())
-	var body_bottom := rect.end.y - clampf(_wave_offset(cx, cam_x) * 0.6, -3.0, 3.0)
+	var body_bottom := wave_y - 1.0
 	var c := Vector2(cx, body_bottom - (PUFFER_BODY_BOTTOM_FRAC - 0.5) * h * pose_scale.y)
 	var tilt := clampf(_wave_slope(cx, cam_x) * 0.35, -0.07, 0.07)
 	# 河豚是水面障碍，不能吃其他岩石的 submerged 灰绿 tint；保持原画颜色。
@@ -9737,15 +9740,11 @@ func _draw_octopus_wall(rect: Rect2) -> void:
 	if rect.size.y < 40.0:
 		_draw_octopus_bubble(cx, rect.position.y, t)
 		return
-	if _art_tentacle_tex == null:
-		return
-	var tex := _art_tentacle_tex
-	var tw := float(tex.get_width())
-	var th := float(tex.get_height())
-	# 只有一根主触手：底端在屏幕外 940，顶端正好到墙身判定上沿。
-	var sway := sin(t * 1.05) * 0.045
-	var tent_h := 940.0 - rect.position.y
-	_draw_big_tentacle(tex, Vector2(cx + 10.0, 940.0), tent_h, sway, 1.0)
+	# 三帧章鱼触手，ping-pong 循环；画幅严格等于判定框（96x250），
+	# 兔子和乌龟碰到这块都算撞。
+	var seq := [0, 1, 2, 1]
+	var fi := int(fmod(Time.get_ticks_msec() * 0.001 / 0.18, 4.0))
+	draw_texture_rect(OCTOPUS_FRAMES[seq[fi]], rect, false)
 	# 墙楣与触手顶之间是唯一的安全窗：用向上的淡气泡把“从这里过”画出来。
 	var gap_bottom := rect.position.y - 12.0
 	var gap_top := rect.position.y - 142.0
@@ -9771,15 +9770,6 @@ func _draw_octopus_wall(rect: Rect2) -> void:
 			draw_texture_rect(_art_bubble_tex,
 				Rect2(bx - s * 0.5, by - s * 0.5, s, s), false,
 				Color(0.78, 1.0, 0.45, 0.45 * (1.0 - k)))
-	# 水下段压暗：按触手剪影裁，不盖方块。
-	var uw := WATER_DRAW_Y
-	var top_y := rect.position.y
-	var frac := clampf((uw - top_y) / maxf(940.0 - top_y, 1.0), 0.0, 1.0)
-	draw_texture_rect_region(tex,
-		Rect2(cx + 10.0 - tent_h * tw / th * 0.5, uw,
-			tent_h * tw / th, 940.0 - uw),
-		Rect2(0.0, frac * th, tw, (1.0 - frac) * th),
-		Color(0.30, 0.52, 0.58, 0.46))
 
 
 ## 单条大触手：整张纹理以底端为轴摆动；分段画会在段缝处露出楔形缺口，

@@ -28,7 +28,8 @@ func _run() -> void:
 	race.test_no_finish = true
 	race.test_no_lessons = true
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
-	var shots := [["07-z1", 1200.0], ["08-z2", 15500.0], ["09-z3", 38500.0]]
+	var shots := [["07-z1", 1200.0], ["08-z2", 15500.0], ["09-z3", 38500.0],
+		["10-wall", 6300.0], ["11-puffer", 3000.0]]
 	for sh in shots:
 		var x: float = sh[1]
 		race.turtle.reset(Vector2(x, race.surface_ref()))

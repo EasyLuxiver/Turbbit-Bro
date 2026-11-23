@@ -423,7 +423,7 @@ func _refresh() -> void:
 		_race_track.caught = passed >= total
 		_race_track.queue_redraw()
 		if _track_label != null:
-			_track_label.text = Locale.t("hud.chase_caught") if passed >= total 				else Locale.t("hud.chase_remaining", [total - passed])
+			_track_label.visible = false
 
 	# ---- 左下：食物（氧气改为 TUBO 头顶气泡，不再显示数值） ----
 	snack_row.visible = false

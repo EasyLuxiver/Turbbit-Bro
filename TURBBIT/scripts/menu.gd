@@ -342,15 +342,6 @@ func _build_settings(box: VBoxContainer) -> void:
 		var nxt: Button = _focusables[(i + 1) % _focusables.size()]
 		_focusables[i].focus_neighbor_top = _focusables[i].get_path_to(prev)
 		_focusables[i].focus_neighbor_bottom = _focusables[i].get_path_to(nxt)
-	box.add_child(_spacer(18))
-	var hint := Label.new()
-	hint.text = Locale.t("settings.keys")
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_font_size_override("font_size", 20)
-	hint.add_theme_color_override("font_color", Color(0.94, 0.92, 0.86, 0.90))
-	hint.add_theme_color_override("font_outline_color", Color(0.02, 0.045, 0.07, 0.85))
-	hint.add_theme_constant_override("outline_size", 3)
-	box.add_child(hint)
 
 
 ## 制作人员名单：先占位，等名单定稿再换真实内容。
@@ -394,31 +385,11 @@ func _on_back_credits() -> void:
 	_refresh()
 
 
-func _text_action(parent: VBoxContainer, text: String, cb: Callable) -> Button:
+func _text_action(parent: Container, text: String, cb: Callable) -> Button:
+	# 和主菜单同一套白色笔触选中。
 	var b := Button.new()
 	b.text = text
-	b.flat = true
-	b.focus_mode = Control.FOCUS_ALL
-	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.custom_minimum_size = Vector2(560, 56)
-	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	b.add_theme_font_size_override("font_size", 32)
-	if Locale.heading_font != null:
-		b.add_theme_font_override("font", Locale.heading_font)
-	b.add_theme_color_override("font_color", OPT_UNSEL)
-	b.add_theme_color_override("font_hover_color", OPT_SEL)
-	b.add_theme_color_override("font_focus_color", OPT_SEL)
-	b.add_theme_color_override("font_pressed_color", OPT_SEL)
-	b.add_theme_color_override("font_outline_color", OPT_DARK)
-	b.add_theme_constant_override("outline_size", 6)
-	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
-		b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	b.set_meta("base_text", text)
-	b.focus_entered.connect(_on_option_focus.bind(b))
-	b.focus_exited.connect(_on_option_blur.bind(b))
-	b.mouse_entered.connect(func() -> void: b.grab_focus())
-	b.button_down.connect(func() -> void: _press_scale(b, 0.95))
-	b.button_up.connect(func() -> void: _press_scale(b, 1.0))
+	BrushOption.apply(b, 28)
 	b.pressed.connect(cb)
 	parent.add_child(b)
 	return b

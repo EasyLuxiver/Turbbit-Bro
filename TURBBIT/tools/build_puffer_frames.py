@@ -7,7 +7,7 @@ outline averages away, leaving a pale blob ("发灰"). Baking at 264 px with a
 The canvas proportions are preserved so race.gd's body-fraction math still
 holds (PUFFER_BODY_BOTTOM_FRAC etc.).
 """
-from PIL import Image, ImageFilter
+from PIL import Image, ImageFilter, ImageEnhance
 
 SRC = r"d:\GAMESTUDIO\TURBBIT\art_source\scene\generated"
 OUT = r"d:\GAMESTUDIO\TURBBIT\assets\art"
@@ -21,6 +21,12 @@ def bake(name: str) -> None:
     im = Image.open(f"{SRC}\\{name}.png").convert("RGBA")
     f = TARGET_H / im.height
     im = im.resize((round(im.width * f), TARGET_H), Image.LANCZOS)
+    # 源画偏奶油、缩到游戏尺寸后显灰；提饱和/对比，保持原画但不再发灰。
+    rgb = ImageEnhance.Color(im.convert("RGB")).enhance(1.45)
+    rgb = ImageEnhance.Contrast(rgb).enhance(1.08)
+    a = im.split()[3]
+    im = rgb.convert("RGBA")
+    im.putalpha(a)
     alpha = im.split()[3]
     grow = alpha.filter(ImageFilter.MaxFilter(OUTLINE_PX * 2 + 1))
     dark = Image.new("RGBA", im.size, OUTLINE_RGB + (0,))

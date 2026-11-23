@@ -52,7 +52,7 @@ func _draw_oxygen() -> void:
 			continue
 		var col: Color = state["color"]
 		col.a = 0.22 + 0.72 * fill
-		var p := center + Vector2(float(i - 1) * 17.0, -absf(float(i - 1)) * 3.0)
+		var p := center + Vector2(float(i - 1) * 17.0, 0.0)
 		var pulse := 0.88 + 0.12 * absf(sin(t * 2.2 + float(i)))
 		draw_circle(p, 7.0, Color(col.r, col.g, col.b, col.a * pulse))
 		draw_circle(p - Vector2(2.0, 2.0), 2.2,
