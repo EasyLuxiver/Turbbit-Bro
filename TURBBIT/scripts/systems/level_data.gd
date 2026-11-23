@@ -98,7 +98,7 @@ const KIND_SPEC := {
 	# 高墙是两段矩形：墙楣（压骑乘兔）+ 墙身（压巡航壳和深潜路线），
 	# 中间 82～236 的窗口只放得下跃起到顶的壳。y/h 这里给整墙的外部尺寸
 	# （y 与墙楣上沿同值），真正的两段几何由 build_group 写死。
-	"HIGH_WALL": {"y": 86.0, "h": 400.0, "w": 129.0,
+	"HIGH_WALL": {"y": 86.0, "h": 400.0, "w": 200.0,
 		"hint": "HIGH WALL", "action": "LEAP + KICK",
 		"lesson": "HIGH WALL - LEAP, SWITCH, KICK"},
 }
@@ -156,7 +156,7 @@ const GROUPS := [
 	# 现在中段插进 wall1（跃起+蹬踏，BOTH）：47.5 s 必须两角色配合一次，
 	# 三连兔子拆成“两连 + 一次配合”，窗口里角色切换两次。间距全部 4.9~5.1 s。
 	{"group": "birdC", "zone": 1, "kind": "LOW_BIRD", "x": 6100.0, "w": 110.0},
-	{"group": "wall1", "zone": 1, "kind": "HIGH_WALL", "x": 6550.5, "w": 129.0},
+	{"group": "wall1", "zone": 1, "kind": "HIGH_WALL", "x": 6515.0, "w": 200.0},
 	{"group": "gate2", "zone": 1, "kind": "DIVE_GATE", "x": 7440.0, "w": 180.0},
 	# CORE-FEEL-07 P1-E：bird2 从 13300 收到 12850。原 gate2→bird2→beam1 是
 	# “5.05 / 5.18 s”两拍同速；现在变成 3.05 s 的突然一拍，再留 7.23 s 长呼吸，
@@ -201,7 +201,7 @@ const GROUPS := [
 		"identity": "sea_rock"},
 	{"group": "beam4", "zone": 2, "kind": "LOW_BEAM", "x": 18433.2, "w": 180.0,
 		"no_anti_dive": true, "dual": true, "combo": "beam4_dual"},
-	{"group": "wall2", "zone": 2, "kind": "HIGH_WALL", "x": 19539.2, "w": 129.0},
+	{"group": "wall2", "zone": 2, "kind": "HIGH_WALL", "x": 19503.7, "w": 200.0},
 	{"group": "rock6", "zone": 2, "kind": "SURFACE_ROCK", "x": 20579.0, "w": 140.0,
 		"no_anti_dive": true, "dual": true},
 	{"group": "gate4", "zone": 2, "kind": "DIVE_GATE", "x": 21423.1, "w": 180.0,
@@ -253,7 +253,7 @@ const GROUPS := [
 			"bias": -18.0, "phase": 0.35}},
 	{"group": "bird6", "zone": 3, "kind": "LOW_BIRD", "x": 38546.4, "w": 120.0,
 		"combo": "log5_bird6", "relay": true, "dual": true},
-	{"group": "wall3", "zone": 3, "kind": "HIGH_WALL", "x": 39172.8, "w": 129.0},
+	{"group": "wall3", "zone": 3, "kind": "HIGH_WALL", "x": 39137.3, "w": 200.0},
 	{"group": "beam7", "zone": 3, "kind": "LOW_BEAM", "x": 39826.4, "w": 170.0,
 		"combo": "wall3_beam7"},
 	# REBUILD-05 F：Z3 第二组潮汐岩（同规格）。这组比样板宽 20 px，
@@ -514,8 +514,13 @@ static func build_group(spec: Dictionary) -> Dictionary:
 	# 墙楣保持 86 不动：抬高墙楣只会让骑乘兔要跳得更高，实测把窗口收窄了（见 PHASE-H 报告）。
 	# 墙身下沿 486 不动，深潜仍被挡死。
 	if kind == "HIGH_WALL":
+		# 制作人 2026-11-23：章鱼触手从水底长上来。判定拆成三段：
+		# 顶端窄（可以从上面跃过）、水下段宽（挡住下潜）、墙楣压骑乘兔。
+		var tip_w := 56.0
+		var body_w := 200.0
 		rects = [Rect2(gx, 86.0, w, 16.0),
-			Rect2(gx, 236.0, w, 250.0)]
+			Rect2(gx + (w - tip_w) * 0.5, 236.0, tip_w, 40.0),
+			Rect2(gx + (w - body_w) * 0.5, 276.0, body_w, 244.0)]
 	# 俯冲海鸟：主判定带之外再加一段“俯冲空域”（装载 +34 后世界 130～234）。
 	# 这一段不是把主判定带放大——它对应画出来的下潜轨迹和翅膀扫过的空间：
 	# 站立/跳跃/跃起都会撞进去，趴低从它下方过，乌龟下潜从水下过（见文件头）。

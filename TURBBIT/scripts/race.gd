@@ -9734,14 +9734,19 @@ func _draw_hazard(group: Dictionary, index: int) -> void:
 func _draw_octopus_wall(rect: Rect2) -> void:
 	var t := Time.get_ticks_msec() * 0.001
 	var cx := rect.position.x + rect.size.x * 0.5
-	if rect.size.y < 40.0:
+	if rect.size.y < 30.0:
 		_draw_octopus_bubble(cx, rect.position.y, t)
+		return
+	if rect.size.y < 120.0:
 		return
 	# 形变补帧后的章鱼触手：画幅严格等于判定框（129x250），
 	# 兔子和乌龟碰到这块都算撞。
 	var fi := int(fmod(Time.get_ticks_msec() * 0.001 / OCT_FRAME_TIME,
 		float(OCT_FRAMES)))
-	draw_texture_rect_region(OCTOPUS_STRIP, rect,
+	# 从水底往上长：顶端对齐 tip 的上沿（判定的 body 上沿 - 40），
+	# 高度一直画到 700（水下视觉），宽度等于判定 body 的 200。
+	var vis := Rect2(rect.position.x, rect.position.y - 55.0, rect.size.x, 445.0)
+	draw_texture_rect_region(OCTOPUS_STRIP, vis,
 		Rect2(float(fi * OCT_FRAME_W), 0.0, float(OCT_FRAME_W),
 			float(OCT_FRAME_H)), Color.WHITE, false)
 	# 墙楣与触手顶之间是唯一的安全窗：用向上的淡气泡把“从这里过”画出来。
