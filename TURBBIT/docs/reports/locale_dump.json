@@ -203,6 +203,14 @@
 		"en": "SHELL: STOP HEADBUTTING IT - SWITCH, THEN READ IT.",
 		"zh": "龟壳：别硬顶！先换人，再看清楚再按。"
 	},
+	"credits.body": {
+		"en": "TO BE ANNOUNCED",
+		"zh": "待定"
+	},
+	"credits.title": {
+		"en": "CREDITS",
+		"zh": "制作人员名单"
+	},
 	"fail.again": {
 		"en": "TRY AGAIN",
 		"zh": "再来一次"
@@ -436,8 +444,8 @@
 		"zh": "浮木"
 	},
 	"hazard.high_wall": {
-		"en": "HIGH WALL",
-		"zh": "毒触手"
+		"en": "",
+		"zh": ""
 	},
 	"hazard.long_wall": {
 		"en": "LONG WALL",
@@ -504,8 +512,8 @@
 		"zh": "龟壳：兄弟下潜——先跳，再切到我这边按住 ↓。"
 	},
 	"hint.gate_hit": {
-		"en": "SHELL: REEF ARCH - HOLD ↓, GET UNDER IT, THEN RELEASE.",
-		"zh": "龟壳：水下拱门——按住 ↓ 潜过去再松。"
+		"en": "",
+		"zh": ""
 	},
 	"hint.pickup": {
 		"en": "PICKUP!",
@@ -524,8 +532,8 @@
 		"zh": "龟壳：切过去，只有他能躲。"
 	},
 	"hint.wall_hit": {
-		"en": "SHELL: HIGH WALL - I LEAP FIRST, THEN TUBO KICKS.",
-		"zh": "龟壳：毒触手——我先 ↑ 跃，兔子再蹬一下。"
+		"en": "",
+		"zh": ""
 	},
 	"hint.wave_hit": {
 		"en": "SHELL: FLIPPED - STEADY, I'LL ROLL BACK.",
@@ -775,6 +783,10 @@
 		"en": "BEST {0} s   STREAK {1}",
 		"zh": "最佳 {0} 秒   连击 {1}"
 	},
+	"menu.credits": {
+		"en": "CREDITS",
+		"zh": "制作人员名单"
+	},
 	"menu.hint": {
 		"en": "SHIFT SWAP   ↑ JUMP / LEAP   ↓ CROUCH / DIVE",
 		"zh": "SHIFT 换人    ↑ 跳 / 跃起    ↓ 趴低 / 下潜"
@@ -800,8 +812,8 @@
 		"zh": "制作人测试"
 	},
 	"menu.quit": {
-		"en": "Q / ESC  -  QUIT",
-		"zh": "Q / ESC  -  退出游戏"
+		"en": "QUIT",
+		"zh": "退出"
 	},
 	"menu.quit_button": {
 		"en": "QUIT",
@@ -812,8 +824,8 @@
 		"zh": "找回我的兄弟"
 	},
 	"menu.settings": {
-		"en": "S  -  SETTINGS",
-		"zh": "S  -  设置"
+		"en": "SETTINGS",
+		"zh": "设置"
 	},
 	"menu.settings_button": {
 		"en": "SETTINGS",
@@ -1176,8 +1188,8 @@
 		"zh": "小心前面，现在帮不了你！"
 	},
 	"sleep.zap_switch": {
-		"en": "THE MAGIC SNAPPED ME BACK!",
-		"zh": "我被切换了！"
+		"en": "",
+		"zh": ""
 	},
 	"state.AIRBORNE": {
 		"en": "AIRBORNE",

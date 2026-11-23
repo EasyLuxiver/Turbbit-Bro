@@ -213,8 +213,11 @@ const STRINGS := {
 		"en": "SEAWEED: SPEED / HIGHER JUMP"},
 	"opening.skip": {"zh": "任意键跳过", "en": "PRESS ANY KEY TO SKIP"},
 	"menu.start": {"zh": "回车  -  开始追逐", "en": "ENTER  -  START CHASE"},
-	"menu.settings": {"zh": "S  -  设置", "en": "S  -  SETTINGS"},
-	"menu.quit": {"zh": "Q / ESC  -  退出游戏", "en": "Q / ESC  -  QUIT"},
+	"menu.settings": {"zh": "设置", "en": "SETTINGS"},
+	"menu.credits": {"zh": "制作人员名单", "en": "CREDITS"},
+	"menu.quit": {"zh": "退出", "en": "QUIT"},
+	"credits.title": {"zh": "制作人员名单", "en": "CREDITS"},
+	"credits.body": {"zh": "待定", "en": "TO BE ANNOUNCED"},
 	"menu.language": {"zh": "语言：简体中文", "en": "LANGUAGE: ENGLISH"},
 	# 2026-11-11 补充指令：主菜单必须是可点的按钮，不再只靠快捷键。
 	"menu.start_game": {"zh": "开始追逐", "en": "START THE CHASE"},
@@ -456,7 +459,7 @@ I THINK WE FALL IN!"},
 	"hazard.shark": {"zh": "鲨鱼", "en": "SHARK"},
 	"hazard.dive_gate": {"zh": "水下拱门", "en": "REEF ARCH"},
 	"hazard.floating_log": {"zh": "浮木", "en": "FLOATING LOG"},
-	"hazard.high_wall": {"zh": "毒触手", "en": "HIGH WALL"},
+	"hazard.high_wall": {"zh": "", "en": ""},
 	"hazard.reef": {"zh": "暗礁", "en": "REEF"},
 	"hazard.reef_chain": {"zh": "礁链", "en": "REEF CHAIN"},
 	"hazard.long_wall": {"zh": "长墙", "en": "LONG WALL"},
@@ -626,11 +629,11 @@ I THINK WE FALL IN!"},
 		"zh": "龟壳：老大和瘦鲨咬壳，胖鲨撞兔子。",
 		"en": "SHELL: THE BOSS AND THE THIN SHARK BITE ME; THE FAT ONE GOES FOR TUBO."},
 	"hint.gate_hit": {
-		"zh": "龟壳：水下拱门——按住 ↓ 潜过去再松。",
-		"en": "SHELL: REEF ARCH - HOLD ↓, GET UNDER IT, THEN RELEASE."},
+		"zh": "",
+		"en": ""},
 	"hint.wall_hit": {
-		"zh": "龟壳：毒触手——我先 ↑ 跃，兔子再蹬一下。",
-		"en": "SHELL: HIGH WALL - I LEAP FIRST, THEN TUBO KICKS."},
+		"zh": "",
+		"en": ""},
 
 	# ---- 阶段 4：干净通过 / BRO PASS / 首次教学 ----
 	"feedback.clean": {"zh": "", "en": ""},
@@ -661,7 +664,7 @@ I THINK WE FALL IN!"},
 		"zh": "龟壳：兔子要失控啦！", "en": "SHELL: TUBO'S SIDE IS STARTING TO DRIFT!"},
 	"sleep.telegraph_turtle": {
 		"zh": "龟壳：我要失控啦！", "en": "SHELL: I'M STARTING TO DRIFT!"},
-	"sleep.zap_switch": {"zh": "我被切换了！", "en": "THE MAGIC SNAPPED ME BACK!"},
+	"sleep.zap_switch": {"zh": "", "en": ""},
 	"sleep.zap_short": {
 		"zh": "小心前面，现在帮不了你！", "en": "SHELL: THE LINK SNAPPED - YOU GOT PULLED BACK!"},
 	"feedback.turtle_bonk": {

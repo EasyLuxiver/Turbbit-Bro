@@ -12,6 +12,7 @@ const OPT_SEL := Color(1.0, 0.82, 0.42)
 const OPT_DARK := Color(0.16, 0.09, 0.05)
 
 var _settings_open := false
+var _credits_open := false
 var _quit_confirm_open := false
 var _root: Control
 var _focusables: Array[Button] = []
@@ -22,6 +23,16 @@ var _race_warm_done := false
 var _t := 0.0
 var _bg_tex: Texture2D
 var _logo_tex: Texture2D
+## 制作人 2026-11-23：主菜单换成 home.zip 的分层整图。
+var _home_sky: Texture2D
+var _home_mid: Texture2D
+var _home_ground: Texture2D
+var _home_vignette: Texture2D
+var _home_bottle: Texture2D
+var _home_blob: Texture2D
+var _start_btn: Button
+var _option_buttons: Array[Button] = []
+var _layers_ready := false
 var _rig: Node2D
 var _badge: TextureRect
 var _badge_base := Vector2(660.0, 215.0)
@@ -35,24 +46,22 @@ func _ready() -> void:
 	MusicManager.play("menu")
 	queue_redraw()
 	Locale.language_changed.connect(_on_language_changed)
-	_bg_tex = _tex("res://art_source/scene/generated/z1_islands_333333.png")
-	# 角色场景：现有拆件 rig（透明），代码摆位；只做轻量 sway/Q 弹。
-	_rig = preload("res://scenes/cutout_rig.tscn").instantiate()
-	_rig.race = null
-	_rig.show_turtle = true
-	_rig.show_rabbit = true
-	_rig.position = _rig_base
-	_rig.scale = _rig_scale
-	add_child(_rig)
-	# 制作人 2026-11-22：先用原拆件角色，不用 UI参考图2 的卡面。
-	_rig.visible = true
-	_slime = SlimeScript.new()
-	_slime.center = Vector2(800.0, 380.0)
-	_slime.scale_mul = 1.0
-	add_child(_slime)
+	# 主菜单分层整图（home.zip）。旧的海岛背景/拆件 rig/史莱姆不再用于主菜单。
+	_home_sky = _tex("res://assets/menu/home/6.png")
+	_home_mid = _tex("res://assets/menu/home/5.png")
+	_home_ground = _tex("res://assets/menu/home/2.png")
+	_home_vignette = _tex("res://assets/menu/home/1.png")
+	_home_bottle = _tex("res://assets/menu/home/4.png")
+	_home_blob = _tex("res://assets/menu/home/3.png")
+	_layers_ready = _home_sky != null and _home_blob != null
 	var args := OS.get_cmdline_user_args()
+	for a in args:
+		if String(a).begins_with("--menu-focus="):
+			_focus_index = clampi(int(String(a).substr(13)), 0, 3)
 	if "--settings" in args or "--capture-settings" in args:
 		_settings_open = true
+	if "--capture-credits" in args:
+		_credits_open = true
 	_refresh()
 	if not ("--capture-menu" in args or "--capture-settings" in args \
 			or "--capture-menu-dynamics" in args or "--menu-soak" in args):
@@ -69,6 +78,8 @@ func _ready() -> void:
 		_capture_and_quit(_arg_after(args, "--capture-menu", "menu_v2.png"))
 	elif "--capture-settings" in args:
 		_capture_and_quit(_arg_after(args, "--capture-settings", "menu_v2_settings.png"))
+	elif "--capture-credits" in args:
+		_capture_and_quit(_arg_after(args, "--capture-credits", "menu_v2_credits.png"))
 	elif "--autoplay" in args:
 		GameManager.start_race.call_deferred()
 
@@ -83,47 +94,47 @@ func _tex(path: String) -> Texture2D:
 
 func _process(delta: float) -> void:
 	_t += delta
-	if _rig != null and is_instance_valid(_rig):
-		# 整组轻摆；乌龟/壳跟着 Q 弹，不改变任何游戏状态。
-		_rig.position = _rig_base + Vector2(0, sin(_t * 1.15) * 4.0)
-		_rig.rotation = deg_to_rad(sin(_t * 0.8) * 0.7)
-		_rig.scale = _rig_scale * (1.0 + 0.008 * sin(_t * 2.1))
-	if _badge != null and is_instance_valid(_badge):
-		_badge.position = _badge_base + Vector2(0, sin(_t * 1.1) * 4.0)
+	if _menu_shown():
+		_layout_main(get_viewport_rect().size)
 	if not _race_warm_done:
 		_race_warm_done = RaceScript.warm_textures_step(1)
 	queue_redraw()
 
 
+func _menu_shown() -> bool:
+	return not _settings_open and not _credits_open and not _quit_confirm_open
+
+
 func _draw() -> void:
 	var view := get_viewport_rect().size
-	# 背景：已有的海岛场景铺满，慢漂移 + 奶油薄纱；不切横条。
-	if _bg_tex != null:
-		var drift := 26.0 * sin(_t * 0.13)
-		draw_texture_rect(_bg_tex,
-			Rect2(-40.0 + drift, -22.0, view.x + 80.0,
-				(view.x + 80.0) * 0.5625), false, Color(1, 1, 1, 0.96))
-	else:
-		draw_rect(Rect2(Vector2.ZERO, view), Color(0.72, 0.86, 0.93))
-	# 奶油薄纱：背景只作衬托。
-	draw_rect(Rect2(Vector2.ZERO, view), Color(0.98, 0.94, 0.85, 0.38))
-	# 底部文字区渐变（不是面板），保证菜单对比度。
-	draw_polygon(PackedVector2Array([
-		Vector2(0, view.y * 0.56), Vector2(view.x, view.y * 0.56),
-		Vector2(view.x, view.y), Vector2(0, view.y),
-	]), PackedColorArray([
-		Color(0.98, 0.94, 0.85, 0.0), Color(0.98, 0.94, 0.85, 0.0),
-		Color(0.98, 0.94, 0.85, 0.62), Color(0.98, 0.94, 0.85, 0.62),
-	]))
-	draw_rect(Rect2(0, view.y * 0.88, view.x, view.y * 0.12),
-		Color(0.86, 0.72, 0.52, 0.14))
-	# 中央卡面的软阴影：卡是 UI参考图2 A 区的“兔子举龟”，不是贴纸。
-	if _badge != null and is_instance_valid(_badge) and _badge.visible:
-		var bp: Vector2 = _badge.position + _badge.size * 0.5
-		draw_set_transform(Vector2(bp.x, _badge.position.y + _badge.size.y - 8.0),
-			0.0, Vector2(1.0, 0.22))
-		draw_circle(Vector2.ZERO, _badge.size.x * 0.56,
-			Color(0.03, 0.07, 0.09, 0.18))
+	if not _layers_ready:
+		draw_rect(Rect2(Vector2.ZERO, view), Color(0.58, 0.78, 0.97))
+		return
+	var sc := view.x / 1920.0
+	var full := Vector2(1920, 1080)
+	for tex in [_home_sky, _home_mid, _home_ground, _home_vignette]:
+		if tex == null:
+			continue
+		draw_texture_rect(tex, Rect2(Vector2.ZERO, full * sc), false)
+	# 药水瓶：轻微浮动 + 呼吸，不抢 START。
+	if _home_bottle != null:
+		var c := Vector2(812.0, 138.5)
+		var off := Vector2(0.0, sin(_t * 1.05) * 5.0)
+		var rot := sin(_t * 0.62) * 0.02
+		var sca := 1.0 + 0.008 * sin(_t * 1.6)
+		draw_set_transform(c * sc + off * sc, rot, Vector2(sca, sca) * sc)
+		draw_texture_rect(_home_bottle, Rect2(-c, full), false)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# 药水云（START）：比瓶子更慢、幅度更小；鼠标移上去只提亮一点。
+	if _home_blob != null:
+		var c2 := Vector2(978.5, 345.0)
+		var hover := _start_btn != null and is_instance_valid(_start_btn) 			and _start_btn.has_focus()
+		var off2 := Vector2(0.0, sin(_t * 0.85 + 0.6) * 3.0)
+		var rot2 := sin(_t * 0.55) * 0.006
+		var sca2 := 1.0 + (0.028 if hover else 0.012) * sin(_t * 1.25)
+		var col := Color(1.06, 1.04, 1.04, 1.0) if hover else Color(1, 1, 1, 1)
+		draw_set_transform(c2 * sc + off2 * sc, rot2, Vector2(sca2, sca2) * sc)
+		draw_texture_rect(_home_blob, Rect2(-c2, full), false, col)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -160,6 +171,23 @@ func _build_ui() -> void:
 		_grab_focus.call_deferred()
 		return
 
+	if _credits_open:
+		var shade := ColorRect.new()
+		shade.color = Color(0.02, 0.045, 0.07, 0.66)
+		shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		shade.mouse_filter = Control.MOUSE_FILTER_STOP
+		layer.add_child(shade)
+		var center := CenterContainer.new()
+		center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		layer.add_child(center)
+		var box := VBoxContainer.new()
+		box.alignment = BoxContainer.ALIGNMENT_CENTER
+		box.add_theme_constant_override("separation", 16)
+		center.add_child(box)
+		_build_credits(box)
+		_grab_focus.call_deferred()
+		return
+
 	_build_main(layer)
 	if _quit_confirm_open:
 		_build_quit_confirm(layer)
@@ -167,67 +195,84 @@ func _build_ui() -> void:
 
 
 func _build_main(layer: Control) -> void:
-	var vb := VBoxContainer.new()
-	vb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	vb.alignment = BoxContainer.ALIGNMENT_CENTER
-	vb.add_theme_constant_override("separation", 0)
-	layer.add_child(vb)
-	vb.add_child(_spacer(18))
-	# LOGO：小尺寸放顶部，不抢中央角色。
-	var logo_center := CenterContainer.new()
-	logo_center.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	vb.add_child(logo_center)
-	# 标题不用旧 LOGO 图：用已授权的犬仓丘丸直接排版，引擎字体渲染。
-	var title_box := VBoxContainer.new()
-	title_box.alignment = BoxContainer.ALIGNMENT_CENTER
-	title_box.add_theme_constant_override("separation", -8)
-	title_box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	logo_center.add_child(title_box)
-	var line1 := Label.new()
-	line1.text = "TURBBIT"
-	line1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	line1.add_theme_font_size_override("font_size", 54)
-	if Locale.heading_font != null:
-		line1.add_theme_font_override("font", Locale.heading_font)
-	line1.add_theme_color_override("font_color", Color(1.0, 0.82, 0.36))
-	line1.add_theme_color_override("font_outline_color", Color(0.16, 0.09, 0.05))
-	line1.add_theme_constant_override("outline_size", 10)
-	title_box.add_child(line1)
-	var line2 := Label.new()
-	line2.text = "BRO!"
-	line2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	line2.add_theme_font_size_override("font_size", 68)
-	if Locale.heading_font != null:
-		line2.add_theme_font_override("font", Locale.heading_font)
-	line2.add_theme_color_override("font_color", Color(1.0, 0.78, 0.28))
-	line2.add_theme_color_override("font_outline_color", Color(0.16, 0.09, 0.05))
-	line2.add_theme_constant_override("outline_size", 12)
-	title_box.add_child(line2)
-	var sub := Label.new()
-	sub.text = "THE GREAT SHELL CHASE"
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.add_theme_font_size_override("font_size", 15)
-	sub.add_theme_color_override("font_color", Color(0.42, 0.28, 0.15))
-	sub.add_theme_color_override("font_outline_color", Color(0.99, 0.95, 0.86))
-	sub.add_theme_constant_override("outline_size", 3)
-	title_box.add_child(sub)
-	# 中央角色区留给 rig + 药水；文字在它下面。
-	vb.add_child(_spacer(430))
-	var opts := VBoxContainer.new()
-	opts.alignment = BoxContainer.ALIGNMENT_CENTER
-	opts.add_theme_constant_override("separation", 12)
-	opts.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	vb.add_child(opts)
-	var recover := _option(opts, "menu.recover_bro", _on_start)
-	var tune := _option(opts, "menu.tune_state", _on_settings)
-	var leave := _option(opts, "menu.leave_it", _open_quit_confirm)
-	_focusables = [recover, tune, leave]
+	# START = 画里的药水云本身：透明按钮盖在那块区域上。
+	_start_btn = Button.new()
+	_start_btn.flat = true
+	_start_btn.focus_mode = Control.FOCUS_ALL
+	_start_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	for st in ["normal", "hover", "pressed", "focus", "disabled"]:
+		_start_btn.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+	_start_btn.mouse_entered.connect(func() -> void: _start_btn.grab_focus())
+	_start_btn.pressed.connect(_on_start)
+	layer.add_child(_start_btn)
+	# 下面三条：设置 / 制作人员名单 / 退出。默认奶油色条，悬停变紫色底。
+	_option_buttons.clear()
+	_option_buttons.append(_bar_option(layer, Locale.t("menu.settings"), _on_settings))
+	_option_buttons.append(_bar_option(layer, Locale.t("menu.credits"), _on_credits))
+	_option_buttons.append(_bar_option(layer, Locale.t("menu.quit"), _open_quit_confirm))
+	_focusables.clear()
+	_focusables.append(_start_btn)
+	for b in _option_buttons:
+		_focusables.append(b)
 	for i in _focusables.size():
 		var prev: Button = _focusables[(i - 1 + _focusables.size()) % _focusables.size()]
 		var nxt: Button = _focusables[(i + 1) % _focusables.size()]
 		_focusables[i].focus_neighbor_top = _focusables[i].get_path_to(prev)
 		_focusables[i].focus_neighbor_bottom = _focusables[i].get_path_to(nxt)
-	vb.add_child(_spacer(34))
+	_layout_main(get_viewport_rect().size)
+
+
+## 底部选项条：奶油底 + 墨线；hover/focus 时换成药水紫。
+func _bar_option(layer: Control, text: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.focus_mode = Control.FOCUS_ALL
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	if Locale.heading_font != null:
+		b.add_theme_font_override("font", Locale.heading_font)
+	# 平时只有字；鼠标移上去 / 键盘选中才出现这个边框。
+	b.add_theme_color_override("font_color", Color(1.0, 0.96, 0.84))
+	b.add_theme_color_override("font_hover_color", Color(1.0, 0.96, 0.84))
+	b.add_theme_color_override("font_focus_color", Color(1.0, 0.96, 0.84))
+	b.add_theme_color_override("font_pressed_color", Color(1.0, 0.90, 0.60))
+	b.add_theme_color_override("font_outline_color", Color(0.14, 0.06, 0.12, 0.92))
+	b.add_theme_constant_override("outline_size", 6)
+	var empty := StyleBoxEmpty.new()
+	var hot := StyleBoxFlat.new()
+	hot.bg_color = Color(0.46, 0.17, 0.72, 0.90)
+	hot.border_color = Color(1.0, 0.93, 0.70, 0.95)
+	hot.set_border_width_all(2)
+	hot.set_corner_radius_all(7)
+	hot.content_margin_left = 18
+	hot.content_margin_right = 18
+	for st in ["normal", "pressed", "disabled"]:
+		b.add_theme_stylebox_override(st, empty)
+	b.add_theme_stylebox_override("hover", hot)
+	b.add_theme_stylebox_override("focus", hot)
+	b.mouse_entered.connect(func() -> void: b.grab_focus())
+	b.button_down.connect(func() -> void: _press_scale(b, 0.96))
+	b.button_up.connect(func() -> void: _press_scale(b, 1.0))
+	b.pressed.connect(cb)
+	layer.add_child(b)
+	return b
+
+
+## 按 1920x1080 的原图坐标摆按钮，窗口缩放时保持同一排版。
+func _layout_main(view: Vector2) -> void:
+	if _start_btn == null or not is_instance_valid(_start_btn):
+		return
+	var sx := view.x / 1920.0
+	var sy := view.y / 1080.0
+	_start_btn.position = Vector2(648.0 * sx, 142.0 * sy)
+	_start_btn.size = Vector2(661.0 * sx, 406.0 * sy)
+	var i := 0
+	for b in _option_buttons:
+		if not is_instance_valid(b):
+			continue
+		b.position = Vector2(742.0 * sx, (756.0 + float(i) * 74.0) * sy)
+		b.size = Vector2(520.0 * sx, 58.0 * sy)
+		b.add_theme_font_size_override("font_size", maxi(20, int(round(44.0 * sy))))
+		i += 1
 
 
 func _option(parent: VBoxContainer, key: String, cb: Callable) -> Button:
@@ -329,6 +374,47 @@ func _build_settings(box: VBoxContainer) -> void:
 	box.add_child(hint)
 
 
+## 制作人员名单：先占位，等名单定稿再换真实内容。
+func _build_credits(box: VBoxContainer) -> void:
+	var title := Label.new()
+	title.text = Locale.t("credits.title")
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 54)
+	if Locale.heading_font != null:
+		title.add_theme_font_override("font", Locale.heading_font)
+	title.add_theme_color_override("font_color", UiTheme.GOLD)
+	title.add_theme_color_override("font_outline_color", OPT_DARK)
+	title.add_theme_constant_override("outline_size", 10)
+	box.add_child(title)
+	box.add_child(_spacer(22))
+	var body := Label.new()
+	body.text = Locale.t("credits.body")
+	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	body.add_theme_font_size_override("font_size", 26)
+	if Locale.heading_font != null:
+		body.add_theme_font_override("font", Locale.heading_font)
+	body.add_theme_color_override("font_color", Color(0.94, 0.92, 0.86, 0.9))
+	body.add_theme_color_override("font_outline_color", Color(0.02, 0.045, 0.07, 0.85))
+	body.add_theme_constant_override("outline_size", 3)
+	box.add_child(body)
+	box.add_child(_spacer(18))
+	var back := _text_action(box, Locale.t("settings.back_button"), _on_back_credits)
+	_focusables = [back]
+
+
+func _on_credits() -> void:
+	_credits_open = true
+	_focus_index = 0
+	_refresh()
+
+
+func _on_back_credits() -> void:
+	AudioManager.play_or("ui_back", "ui_confirm", -6.0)
+	_credits_open = false
+	_focus_index = 0
+	_refresh()
+
+
 func _text_action(parent: VBoxContainer, text: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
@@ -405,6 +491,11 @@ func _input(event: InputEvent) -> void:
 			_close_quit_confirm()
 			get_viewport().set_input_as_handled()
 		return
+	if _credits_open:
+		if key in [KEY_ESCAPE, KEY_BACKSPACE]:
+			_on_back_credits()
+			get_viewport().set_input_as_handled()
+		return
 	match key:
 		KEY_L:
 			Locale.toggle_language()
@@ -412,6 +503,9 @@ func _input(event: InputEvent) -> void:
 		KEY_S:
 			_settings_open = not _settings_open
 			_refresh()
+			get_viewport().set_input_as_handled()
+		KEY_C:
+			_on_credits()
 			get_viewport().set_input_as_handled()
 		KEY_Q:
 			_open_quit_confirm()
@@ -430,14 +524,6 @@ func _on_language_changed(_code: String) -> void:
 
 
 func _refresh() -> void:
-	# 设置/退出确认页是纸面板；中央角色场景先收起来，别压在文字上。
-	var show_scene := not _settings_open and not _quit_confirm_open
-	if _rig != null and is_instance_valid(_rig):
-		_rig.visible = show_scene
-	if _slime != null and is_instance_valid(_slime):
-		_slime.visible = show_scene
-	if _badge != null and is_instance_valid(_badge):
-		_badge.visible = show_scene
 	_build_ui()
 
 

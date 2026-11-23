@@ -869,6 +869,11 @@ func _layout() -> void:
 func _on_bro_say(who: String, text: String) -> void:
 	if bro_row == null:
 		return
+	# 文本被制作人砍掉时不要留一个空头像气泡。
+	if text.strip_edges() == "":
+		bro_row.visible = false
+		bro_say_t = 0.0
+		return
 	# 乌龟台词是“龟壳”在说话：用龟壳头像，不用乌龟脸。
 	bro_portrait.role = "shell" if who == "turtle" else who
 	bro_say_label.text = text
