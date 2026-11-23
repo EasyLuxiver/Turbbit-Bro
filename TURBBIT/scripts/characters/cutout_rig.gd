@@ -378,6 +378,19 @@ func set_zone_light(dir: Vector2, strength: float, lit: Color,
 
 
 ## 当前姿势的真实接触点：兔子脚底 / 乌龟壳底（世界坐标）。
+## 某个部件的世界矩形（用于把气泡/体力条挂到具体部件上）。
+func part_rect_global(id: String) -> Rect2:
+	var spr = sprites.get(id)
+	if spr == null:
+		return Rect2(global_position, Vector2.ZERO)
+	var r: Rect2 = spr.get_rect()
+	var xf: Transform2D = spr.get_global_transform()
+	var a: Vector2 = xf * r.position
+	var b: Vector2 = xf * r.end
+	return Rect2(Vector2(minf(a.x, b.x), minf(a.y, b.y)),
+		Vector2(absf(b.x - a.x), absf(b.y - a.y)))
+
+
 func contact_point(who: String) -> Vector2:
 	var ids: Array = ["r_leg_l", "r_leg_r"] if who == "rabbit" else ["t_shell"]
 	var best_y := -1.0e20
@@ -564,12 +577,12 @@ func _drive_state(delta: float) -> void:
 	# 2026-11-22 制作人指定：移动不再用剪刀腿跑步循环，统一用已确认的待机动画。
 	# 参数取自 art_source/_review/render_idle_rig.py：一次慢呼吸 + 二次谐波；
 	# 兔子腿只做 ±1.2° 轻摆，乌龟前鳍不动、后鳍/尾巴做前进感。
-	var idle_bob := (2.0 * sin(phase) + 0.6 * sin(2.0 * phase + 0.7)) * 1.6
+	var idle_bob := (2.0 * sin(phase) + 0.6 * sin(2.0 * phase + 0.7)) * 2.6
 	var paddle := sin(2.0 * phase + 0.2)
-	var breath := sin(phase + 0.2) * 0.004
+	var breath := sin(phase + 0.2) * 0.012
 	var bob := idle_bob
-	var leg_l := 1.2 * sin(phase + 0.4)
-	var leg_r := -1.2 * sin(phase + 0.4)
+	var leg_l := 2.4 * sin(phase + 0.4)
+	var leg_r := -2.4 * sin(phase + 0.4)
 	var arm_extra := 0.0
 	if st == "JUMPING" or st == "FALLING":
 		if combo_air:
@@ -596,13 +609,14 @@ func _drive_state(delta: float) -> void:
 			+ deg_to_rad(-8.0 if diving else 0.0) + surf_tilt
 		# 待机动画原参数：前鳍静止、后鳍/尾巴轻摆、头颈不动（脸不滑）。
 		if bones.has("t_front_fin"):
-			bones["t_front_fin"].rotation = base_rot["t_front_fin"]
+			bones["t_front_fin"].rotation = base_rot["t_front_fin"] + deg_to_rad(
+				1.2 * sin(phase + 0.4))
 		if bones.has("t_rear_fin"):
 			bones["t_rear_fin"].rotation = base_rot["t_rear_fin"] + deg_to_rad(
-				-1.5 * paddle - (6.0 if diving else 0.0))
+				-3.0 * paddle - (6.0 if diving else 0.0))
 		if bones.has("t_tail"):
 			bones["t_tail"].rotation = base_rot["t_tail"] + deg_to_rad(
-				5.0 * sin(phase + 1.2))
+				7.0 * sin(phase + 1.2))
 		if bones.has("t_head"):
 			bones["t_head"].rotation = base_rot["t_head"] + deg_to_rad(
 				5.0 if diving else 0.0)
@@ -610,7 +624,9 @@ func _drive_state(delta: float) -> void:
 			bones["t_neck"].rotation = base_rot["t_neck"]
 	if bones.has("r_head"):
 		bones["r_head"].rotation = base_rot["r_head"] + deg_to_rad(
-			lean + 0.9 * sin(phase + 0.9))
+			lean + 2.4 * sin(phase + 0.9) + 1.2 * sin(phase * 0.5 + 0.3))
+	if (st == "RIDING" or st == "IDLE") and land_t < 0.0:
+		arm_extra = 2.4 * sin(phase + 0.5)
 	if bones.has("r_up_l"):
 		bones["r_up_l"].rotation = base_rot["r_up_l"] + deg_to_rad(arm * 0.75 + arm_extra)
 	if bones.has("r_up_r"):
@@ -619,4 +635,12 @@ func _drive_state(delta: float) -> void:
 		bones["r_leg_l"].rotation = base_rot["r_leg_l"] + deg_to_rad(leg_l)
 	if bones.has("r_leg_r"):
 		bones["r_leg_r"].rotation = base_rot["r_leg_r"] + deg_to_rad(leg_r)
+	# 待机眨眼：每 4.2 s 压扁一次眼睛层，不依赖新美术。
+	if sprites.has("r_face") and (st == "RIDING" or st == "IDLE"):
+		var bs := float(parts["r_face"]["s"])
+		var bt := fmod(Time.get_ticks_msec() * 0.001, 4.2)
+		var blink := 1.0
+		if bt < 0.16:
+			blink = 0.14 + 0.86 * absf(bt - 0.08) / 0.08
+		sprites["r_face"].scale = Vector2(bs, bs * blink)
 	last_state = st

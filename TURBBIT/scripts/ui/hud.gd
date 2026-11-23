@@ -988,16 +988,16 @@ func _build_status_squares() -> void:
 	var parts := [
 		[_sq_rabbit, "rabbit"], [_sq_turtle, "turtle"],
 	]
+	# 制作人 2026-11-23：氧气气泡跟着兔子头顶、体力条跟着乌龟下方，
+	# 左上卡片只保留“失控”这一行。
 	_sq_rb_unstable = _square_bar(_sq_rabbit, "hud.unstable")
-	_sq_rb_oxygen = _square_icons(_sq_rabbit, "hud.oxygen_short", "oxygen")
 	_sq_tu_unstable = _square_bar(_sq_turtle, "hud.unstable")
-	_sq_tu_stamina = _square_icons(_sq_turtle, "hud.stamina_short", "fist")
 
 
 func _status_square(who: String) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.add_theme_stylebox_override("panel", UiTheme.card_style())
-	panel.custom_minimum_size = Vector2(164, 104)
+	panel.custom_minimum_size = Vector2(164, 72)
 	add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 6)
@@ -1047,16 +1047,10 @@ func _update_status_squares() -> void:
 		return
 	var rb_unstable: float = race.sleep_value("rabbit") if race.has_method("sleep_value") else 0.0
 	var tu_unstable: float = race.sleep_value("turtle") if race.has_method("sleep_value") else 0.0
-	var ox: float = 0.0
-	if GameManager.oxygen_capacity() > 0.01:
-		ox = clampf(GameManager.oxygen / GameManager.oxygen_capacity() * 100.0, 0.0, 100.0)
-	var st: float = clampf(race.turtle.stamina, 0.0, 100.0)
 	_sq_rb_unstable.set_state(rb_unstable, 0.0,
 		RED if rb_unstable >= 70.0 else Color(0.62, 0.84, 0.66))
 	_sq_tu_unstable.set_state(tu_unstable, 0.0,
 		RED if tu_unstable >= 70.0 else Color(0.62, 0.84, 0.66))
-	_sq_rb_oxygen.set_state(ox, 0.0)
-	_sq_tu_stamina.set_state(st, race.turtle.stamina_debt)
 	var cur: String = GameManager.current_control
 	if cur != _last_card_style_control:
 		if _card_style_active == null:

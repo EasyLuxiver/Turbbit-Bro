@@ -771,6 +771,10 @@ func _ready() -> void:
 	_intro_dock_front = INTRO_DOCK_FRONT_SCRIPT.new()
 	add_child(_intro_dock_front)
 	_intro_dock_front.visible = false
+	# 乌龟体力条：画在角色之后，跟着壳底走。
+	var float_status = preload("res://scripts/ui/float_status.gd").new()
+	float_status.race = self
+	add_child(float_status)
 	if art_preview:
 		_art_reef_tex = _art_texture("res://art_source/scene/reef_v2.png")
 		_art_soft_shadow_tex = _art_texture("res://art_source/scene/soft_shadow.png")
@@ -3690,12 +3694,11 @@ func _rabbit_underwater() -> bool:
 
 
 func _should_show_oxygen_bubbles() -> bool:
-	# 2026-11-20：气泡搬到 HUD；角色头顶只在氧气低时保留警告。
-	if GameManager.accident_state == "OXYGEN_OUT":
-		return true
-	if GameManager.oxygen > Tuning.OXYGEN_CRITICAL + 1.0:
+	# 制作人 2026-11-23：气泡常驻兔子头顶（HUD 卡片不再显示氧气）。
+	# 开场分镜不显示，避免挡住木栈上的表演。
+	if bool(get_meta("intro_dock", false)):
 		return false
-	return _rabbit_underwater()
+	return GameManager.oxygen > 0.01
 
 
 func _should_drain_oxygen() -> bool:
@@ -10184,6 +10187,11 @@ func _draw_oxygen_bubbles() -> void:
 	# 只剩两颗时中间变黄；只剩最后一颗时变红。
 	var remaining := r * 3.0
 	var center: Vector2 = rabbit.position + Vector2(0.0, -62.0)
+	# 有拆件时按“头”的实际位置挂，跟着 pose/缩放走。
+	if cutout_rig != null and cutout_rig.has_method("part_rect_global"):
+		var hr: Rect2 = cutout_rig.part_rect_global("r_head")
+		if hr.size.x > 1.0:
+			center = Vector2(hr.get_center().x, hr.position.y - 12.0)
 	var t := Time.get_ticks_msec() * 0.006
 	for i in 3:
 		var state: Dictionary = oxygen_bubble_state(i, remaining)
