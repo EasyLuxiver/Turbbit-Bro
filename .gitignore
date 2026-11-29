@@ -243,3 +243,6 @@ TURBBIT/_test_err.txt
 
 # 运行/探针截图（可重拍，结论写在文档里）
 screenshots/
+
+# 字体核查临时目录
+_tmp_fontcheck/
