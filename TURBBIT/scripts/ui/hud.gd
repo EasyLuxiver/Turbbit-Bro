@@ -13,7 +13,6 @@ const LevelData = preload("res://scripts/systems/level_data.gd")
 const RoleGlyphScript = preload("res://scripts/ui/role_glyph.gd")
 const BroPortraitScript = preload("res://scripts/ui/bro_portrait.gd")
 const StatusBarScript = preload("res://scripts/ui/status_bar.gd")
-const StatusIconsScript = preload("res://scripts/ui/status_icons.gd")
 const RaceTrackScript = preload("res://scripts/ui/race_track.gd")
 
 ## REBUILD-05 C2：协作窗口。数值来自实测，不是拍的：
@@ -52,9 +51,7 @@ var _card_style_active: StyleBox
 var _card_style_idle: StyleBox
 var _last_card_style_control := ""
 var _sq_rb_unstable: Control
-var _sq_rb_oxygen: Control
 var _sq_tu_unstable: Control
-var _sq_tu_stamina: Control
 
 var _panels := {}
 var _bottom_center: VBoxContainer
@@ -117,6 +114,14 @@ var hint_portrait: Control
 var stamina_hint_label: Label
 ## PHASE-FIX：兄弟对话（小头像 + 短句）。
 var bro_row: HBoxContainer
+## 2026-11-29（制作人）：失控条满时像药水瓶炸开——HUD 上盖一层特效。
+var _fx_layer: Control
+var _bursts: Array = []
+var _drift_full_prev := {"rabbit": false, "turtle": false}
+var bro_panel: PanelContainer
+var feedback_panel: PanelContainer
+var hint_panel: PanelContainer
+var prompt_panel: PanelContainer
 var bro_portrait: Control
 var bro_say_label: Label
 var bro_say_t := 0.0
@@ -141,6 +146,7 @@ var prompt_timer := 0.0
 
 
 func _ready() -> void:
+	_hud_prof = OS.get_environment("PERFLOG") == "1"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -258,7 +264,9 @@ func _ready() -> void:
 	feedback_row = HBoxContainer.new()
 	feedback_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	feedback_row.add_theme_constant_override("separation", 6)
-	_bottom_center.add_child(feedback_row)
+	feedback_panel = _plain_panel()
+	_bottom_center.add_child(feedback_panel)
+	feedback_panel.add_child(feedback_row)
 	feedback_portrait = BroPortraitScript.new()
 	feedback_portrait.custom_minimum_size = Vector2(30, 30)
 	feedback_portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -273,25 +281,38 @@ func _ready() -> void:
 	stamina_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_style_overlay_label(stamina_hint_label, 20)
 	stamina_hint_label.visible = false
+	# 2026-11-29（制作人）：底部角色台词也套上和教学/结算同款的奶油圆角框，
+	# 不再是一行裸字压在水面上。
+	bro_panel = PanelContainer.new()
+	var bro_sb := StyleBoxFlat.new()
+	bro_sb.bg_color = Color(0.99, 0.96, 0.88, 0.94)
+	bro_sb.border_color = Color(0.30, 0.22, 0.14, 0.92)
+	bro_sb.set_border_width_all(2)
+	bro_sb.set_corner_radius_all(14)
+	bro_sb.content_margin_left = 14
+	bro_sb.content_margin_right = 16
+	bro_sb.content_margin_top = 6
+	bro_sb.content_margin_bottom = 6
+	bro_panel.add_theme_stylebox_override("panel", bro_sb)
+	bro_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_bottom_center.add_child(bro_panel)
 	bro_row = HBoxContainer.new()
 	bro_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	bro_row.add_theme_constant_override("separation", 8)
-	_bottom_center.add_child(bro_row)
+	bro_panel.add_child(bro_row)
 	bro_portrait = BroPortraitScript.new()
 	bro_row.add_child(bro_portrait)
 	bro_say_label = _label(bro_row, 24, TEXT, true)
-	# 制作人 2026-11-22：兔子下面的“别硬顶！先换人！”用正式特殊字体，
-	# 不加背景；深色字 + 奶油描边保证压在水面上也清楚。
+	# 奶油底上用深色字，不再描白边。
 	if Locale.heading_font != null:
 		bro_say_label.add_theme_font_override("font", Locale.heading_font)
 	bro_say_label.add_theme_color_override("font_color",
-		Color(1.0, 0.96, 0.82))
+		Color(0.22, 0.14, 0.08))
 	bro_say_label.add_theme_color_override("font_outline_color",
-		Color(0.02, 0.012, 0.006, 0.98))
-	bro_say_label.add_theme_constant_override("outline_size", 5)
-	bro_say_label.add_theme_constant_override("shadow_offset_x", 0)
-	bro_say_label.add_theme_constant_override("shadow_offset_y", 0)
+		Color(0.0, 0.0, 0.0, 0.0))
+	bro_say_label.add_theme_constant_override("outline_size", 0)
 	bro_row.visible = false
+	bro_panel.visible = false
 	# 按键图标行：SHIFT / ↑ / ↓。只在有指令提示时出现，按文案高亮。
 	key_row = HBoxContainer.new()
 	key_row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -307,7 +328,9 @@ func _ready() -> void:
 	hint_row = HBoxContainer.new()
 	hint_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	hint_row.add_theme_constant_override("separation", 4)
-	_bottom_center.add_child(hint_row)
+	hint_panel = _plain_panel()
+	_bottom_center.add_child(hint_panel)
+	hint_panel.add_child(hint_row)
 	hint_portrait = BroPortraitScript.new()
 	hint_portrait.custom_minimum_size = Vector2(22, 22)
 	hint_portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -317,7 +340,9 @@ func _ready() -> void:
 	prompt_row = HBoxContainer.new()
 	prompt_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	prompt_row.add_theme_constant_override("separation", 6)
-	_bottom_center.add_child(prompt_row)
+	prompt_panel = _plain_panel()
+	_bottom_center.add_child(prompt_panel)
+	prompt_panel.add_child(prompt_row)
 	prompt_label = _label(_api_box, 22, CYAN)
 	prompt_label.visible = false
 	feedback_label.visible = false
@@ -329,6 +354,11 @@ func _ready() -> void:
 	GameManager.prompt.connect(_on_prompt)
 	GameManager.bro_say.connect(_on_bro_say)
 	Locale.language_changed.connect(_on_language_changed)
+	_fx_layer = Control.new()
+	_fx_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fx_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_fx_layer.draw.connect(_draw_bursts)
+	add_child(_fx_layer)
 
 
 func _process(delta: float) -> void:
@@ -338,19 +368,47 @@ func _process(delta: float) -> void:
 		feedback_timer = maxf(feedback_timer - delta, 0.0)
 	if prompt_timer > 0.0:
 		prompt_timer = maxf(prompt_timer - delta, 0.0)
+	# 失控爆开：在 _process 里推进时间并重绘（画布只在被要求时重画）。
+	for _bar in [rabbit_drift_bar, turtle_drift_bar]:
+		if _bar == null:
+			continue
+		if not _bar.has_meta("burst_fx"):
+			continue
+		var fx2: Control = _bar.get_meta("burst_fx") as Control
+		if fx2 == null:
+			continue
+		var bt: float = float(fx2.get_meta("t", 999.0))
+		if bt < 0.55:
+			fx2.set_meta("t", bt + delta)
+			fx2.queue_redraw()
 	if bro_say_t > 0.0:
 		bro_say_t = maxf(bro_say_t - delta, 0.0)
+		# 2026-11-29（制作人）：台词消失要有淡出，不是一下没。
+		if bro_panel != null:
+			bro_panel.modulate.a = clampf(bro_say_t / 0.25, 0.0, 1.0)
 		if bro_say_t <= 0.0 and bro_row != null:
 			bro_row.visible = false
+			if bro_panel != null:
+				bro_panel.visible = false
 	if race == null or not is_instance_valid(race):
 		return
 	if race.turtle == null or race.rabbit == null:
 		return
+	# 2026-11-28：隔帧刷新会让“区域名”这类状态晚一帧（测试里会抓不到），
+	# 先恢复每帧刷新；要省这 0.6 ms 的话得改成“值变了才刷”，不在这一轮做。
 	_refresh()
 	_layout()
 
 
+var _hud_skip := false
+## 只读一次环境变量，别每帧做系统调用。
+var _hud_prof := false
+var _hud_prof_n := 0
+var _hud_prof_us := 0.0
+
+
 func _refresh() -> void:
+	var _t0 := Time.get_ticks_usec() if _hud_prof else 0
 	# ---- 左上：控制权 + 双方状态 ----
 	var cur: String = GameManager.current_control
 	control_label.text = Locale.t("hud.control")
@@ -384,11 +442,13 @@ func _refresh() -> void:
 			_standby_color(rabbit_risk, rabbit_drift))
 	_update_drift_bar(rabbit_drift_row, rabbit_drift_bar, race.rabbit_brain,
 		rabbit_drift, cur == "rabbit")
+	_check_drift_burst("rabbit", rabbit_drift_bar.value, rabbit_drift_bar)
 	rabbit_drift_effect.text = _drift_effect("rabbit", cur == "rabbit")
 	rabbit_drift_effect.add_theme_color_override("font_color",
 		_drift_color(rabbit_drift))
 	_update_drift_bar(turtle_drift_row, turtle_drift_bar, race.turtle_brain,
 		turtle_drift, cur == "turtle")
+	_check_drift_burst("turtle", turtle_drift_bar.value, turtle_drift_bar)
 	turtle_drift_effect.text = _drift_effect("turtle", cur == "turtle")
 	turtle_drift_effect.add_theme_color_override("font_color",
 		_drift_color(turtle_drift))
@@ -399,12 +459,12 @@ func _refresh() -> void:
 		rabbit_status.add_theme_color_override("font_color", RED_TEXT)
 
 	# 失衡只在真的有风险时出现，百分比和条同时出现，不做两条永久空条。
-	rabbit_risk_row.visible = rabbit_risk > 0
+	rabbit_risk_row.visible = rabbit_risk > 0 or GameManager.test_no_best
 	rabbit_risk_label.text = Locale.t("hud.rabbit_risk", [rabbit_risk])
 	rabbit_risk_label.add_theme_color_override("font_color", _risk_color(rabbit_risk))
 	rabbit_risk_bar.value = rabbit_risk
 	_set_bar_color(rabbit_risk_bar, _risk_color(rabbit_risk))
-	turtle_risk_row.visible = turtle_risk > 0
+	turtle_risk_row.visible = turtle_risk > 0 or GameManager.test_no_best
 	turtle_risk_label.text = Locale.t("hud.turtle_risk", [turtle_risk])
 	turtle_risk_label.add_theme_color_override("font_color", _risk_color(turtle_risk))
 	turtle_risk_bar.value = turtle_risk
@@ -417,47 +477,33 @@ func _refresh() -> void:
 	zone_label.text = Locale.t("hud.zone_%d" % int(race.zone_id()))
 	zone_label.add_theme_font_size_override("font_size", 27)
 	if _race_track != null:
+		# 制作人：赛程条教学结束（正式比赛）后才显示。
+		_race_track.visible = not GameManager.test_no_best
 		var total := maxi(race.total_groups(), 1)
 		var passed: int = race.passed_count()
 		_race_track.progress = clampf(float(passed) / float(total), 0.0, 1.0)
+		# 2026-11-28（制作人）：魔法师按自己的进度走在前面。
+		_race_track.wizard = race.wizard_progress() 			if race.has_method("wizard_progress") else 1.0
 		_race_track.caught = passed >= total
 		_race_track.queue_redraw()
 		if _track_label != null:
 			_track_label.visible = false
 
-	# ---- 左下：食物（氧气改为 TUBO 头顶气泡，不再显示数值） ----
+	# ---- 左下：食物提示整块砍掉（制作人 2026-11-24：不要“跳得更高/够不到”）。
+	# 氧气仍是 TUBO 头顶气泡；加速/高跳靠角色自身反馈表达。
 	snack_row.visible = false
 	snack_effect_row.visible = false
-	if race.snack_rabbit_boost_active():
-		snack_label.text = Locale.t("hud.rabbit_boost")
-		snack_label.visible = false
-		snack_row.visible = true
-		_render_role_row(snack_row, snack_label.text, 19, GREEN, 24)
-	elif race.snack_boost_active():
-		snack_label.text = Locale.t("hud.turbo")
-		snack_label.visible = false
-		snack_row.visible = true
-		_render_role_row(snack_row, snack_label.text, 19, GREEN, 24)
-	elif race.snack_ahead_distance() >= 0.0:
-		var eater: String = race.snack_who_eats()
-		if eater == "":
-			snack_label.text = Locale.t("hud.snack_cant")
-		else:
-			snack_label.text = Locale.t("hud.snack_ahead",
-				[Locale.t("who." + eater)])
-		snack_label.visible = false
-		snack_row.visible = true
-		_render_role_row(snack_row, snack_label.text, 19, CYAN, 24)
-		snack_effect_label.text = Locale.t("hud.snack_preview")
-		snack_effect_row.visible = true
-		_render_role_row(snack_effect_row, snack_effect_label.text, 17, MUTED, 22)
-	_panels["bl"].visible = snack_row.visible or snack_effect_row.visible
+	snack_label.visible = false
+	snack_effect_label.visible = false
+	_panels["bl"].visible = false
 
 	# FEEL-24：右下角不再常驻任何 0/3 计数。
 	# ---- 底部中央：反馈 / 一次性教学 / 提示 ----
 	feedback_label.visible = feedback_timer > 0.0
 	feedback_label.text = feedback_text
 	feedback_row.visible = feedback_label.visible
+	if feedback_panel != null:
+		feedback_panel.visible = feedback_row.visible
 	if feedback_row.visible:
 		var fb_src := feedback_text
 		if fb_src == "" and feedback_kind == "shark":
@@ -481,17 +527,29 @@ func _refresh() -> void:
 	hint_label.visible = hint_timer > 0.0
 	hint_label.text = hint_text
 	hint_row.visible = hint_label.visible
+	if hint_panel != null:
+		hint_panel.visible = hint_row.visible
 	if hint_row.visible:
 		_render_role_row(hint_row, hint_text, 18, MUTED, 22)
 	prompt_label.visible = prompt_timer > 0.0
 	prompt_label.text = prompt_text
 	prompt_row.visible = prompt_label.visible
+	if prompt_panel != null:
+		prompt_panel.visible = prompt_row.visible
+		prompt_panel.modulate.a = 1.0
 	if prompt_row.visible:
 		_render_role_row(prompt_row, prompt_text, 22, CYAN, 26)
 	var a := 1.0
 	if prompt_timer > 0.0 and prompt_timer < 0.6:
 		a = prompt_timer / 0.6
 	prompt_row.modulate.a = a
+	if _t0 != 0:
+		_hud_prof_us += float(Time.get_ticks_usec() - _t0)
+		_hud_prof_n += 1
+		if _hud_prof_n >= 120:
+			print("PERF hud_refresh=%.2fms" % (_hud_prof_us / 1000.0 / float(_hud_prof_n)))
+			_hud_prof_us = 0.0
+			_hud_prof_n = 0
 	# 按键图标：只高亮这条提示真正用到的键。
 	key_row.visible = prompt_label.visible and prompt_text != ""
 	if key_row.visible:
@@ -811,9 +869,8 @@ func _style_overlay_label(label: Label, min_size := 22) -> void:
 
 func _render_role_row(row: HBoxContainer, text: String, font_size: int,
 		color: Color, icon_px: float) -> void:
-	# 深色正文在黑描边里会糊；底部提示统一提亮到奶油色，保留红/青等彩色状态。
-	if color.get_luminance() < 0.46:
-		color = Color(1.0, 0.95, 0.82)
+	# 2026-11-29（制作人）：底部即时反馈/提示不用白底——亮字 + 黑描边。
+	color = Color(1.0, 0.96, 0.84)
 	if String(row.get_meta("src", "")) == text and Color(row.get_meta("col", Color())) == color:
 		return
 	row.set_meta("src", text)
@@ -890,27 +947,123 @@ func _layout() -> void:
 		vp.y - 16.0 - bc_size.y)
 
 
+## 2026-11-29（制作人）：底部所有台词统一用同一个奶油圆角框。
+func _cream_panel() -> PanelContainer:
+	var p := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.99, 0.96, 0.88, 0.94)
+	sb.border_color = Color(0.30, 0.22, 0.14, 0.92)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(14)
+	sb.content_margin_left = 14
+	sb.content_margin_right = 16
+	sb.content_margin_top = 5
+	sb.content_margin_bottom = 5
+	p.add_theme_stylebox_override("panel", sb)
+	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	p.visible = false
+	return p
+
+
+## 2026-11-29（制作人）：即时反馈/提示不要白底——透明框，只留文字。
+func _plain_panel() -> PanelContainer:
+	var p := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0, 0, 0, 0)
+	sb.content_margin_left = 6
+	sb.content_margin_right = 6
+	sb.content_margin_top = 2
+	sb.content_margin_bottom = 2
+	p.add_theme_stylebox_override("panel", sb)
+	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	p.visible = false
+	return p
+
+
 func _on_bro_say(who: String, text: String) -> void:
 	if bro_row == null:
 		return
 	# 文本被制作人砍掉时不要留一个空头像气泡。
 	if text.strip_edges() == "":
 		bro_row.visible = false
+		if bro_panel != null:
+			bro_panel.visible = false
 		bro_say_t = 0.0
 		return
 	# 乌龟台词是“龟壳”在说话：用龟壳头像，不用乌龟脸。
 	bro_portrait.role = "shell" if who == "turtle" else who
 	bro_say_label.text = text
 	bro_row.visible = true
-	bro_say_t = 2.2
+	if bro_panel != null:
+		bro_panel.visible = true
+		bro_panel.modulate.a = 1.0
+	# 2026-11-29（制作人）：「被魔法切换了」这句要多停一会儿。
+	var long_line := text.contains("魔法") or text.contains("MAGIC")
+	bro_say_t = 3.6 if long_line else 2.2
+
+
+## 2026-11-29（制作人）：失控条满了就“爆开”——紫色药水特效。
+func _check_drift_burst(who: String, value: float, bar: ProgressBar) -> void:
+	var full := value >= 99.0
+	if full and not bool(_drift_full_prev.get(who, false)) and bar != null:
+		_start_bar_burst(bar)
+	_drift_full_prev[who] = full
+
+
+## 把爆开特效做成条的透明子控件：永远贴着条文，不受容器/画布坐标影响。
+func _start_bar_burst(bar: ProgressBar) -> void:
+	var fx: Control = null
+	if bar.has_meta("burst_fx"):
+		fx = bar.get_meta("burst_fx") as Control
+	if fx == null:
+		fx = Control.new()
+		fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		fx.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		fx.set_meta("t", 999.0)
+		var captured := fx
+		fx.draw.connect(func() -> void: _draw_bar_burst(captured))
+		bar.add_child(fx)
+		bar.set_meta("burst_fx", fx)
+	fx.set_meta("t", 0.0)
+	fx.queue_redraw()
+
+
+func _draw_bar_burst(fx: Control) -> void:
+	var t: float = float(fx.get_meta("t", 999.0))
+	if t >= 0.55:
+		return
+	var k := clampf(t / 0.55, 0.0, 1.0)
+	var p := fx.size * 0.5
+	var a := 1.0 - k
+	draw_arc(p, 6.0 + 54.0 * k, 0.0, TAU, 26,
+		Color(0.72, 0.45, 1.0, 0.75 * a), 3.5 * a + 0.5)
+	draw_arc(p, 4.0 + 30.0 * k, 0.0, TAU, 20,
+		Color(0.95, 0.85, 1.0, 0.55 * a), 2.0 * a + 0.4)
+	for i in 8:
+		var ang := float(i) * TAU / 8.0 + 0.3
+		var dist := 10.0 + 46.0 * k
+		draw_circle(p + Vector2(cos(ang), sin(ang)) * dist,
+			(3.0 - 2.0 * k) * 1.2, Color(0.88, 0.74, 1.0, 0.85 * a))
+	if t < 0.12:
+		draw_circle(p, 10.0 * (1.0 - t / 0.12), Color(1, 0.96, 1, 0.8))
+
+
+func _draw_bursts() -> void:
+	pass
 
 
 func _on_hint(text: String) -> void:
-	hint_text = text
-	hint_timer = 2.2
+	# 2026-11-29（制作人）：二·提示类（龟壳提示）整类不要了。
+	hint_text = ""
+	hint_timer = 0.0
 
 
 func _on_feedback(text: String, kind: String) -> void:
+	# 2026-11-29：被静音的反馈（空串）直接不显示。
+	if text.strip_edges() == "":
+		feedback_text = ""
+		feedback_timer = 0.0
+		return
 	feedback_text = text
 	feedback_kind = kind
 	# Showtime 奖励一行信息量大，0.75 s 读不完；给它 1.8 s。
@@ -922,12 +1075,12 @@ func _on_prompt(text: String) -> void:
 	prompt_text = _at_most_two_lines(text)
 	# FEEL-09 P1-A：SHIFT / 连招提示在 1100 px 外就触发，3 s 会在障碍前
 	# 2 s 就消失。给需要跨到障碍前的提示 5 s，单动作提示仍 3 s。
-	var hold := 3.0
+	var hold := 4.5
 	if text.contains("SHIFT") or text.contains("浮木") or text.contains("高墙") \
 			or text.contains("吊网") or text.contains("鳗鱼") \
 			or text.contains("船闸") or text.contains("CARGO NET") \
 			or text.contains("EEL") or text.contains("SLUICE"):
-		hold = 5.0
+		hold = 6.5
 	prompt_timer = hold
 
 
@@ -1050,20 +1203,6 @@ func _square_bar(panel: PanelContainer, label_key: String) -> Control:
 	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(bar)
 	return bar
-
-
-func _square_icons(panel: PanelContainer, label_key: String, kind: String) -> Control:
-	var box: VBoxContainer = panel.get_child(0)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
-	box.add_child(row)
-	var lab := _label(row, 18, MUTED)
-	lab.text = Locale.t(label_key)
-	lab.custom_minimum_size = Vector2(30, 0)
-	var icons = StatusIconsScript.new()
-	icons.kind = kind
-	row.add_child(icons)
-	return icons
 
 
 func _update_status_squares() -> void:

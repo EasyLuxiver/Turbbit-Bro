@@ -3,12 +3,12 @@ extends Control
 
 const UiTheme = preload("res://scripts/ui/ui_theme.gd")
 const BrushOption = preload("res://scripts/ui/brush_option_button.gd")
+## 制作人 2026-11-24 放进 sheet 的整张失败页插画（兔子落水、乌龟伸手）。
+const FAIL_ART := preload("res://art_source/sheets/兔子落水失败页结算.jpg")
 
 var _title: Label
 var _sub: Label
 var _button_row: HBoxContainer
-var _fail_rig: Node2D
-var _shell_tex: Texture2D
 
 
 var _brush_buttons: Array[Button] = []
@@ -17,7 +17,7 @@ var _brush_buttons: Array[Button] = []
 func _ready() -> void:
 	BrushOption.reset()
 	MusicManager.play("fail")
-	AudioManager.play_or("fail_sting", "", -3.0)
+	AudioManager.play("fail_sting", -3.0)
 	queue_redraw()
 	var args := OS.get_cmdline_user_args()
 	# 截图用：允许指定失败原因/角色，不改变正式流程。
@@ -26,53 +26,26 @@ func _ready() -> void:
 			GameManager.failure_reason = a.get_slice("=", 1)
 		elif a.begins_with("--fail-role="):
 			GameManager.failure_role = a.get_slice("=", 1)
-	# 失败页顶部的 BITT 壳用拆件原图，不用两个绿圆占位。
-	var shell_path := "res://art_source/turtle/龟壳.png"
-	_shell_tex = load(shell_path) as Texture2D
-	if _shell_tex == null:
-		var img := Image.load_from_file(ProjectSettings.globalize_path(shell_path))
-		if img != null:
-			_shell_tex = ImageTexture.create_from_image(img)
 	_build()
-	_build_fail_rig()
 	if "--capture-fail" in args:
 		_capture_and_quit(_arg_after(args, "--capture-fail", "feel15-fail.png"))
 
 
 func _draw() -> void:
 	var view := get_viewport_rect().size
-	# 深水 + 气泡：失败是“水下”的，不是普通结算的沙滩。
-	draw_rect(Rect2(Vector2.ZERO, view), Color(0.035, 0.13, 0.20))
-	draw_rect(Rect2(0, view.y * 0.22, view.x, view.y * 0.78),
-		Color(0.02, 0.16, 0.24))
-	for i in 18:
-		var x := fmod(float(i) * 137.0 + 40.0, view.x)
-		var y := fmod(float(i) * 83.0 + 120.0, view.y)
-		draw_circle(Vector2(x, y), 3.0 + float(i % 4),
-			Color(0.5, 0.9, 1.0, 0.22))
-	# 上方够不着的 BITT 龟壳：用正式拆件，保持和主游戏同族。
-	if _shell_tex != null:
-		var sw := 300.0
-		var sh := sw * float(_shell_tex.get_height()) / float(_shell_tex.get_width())
-		draw_texture_rect(_shell_tex,
-			Rect2(view.x * 0.80, view.y * 0.10, sw, sh), false,
-			Color(1, 1, 1, 0.80))
-		# 壳和兔子之间的气泡：读作“在水下，够不到”。
-		for i in 5:
-			var bx := view.x * (0.52 + 0.05 * i)
-			var by := view.y * (0.56 - 0.05 * i)
-			draw_circle(Vector2(bx, by), 3.0 + float(i % 3),
-				Color(0.55, 0.90, 1.0, 0.30))
-
-
-func _build_fail_rig() -> void:
-	var view := get_viewport_rect().size
-	var c := Vector2(view.x * 0.20, view.y * 0.80)
-	_fail_rig = preload("res://scenes/cutout_rig.tscn").instantiate()
-	_fail_rig.show_turtle = GameManager.failure_role == "turtle"
-	_fail_rig.show_rabbit = GameManager.failure_role != "turtle"
-	_fail_rig.position = c - Vector2(330.0, 470.0) * 0.40
-	add_child(_fail_rig)
+	# 制作人的整张失败页插画铺满（cover），不再用程序画的深水+气泡+龟壳。
+	var art := Vector2(FAIL_ART.get_width(), FAIL_ART.get_height())
+	var scale_k := maxf(view.x / art.x, view.y / art.y)
+	var draw_size := art * scale_k
+	draw_texture_rect(FAIL_ART,
+		Rect2((view - draw_size) * 0.5, draw_size), false)
+	# 中间压一层很淡的暗色，保证标题/按钮读得清，又不盖掉插画。
+	draw_rect(Rect2(0.0, view.y * 0.30, view.x, view.y * 0.46),
+		Color(0.015, 0.06, 0.10, 0.30))
+	draw_rect(Rect2(0.0, 0.0, view.x, view.y * 0.12),
+		Color(0.015, 0.06, 0.10, 0.22))
+	draw_rect(Rect2(0.0, view.y * 0.88, view.x, view.y * 0.12),
+		Color(0.015, 0.06, 0.10, 0.30))
 
 
 func _build() -> void:
@@ -129,7 +102,7 @@ func _build() -> void:
 	box.add_child(spacer)
 	_button_row = HBoxContainer.new()
 	_button_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_button_row.add_theme_constant_override("separation", 20)
+	_button_row.add_theme_constant_override("separation", 40)
 	box.add_child(_button_row)
 	var again := _button(Locale.t("fail.again"),
 		func() -> void: GameManager.start_race())
@@ -139,18 +112,17 @@ func _build() -> void:
 	_brush_buttons.append(menu)
 	_button_row.add_child(again)
 	_button_row.add_child(menu)
-	var hint := Label.new()
-	hint.text = Locale.t("fail.hint")
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_font_size_override("font_size", 18)
-	hint.add_theme_color_override("font_color", Color(0.6, 0.78, 0.9))
-	box.add_child(hint)
+	# 2026-11-28（制作人）：和结算页统一——不再显示 R / M 快捷键提示，
+	# 重开与返回只走上面的两个按钮。
+
 
 
 ## 和主菜单同一套：平时只有字，悬停/选中刷一道白色毛笔笔触。
 func _button(text: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
+	# 制作人 2026-11-24：白色笔触选中时文字改墨色，否则和笔触糊在一起看不见。
+	# 用 meta 传，BrushOption.refresh 重新 apply 时不会被冲掉。
 	BrushOption.apply(b, 30)
 	b.pressed.connect(cb)
 	return b

@@ -23,28 +23,28 @@
           "visible": true
         },
         {
-          "label": "兄弟下潜  现在！",
+          "label": "兄弟下潜，就现在！",
           "pct": 50.0,
           "phase": "now",
-          "rabbit": "   兄弟下潜  现在！",
+          "rabbit": "   兄弟下潜，就现在！",
           "tag": "300 open",
           "turtle": "   配合",
           "visible": true
         },
         {
-          "label": "兄弟下潜  现在！",
+          "label": "兄弟下潜，就现在！",
           "pct": 72.73,
           "phase": "now",
-          "rabbit": "   兄弟下潜  现在！",
+          "rabbit": "   兄弟下潜，就现在！",
           "tag": "200 now",
           "turtle": "   配合",
           "visible": true
         },
         {
-          "label": "兄弟下潜  现在！",
+          "label": "兄弟下潜，就现在！",
           "pct": 100.0,
           "phase": "now",
-          "rabbit": "   兄弟下潜  现在！",
+          "rabbit": "   兄弟下潜，就现在！",
           "tag": "80 close",
           "turtle": "   配合",
           "visible": true
@@ -65,12 +65,12 @@
       "group": "wall1",
       "rows": [
         {
-          "label": "兄弟蹬墙  现在！",
+          "label": "兄弟蹬墙，就现在！",
           "pct": 86.49,
           "phase": "now",
           "rabbit": "   配合",
           "tag": "200 now",
-          "turtle": "   兄弟蹬墙  现在！",
+          "turtle": "   兄弟蹬墙，就现在！",
           "visible": true
         }
       ]
@@ -110,7 +110,7 @@
           "turtle": "   ASSIST"
         },
         "zh": {
-          "label": "兄弟下潜  现在！",
+          "label": "兄弟下潜，就现在！",
           "min": [
             20.0,
             16.0
@@ -119,11 +119,11 @@
             20.0,
             16.0
           ],
-          "rabbit": "   兄弟下潜  现在！",
+          "rabbit": "   兄弟下潜，就现在！",
           "turtle": "   配合"
         }
       }
     }
   ],
-  "generated_at": "2026-11-21T23:21:02"
+  "generated_at": "2026-11-28T00:34:18"
 }

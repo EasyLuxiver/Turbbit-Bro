@@ -192,12 +192,12 @@
 		"zh": "“什么东西在天上飞！”\r\n“我去？！有点意思”"
 	},
 	"comic.skip": {
-		"en": "K SKIP",
-		"zh": "K 跳过"
+		"en": "K SKIP ALL",
+		"zh": "K 跳过全部"
 	},
 	"comic.skip_next": {
 		"en": "K SKIP   ·   ANY KEY NEXT",
-		"zh": "K 跳过   ·   任意键下一格"
+		"zh": "K 跳过全部   ·   任意键下一格"
 	},
 	"cousin.bonk_hint": {
 		"en": "SHELL: STOP HEADBUTTING IT - SWITCH, THEN READ IT.",
@@ -212,40 +212,40 @@
 		"zh": "制作人员名单"
 	},
 	"fail.again": {
-		"en": "TRY AGAIN",
-		"zh": "再来一次"
+		"en": "AGAIN",
+		"zh": "再来"
 	},
 	"fail.hint": {
-		"en": "R / ENTER RETRY · M MENU",
-		"zh": "R / ENTER 再来一次 · M 回主菜单"
+		"en": "R / ENTER AGAIN · M BACK",
+		"zh": "R / ENTER 再来 · M 返回"
 	},
 	"fail.line_bonk": {
-		"en": "HEY - DON'T DROP HERE!",
+		"en": "HEY — PICK IT UP!",
 		"zh": "喂，加把劲呀"
 	},
 	"fail.line_bonk_turtle": {
-		"en": "HOLD ON!",
+		"en": "YOU DON'T WANT ME STUCK AS A SHELL FOREVER, DO YOU?",
 		"zh": "你也不想我一直是个龟壳吧？"
 	},
 	"fail.menu": {
-		"en": "MAIN MENU",
-		"zh": "回主菜单"
+		"en": "BACK",
+		"zh": "返回"
 	},
 	"fail.reason_bonk": {
-		"en": "CAUSE: SIX BONKS IN A ROW",
-		"zh": "原因：连着撞了六次"
+		"en": "",
+		"zh": ""
 	},
 	"fail.reason_oxygen": {
-		"en": "CAUSE: OUT OF AIR",
-		"zh": "原因：氧气用完了"
+		"en": "",
+		"zh": ""
 	},
 	"fail.sub": {
-		"en": "OUT OF AIR.\nI COULDN'T REACH HIM.",
-		"zh": "氧气见底了。\n我够不着他。"
+		"en": "OUT OF AIR.",
+		"zh": "氧气耗尽了。"
 	},
 	"fail.sub_bonk": {
-		"en": "SIX BONKS IN A ROW - MY BODY CAN'T TAKE IT.",
-		"zh": "连续撞了六次，我的身体真撑不住了。"
+		"en": "TOO MANY HITS. I'M OUT.",
+		"zh": "连续的撞击使我晕厥。"
 	},
 	"fail.title": {
 		"en": "I LOST MY BROTHER",
@@ -408,24 +408,24 @@
 		"zh": "被掀翻了！"
 	},
 	"grade.A": {
-		"en": "MUSCLE BROTHERS!",
-		"zh": "肌肉哥们！"
+		"en": "SURFING'S PRETTY FUN, HUH?",
+		"zh": "海上冲浪挺有趣"
 	},
 	"grade.B": {
-		"en": "PRETTY GOOD BUDDIES!",
-		"zh": "铁哥们！"
+		"en": "GOTTA PUSH HARDER",
+		"zh": "看来还得加把劲"
 	},
 	"grade.C": {
-		"en": "PLASTIC FRIENDSHIP!",
-		"zh": "塑料哥们！"
+		"en": "THAT WASN'T US, WAS IT?",
+		"zh": "这不是我们的实力吧？"
 	},
 	"grade.D": {
-		"en": "TWO BRAIN CELLS, ZERO COORDINATION!",
-		"zh": "留下的是暴躁的龟壳"
+		"en": "MY BRO'S GONE. ALL I'VE GOT LEFT IS THIS GRUMPY LITTLE SHELL.",
+		"zh": "兄弟一去不复返，徒留暴躁小龟壳"
 	},
 	"grade.S": {
-		"en": "ABSOLUTE BROS!",
-		"zh": "绝世好哥们！"
+		"en": "NICE ONE! WE GOT HIM",
+		"zh": "干得漂亮！追上他了"
 	},
 	"hazard.dive_gate": {
 		"en": "REEF ARCH",
@@ -554,6 +554,14 @@
 	"hud.boost": {
 		"en": "BOOST",
 		"zh": "加速"
+	},
+	"hud.chase_caught": {
+		"en": "CAUGHT HIM!",
+		"zh": "追到了！"
+	},
+	"hud.chase_remaining": {
+		"en": "{0} TO GO",
+		"zh": "还差 {0} 个"
 	},
 	"hud.control": {
 		"en": "CONTROL",
@@ -707,29 +715,45 @@
 		"en": "UNSTABLE",
 		"zh": "失控"
 	},
+	"hud.zone_1": {
+		"en": "SHALLOW SEA",
+		"zh": "浅海"
+	},
+	"hud.zone_2": {
+		"en": "DOCK",
+		"zh": "码头"
+	},
+	"hud.zone_3": {
+		"en": "OPEN SEA",
+		"zh": "外海"
+	},
 	"hud.zone_num": {
 		"en": "ZONE {0}/3",
 		"zh": "区域 {0}/3"
 	},
 	"intro.dock_1": {
-		"en": "OOPS - I'M A SHELL?!",
+		"en": "WAIT — I'M A SHELL?!",
 		"zh": "啊，我咋变成龟壳了？！"
 	},
 	"intro.dock_2": {
-		"en": "WHY IS MY VIEW SPINNING?",
+		"en": "WHY'S MY VIEW WHIPPING AROUND?",
 		"zh": "啊，我咋感觉视角到处乱窜呢？"
-	},
-	"intro.dock_3": {
-		"en": "THAT GUY DID THIS!",
-		"zh": "应该是那家伙干的！"
 	},
 	"intro.dock_4": {
 		"en": "AFTER HIM!",
 		"zh": "追上他！"
 	},
+	"intro.dock_both": {
+		"en": "YOU'RE A SHELL?!  YOU'RE ME?!",
+		"zh": "你变成龟壳了？！　你变成我了？！"
+	},
+	"intro.dock_shift": {
+		"en": "WAIT... I THINK I CAN SWAP INTO YOU?",
+		"zh": "等等……我好像还能换到你那边去？"
+	},
 	"intro.skip": {
-		"en": "K SKIP",
-		"zh": "K 跳过"
+		"en": "K SKIP ALL",
+		"zh": "K 跳过全部"
 	},
 	"lesson.airbar": {
 		"en": "KEEP TUBO ON THE SHELL",
@@ -839,6 +863,10 @@
 		"en": "START THE CHASE",
 		"zh": "开始追逐"
 	},
+	"menu.story": {
+		"en": "STORY",
+		"zh": "剧情回顾"
+	},
 	"menu.subtitle": {
 		"en": "WHERE'S MY BROTHER?!",
 		"zh": "我的兄弟去哪了？！"
@@ -885,35 +913,35 @@
 	},
 	"pause.help_page_1": {
 		"en": "PRESS SHIFT TO SWAP BODIES. WHOEVER YOU'RE IN DOES WHAT YOU SAY: I SWIM FORWARD, YOU HANDLE ↑ LEAP / ↓ DIVE. HIS SIDE: ↑ JUMP / ↓ CROUCH.",
-		"zh": "SHIFT切换兔子的意识，但是要注意保持失控条，否则？"
+		"zh": "用SHIFT来切换意识，但是要注意保持失控条，否则？"
 	},
 	"pause.help_page_2": {
 		"en": "BEAMS, GULLS, ROCKS: ↑ JUMP / ↓ CROUCH. ARCHES, SHARKS: ↓ DIVE / ↑ LEAP. LOGS AND WALLS: BOTH.",
 		"zh": "不同的障碍躲避的方式不一样，我们可要好好配合"
 	},
 	"pause.help_page_3": {
-		"en": "THE BUBBLES OVER HIS HEAD ARE AIR. LOW? SWAP TO ME, OR LET HIM EAT KELP.",
-		"zh": "他头顶的气泡是氧气。气不够就换我上来，或者让他吃口海藻。"
+		"en": "AIR DRAINS UNDERWATER - WATCH IT.",
+		"zh": "水下会消耗氧气，注意消耗"
 	},
 	"pause.help_page_4": {
-		"en": "DON'T LEAVE ME HANGING. WHICHEVER SIDE YOU IGNORE STARTS TO NOD OFF; WHEN IT FILLS, IT ZAPS YOU BACK. SWAP BACK TO STEADY IT.",
-		"zh": "你别老把我晾在一边。哪边你不管，哪边就会走神；满了会漏电，把你电回它。切回来才会稳。"
+		"en": "SHIFT KEEPS US FROM SPIRALLING.",
+		"zh": "SHIFT能保持我俩不失控"
 	},
 	"pause.help_page_5": {
-		"en": "SEAWEED GOES TO WHOEVER YOU SHIFT TO: HIM FOR A HIGHER JUMP, ME FOR A BOOST.",
-		"zh": "海藻看 SHIFT 给谁：给他就是跳更高，给我就是加速。"
+		"en": "KELP MAKES US JUMP HIGHER AND SWIM FASTER. TASTY, TOO.",
+		"zh": "海藻会让我们跳的更高跑的更快，挺好吃的"
 	},
 	"pause.help_page_6": {
 		"en": "CLEAN PASSES AND PRECISE MOVES BUILD OUR SYNC - FILL IT UP AND WE SOMETIMES HIT SHOWTIME.",
 		"zh": "顺利越过障碍会增加我俩的默契，让我们能更快追上那个家伙"
 	},
 	"pause.help_page_7": {
-		"en": "HE FELL IN? SWAP TO ME, DIVE CLOSE, AND PRESS SPACE TO GET HIM.",
-		"zh": "他掉水里了？切到我这边，往下潜，靠近了按 SPACE 追一把。"
+		"en": "IF I FALL IN, PRESS SPACE TO COME GET ME.",
+		"zh": "落水按SPACE就可以去接兄弟了"
 	},
 	"pause.help_page_8": {
-		"en": "I GET TIRED TOO. WHEN MY LAST FIST IS GONE, DON'T KEEP HOLDING ↓ - PUSHING IT JUST BURIES ME IN DEBT. I GET WEAKER, AND EVENTUALLY I HAVE TO SURFACE FOR AIR. GET ME BACK TO THE SURFACE OR FEED ME KELP AND I'LL PAY IT BACK. SAME FOR HIS BUBBLES - THE LAST ONE FLASHES RED. DON'T WAIT UNTIL THEY'RE ALL GONE TO SWAP TO ME.",
-		"zh": "我也有累的时候。三格拳头见底了就别一直按 ↓，硬撑会欠下力气债：越欠越没劲，到头来只能先浮上来喘口气。回到水面或者吃口海藻，我才慢慢还回来。他头顶那三颗气泡也一样，掉到最后一格会闪红，别等全黑才想起换我。"
+		"en": "",
+		"zh": ""
 	},
 	"pause.help_title": {
 		"en": "THE SHELL'S GUIDE",
@@ -934,6 +962,10 @@
 	"pause.resume": {
 		"en": "RESUME",
 		"zh": "继续游戏"
+	},
+	"pause.settings": {
+		"en": "SETTINGS",
+		"zh": "设置"
 	},
 	"pause.title": {
 		"en": "PAUSED",
@@ -972,16 +1004,20 @@
 		"zh": "退出"
 	},
 	"result.again": {
-		"en": "PLAY AGAIN",
-		"zh": "再玩一次"
+		"en": "AGAIN",
+		"zh": "再来一次"
 	},
 	"result.best": {
-		"en": "BEST TIME  {0}   BEST ACCIDENTS  {1}   BEST STREAK  {2}",
-		"zh": "最佳时间 {0}   最低事故 {1}   最长连击 {2}"
+		"en": "BEST {0} s · FEWEST SPILLS {1} · BEST STREAK {2}",
+		"zh": "最快用时 {0} 秒 · 最少摔倒 {1} 次 · 最长连击 {2}"
+	},
+	"result.chase_caught": {
+		"en": "GOT HIM!",
+		"zh": "追到了！"
 	},
 	"result.chase_result": {
-		"en": "NOT YET - THE WIZARD'S STILL AHEAD.",
-		"zh": "还没追到——魔法师还在前面。"
+		"en": "DOESN'T LOOK LIKE IT",
+		"zh": "看起来没有"
 	},
 	"result.cousin_A": {
 		"en": "SHELL: CLOSE. WE ALMOST HAD THAT WIZARD.",
@@ -1004,20 +1040,20 @@
 		"zh": "龟壳：行啊，这次没把我甩下去。"
 	},
 	"result.menu": {
-		"en": "MAIN MENU",
-		"zh": "返回主菜单"
+		"en": "BACK",
+		"zh": "返回"
 	},
 	"result.mistakes": {
-		"en": "MISTAKES               {0}",
-		"zh": "失误                  {0}"
+		"en": "{0} SPILLS",
+		"zh": "摔了 {0} 次"
 	},
 	"result.new_streak": {
-		"en": "NEW BEST STREAK!",
-		"zh": "最长零失误"
+		"en": "NEW STREAK",
+		"zh": "连击新高"
 	},
 	"result.new_time": {
-		"en": "NEW BEST TIME!",
-		"zh": "最佳记录"
+		"en": "NEW RECORD",
+		"zh": "新纪录"
 	},
 	"result.next_goal_clean": {
 		"en": "NEXT GOAL: S REQUIRES 0 MISTAKES (THIS RUN: {0})",
@@ -1028,12 +1064,12 @@
 		"zh": "下一目标：S 需要 8000 分以上"
 	},
 	"result.passes": {
-		"en": "OBSTACLES CLEARED     {0}",
-		"zh": "障碍通过              {0}"
+		"en": "{0} CLEARED",
+		"zh": "越过 {0} 个障碍"
 	},
 	"result.retry": {
-		"en": "R  RETRY    M  MAIN MENU    ENTER  CONFIRM",
-		"zh": "R 再来一次    M 回主菜单    Enter 确认"
+		"en": "R AGAIN · M MAIN MENU",
+		"zh": "R 再来一次 · M 返回"
 	},
 	"result.score_bro_dive": {
 		"en": "BRO DIVE",
@@ -1108,20 +1144,24 @@
 		"zh": "总计"
 	},
 	"result.time": {
-		"en": "CHASE TIME              {0} s",
-		"zh": "追逐时间              {0} 秒"
+		"en": "{0} s CHASE",
+		"zh": "追了 {0} 秒"
 	},
 	"result.title": {
-		"en": "DID WE CATCH IT?",
-		"zh": "有没有追到？"
+		"en": "DID WE CATCH HIM?",
+		"zh": "追到了吗？"
 	},
 	"result.total": {
-		"en": "SCORE {0}",
-		"zh": "本局得分 {0}"
+		"en": "{0} POINTS THIS RUN",
+		"zh": "这局 {0} 分"
 	},
 	"result.try_combo": {
 		"en": "NEXT TRY: JUMP, THEN SHIFT TO DIVE (BRO DIVE)",
 		"zh": "下次试试：跳起后 SHIFT 下潜（兄弟下潜）"
+	},
+	"result.try_line": {
+		"en": "FEWER MISTAKES AND WE'LL CATCH HIM.",
+		"zh": "我们少点失误，说不定就能追上他了。"
 	},
 	"result.try_rescue": {
 		"en": "NEXT TRY: ON A FALL, SHIFT, DIVE CLOSE; SPACE TO LUNGE",
@@ -1340,12 +1380,12 @@
 		"zh": "追上魔法师之前，别把我摔了。"
 	},
 	"tutorial.fail": {
-		"en": "OOPS! WATCH THE FRONT!",
+		"en": "OOPS! EYES FRONT!",
 		"zh": "噢小心！看前面"
 	},
 	"tutorial.skip": {
-		"en": "K SKIP TUTORIAL",
-		"zh": "K 跳过教学"
+		"en": "K SKIP ALL",
+		"zh": "K 跳过全部"
 	},
 	"tutorial.step1": {
 		"en": "HEY - WATCH THE FRONT!",

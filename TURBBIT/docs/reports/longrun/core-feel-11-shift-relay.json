@@ -1,7 +1,7 @@
 {
   "checks": [
     {
-      "detail": "control=turtle relays=0 score_delta=0 speed=220 dx=330",
+      "detail": "control=turtle relays=0 score_delta=0 speed=238 dx=357",
       "name": "1_normal_cruise",
       "ok": true
     },
@@ -16,9 +16,9 @@
       "ok": true
     },
     {
-      "detail": "control=turtle relays=1 last={ \"from\": \"rabbit\", \"to\": \"turtle\", \"action\": \"jump\", \"continued\": true, \"acted\": false, \"clean\": false, \"combo\": false, \"result\": \"normal\", \"elapsed\": 1.417, \"score\": 0 }",
+      "detail": "control=rabbit relays=1 last={ \"from\": \"rabbit\", \"to\": \"turtle\", \"action\": \"jump\", \"continued\": true, \"acted\": false, \"clean\": false, \"combo\": false, \"result\": \"normal\", \"elapsed\": 1.417, \"score\": 0 }",
       "name": "4_rapid_double_no_double",
-      "ok": true
+      "ok": false
     },
     {
       "detail": "rabbit_air true->true turtle_dive=true standby=0.00",
@@ -36,7 +36,7 @@
       "ok": true
     },
     {
-      "detail": "control=turtle rabbit_dx=110.0",
+      "detail": "control=turtle rabbit_dx=118.8",
       "name": "8_drift_shift_stable",
       "ok": true
     },
@@ -51,7 +51,7 @@
       "ok": true
     }
   ],
-  "generated_at": "2026-11-19T22:37:05",
+  "generated_at": "2026-11-28T00:26:41",
   "rows": [
     {
       "case": "normal",
@@ -90,7 +90,7 @@
     },
     {
       "case": "rapid_double",
-      "control": "turtle",
+      "control": "rabbit",
       "relays": 1
     },
     {

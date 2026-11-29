@@ -1,5 +1,330 @@
 {
-  "diff_count": 0,
-  "diffs": [],
+  "diff_count": 36,
+  "diffs": [
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "log3",
+      "legacy": false,
+      "resolver": true,
+      "x": 24041.373046875,
+      "y": 334.0
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "log3",
+      "legacy": false,
+      "resolver": true,
+      "x": 24041.373046875,
+      "y": 334.0
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "log4",
+      "legacy": false,
+      "resolver": true,
+      "x": 29851.373046875,
+      "y": 334.0
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "log4",
+      "legacy": false,
+      "resolver": true,
+      "x": 29851.373046875,
+      "y": 334.0
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "gate6",
+      "legacy": false,
+      "resolver": true,
+      "x": 37100.12890625,
+      "y": 334.0
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "gate6",
+      "legacy": false,
+      "resolver": true,
+      "x": 37100.12890625,
+      "y": 334.0
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "rock9",
+      "legacy": false,
+      "resolver": true,
+      "x": 40840.828125,
+      "y": 203.944534301758
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "rock9",
+      "legacy": false,
+      "resolver": true,
+      "x": 40840.828125,
+      "y": 203.944534301758
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "rock9",
+      "legacy": false,
+      "resolver": true,
+      "x": 40843.0,
+      "y": 174.085662841797
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "rock9",
+      "legacy": false,
+      "resolver": true,
+      "x": 40843.0,
+      "y": 174.085662841797
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "rock9",
+      "legacy": false,
+      "resolver": true,
+      "x": 40843.0,
+      "y": 174.342575073242
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "rock9",
+      "legacy": false,
+      "resolver": true,
+      "x": 40843.0,
+      "y": 174.342575073242
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "rock9",
+      "legacy": false,
+      "resolver": true,
+      "x": 40843.0,
+      "y": 174.770446777344
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "rock9",
+      "legacy": false,
+      "resolver": true,
+      "x": 40843.0,
+      "y": 174.770446777344
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "rock9",
+      "legacy": false,
+      "resolver": true,
+      "x": 40843.0,
+      "y": 178.1796875
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "rock9",
+      "legacy": false,
+      "resolver": true,
+      "x": 40843.0,
+      "y": 178.1796875
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "rock9",
+      "legacy": false,
+      "resolver": true,
+      "x": 40843.0,
+      "y": 179.451873779297
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "rock9",
+      "legacy": false,
+      "resolver": true,
+      "x": 40843.0,
+      "y": 179.451873779297
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "rock9",
+      "legacy": false,
+      "resolver": true,
+      "x": 40843.0,
+      "y": 180.889541625977
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "rock9",
+      "legacy": false,
+      "resolver": true,
+      "x": 40843.0,
+      "y": 180.889541625977
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "shark8",
+      "legacy": false,
+      "resolver": true,
+      "x": 44726.828125,
+      "y": 334.0
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "shark8",
+      "legacy": false,
+      "resolver": true,
+      "x": 44726.828125,
+      "y": 334.0
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "shark9",
+      "legacy": false,
+      "resolver": true,
+      "x": 50108.36328125,
+      "y": 334.0
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "shark9",
+      "legacy": false,
+      "resolver": true,
+      "x": 50108.36328125,
+      "y": 334.0
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "rock11",
+      "legacy": false,
+      "resolver": true,
+      "x": 54155.0,
+      "y": 267.966888427734
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "rock11",
+      "legacy": false,
+      "resolver": true,
+      "x": 54155.0,
+      "y": 267.966888427734
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "gate8",
+      "legacy": false,
+      "resolver": true,
+      "x": 55323.2265625,
+      "y": 334.0
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "gate8",
+      "legacy": false,
+      "resolver": true,
+      "x": 55323.2265625,
+      "y": 334.0
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "rock12",
+      "legacy": false,
+      "resolver": true,
+      "x": 56766.828125,
+      "y": 203.944534301758
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "rock12",
+      "legacy": false,
+      "resolver": true,
+      "x": 56766.828125,
+      "y": 203.944534301758
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "rock12",
+      "legacy": false,
+      "resolver": true,
+      "x": 56769.0,
+      "y": 184.25505065918
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "rock12",
+      "legacy": false,
+      "resolver": true,
+      "x": 56769.0,
+      "y": 184.25505065918
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "rock12",
+      "legacy": false,
+      "resolver": true,
+      "x": 56769.0,
+      "y": 190.500366210938
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "rock12",
+      "legacy": false,
+      "resolver": true,
+      "x": 56769.0,
+      "y": 190.500366210938
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "rock12",
+      "legacy": false,
+      "resolver": true,
+      "x": 56769.0,
+      "y": 297.667785644531
+    },
+    {
+      "field": "hit",
+      "frame": 0,
+      "key": "rock12",
+      "legacy": false,
+      "resolver": true,
+      "x": 56769.0,
+      "y": 297.667785644531
+    }
+  ],
   "frames": 2400
 }

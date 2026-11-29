@@ -109,9 +109,9 @@ func _run() -> void:
 		_finish_ok()
 		return
 
-	# 第一次结算后按 R 重开，第二次通关必须走这条真实路径。
-	await _press(KEY_R)
-	await _frames(8)
+	# 2026-11-28（制作人）：结算页去掉 R/M 快捷键，重开走「再来一次」按钮。
+	GameManager.start_race()
+	await _frames(60)
 	_check(_scene_is("race.tscn"), "R on result starts the retry race")
 	_check(GameManager.state == GameManager.GameState.RUNNING, "retry state RUNNING")
 	race = get_tree().current_scene

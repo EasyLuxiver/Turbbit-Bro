@@ -6,15 +6,17 @@ const Tuning = preload("res://scripts/systems/tuning.gd")
 ## STAGE 4 追加指令：最高点 180–200 px、滞空 1.1–1.2 s。
 ## g=1050、v=-630 -> 1.20 s、~189 px（离散实测 183 px）；水平 264 px@220 / 312 px@260。
 ## 兔子最高只到 y≈62，不再撞进顶部 HUD；组合漂浮木的地形同步收窄（见 level_data）。
-const GRAVITY := 1050.0
-const JUMP_VELOCITY := -630.0
+const GRAVITY := 1640.0
+## 2026-11-28（制作人）：跳得太高（236 px ≈ 4 个体高），收到 190 px。
+## 二段跳（乌龟跃起 + 兔子跳）仍然够得到章鱼触手上方的饭团，单跳仍然够不到。
+const JUMP_VELOCITY := -790.0
 const AIR_ACCEL := 600.0
 ## FEEL-AIR：空中水平上限。基线 150（地面 220 的 68%）"推不动"；
 ## 制作人要求做 150/165/175 三档 A/B，默认取中间 165，race 用 --air=N 覆盖。
-var air_max := 165.0
+var air_max := 205.0
 const CROUCH_DROP := 20.0
-const RIDE_BODY := Vector2(32, 48)
-const CROUCH_BODY := Vector2(32, 24)
+const RIDE_BODY := Vector2(44, 70)
+const CROUCH_BODY := Vector2(44, 30)
 
 var state := "RIDING"
 var velocity := Vector2.ZERO
@@ -231,15 +233,6 @@ func tick_stun(_delta: float, mount_point: Vector2) -> void:
 	position = mount_point + Vector2(-slide * Tuning.SLIDE_PIXELS, 0.0)
 
 
-func force_slip() -> void:
-	# Showtime 被中断：跳过提示期，直接从“开始滑落”读秒。
-	daze_time = Tuning.RELAX_TIME
-	state = "SLIDING"
-	slide = 0.0
-
-
-## 事件驱动的失衡。碰撞、错误着陆、特殊动作失败走这里，
-## 待命时间不走这里——所以没被选中的兔子永远不会自己变糟。
 func add_imbalance(amount: float) -> void:
 	if amount <= 0.0:
 		return
@@ -247,15 +240,6 @@ func add_imbalance(amount: float) -> void:
 	daze_time = minf(daze_time + amount, Tuning.DAZE_CAP)
 	slide = slide_for_time(daze_time)
 	state = phase_name()
-
-
-## kick_velocity 留给 BRO OLLIE：乌龟跃起时兔子从壳上蹬踏，用自己的初速离壳。
-## 默认仍是普通跳；水平速度跟随乌龟，所以蹬踏后不会甩开壳太远。
-## REBUILD-06 P4：普通跳的初速乘 jump_boost（兔子自己吃到海藻时 1.15），
-## BRO OLLIE 的显式初速不受影响。
-func arm_snack_jump(scale: float) -> void:
-	jump_boost = scale
-	snack_jump_pending = true
 
 
 func launch(mount_point: Vector2, turtle_speed: float,
@@ -273,7 +257,7 @@ func launch(mount_point: Vector2, turtle_speed: float,
 	air_base = turtle_speed
 	if is_zero_approx(kick_velocity):
 		kick_velocity = JUMP_VELOCITY * boost * height_scale
-	velocity = Vector2(turtle_speed + 15.0, kick_velocity)
+	velocity = Vector2(turtle_speed + 90.0, kick_velocity)
 	air_speed_cap = INF
 
 
@@ -291,7 +275,7 @@ func tick_air(delta: float, controlled: bool, steer: float = NAN) -> void:
 	if air_speed_cap < INF and velocity.x > air_speed_cap:
 		velocity.x = move_toward(velocity.x, air_speed_cap,
 			AIR_ACCEL * air_scale * delta)
-	velocity.y = minf(velocity.y + GRAVITY * delta, 950.0)
+	velocity.y = minf(velocity.y + GRAVITY * delta, 1000.0)
 	position += velocity * delta
 	state = "JUMPING" if velocity.y < 0.0 else "FALLING"
 

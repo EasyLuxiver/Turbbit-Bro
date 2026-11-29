@@ -51,15 +51,3 @@ func is_held(action: String) -> bool:
 	return bool(held.get(action, false))
 
 
-func is_pressed(action: String) -> bool:
-	return bool(pressed.get(action, false))
-
-
-func is_released(action: String) -> bool:
-	return bool(released.get(action, false))
-
-
-func clear_edges() -> void:
-	for a in ACTIONS:
-		pressed[a] = false
-		released[a] = false

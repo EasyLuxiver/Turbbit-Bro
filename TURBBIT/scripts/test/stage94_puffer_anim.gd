@@ -1,15 +1,13 @@
 extends Node
-## 河豚丝滑版：4 张关键美术帧、7 个姿势（末尾用同一张 04 做过冲/回落/微沉）。
+## 11.24 新河豚：4 张关键图（小 / 561 / 600 / 最大）+ 距离驱动实时缩放，
+## 前一半进度撑住小，0.50→0.74 一口气胀到最大，再 1.045 过冲 → 0.99 回落 → 1.0 撑住。
 const LevelData = preload("res://scripts/systems/level_data.gd")
 const RaceScript = preload("res://scripts/race.gd")
 const EXPECTED := [
-	"res://assets/art/puffer_anim_01_runtime.png",
-	"res://assets/art/puffer_anim_02_runtime.png",
-	"res://assets/art/puffer_anim_03_runtime.png",
-	"res://assets/art/puffer_anim_04_runtime.png",
-	"res://assets/art/puffer_anim_04_runtime.png",
-	"res://assets/art/puffer_anim_04_runtime.png",
-	"res://assets/art/puffer_anim_04_runtime.png",
+	"res://assets/art/puffer1124_00.png",
+	"res://assets/art/puffer1124_01.png",
+	"res://assets/art/puffer1124_02.png",
+	"res://assets/art/puffer1124_03.png",
 ]
 const SPEED := 220.0
 var is_runner := false
@@ -48,50 +46,52 @@ func _run() -> void:
 		var path := tex.resource_path if tex != null else "<null>"
 		ok = _check("frame_%d_path" % (i + 1), path == EXPECTED[i], path) and ok
 
-	# 进入视野时小，靠近玩家时最大；过掉之后保持最大。
+	# 最大身体高沿用旧丝滑帧的 245 px（480x360 画布），游戏里尺寸不跳。
+	ok = _check("max_body_h", float(RaceScript.PUFFER_TEX_H[3]) == 245.0,
+		str(RaceScript.PUFFER_TEX_H[3])) and ok
+
+	# 距离采样：小状态保持 → 胀气 → 最大 → 撑住。
 	var samples := [
-		[650.0, 0], [590.0, 0], [580.0, 0], [575.0, 1],
-		[560.0, 2], [550.0, 3], [540.0, 4], [520.0, 5],
-		[510.0, 5], [500.0, 6], [100.0, 6], [-100.0, 6],
+		# lead, 期望纹理序号, 期望缩放下限, 期望缩放上限
+		[650.0, 0, 0.999, 1.001],
+		[580.0, 0, 0.999, 1.001],
+		[560.0, 0, 0.999, 1.001],
+		[545.0, 0, 1.01, 1.11],
+		[535.0, 1, 0.999, 1.08],
+		[530.0, 2, 0.999, 1.02],
+		[525.0, 3, 0.999, 1.046],
+		[520.0, 3, 0.999, 1.046],
+		[510.0, 3, 0.985, 1.0],
+		[503.0, 3, 0.999, 1.006],
+		[100.0, 3, 0.999, 1.001],
+		[-100.0, 3, 0.999, 1.001],
 	]
-	var overshoot: Vector2 = RaceScript.PUFFER_STAGE_SCALE[3]
-	ok = _check("overshoot_scale", overshoot.x >= 1.07 and overshoot.y >= 1.10,
-		str(overshoot)) and ok
-	var final_scale: Vector2 = RaceScript.PUFFER_STAGE_SCALE[6]
-	ok = _check("final_scale", final_scale == Vector2.ONE, str(final_scale)) and ok
 	for sample in samples:
 		var lead := float(sample[0])
-		var want := int(sample[1])
-		var got := int(race._puffer_frame_for_lead(lead))
-		ok = _check("lead_%.0f" % lead, got == want, "got=%d want=%d" % [got, want]) and ok
+		var pose: Dictionary = race._puffer_pose_for_lead(lead)
+		var tex := pose.get("tex") as Texture2D
+		var path := tex.resource_path if tex != null else "<null>"
+		var want_idx := int(sample[1])
+		ok = _check("lead_%.0f_tex" % lead, path == EXPECTED[want_idx],
+			"got=%s want=%s" % [path, EXPECTED[want_idx]]) and ok
+		var sc: Vector2 = pose.get("scale", Vector2.ZERO)
+		ok = _check("lead_%.0f_scale" % lead,
+			sc.x >= float(sample[2]) - 0.0001 and sc.x <= float(sample[3]) + 0.0001,
+			"%.3f" % sc.x) and ok
 
-	# 220 px/s 巡航时，中间帧 0.04–0.20 s；前段短、后段留给回弹。
-	var total := 0.0
-	for i in RaceScript.PUFFER_FRAME_HOLD.size():
-		var hold := float(RaceScript.PUFFER_FRAME_HOLD[i]) / float(RaceScript.PUFFER_FRAME_TOTAL)
-		var sec := hold * RaceScript.PUFFER_EXPAND_DIST / SPEED
-		total += sec
-		ok = _check("hold_%d" % (i + 1), sec >= 0.04 and sec <= 0.20,
-			"%.3f s" % sec) and ok
-	ok = _check("expand_total", total >= 0.40 and total <= 0.50,
-		"%.3f s" % total) and ok
-	var pop_total := 0.0
-	for i in 4:
-		pop_total += float(RaceScript.PUFFER_FRAME_HOLD[i]) / float(RaceScript.PUFFER_FRAME_TOTAL) \
-			* RaceScript.PUFFER_EXPAND_DIST / SPEED
-	ok = _check("pop_under_030", pop_total <= 0.30, "%.3f s" % pop_total) and ok
+	# 嘭的窗口：0.50→0.74 的进度 = 24 px，220 px/s 下约 0.11 s。
+	var pop_sec := (0.74 - 0.50) * RaceScript.PUFFER_EXPAND_DIST / SPEED
+	ok = _check("pop_under_020", pop_sec <= 0.20, "%.3f s" % pop_sec) and ok
+	# 前一半进度撑住小，玩家能看清“还没鼓”。
+	ok = _check("small_hold", float(RaceScript.PUFFER_KEYS[1][0]) >= 0.45,
+		str(RaceScript.PUFFER_KEYS[1][0])) and ok
 
-	# 河豚视觉仍按原矩形和原浪线画，碰撞测试由 stage91 单独跑。
 	var g := LevelData.build_group({"group": "probe_puffer", "zone": 1,
 		"kind": "SURFACE_ROCK", "x": 1200.0, "w": 120.0, "identity": "sea_rock"})
 	race.load_level([g], [])
 	ok = _check("puffer_group", String(g.get("identity", "")) == "sea_rock",
 		String(g.get("identity", ""))) and ok
 
-	var comic := load("res://art_source/scene/generated/comic_beach.jpg") as Texture2D
-	var comic_size := comic.get_size() if comic != null else Vector2.ZERO
-	ok = _check("comic_beach_new", comic_size.x == 1920 and comic_size.y == 1080,
-		str(comic_size)) and ok
 	print("PUFFER ANIM: " + ("PASS" if ok else "FAIL"))
 	get_tree().quit(0 if ok else 1)
 

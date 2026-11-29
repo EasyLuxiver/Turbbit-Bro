@@ -13,7 +13,7 @@
     "english": {
       "hint_snack": "SHELL: SEAWEED - SHIFT PICKS WHO EATS.",
       "turbo": "BITT TURBO! GULP!",
-      "turbo_switch": "BITT TURBO! HAND-FED!",
+      "turbo_switch": "",
       "world_snack": "SNACK"
     },
     "feed_as_rabbit": {
@@ -26,11 +26,11 @@
       "drift_before": 0.8,
       "eaten": true,
       "eaten_by": "rabbit",
-      "feedback": "兔子 吃了！跳得更高！",
-      "gulp_by_player": false,
+      "feedback": "饭团：下一跳更高！",
+      "gulp_by_player": true,
       "interest_before": 2790.0,
-      "rabbit_boost_active": true,
-      "rabbit_boost_until_x": 3530.0,
+      "rabbit_boost_active": false,
+      "rabbit_boost_until_x": 2970.0,
       "rabbit_jump_boost": 1.3,
       "score": 0,
       "switch_bonus_entries": [],
@@ -38,24 +38,22 @@
     },
     "feed_as_turtle": {
       "accident_count": 0,
-      "boost_speed": 253.0,
-      "boost_until_x": 3530.0,
+      "boost_speed": 273.7,
+      "boost_until_x": 3200.55,
       "bro_meter": 0,
       "control": "turtle",
-      "drift_after": 0.0,
+      "drift_after": 0.8,
       "drift_before": 0.8,
       "eaten": true,
       "eaten_by": "turtle",
-      "feedback": "乌龟 吃了！一段小加速！",
+      "feedback": "饭团：下潜更快！",
       "gulp_by_player": true,
       "interest_before": 2790.0,
       "rabbit_boost_active": false,
       "rabbit_boost_until_x": -1.0,
       "rabbit_jump_boost": 1.0,
-      "score": 30,
-      "switch_bonus_entries": [
-        30
-      ],
+      "score": 0,
+      "switch_bonus_entries": [],
       "turtle_boost_active": true
     },
     "readability": {
@@ -80,7 +78,13 @@
       "score_log_size": 0
     }
   },
-  "failures": [],
-  "generated_at": "2026-11-22T16:30:38",
+  "failures": [
+    "feed_as_turtle: feedback is the special one",
+    "feed_as_turtle: +30 bonus recorded ([])",
+    "feed_as_turtle: calms the turtle (drift 0)",
+    "feed_as_rabbit: rabbit jump boost 1.30 active until x=2970",
+    "feed_as_rabbit: feedback names the rabbit"
+  ],
+  "generated_at": "2026-11-28T00:32:08",
   "note": "SHIFT 正向反馈审查：直接调用正式 race.gd 的食物/物理逻辑；自动探针，不是真人试玩。"
 }

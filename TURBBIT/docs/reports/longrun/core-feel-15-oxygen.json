@@ -1,9 +1,9 @@
 {
   "checks": [
     {
-      "detail": "visible=false oxygen=5.00",
+      "detail": "visible=true oxygen=5.00",
       "name": "riding_hides_bubbles",
-      "ok": true
+      "ok": false
     },
     {
       "detail": "oxygen=5.00",

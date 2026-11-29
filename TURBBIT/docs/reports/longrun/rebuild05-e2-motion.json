@@ -1,48 +1,48 @@
 {
-  "generated_at": "2026-11-19T23:44:13",
+  "generated_at": "2026-11-28T00:34:32",
   "log_combo": [
     {
       "accidents": 0,
-      "end_x": 43963.9,
+      "end_x": 43832.2,
       "hit": false,
       "hit_detail": {},
-      "log_top_at_start": 179.5,
+      "log_top_at_start": 172.9,
       "phase": 0.0,
       "riding_after": true
     },
     {
       "accidents": 0,
-      "end_x": 43963.9,
+      "end_x": 43832.2,
       "hit": false,
       "hit_detail": {},
-      "log_top_at_start": 155.4,
+      "log_top_at_start": 147.7,
       "phase": 0.2,
       "riding_after": true
     },
     {
       "accidents": 0,
-      "end_x": 43963.9,
+      "end_x": 43832.2,
       "hit": false,
       "hit_detail": {},
-      "log_top_at_start": 157.0,
+      "log_top_at_start": 144.9,
       "phase": 0.4,
       "riding_after": true
     },
     {
       "accidents": 0,
-      "end_x": 43963.9,
+      "end_x": 43832.2,
       "hit": false,
       "hit_detail": {},
-      "log_top_at_start": 182.1,
+      "log_top_at_start": 168.6,
       "phase": 0.6,
       "riding_after": true
     },
     {
       "accidents": 0,
-      "end_x": 43963.9,
+      "end_x": 43832.2,
       "hit": false,
       "hit_detail": {},
-      "log_top_at_start": 196.0,
+      "log_top_at_start": 185.9,
       "phase": 0.8,
       "riding_after": true
     }
@@ -51,46 +51,46 @@
     "log2": [
       {
         "accidents": 0,
-        "end_x": 16093.2,
+        "end_x": 16004.4,
         "hit": false,
         "hit_detail": {},
-        "log_top_at_start": 165.1,
+        "log_top_at_start": 170.0,
         "phase": 0.0,
         "riding_after": true
       },
       {
         "accidents": 0,
-        "end_x": 16093.2,
+        "end_x": 16004.4,
         "hit": false,
         "hit_detail": {},
-        "log_top_at_start": 152.1,
+        "log_top_at_start": 153.6,
         "phase": 0.2,
         "riding_after": true
       },
       {
         "accidents": 0,
-        "end_x": 16093.2,
+        "end_x": 16004.4,
         "hit": false,
         "hit_detail": {},
-        "log_top_at_start": 169.4,
+        "log_top_at_start": 167.4,
         "phase": 0.4,
         "riding_after": true
       },
       {
         "accidents": 0,
-        "end_x": 16093.2,
+        "end_x": 16004.4,
         "hit": false,
         "hit_detail": {},
-        "log_top_at_start": 193.1,
+        "log_top_at_start": 192.5,
         "phase": 0.6,
-        "riding_after": false
+        "riding_after": true
       },
       {
         "accidents": 0,
-        "end_x": 16093.2,
+        "end_x": 16004.4,
         "hit": false,
         "hit_detail": {},
-        "log_top_at_start": 190.3,
+        "log_top_at_start": 194.1,
         "phase": 0.8,
         "riding_after": true
       }
@@ -98,46 +98,46 @@
     "log5": [
       {
         "accidents": 0,
-        "end_x": 37553.7,
+        "end_x": 38150.0,
         "hit": false,
         "hit_detail": {},
-        "log_top_at_start": 154.7,
+        "log_top_at_start": 154.0,
         "phase": 0.0,
         "riding_after": true
       },
       {
         "accidents": 0,
-        "end_x": 37553.7,
+        "end_x": 38150.0,
         "hit": false,
         "hit_detail": {},
-        "log_top_at_start": 158.0,
+        "log_top_at_start": 152.9,
         "phase": 0.2,
         "riding_after": true
       },
       {
         "accidents": 0,
-        "end_x": 37553.7,
+        "end_x": 38150.0,
         "hit": false,
         "hit_detail": {},
-        "log_top_at_start": 183.4,
+        "log_top_at_start": 177.2,
         "phase": 0.4,
         "riding_after": true
       },
       {
         "accidents": 0,
-        "end_x": 37553.7,
+        "end_x": 38150.0,
         "hit": false,
         "hit_detail": {},
-        "log_top_at_start": 195.8,
+        "log_top_at_start": 193.2,
         "phase": 0.6,
         "riding_after": true
       },
       {
         "accidents": 0,
-        "end_x": 37553.7,
+        "end_x": 38150.0,
         "hit": false,
         "hit_detail": {},
-        "log_top_at_start": 178.1,
+        "log_top_at_start": 178.9,
         "phase": 0.8,
         "riding_after": true
       }
@@ -149,24 +149,24 @@
       "amp_measured": 21.9,
       "axis": "y",
       "bias_expected": -18.0,
-      "bias_measured": -18.0,
+      "bias_measured": -15.3,
       "no_cross_axis": true,
       "period_expected": 5.0,
       "period_repeat_delta": 0.0,
       "range_measured": [
-        -39.9,
-        3.9
+        -37.2,
+        6.7
       ],
-      "rect_follows_offset": true,
+      "rect_follows_offset": false,
       "samples_first_8": [
-        3.6,
-        3.9,
-        2.8,
-        0.2,
-        -3.6,
-        -8.4,
-        -13.9,
-        -19.6
+        6.3,
+        6.7,
+        5.5,
+        2.9,
+        -0.9,
+        -5.7,
+        -11.2,
+        -16.9
       ]
     },
     "log5": {
@@ -174,24 +174,24 @@
       "amp_measured": 21.9,
       "axis": "y",
       "bias_expected": -18.0,
-      "bias_measured": -18.0,
+      "bias_measured": -25.7,
       "no_cross_axis": true,
       "period_expected": 5.0,
       "period_repeat_delta": 0.0,
       "range_measured": [
-        -39.9,
-        3.9
+        -47.6,
+        -3.8
       ],
-      "rect_follows_offset": true,
+      "rect_follows_offset": false,
       "samples_first_8": [
-        -0.2,
-        -4.2,
-        -9.1,
-        -14.6,
-        -20.3,
-        -25.9,
-        -30.9,
-        -35.1
+        -7.9,
+        -11.8,
+        -16.7,
+        -22.2,
+        -28.0,
+        -33.6,
+        -38.6,
+        -42.8
       ]
     },
     "log6": {
@@ -199,24 +199,24 @@
       "amp_measured": 21.9,
       "axis": "y",
       "bias_expected": -18.0,
-      "bias_measured": -18.0,
+      "bias_measured": -10.7,
       "no_cross_axis": true,
       "period_expected": 5.0,
       "period_repeat_delta": 0.0,
       "range_measured": [
-        -39.9,
-        3.9
+        -32.6,
+        11.2
       ],
-      "rect_follows_offset": true,
+      "rect_follows_offset": false,
       "samples_first_8": [
-        -1.0,
-        2.0,
-        3.7,
-        3.9,
-        2.6,
-        -0.1,
-        -4.0,
-        -8.8
+        6.3,
+        9.3,
+        11.0,
+        11.2,
+        9.9,
+        7.3,
+        3.3,
+        -1.5
       ]
     },
     "rock10": {
@@ -224,27 +224,152 @@
       "amp_measured": 52.0,
       "axis": "y",
       "bias_expected": 0.0,
-      "bias_measured": 0.0,
+      "bias_measured": -0.5,
       "no_cross_axis": true,
       "period_expected": 3.6,
       "period_repeat_delta": 0.0,
       "range_measured": [
-        -52.0,
-        52.0
+        -52.5,
+        51.5
       ],
       "rect_follows_offset": true,
       "samples_first_8": [
-        -50.4,
-        -52.0,
-        -50.1,
-        -44.8,
-        -36.4,
-        -25.5,
-        -12.9,
-        0.5
+        -50.9,
+        -52.5,
+        -50.6,
+        -45.3,
+        -36.9,
+        -26.1,
+        -13.5,
+        0.0
       ]
     },
     "rock11": {
+      "amp_expected": 52.0,
+      "amp_measured": 51.6,
+      "axis": "y",
+      "bias_expected": 0.0,
+      "bias_measured": 10.4,
+      "no_cross_axis": true,
+      "period_expected": 3.6,
+      "period_repeat_delta": 0.0,
+      "range_measured": [
+        -41.2,
+        62.0
+      ],
+      "rect_follows_offset": true,
+      "samples_first_8": [
+        62.0,
+        58.5,
+        51.8,
+        42.3,
+        30.6,
+        17.5,
+        3.9,
+        -9.2
+      ]
+    },
+    "rock12": {
+      "amp_expected": 52.0,
+      "amp_measured": 52.0,
+      "axis": "y",
+      "bias_expected": 0.0,
+      "bias_measured": -11.6,
+      "no_cross_axis": true,
+      "period_expected": 3.6,
+      "period_repeat_delta": 0.0,
+      "range_measured": [
+        -63.6,
+        40.4
+      ],
+      "rect_follows_offset": true,
+      "samples_first_8": [
+        -36.7,
+        -47.6,
+        -56.1,
+        -61.6,
+        -63.6,
+        -62.1,
+        -57.2,
+        -49.2
+      ]
+    },
+    "rock3": {
+      "amp_expected": 52.0,
+      "amp_measured": 52.0,
+      "axis": "y",
+      "bias_expected": 0.0,
+      "bias_measured": 4.4,
+      "no_cross_axis": true,
+      "period_expected": 3.6,
+      "period_repeat_delta": 0.0,
+      "range_measured": [
+        -47.6,
+        56.4
+      ],
+      "rect_follows_offset": true,
+      "samples_first_8": [
+        4.4,
+        17.9,
+        30.4,
+        41.2,
+        49.5,
+        54.7,
+        56.4,
+        54.7
+      ]
+    },
+    "rock4": {
+      "amp_expected": 52.0,
+      "amp_measured": 0.0,
+      "axis": "y",
+      "bias_expected": 0.0,
+      "bias_measured": 7.4,
+      "no_cross_axis": true,
+      "period_expected": 3.6,
+      "period_repeat_delta": 0.0,
+      "range_measured": [
+        7.4,
+        7.4
+      ],
+      "rect_follows_offset": true,
+      "samples_first_8": [
+        7.4,
+        7.4,
+        7.4,
+        7.4,
+        7.4,
+        7.4,
+        7.4,
+        7.4
+      ]
+    },
+    "rock5": {
+      "amp_expected": 52.0,
+      "amp_measured": 0.0,
+      "axis": "y",
+      "bias_expected": 0.0,
+      "bias_measured": -10.0,
+      "no_cross_axis": true,
+      "period_expected": 3.6,
+      "period_repeat_delta": 0.0,
+      "range_measured": [
+        -10.0,
+        -10.0
+      ],
+      "rect_follows_offset": true,
+      "samples_first_8": [
+        -10.0,
+        -10.0,
+        -10.0,
+        -10.0,
+        -10.0,
+        -10.0,
+        -10.0,
+        -10.0
+      ]
+    },
+    "rock7": {
       "amp_expected": 52.0,
       "amp_measured": 0.0,
       "axis": "y",
@@ -269,647 +394,522 @@
         0.0
       ]
     },
-    "rock12": {
-      "amp_expected": 52.0,
-      "amp_measured": 52.0,
-      "axis": "y",
-      "bias_expected": 0.0,
-      "bias_measured": 0.0,
-      "no_cross_axis": true,
-      "period_expected": 3.6,
-      "period_repeat_delta": 0.0,
-      "range_measured": [
-        -52.0,
-        52.0
-      ],
-      "rect_follows_offset": true,
-      "samples_first_8": [
-        -25.1,
-        -36.0,
-        -44.5,
-        -49.9,
-        -52.0,
-        -50.5,
-        -45.6,
-        -37.5
-      ]
-    },
-    "rock3": {
-      "amp_expected": 52.0,
-      "amp_measured": 52.0,
-      "axis": "y",
-      "bias_expected": 0.0,
-      "bias_measured": 0.0,
-      "no_cross_axis": true,
-      "period_expected": 3.6,
-      "period_repeat_delta": 0.0,
-      "range_measured": [
-        -52.0,
-        52.0
-      ],
-      "rect_follows_offset": true,
-      "samples_first_8": [
-        0.0,
-        13.5,
-        26.0,
-        36.8,
-        45.0,
-        50.2,
-        52.0,
-        50.2
-      ]
-    },
-    "rock4": {
-      "amp_expected": 52.0,
-      "amp_measured": 51.8,
-      "axis": "y",
-      "bias_expected": 0.0,
-      "bias_measured": 0.0,
-      "no_cross_axis": true,
-      "period_expected": 3.6,
-      "period_repeat_delta": 0.0,
-      "range_measured": [
-        -51.8,
-        51.8
-      ],
-      "rect_follows_offset": true,
-      "samples_first_8": [
-        47.1,
-        51.2,
-        51.8,
-        48.9,
-        42.7,
-        33.6,
-        22.1,
-        9.2
-      ]
-    },
-    "rock5": {
-      "amp_expected": 52.0,
-      "amp_measured": 51.9,
-      "axis": "y",
-      "bias_expected": 0.0,
-      "bias_measured": 0.0,
-      "no_cross_axis": true,
-      "period_expected": 3.6,
-      "period_repeat_delta": 0.0,
-      "range_measured": [
-        -51.9,
-        51.9
-      ],
-      "rect_follows_offset": true,
-      "samples_first_8": [
-        9.7,
-        -3.8,
-        -17.1,
-        -29.2,
-        -39.4,
-        -46.8,
-        -51.1,
-        -51.9
-      ]
-    },
-    "rock7": {
-      "amp_expected": 52.0,
-      "amp_measured": 52.0,
-      "axis": "y",
-      "bias_expected": 0.0,
-      "bias_measured": 0.0,
-      "no_cross_axis": true,
-      "period_expected": 3.6,
-      "period_repeat_delta": 0.0,
-      "range_measured": [
-        -52.0,
-        52.0
-      ],
-      "rect_follows_offset": true,
-      "samples_first_8": [
-        -37.9,
-        -45.8,
-        -50.6,
-        -52.0,
-        -49.8,
-        -44.2,
-        -35.6,
-        -24.6
-      ]
-    },
     "rock9": {
       "amp_expected": 52.0,
       "amp_measured": 51.6,
       "axis": "y",
       "bias_expected": 0.0,
-      "bias_measured": 0.0,
+      "bias_measured": 6.4,
       "no_cross_axis": true,
       "period_expected": 3.6,
       "period_repeat_delta": 0.0,
       "range_measured": [
-        -51.6,
-        51.6
+        -45.2,
+        58.0
       ],
       "rect_follows_offset": true,
       "samples_first_8": [
-        -6.5,
-        -19.6,
-        -31.4,
-        -41.1,
-        -47.9,
-        -51.5,
-        -51.6,
-        -48.1
+        -0.1,
+        -13.3,
+        -25.0,
+        -34.7,
+        -41.5,
+        -45.1,
+        -45.2,
+        -41.8
       ]
     }
   },
   "rock_jump": [
     {
       "accidents": 1,
-      "end_x": 5567.4,
+      "end_x": 5591.6,
       "hit": true,
       "phase": 0.0,
-      "rock_top_at_jump": 254.0
+      "rock_top_at_jump": 242.5
     },
     {
       "accidents": 1,
-      "end_x": 5570.5,
+      "end_x": 5565.2,
       "hit": true,
       "phase": 0.125,
-      "rock_top_at_jump": 290.8
+      "rock_top_at_jump": 277.4
     },
     {
       "accidents": 1,
-      "end_x": 5826.2,
+      "end_x": 5607.5,
       "hit": true,
       "phase": 0.25,
-      "rock_top_at_jump": 306.0
+      "rock_top_at_jump": 292.8
     },
     {
       "accidents": 1,
-      "end_x": 5715.2,
+      "end_x": 5565.2,
       "hit": true,
       "phase": 0.375,
-      "rock_top_at_jump": 290.8
+      "rock_top_at_jump": 276.5
     },
     {
       "accidents": 0,
-      "end_x": 6100.7,
+      "end_x": 5982.9,
       "hit": false,
       "phase": 0.5,
-      "rock_top_at_jump": 254.0
+      "rock_top_at_jump": 237.4
     },
     {
       "accidents": 0,
-      "end_x": 6100.7,
+      "end_x": 5982.9,
       "hit": false,
       "phase": 0.625,
-      "rock_top_at_jump": 217.2
+      "rock_top_at_jump": 198.2
     },
     {
       "accidents": 0,
-      "end_x": 6100.7,
+      "end_x": 5982.9,
       "hit": false,
       "phase": 0.75,
-      "rock_top_at_jump": 202.0
+      "rock_top_at_jump": 178.3
     },
     {
       "accidents": 0,
-      "end_x": 6103.2,
+      "end_x": 5982.9,
       "hit": false,
       "phase": 0.875,
-      "rock_top_at_jump": 217.2
+      "rock_top_at_jump": 190.0
     }
   ],
   "rock_jump_ext": {
     "rock10": [
       {
         "accidents": 0,
-        "end_x": 49342.2,
+        "end_x": 49344.0,
         "hit": false,
         "phase": 0.0,
-        "rock_top_at_jump": 203.6
+        "rock_top_at_jump": 193.5
       },
       {
         "accidents": 0,
-        "end_x": 49342.2,
+        "end_x": 49344.0,
         "hit": false,
         "phase": 0.125,
-        "rock_top_at_jump": 209.2
+        "rock_top_at_jump": 198.2
       },
       {
-        "accidents": 1,
-        "end_x": 48851.7,
-        "hit": true,
+        "accidents": 0,
+        "end_x": 49344.2,
+        "hit": false,
         "phase": 0.25,
-        "rock_top_at_jump": 241.1
+        "rock_top_at_jump": 226.2
       },
       {
         "accidents": 1,
-        "end_x": 48861.1,
+        "end_x": 48949.0,
         "hit": true,
         "phase": 0.375,
-        "rock_top_at_jump": 280.5
+        "rock_top_at_jump": 262.7
       },
       {
         "accidents": 1,
-        "end_x": 48876.8,
+        "end_x": 49044.8,
         "hit": true,
         "phase": 0.5,
-        "rock_top_at_jump": 304.4
-      },
-      {
-        "accidents": 1,
-        "end_x": 48893.9,
-        "hit": true,
-        "phase": 0.625,
-        "rock_top_at_jump": 298.8
+        "rock_top_at_jump": 284.3
       },
       {
         "accidents": 0,
-        "end_x": 49342.2,
+        "end_x": 49340.2,
+        "hit": false,
+        "phase": 0.625,
+        "rock_top_at_jump": 278.2
+      },
+      {
+        "accidents": 0,
+        "end_x": 49344.0,
         "hit": false,
         "phase": 0.75,
-        "rock_top_at_jump": 266.9
+        "rock_top_at_jump": 248.0
       },
       {
         "accidents": 0,
-        "end_x": 49342.2,
+        "end_x": 49344.0,
         "hit": false,
         "phase": 0.875,
-        "rock_top_at_jump": 227.5
+        "rock_top_at_jump": 211.3
       }
     ],
     "rock11": [
       {
         "accidents": 1,
-        "end_x": 54199.6,
+        "end_x": 54316.1,
         "hit": true,
         "phase": 0.0,
-        "rock_top_at_jump": 174.0
+        "rock_top_at_jump": 285.7
       },
       {
-        "accidents": 1,
-        "end_x": 54199.6,
-        "hit": true,
+        "accidents": 0,
+        "end_x": 54576.0,
+        "hit": false,
         "phase": 0.125,
-        "rock_top_at_jump": 174.0
+        "rock_top_at_jump": 265.1
       },
       {
-        "accidents": 1,
-        "end_x": 54199.6,
-        "hit": true,
+        "accidents": 0,
+        "end_x": 54579.4,
+        "hit": false,
         "phase": 0.25,
-        "rock_top_at_jump": 174.0
+        "rock_top_at_jump": 228.1
       },
       {
-        "accidents": 1,
-        "end_x": 54199.6,
-        "hit": true,
+        "accidents": 0,
+        "end_x": 54579.1,
+        "hit": false,
         "phase": 0.375,
-        "rock_top_at_jump": 174.0
+        "rock_top_at_jump": 196.7
       },
       {
-        "accidents": 1,
-        "end_x": 54199.6,
-        "hit": true,
+        "accidents": 0,
+        "end_x": 54579.7,
+        "hit": false,
         "phase": 0.5,
-        "rock_top_at_jump": 174.0
+        "rock_top_at_jump": 190.4
       },
       {
-        "accidents": 1,
-        "end_x": 54199.6,
-        "hit": true,
+        "accidents": 0,
+        "end_x": 54580.2,
+        "hit": false,
         "phase": 0.625,
-        "rock_top_at_jump": 174.0
+        "rock_top_at_jump": 214.3
       },
       {
         "accidents": 1,
-        "end_x": 54199.6,
+        "end_x": 54155.0,
         "hit": true,
         "phase": 0.75,
-        "rock_top_at_jump": 174.0
+        "rock_top_at_jump": 255.2
       },
       {
         "accidents": 1,
-        "end_x": 54199.6,
+        "end_x": 54155.0,
         "hit": true,
         "phase": 0.875,
-        "rock_top_at_jump": 174.0
+        "rock_top_at_jump": 292.1
       }
     ],
     "rock12": [
       {
         "accidents": 0,
-        "end_x": 57042.2,
+        "end_x": 57164.0,
         "hit": false,
         "phase": 0.0,
-        "rock_top_at_jump": 228.9
+        "rock_top_at_jump": 207.0
       },
       {
         "accidents": 0,
-        "end_x": 57042.2,
+        "end_x": 57164.0,
         "hit": false,
         "phase": 0.125,
-        "rock_top_at_jump": 204.1
+        "rock_top_at_jump": 185.9
       },
       {
         "accidents": 0,
-        "end_x": 57042.2,
+        "end_x": 57164.0,
         "hit": false,
         "phase": 0.25,
-        "rock_top_at_jump": 208.4
-      },
-      {
-        "accidents": 1,
-        "end_x": 56548.5,
-        "hit": true,
-        "phase": 0.375,
-        "rock_top_at_jump": 239.5
-      },
-      {
-        "accidents": 1,
-        "end_x": 56561.8,
-        "hit": true,
-        "phase": 0.5,
-        "rock_top_at_jump": 279.1
-      },
-      {
-        "accidents": 1,
-        "end_x": 56577.0,
-        "hit": true,
-        "phase": 0.625,
-        "rock_top_at_jump": 303.9
-      },
-      {
-        "accidents": 1,
-        "end_x": 56593.9,
-        "hit": true,
-        "phase": 0.75,
-        "rock_top_at_jump": 299.6
+        "rock_top_at_jump": 186.3
       },
       {
         "accidents": 0,
-        "end_x": 57043.1,
+        "end_x": 57164.2,
+        "hit": false,
+        "phase": 0.375,
+        "rock_top_at_jump": 214.3
+      },
+      {
+        "accidents": 1,
+        "end_x": 56769.0,
+        "hit": true,
+        "phase": 0.5,
+        "rock_top_at_jump": 252.2
+      },
+      {
+        "accidents": 1,
+        "end_x": 56888.3,
+        "hit": true,
+        "phase": 0.625,
+        "rock_top_at_jump": 275.9
+      },
+      {
+        "accidents": 0,
+        "end_x": 57164.4,
+        "hit": false,
+        "phase": 0.75,
+        "rock_top_at_jump": 273.0
+      },
+      {
+        "accidents": 0,
+        "end_x": 57164.0,
         "hit": false,
         "phase": 0.875,
-        "rock_top_at_jump": 268.5
+        "rock_top_at_jump": 246.7
       }
     ],
     "rock4": [
       {
-        "accidents": 1,
-        "end_x": 12211.8,
-        "hit": true,
+        "accidents": 0,
+        "end_x": 12591.3,
+        "hit": false,
         "phase": 0.0,
-        "rock_top_at_jump": 301.1
+        "rock_top_at_jump": 231.1
       },
       {
-        "accidents": 1,
-        "end_x": 12211.8,
-        "hit": true,
+        "accidents": 0,
+        "end_x": 12591.3,
+        "hit": false,
         "phase": 0.125,
-        "rock_top_at_jump": 302.9
+        "rock_top_at_jump": 237.7
       },
       {
         "accidents": 0,
         "end_x": 12591.3,
         "hit": false,
         "phase": 0.25,
-        "rock_top_at_jump": 276.1
+        "rock_top_at_jump": 237.7
       },
       {
         "accidents": 0,
-        "end_x": 12592.4,
+        "end_x": 12591.3,
         "hit": false,
         "phase": 0.375,
-        "rock_top_at_jump": 236.4
+        "rock_top_at_jump": 237.7
       },
       {
         "accidents": 0,
-        "end_x": 12592.4,
+        "end_x": 12591.3,
         "hit": false,
         "phase": 0.5,
-        "rock_top_at_jump": 206.9
+        "rock_top_at_jump": 237.7
       },
       {
         "accidents": 0,
-        "end_x": 12592.4,
+        "end_x": 12591.3,
         "hit": false,
         "phase": 0.625,
-        "rock_top_at_jump": 205.1
+        "rock_top_at_jump": 237.7
       },
       {
         "accidents": 0,
-        "end_x": 12593.3,
+        "end_x": 12591.3,
         "hit": false,
         "phase": 0.75,
-        "rock_top_at_jump": 231.9
+        "rock_top_at_jump": 237.7
       },
       {
-        "accidents": 1,
-        "end_x": 12174.7,
-        "hit": true,
+        "accidents": 0,
+        "end_x": 12591.3,
+        "hit": false,
         "phase": 0.875,
-        "rock_top_at_jump": 271.6
+        "rock_top_at_jump": 237.7
       }
     ],
     "rock5": [
       {
         "accidents": 0,
-        "end_x": 17563.6,
-        "hit": false,
-        "phase": 0.0,
-        "rock_top_at_jump": 263.7
-      },
-      {
-        "accidents": 0,
-        "end_x": 17563.6,
-        "hit": false,
-        "phase": 0.125,
-        "rock_top_at_jump": 224.8
-      },
-      {
-        "accidents": 0,
-        "end_x": 17563.6,
-        "hit": false,
-        "phase": 0.25,
-        "rock_top_at_jump": 202.9
-      },
-      {
-        "accidents": 0,
-        "end_x": 17564.5,
-        "hit": false,
-        "phase": 0.375,
-        "rock_top_at_jump": 211.0
-      },
-      {
-        "accidents": 1,
-        "end_x": 17069.3,
-        "hit": true,
-        "phase": 0.5,
-        "rock_top_at_jump": 244.3
-      },
-      {
-        "accidents": 1,
-        "end_x": 17014.9,
-        "hit": true,
-        "phase": 0.625,
-        "rock_top_at_jump": 283.2
-      },
-      {
-        "accidents": 1,
-        "end_x": 17021.0,
-        "hit": true,
-        "phase": 0.75,
-        "rock_top_at_jump": 305.1
-      },
-      {
-        "accidents": 1,
-        "end_x": 17376.5,
-        "hit": true,
-        "phase": 0.875,
-        "rock_top_at_jump": 297.0
-      }
-    ],
-    "rock7": [
-      {
-        "accidents": 1,
-        "end_x": 25353.6,
-        "hit": true,
-        "phase": 0.0,
-        "rock_top_at_jump": 136.1
-      },
-      {
-        "accidents": 1,
-        "end_x": 25357.6,
-        "hit": true,
-        "phase": 0.125,
-        "rock_top_at_jump": 122.0
-      },
-      {
-        "accidents": 1,
-        "end_x": 25353.6,
-        "hit": true,
-        "phase": 0.25,
-        "rock_top_at_jump": 138.4
-      },
-      {
-        "accidents": 1,
-        "end_x": 25353.6,
-        "hit": true,
-        "phase": 0.375,
-        "rock_top_at_jump": 175.6
-      },
-      {
-        "accidents": 1,
-        "end_x": 25353.6,
-        "hit": true,
-        "phase": 0.5,
-        "rock_top_at_jump": 211.9
-      },
-      {
-        "accidents": 1,
-        "end_x": 25353.6,
-        "hit": true,
-        "phase": 0.625,
-        "rock_top_at_jump": 226.0
-      },
-      {
-        "accidents": 1,
-        "end_x": 25353.6,
-        "hit": true,
-        "phase": 0.75,
-        "rock_top_at_jump": 209.6
-      },
-      {
-        "accidents": 1,
-        "end_x": 25353.6,
-        "hit": true,
-        "phase": 0.875,
-        "rock_top_at_jump": 172.4
-      }
-    ],
-    "rock9": [
-      {
-        "accidents": 0,
-        "end_x": 41255.9,
+        "end_x": 17830.9,
         "hit": false,
         "phase": 0.0,
         "rock_top_at_jump": 247.5
       },
       {
         "accidents": 0,
-        "end_x": 41255.9,
+        "end_x": 17830.9,
         "hit": false,
         "phase": 0.125,
-        "rock_top_at_jump": 212.9
+        "rock_top_at_jump": 230.9
       },
       {
         "accidents": 0,
-        "end_x": 41255.9,
+        "end_x": 17830.9,
         "hit": false,
         "phase": 0.25,
-        "rock_top_at_jump": 202.4
+        "rock_top_at_jump": 230.9
+      },
+      {
+        "accidents": 0,
+        "end_x": 17830.9,
+        "hit": false,
+        "phase": 0.375,
+        "rock_top_at_jump": 230.9
+      },
+      {
+        "accidents": 0,
+        "end_x": 17830.9,
+        "hit": false,
+        "phase": 0.5,
+        "rock_top_at_jump": 230.9
+      },
+      {
+        "accidents": 0,
+        "end_x": 17830.9,
+        "hit": false,
+        "phase": 0.625,
+        "rock_top_at_jump": 230.9
+      },
+      {
+        "accidents": 0,
+        "end_x": 17830.9,
+        "hit": false,
+        "phase": 0.75,
+        "rock_top_at_jump": 230.9
+      },
+      {
+        "accidents": 0,
+        "end_x": 17830.9,
+        "hit": false,
+        "phase": 0.875,
+        "rock_top_at_jump": 230.9
+      }
+    ],
+    "rock7": [
+      {
+        "accidents": 0,
+        "end_x": 25741.1,
+        "hit": false,
+        "phase": 0.0,
+        "rock_top_at_jump": 234.0
+      },
+      {
+        "accidents": 0,
+        "end_x": 25741.1,
+        "hit": false,
+        "phase": 0.125,
+        "rock_top_at_jump": 234.0
+      },
+      {
+        "accidents": 0,
+        "end_x": 25741.1,
+        "hit": false,
+        "phase": 0.25,
+        "rock_top_at_jump": 234.0
+      },
+      {
+        "accidents": 0,
+        "end_x": 25741.1,
+        "hit": false,
+        "phase": 0.375,
+        "rock_top_at_jump": 234.0
+      },
+      {
+        "accidents": 0,
+        "end_x": 25741.1,
+        "hit": false,
+        "phase": 0.5,
+        "rock_top_at_jump": 234.0
+      },
+      {
+        "accidents": 0,
+        "end_x": 25741.1,
+        "hit": false,
+        "phase": 0.625,
+        "rock_top_at_jump": 234.0
+      },
+      {
+        "accidents": 0,
+        "end_x": 25741.1,
+        "hit": false,
+        "phase": 0.75,
+        "rock_top_at_jump": 234.0
+      },
+      {
+        "accidents": 0,
+        "end_x": 25741.1,
+        "hit": false,
+        "phase": 0.875,
+        "rock_top_at_jump": 234.0
+      }
+    ],
+    "rock9": [
+      {
+        "accidents": 0,
+        "end_x": 41258.4,
+        "hit": false,
+        "phase": 0.0,
+        "rock_top_at_jump": 221.3
+      },
+      {
+        "accidents": 0,
+        "end_x": 41258.4,
+        "hit": false,
+        "phase": 0.125,
+        "rock_top_at_jump": 183.5
+      },
+      {
+        "accidents": 0,
+        "end_x": 41258.4,
+        "hit": false,
+        "phase": 0.25,
+        "rock_top_at_jump": 174.3
       },
       {
         "accidents": 0,
         "end_x": 41258.2,
         "hit": false,
         "phase": 0.375,
-        "rock_top_at_jump": 222.1
+        "rock_top_at_jump": 197.0
       },
       {
         "accidents": 1,
-        "end_x": 40721.5,
+        "end_x": 40843.0,
         "hit": true,
         "phase": 0.5,
-        "rock_top_at_jump": 260.5
+        "rock_top_at_jump": 239.1
       },
       {
         "accidents": 1,
-        "end_x": 40731.1,
+        "end_x": 40859.5,
         "hit": true,
         "phase": 0.625,
-        "rock_top_at_jump": 295.1
+        "rock_top_at_jump": 274.8
       },
       {
         "accidents": 1,
-        "end_x": 40742.5,
+        "end_x": 40985.8,
         "hit": true,
         "phase": 0.75,
-        "rock_top_at_jump": 305.6
+        "rock_top_at_jump": 288.4
       },
       {
-        "accidents": 1,
-        "end_x": 40964.2,
-        "hit": true,
+        "accidents": 0,
+        "end_x": 41257.3,
+        "hit": false,
         "phase": 0.875,
-        "rock_top_at_jump": 285.9
+        "rock_top_at_jump": 271.5
       }
     ]
   },
   "rock_ride": {
     "dip": {
-      "accidents": 0,
+      "accidents": 1,
       "clock_at_start": 1.25,
-      "hit": false,
+      "hit": true,
       "phase": 0.75,
-      "rock_bottom_max_during_cross": 253.2,
-      "rock_top_min_during_cross": 202.0
+      "rock_bottom_max_during_cross": 255.6,
+      "rock_top_min_during_cross": 203.6
     },
     "mid": {
       "accidents": 1,
       "clock_at_start": 0.35,
       "hit": true,
       "phase": 0.5,
-      "rock_bottom_max_during_cross": 255.9,
-      "rock_top_min_during_cross": 203.3
+      "rock_bottom_max_during_cross": 241.7,
+      "rock_top_min_during_cross": 188.7
     },
     "peak": {
       "accidents": 1,
       "clock_at_start": 3.05,
       "hit": true,
       "phase": 0.25,
-      "rock_bottom_max_during_cross": 284.4,
-      "rock_top_min_during_cross": 240.9
+      "rock_bottom_max_during_cross": 289.0,
+      "rock_top_min_during_cross": 237.0
     }
   }
 }

@@ -9,12 +9,12 @@ extends RefCounted
 ## 持续惩罚只有 BRO METER 三格：每次有效失误 +1 格，第三格播联合事故。
 ## 切换自由、失衡真实：夺回控制不清零，0.5 s 站稳后按 2.5/s 慢慢收。
 const RELAX_TIME := 1.5
-const SLIP_EDGE_TIME := 4.5
-const SLIP_CRITICAL_TIME := 7.5
-const SLIP_FALL_TIME := 9.5
-const SINK_EDGE_TIME := 4.5
-const SINK_CRITICAL_TIME := 7.5
-const SINK_DANGER_TIME := 9.5
+const SLIP_EDGE_TIME := 2.5
+const SLIP_CRITICAL_TIME := 5.5
+const SLIP_FALL_TIME := 7.5
+const SINK_EDGE_TIME := 2.5
+const SINK_CRITICAL_TIME := 5.5
+const SINK_DANGER_TIME := 7.5
 
 ## 2026-11-12 Phase G 惩罚统一：BRO METER 三格是唯一的持续事故系统。
 ## daze_time 降级为短硬直/姿态动画，封顶在“明显趔趄、但绝不定罪”的区间，
@@ -202,6 +202,10 @@ const TURTLE_HIT_IMBALANCE := 4.4
 const LEAP_TIME := 1.6
 const LEAP_HEIGHT := 160.0
 const LEAP_COOLDOWN := 0.40
+## 制作人 2026-11-25：河豚是弹簧，弹得比主动跃起更高、更快；
+## 从当前高度起跳（正在跃起被打断也不会瞬移回巡航深度）。
+const BOUNCE_TIME := 0.95
+const BOUNCE_HEIGHT := 250.0
 ## REBUILD-06 P3：鲨鱼改成水下伏击。
 ## 注意坐标系：level_data 里写 254，装载时 WORLD_Y_SHIFT（+34）后才是运行时的
 ## 288～480（70 宽）。深潜时整条鱼往下挂 240 → 528～720：乌龟最深到下潜 150
@@ -232,13 +236,13 @@ const SHARK_DOWN_OFFSET := 240.0
 ## BRO OLLIE 的兔子蹬踏：独立于普通跳（-630 -> 184 px）的一次较短的弹跳。
 ## 蹬踏点兔心在 163 左右，+119 px 后身体 20～68，刚好高过墙楣顶 80；
 ## 落回仍走 can_pickup（下坠 + 纵向窗口），不额外造“自动接人”。
-const OLLIE_KICK_VELOCITY := -500.0
+const OLLIE_KICK_VELOCITY := -820.0
 ## 下潜：按住 ↓ 下到巡航水深以下 150 px；通过障碍后自动上浮。
 ## 深度要同时满足两条几何：龟壳顶让开水下障碍底（>28 px），
 ## 且壳上的兔子头顶也要让开（兔心在壳上 58、半身高 24 → 需要 >110 px）。
 ## 上浮 420 / 加速 1400 是“破水而出”的推力：障碍尾端到兔子落回之间
 ## 只有约 0.5 s，慢了就会“壳还在深处、兔子已经落地”。
-const DIVE_DEPTH := 150.0
+const DIVE_DEPTH := 170.0
 ## 下沉 600 / 加速 6000：BRO DIVE 要在壳前沿进浮木前把壳顶从 306 沉到 410 以下，
 ## 旧的 480/2400 有 0.2 s 加速段、全程 0.32 s，加上换人延迟后起跳窗口只剩 ~6 px。
 ## 600/6000 把这一段压到 0.22 s（0.1 s 到满速），窗口回到 ~35 px。深度不变，
@@ -267,7 +271,9 @@ const DIVE_ASSIST_ACCEL := 14000.0
 ## 幅度选 1.15 而不是 1.25：1.25 也能过，但兔子会飞得过高（实测净空 165 px），
 ## 1.15 的净空 107–115 px 仍然明显是“大跳”，又不会像被弹上去。
 ## 只对“前方最近障碍是浮木”的起跳生效，其他障碍仍是原来的跳。
-const LOG_JUMP_HEIGHT_SCALE := 1.15
+## 2026-11-26：1.15 实测仍是“擦着木头过去”。抬到 1.22（峰值 ~230 px）：
+## 净空约 130 px，提前/偏后一点起跳都能完整越过，又不会像被弹上去。
+const LOG_JUMP_HEIGHT_SCALE := 1.22
 ## 被水下攻击/墙拍中后整组短暂没入水下，氧气因此真正有意义。
 const DUNK_TIME := 0.9
 const DUNK_DEPTH := 55.0
@@ -371,5 +377,5 @@ const GRACE_TIME := 2.0
 const SHOWTIME_TIME := 0.7
 const SHOWTIME_COMBO := 3
 ## PHASE-FIX：Showtime 改为概率小奖励，不再用 0/3 计数器。
-const SHOWTIME_CHANCE := 0.15
+const SHOWTIME_CHANCE := 0.45
 const SHOWTIME_CD := 18.0

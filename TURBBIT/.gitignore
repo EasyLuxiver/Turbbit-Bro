@@ -25,3 +25,9 @@ build/
 *.pck
 *.zip
 *.7z
+
+# Node (playwright 截图工具)
+node_modules/
+
+# 试听用的临时素材（原文件在 assets/ / audio_final/）
+_audition/

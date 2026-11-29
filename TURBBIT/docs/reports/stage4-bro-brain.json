@@ -1,112 +1,106 @@
 {
   "no_second_health_system": {
-    "accident_count": 0,
+    "accident_count": 1,
     "accident_state": "NONE",
     "bro_meter": 0
   },
   "rabbit_air_control": {
-    "calm_dx": 170.9,
-    "mischief_dx": 144.9
+    "calm_dx": 202.4,
+    "mischief_dx": 202.4
   },
   "rabbit_stages": {
-    "air_scale_min": 0.55,
+    "air_scale_min": 1.0,
     "daze_max": 0.0,
-    "offset_max_px": 25.7,
+    "offset_max_px": 0.0,
     "role": "rabbit",
     "samples": {
       "12.0s": {
-        "air_scale": 0.55,
-        "drift": 12.0,
-        "offset_x": -24.9,
-        "offset_y": -1.0,
-        "state": "MISCHIEF"
+        "air_scale": 1.0,
+        "drift": 0.0,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "state": "CALM"
       },
       "3.0s": {
         "air_scale": 1.0,
-        "drift": 3.0,
+        "drift": 0.0,
         "offset_x": 0.0,
         "offset_y": 0.0,
         "state": "CALM"
       },
       "6.0s": {
         "air_scale": 1.0,
-        "drift": 6.0,
-        "offset_x": -7.3,
+        "drift": 0.0,
+        "offset_x": 0.0,
         "offset_y": 0.0,
-        "state": "DISTRACTED"
+        "state": "CALM"
       },
       "9.0s": {
-        "air_scale": 0.75,
-        "drift": 9.0,
-        "offset_x": -12.5,
-        "offset_y": 1.0,
-        "state": "MISCHIEF"
+        "air_scale": 1.0,
+        "drift": 0.0,
+        "offset_x": 0.0,
+        "offset_y": 0.0,
+        "state": "CALM"
       }
     },
     "transitions": {
-      "CALM": 0.02,
-      "DISTRACTED": 3.02,
-      "MISCHIEF": 9.0,
-      "RESTLESS": 6.02
+      "CALM": 0.02
     }
   },
   "rapid_shift": {
-    "after": 10.5,
-    "before": 10.0,
+    "after": 0.0,
+    "before": 0.0,
     "switches": 10
   },
   "switch_recovery": {
-    "after_0_4s": 10.0,
-    "after_1_0s": 9.0,
-    "after_shift": 10.0,
-    "before_shift": 10.0,
-    "kept_after_switch_away": 9.5,
-    "remaining_recovery_seconds": 5.25
+    "after_0_4s": 0.0,
+    "after_1_0s": 0.0,
+    "after_shift": 0.0,
+    "before_shift": 0.0,
+    "kept_after_switch_away": 0.0,
+    "remaining_recovery_seconds": 0.0
   },
   "turtle_settle": {
-    "drift_at_takeover": 10.0,
-    "idle_range_px": 14.5,
+    "drift_at_takeover": 0.0,
+    "idle_range_px": 0.0,
     "settled_drift": 0.0,
-    "settled_speed": 240.0,
-    "settled_y": 334.0,
-    "takeover_range_px": 10.5
+    "settled_speed": 259.0,
+    "settled_y": 334.7,
+    "takeover_range_px": 0.0
   },
   "turtle_stages": {
     "role": "turtle",
     "samples": {
       "12.0s": {
-        "drift": 12.0,
-        "speed": 198.0,
-        "state": "MISCHIEF",
-        "y": 327.5
+        "drift": 0.0,
+        "speed": 234.0,
+        "state": "CALM",
+        "y": 334.0
       },
       "3.0s": {
-        "drift": 3.0,
-        "speed": 220.0,
+        "drift": 0.0,
+        "speed": 238.0,
         "state": "CALM",
         "y": 334.0
       },
       "6.0s": {
-        "drift": 6.0,
-        "speed": 211.2,
-        "state": "DISTRACTED",
-        "y": 336.0
+        "drift": 0.0,
+        "speed": 238.0,
+        "state": "CALM",
+        "y": 334.0
       },
       "9.0s": {
-        "drift": 9.0,
-        "speed": 198.0,
-        "state": "MISCHIEF",
-        "y": 335.9
+        "drift": 0.0,
+        "speed": 238.0,
+        "state": "CALM",
+        "y": 334.0
       }
     },
-    "speed_min": 198.0,
+    "speed_min": 108.0,
     "transitions": {
-      "CALM": 0.02,
-      "DISTRACTED": 3.02,
-      "MISCHIEF": 9.0,
-      "RESTLESS": 6.02
+      "CALM": 0.02
     },
-    "y_max": 341.3,
-    "y_min": 325.4
+    "y_max": 384.3,
+    "y_min": 334.0
   }
 }

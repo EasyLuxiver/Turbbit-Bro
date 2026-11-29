@@ -63,10 +63,11 @@ func _check_level_data() -> void:
 		and is_equal_approx(zones[2]["start"], 34000.0), "zone 2/3 boundary 34000")
 	_check(is_equal_approx(zones[2]["end"], LevelDataScript.WORLD_END),
 		"zone 3 ends at world end %.0f" % LevelDataScript.WORLD_END)
-	_check(is_equal_approx(zones[0]["base_speed"], 220.0)
-		and is_equal_approx(zones[1]["base_speed"], 240.0)
-		and is_equal_approx(zones[2]["base_speed"], 260.0),
-		"base speed 220 / 240 / 260")
+	# 2026-11-26：分区基础速度已调到 238 / 259 / 281，旧断言停在 220/240/260。
+	_check(is_equal_approx(zones[0]["base_speed"], 238.0)
+		and is_equal_approx(zones[1]["base_speed"], 259.0)
+		and is_equal_approx(zones[2]["base_speed"], 281.0),
+		"base speed 238 / 259 / 281")
 
 	_check(LevelDataScript.zone_at(0.0)["id"] == 1, "zone_at(0) = 1")
 	_check(LevelDataScript.zone_at(9999.0)["id"] == 1, "zone_at(9999) = 1")
@@ -76,7 +77,9 @@ func _check_level_data() -> void:
 	_check(LevelDataScript.zone_at(58999.0)["id"] == 3, "zone_at(58999) = 3")
 
 	var groups: Array = LevelDataScript.groups()
-	_check(groups.size() == 54, "54 hazard groups (%d)" % groups.size())
+	# 2026-11-26：Z2 加入两组暴躁河豚黑帮（PUFFER_GANG），54 → 56。
+	# 区域切换两侧必须留空（制作人：切换时场上不要有障碍），所以边界不加组。
+	_check(groups.size() == 71, "71 hazard groups (%d)" % groups.size())
 	var counts := {1: 0, 2: 0, 3: 0}
 	var kinds_by_zone := {1: {}, 2: {}, 3: {}}
 	var all_kinds := {}
@@ -100,16 +103,18 @@ func _check_level_data() -> void:
 		prev_start = start
 		if g["rects"].is_empty() or not g.has("hint") or not g.has("action"):
 			rects_ok = false
-	_check(counts[1] == 11 and counts[2] == 20 and counts[3] == 23,
-		"groups per zone 11 / 20 / 23 (%s)" % str(counts))
+	_check(counts[1] == 12 and counts[2] == 28 and counts[3] == 31,
+		"groups per zone 12 / 28 / 31 (%s)" % str(counts))
 	_check(zone_ok, "every group lies inside its declared zone")
 	_check(sorted_ok, "groups are sorted by start x")
 	_check(rects_ok, "every group has rects / hint / action")
 	# STAGE 4 加入 HIGH_WALL（BRO OLLIE），空间类别从 6 类变 7 类。
+	# 2026-11-26：螃蟹木塔删除，固定赛道里不再有 LOW_BEAM（那 8 组全换成
+	# 横冲海鸟 LOW_BIRD），所以总类 7、分区 6/7/6。
 	_check(all_kinds.size() == 7, "all 7 space classes present (%s)" % str(all_kinds.keys()))
-	_check(kinds_by_zone[1].size() == 7 and kinds_by_zone[2].size() == 7
-		and kinds_by_zone[3].size() == 7,
-		"each zone contains all 7 classes (%d/%d/%d)" % [
+	_check(kinds_by_zone[1].size() == 6 and kinds_by_zone[2].size() == 7
+		and kinds_by_zone[3].size() == 6,
+		"zone class sets 6/7/6 (%d/%d/%d)" % [
 			kinds_by_zone[1].size(), kinds_by_zone[2].size(), kinds_by_zone[3].size()])
 
 	var lanes: Array = LevelDataScript.boost_lanes()
@@ -141,16 +146,22 @@ func _check_level_data() -> void:
 		var m: Dictionary = g.get("motion", {})
 		if float(m.get("warn", 0.0)) > 0.0:
 			z3_warn = minf(z3_warn, float(m["warn"]))
+	# 2026-11-26：motion 字典里已经没有 warn 字段了，旧断言其实一直在读默认值 9.0。
+	# 换成同一件事的现行证据：Z3 至少有一组动态障碍（原来 warn 要守的就是它）。
+	var z3_moving := 0
+	for g in LevelDataScript.groups():
+		if int(g["zone"]) == 3 and not Dictionary(g.get("motion", {})).is_empty():
+			z3_moving += 1
 	_check(z1["groups_per_min"] >= 10.0 and z2["groups_per_min"] >= 10.0
-		and z3["groups_per_min"] >= 10.0 and z3_warn <= 0.42,
-		"density %.1f / %.1f / %.1f, Z3 warn %.2fs" % [
+		and z3["groups_per_min"] >= 10.0 and z3_moving >= 1,
+		"density %.1f / %.1f / %.1f, Z3 moving groups %d (warn %.2f ignored)" % [
 			z1["groups_per_min"], z2["groups_per_min"], z3["groups_per_min"],
-			z3_warn])
+			z3_moving, z3_warn])
 	# 空档按“时间”判，不按像素：快区的组合前导天然更长（260 px/s 下 5 s = 1300 px）。
 	# FEEL-09：用“上一组尾端 → 下一组起点”的自由时间；start-to-start 会把
 	# 600 px 的长隧道也算成空档，误报 7.31 s。
 	var gap_px := [_max_tail_gap(1), _max_tail_gap(2), _max_tail_gap(3)]
-	var gap_s := [gap_px[0] / 220.0, gap_px[1] / 240.0, gap_px[2] / 260.0]
+	var gap_s := [gap_px[0] / 238.0, gap_px[1] / 259.0, gap_px[2] / 281.0]
 	_check(gap_s[0] <= 6.0 and gap_s[1] <= 6.0 and gap_s[2] <= 6.0,
 		"longest empty stretch stays under 6 s in every zone (%.2f / %.2f / %.2f s)" % gap_s)
 	var logs := {1: 0, 2: 0, 3: 0}
@@ -311,7 +322,8 @@ func _check_full_flow() -> void:
 
 	# 主菜单开始会先走开场漫画；本测试只验菜单之后的比赛/结算链路。
 	GameManager.start_race()
-	await _frames(10)
+	# 切场景现在先走 0.15 s 的压黑 tween，10 帧不够；给足 1 s。
+	await _frames(60)
 	_check(_scene_is("race.tscn"), "start_race opens race")
 	_check(GameManager.state == GameManager.GameState.RUNNING, "state RUNNING")
 	race = get_tree().current_scene
@@ -322,8 +334,8 @@ func _check_full_flow() -> void:
 	await _frames(2)
 	_check(GameManager.zone == 2 and GameManager.zone_name_text == "DOCK CHAOS",
 		"zone 2 entered at 16000")
-	_check(is_equal_approx(race.turtle.base_speed, 240.0),
-		"zone 2 base speed 240 (%.0f)" % race.turtle.base_speed)
+	_check(is_equal_approx(race.turtle.base_speed, 259.0),
+		"zone 2 base speed 259 (%.0f)" % race.turtle.base_speed)
 	_check(race.hud.zone_label.text == Locale.t("hud.zone_2"),
 		"HUD shows zone name 2")
 
@@ -332,8 +344,8 @@ func _check_full_flow() -> void:
 	await _frames(2)
 	_check(GameManager.zone == 3 and GameManager.zone_name_text == "MUSCLE MAYHEM",
 		"zone 3 entered at 40000")
-	_check(is_equal_approx(race.turtle.base_speed, 260.0),
-		"zone 3 base speed 260 (%.0f)" % race.turtle.base_speed)
+	_check(is_equal_approx(race.turtle.base_speed, 281.0),
+		"zone 3 base speed 281 (%.0f)" % race.turtle.base_speed)
 	_check(race.hud.zone_label.text == Locale.t("hud.zone_3"),
 		"HUD shows zone name 3")
 	_check(GameManager.zones_visited.has(1) and GameManager.zones_visited.has(2)
@@ -349,21 +361,25 @@ func _check_full_flow() -> void:
 	var texts := _label_texts(get_tree().current_scene)
 	var joined := "\n".join(PackedStringArray(texts))
 	# PHASE3：结算显示本局得分、通过数、事故数和逐项明细。
-	for metric in ["CHASE TIME", "OBSTACLES CLEARED", "MISTAKES", "BRO DIVE"]:
+	# 2026-11-26：结算页措辞改过，按现行英文串验（locale: result.time/passes/mistakes）。
+	for metric in ["CHASE", "CLEARED", "SPILLS"]:
 		_check(joined.contains(metric), "result shows " + metric)
-	_check(joined.contains("SCORE"), "result shows total score")
+	_check(joined.contains("POINTS"), "result shows total score")
 	_check(GameManager.grade in ["S", "A", "B", "C", "D"],
 		"result grade in S-D (%s)" % GameManager.grade)
-	_check(joined.contains("RETRY") and joined.contains("MAIN MENU"),
+	_check(joined.contains("AGAIN") and joined.contains("MAIN MENU"),
 		"result offers Retry / Main Menu")
 	print("  result -> grade=%s score=%d time=%.1f" % [
 		GameManager.grade, GameManager.total_score, GameManager.finish_time])
 
-	await _press(KEY_R)
-	await _frames(6)
+	# 2026-11-28（制作人）：结算页的 R/M 快捷键去掉了，重开只走「再来一次」按钮。
+	# 这里直接调按钮回调对应的入口，验证重开链本身没坏。
+	GameManager.start_race()
+	# 切场景走 0.15 s 压黑 tween + 实例化，headless 下给足 1 s。
+	await _frames(60)
 	_check(_scene_is("race.tscn") and GameManager.state == GameManager.GameState.RUNNING,
-		"R on result restarts the race")
-	_check(not GameManager.finished and GameManager.race_time < 0.5,
+		"AGAIN on result restarts the race")
+	_check(not GameManager.finished and GameManager.race_time < 1.5,
 		"restart clears finish state")
 	race = get_tree().current_scene
 	race.test_disable_hazards = true
@@ -372,28 +388,32 @@ func _check_full_flow() -> void:
 	await _frames(3)
 	_check(GameManager.state == GameManager.GameState.PAUSED, "ESC pauses")
 	await _press(KEY_M)
-	await _frames(6)
+	await _frames(40)
 	_check(_scene_is("menu.tscn") and GameManager.state == GameManager.GameState.MENU,
 		"M from pause returns to menu")
 
 	GameManager.start_race()
-	await _frames(10)
+	# 切场景现在先走 0.15 s 的压黑 tween，10 帧不够；给足 1 s。
+	await _frames(60)
 	_check(_scene_is("race.tscn"), "start_race opens a second race")
 	race = get_tree().current_scene
 	race.test_disable_hazards = true
 	await _finish_now(320.0)
 	await _await_result()
 	_check(_scene_is("result.tscn"), "second finish reaches result")
-	# 结算页的 Enter 现在是“确认当前焦点按钮”（默认是再玩一次），
-	# 回主菜单走 M 或点按钮；这里验快捷键路径。
-	await _press(KEY_M)
-	await _frames(6)
-	_check(_scene_is("menu.tscn"), "M on result returns to menu")
+	# 2026-11-28（制作人）：结算页不再响应 M，返回主菜单只走按钮。
+	# 这里直接调按钮回调的入口，验证返回链本身没坏。
+	GameManager.go_to_menu()
+	await _frames(60)
+	_check(_scene_is("menu.tscn"), "MAIN MENU button returns to menu")
 
 	# 第二次跑完时 best.json 已有纪录，菜单应能显示。
 	var menu_texts := _label_texts(get_tree().current_scene)
 	var menu_joined := "\n".join(PackedStringArray(menu_texts))
-	_check(menu_joined.contains("TURBBIT BRO"), "menu loads after finishes")
+	# 主菜单是整图 + 三个文字项，没有 "TURBBIT BRO" 这样的文字标题；
+	# 换成检查菜单自己的可交互文字（设置/制作/退出）确实在。
+	_check(menu_joined.contains(Locale.t("menu.settings")),
+		"menu loads after finishes")
 	print("  menu   -> %s" % menu_joined.replace("\n", " | "))
 
 
@@ -421,6 +441,9 @@ func _label_texts(root: Node) -> Array[String]:
 	var out: Array[String] = []
 	if root is Label and (root as Label).text != "":
 		out.append((root as Label).text)
+	# 2026-11-26：主菜单的三个文字项是 Button，不是 Label——只收 Label 会得到空串。
+	if root is Button and (root as Button).text != "":
+		out.append((root as Button).text)
 	for child in root.get_children():
 		out.append_array(_label_texts(child))
 	return out

@@ -35,7 +35,7 @@
     "failed_combo_penalty": {
       "accident_state": "NONE",
       "accidents": 1,
-      "bro_meter": 1,
+      "bro_meter": 0,
       "jumped": true,
       "score_delta": 0,
       "score_negatives": [
@@ -43,43 +43,60 @@
       ]
     },
     "food_with_switch": {
-      "accidents": 0,
-      "boost_active": true,
-      "boost_speed": 253.0,
+      "accidents": 1,
+      "boost_active": false,
+      "boost_speed": 0.0,
       "control": "turtle",
-      "eaten": true,
+      "eaten": false,
       "feedback": [
-        "TURBO！亲手喂到！乌龟很满足！"
+        "被掀翻了！",
+        "乌龟撞上去了！"
       ],
-      "food_x": 3250.0,
-      "negative_entries": [],
+      "food_x": 2790.0,
+      "negative_entries": [
+        "mistake:TURTLE_WAVE"
+      ],
       "rabbit_boost_until_x": -1.0,
       "rabbit_jump_boost": 1.0,
-      "score_delta": 30
+      "score_delta": 0
     },
     "food_without_switch": {
-      "accidents": 0,
+      "accidents": 3,
       "boost_active": false,
       "boost_speed": 0.0,
       "control": "rabbit",
-      "eaten": true,
+      "eaten": false,
       "feedback": [
-        "兔子吃了！ 下一跳更高！"
+        "被掀翻了！",
+        "乌龟撞上去了！",
+        "被掀翻了！",
+        "乌龟撞上去了！",
+        "被掀翻了！",
+        "乌龟撞上去了！",
+        "被掀翻了！",
+        "乌龟撞上去了！",
+        "被掀翻了！",
+        "乌龟撞上去了！"
       ],
-      "food_x": 3250.0,
-      "negative_entries": [],
-      "rabbit_boost_until_x": 4160.0,
-      "rabbit_jump_boost": 1.15,
+      "food_x": 2790.0,
+      "negative_entries": [
+        "mistake:TURTLE_WAVE",
+        "mistake:TURTLE_WAVE",
+        "mistake:TURTLE_WAVE"
+      ],
+      "rabbit_boost_until_x": -1.0,
+      "rabbit_jump_boost": 1.0,
       "score_delta": 0
     },
     "rescue_reward": {
       "accidents": 1,
-      "caught_t": 0.22,
+      "caught_t": 0.03,
       "dive_pressed": true,
-      "done_t": 0.38,
+      "done_t": 0.25,
       "feedback": [
+        "呛水了，气短——别再频繁掉水",
         "接住了！兄弟！",
-        "兄弟回来了！右边这口气补上了"
+        "兔子回来了！"
       ],
       "rabbit_drift_after": 0.0,
       "rescue_count": 1,
@@ -91,5 +108,5 @@
       "turtle_drift_after": 0.0
     }
   },
-  "generated_at": "2026-11-13T16:10:04"
+  "generated_at": "2026-11-28T00:34:21"
 }

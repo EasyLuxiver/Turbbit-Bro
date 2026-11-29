@@ -313,7 +313,8 @@ func _check_result_live_switch() -> void:
 	_check(en_text.contains("CHASE") and en_text.contains("SPILLS")
 		and en_text.contains("CLEAN"),
 		"en result stats (time/mistakes/clean)")
-	_check(en_text.contains("R AGAIN"), "en result prompt")
+	# 2026-11-28（制作人）：结算页不再显示 R/M 快捷键提示。
+	_check(not en_text.contains("R AGAIN"), "en result has no key hint")
 	_check(not en_text.contains("比赛"), "result has no leftover Chinese")
 	Locale.set_language("zh")
 	await _frames(2)

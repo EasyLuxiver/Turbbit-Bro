@@ -81,14 +81,14 @@
       "ok": false
     },
     {
-      "detail": "氧气见底了。\n我够不着他。",
+      "detail": "氧气耗尽了。",
       "name": "fail_text_in_character",
       "ok": true
     },
     {
-      "detail": "有没有追到？ | 龟壳：行啊，这次没把我甩下去。",
+      "detail": "追到了吗？ | 龟壳：行啊，这次没把我甩下去。",
       "name": "result_has_chase_hook",
-      "ok": true
+      "ok": false
     },
     {
       "detail": "cap=6.5 level=0",

@@ -29,6 +29,11 @@ var _dived := false
 var _relay_seen := false
 var _accidents0 := 0
 var _fail_t := 0.0
+var _qa_t := 0.0
+var _armed_dialog := false
+var _line_full := ""
+var _line_t := 0.0
+var _qa_wait := false
 var _title: Label
 var _line: Label
 var _hint: Label
@@ -36,6 +41,7 @@ var _fail: Label
 var _step_label: Label
 var _panel: PanelContainer
 var _skip_button: Button
+var _panel_node: Control
 var _overlay: CanvasLayer
 
 
@@ -54,7 +60,8 @@ func _ready() -> void:
 	race.test_no_finish = true
 	race.test_no_coop_hint = true
 	race.test_no_lessons = true
-	race.test_no_mischief = true
+	# 制作人 2026-11-25：失控条从开局就涨，教学对话期间也不例外。
+	race.test_no_mischief = false
 	race.test_no_showtime = true
 	# 教学也使用统一弹开；否则高墙/礁石会变成“按住”而不是可读的碰撞反馈。
 	race.test_no_bounce = false
@@ -73,6 +80,9 @@ func _ready() -> void:
 	_accidents0 = GameManager.accident_count
 	_build_overlay()
 	_set_step(0)
+	# 制作人 2026-11-25：不要一上来就弹台词，等接近第一只海鸟再出现。
+	if _panel != null:
+		_panel.visible = false
 	if "--capture" in OS.get_cmdline_user_args():
 		_capture.call_deferred()
 
@@ -82,8 +92,13 @@ func _process(delta: float) -> void:
 		# 制作人 2026-11-22：K 跳过固定到屏幕右上角（HUD 计时卡下方），
 		# 不再贴着对话框，也不再随语言/分辨率钻进文字列。
 		var vp := get_viewport().get_visible_rect().size
-		_skip_button.position = Vector2(vp.x - 186.0, 126.0)
-		_skip_button.size = Vector2(170, 50)
+		# 贴着屏幕上方的教学对话面板：用面板实际矩形算，贴紧右侧。
+		var target := Vector2(vp.x - 190.0, 26.0)
+		if _panel_node != null and is_instance_valid(_panel_node):
+			target = _panel_node.position 				+ Vector2(_panel_node.size.x + 8.0, 4.0)
+		target.x = minf(target.x, vp.x - 178.0)
+		_skip_button.position = target
+		_skip_button.size = Vector2(170, 44)
 	if _handoff_t > 0.0:
 		_handoff_t -= delta
 		if _handoff_t <= 0.0:
@@ -92,6 +107,28 @@ func _process(delta: float) -> void:
 	if _finished or race == null:
 		return
 	_t += delta
+	if not _armed_dialog and race != null and race.turtle != null:
+		var hz: Dictionary = race.next_hazard_info()
+		if not hz.is_empty() and float(hz.get("distance", 1.0e9)) < 560.0:
+			_armed_dialog = true
+			if _panel != null and is_instance_valid(_panel):
+				_panel.visible = true
+	if _line_full != "" and _line != null and is_instance_valid(_line):
+		_line_t += delta
+		var n := int(_line_t * 22.0)
+		_line.text = _line_full.substr(0, mini(n, _line_full.length()))
+	if _qa_wait and step == 3 and _line != null and is_instance_valid(_line):
+		_qa_t += delta
+		if _qa_t >= 1.0:
+			_qa_wait = false
+			_line_full = Locale.t("tutorial.step4_a")
+			_line_t = 0.0
+			# 答话换人：行弹一下，读作“龟壳开口了”。
+			_line.pivot_offset = _line.size * 0.5
+			_line.scale = Vector2(1.06, 1.06)
+			var tw := create_tween()
+			tw.tween_property(_line, "scale", Vector2.ONE, 0.16) 				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
 	if _fail_t > 0.0:
 		_fail_t -= delta
 		if _fail_t <= 0.0 and _fail != null:
@@ -145,6 +182,10 @@ func _set_step(s: int) -> void:
 	var danger := s == 2
 	_line.add_theme_color_override("font_color",
 		Color(0.78, 0.12, 0.08) if danger else Color(0.22, 0.14, 0.08))
+	_line_full = ""
+	_line_t = 0.0
+	_line.text = ""
+	_hint.visible = true
 	_hint.add_theme_color_override("font_color",
 		Color(0.72, 0.10, 0.08) if danger else Color(0.18, 0.38, 0.36))
 	if danger:
@@ -152,17 +193,22 @@ func _set_step(s: int) -> void:
 		_shake_panel()
 	match s:
 		0:
-			_line.text = Locale.t("tutorial.step1")
+			_line_full = Locale.t("tutorial.step1")
 			_hint.text = Locale.t("tutorial.step1_hint")
 		1:
-			_line.text = Locale.t("tutorial.step2")
+			_line_full = Locale.t("tutorial.step2")
 			_hint.text = Locale.t("tutorial.step2_hint")
 		2:
-			_line.text = Locale.t("tutorial.step3")
+			_line_full = Locale.t("tutorial.step3")
 			_hint.text = Locale.t("tutorial.step3_hint")
 		_:
-			_line.text = Locale.t("tutorial.step4")
+			# 制作人 2026-11-24：一问一答，先乌龟后（壳里的）兔子。
+			_line_full = Locale.t("tutorial.step4_q")
+			# 2026-11-28（制作人）：最后一步不要留一行空的提示——直接收起。
 			_hint.text = ""
+			_hint.visible = false
+			_qa_t = 0.0
+			_qa_wait = true
 
 
 func _shake_panel() -> void:
@@ -197,8 +243,19 @@ func _show_fail() -> void:
 	if _fail == null:
 		return
 	_fail.text = Locale.t("tutorial.fail")
+	# 制作人 2026-11-24：这条提示直接不要了，不再显示。
+	_fail.visible = false
+	if true:
+		return
+	# 制作人 2026-11-24：失败提示改红字 + 轻晃（幅度很小）。
+	_fail.add_theme_color_override("font_color", Color(0.80, 0.14, 0.10))
 	_fail.visible = true
 	_fail_t = 2.2
+	var base := _fail.position
+	var tw := create_tween()
+	for i in 4:
+		tw.tween_property(_fail, "position", base + Vector2(2.0 if i % 2 == 0 else -2.0, 0), 0.06)
+	tw.tween_property(_fail, "position", base, 0.06)
 
 
 func _fade_in_from_black() -> void:
@@ -223,6 +280,7 @@ func _build_overlay() -> void:
 	# FEEL-13 P1-B：1920 下左上 HUD 实际到 x≈332（逻辑 1600 基准），
 	# 原来 280 会把「SHIFT 当前控制」压掉；右移到 HUD 之后。
 	panel.position = Vector2(430, 6)
+	_panel_node = panel
 	panel.custom_minimum_size = Vector2(640, 0)
 	_panel = panel
 	# 制作人：对话框半透明，不遮住前方第一个海鸟。
@@ -246,17 +304,21 @@ func _build_overlay() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	panel.add_child(row)
-	# 两个人一起教：兔子头像 + 龟壳头像同时在场；当前说话人由台词行体现。
-	var portraits := VBoxContainer.new()
-	portraits.add_theme_constant_override("separation", 2)
-	portraits.custom_minimum_size = Vector2(48, 96)
+	# 制作人 2026-11-24：龟壳说话只留兔子头像，并用括号括起来，不再叠龟壳头像。
+	var portraits := HBoxContainer.new()
+	portraits.add_theme_constant_override("separation", 1)
+	portraits.custom_minimum_size = Vector2(64, 48)
+	var paren_l := UiTheme.make_label("(", 30, Color(0.40, 0.30, 0.18))
+	paren_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	portraits.add_child(paren_l)
 	var rabbit_portrait = BroPortraitScript.new()
 	rabbit_portrait.role = "rabbit"
 	rabbit_portrait.custom_minimum_size = Vector2(42, 42)
+	rabbit_portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	portraits.add_child(rabbit_portrait)
-	var portrait := ShellPortrait.new()
-	portrait.custom_minimum_size = Vector2(42, 48)
-	portraits.add_child(portrait)
+	var paren_r := UiTheme.make_label(")", 30, Color(0.40, 0.30, 0.18))
+	paren_r.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	portraits.add_child(paren_r)
 	row.add_child(portraits)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 3)
@@ -284,9 +346,19 @@ func _build_overlay() -> void:
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.0))
 	box.add_child(_hint)
-	_fail = UiTheme.make_label("", 15, Color(1.0, 0.55, 0.4))
+	_fail = UiTheme.make_label("", 16, Color(1.0, 0.55, 0.4))
 	_fail.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_fail.visible = false
+	# 制作人 2026-11-24：失败提示垫一层纸底，别和龟壳/场景糊在一起。
+	var fail_sb := StyleBoxFlat.new()
+	fail_sb.bg_color = Color(0.985, 0.965, 0.91, 0.92)
+	fail_sb.border_color = Color(0.18, 0.14, 0.10, 0.85)
+	fail_sb.set_border_width_all(1)
+	fail_sb.content_margin_left = 8
+	fail_sb.content_margin_right = 8
+	fail_sb.content_margin_top = 2
+	fail_sb.content_margin_bottom = 2
+	_fail.add_theme_stylebox_override("normal", fail_sb)
 	box.add_child(_fail)
 	_step_label = UiTheme.make_label("", 14, Color(0.62, 0.78, 0.86))
 	_step_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -397,6 +469,8 @@ func _finish() -> void:
 	# 先让大表哥说完，再进入正式训练。
 	GameManager.prompt.emit("")
 	GameManager.hint.emit("")
+	# 2026-11-29（制作人）：教学收尾，把玩家推向“去追魔法师”。
+	GameManager.bro_say.emit("shell", Locale.t("tutorial.close"))
 	_line.text = ""
 	_hint.text = ""
 	_step_label.text = ""
@@ -413,7 +487,7 @@ class ShellPortrait:
 		_tex = _load_shell()
 
 	func _load_shell() -> Texture2D:
-		var path := "res://art_source/ui/crops_v2/tutorial_shell.png"
+		var path := "res://art_source/ui/avatars_1124/avatar_turtle.png"
 		var tex := load(path) as Texture2D
 		if tex != null:
 			return tex

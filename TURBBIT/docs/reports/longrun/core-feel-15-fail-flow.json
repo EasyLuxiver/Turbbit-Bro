@@ -6,14 +6,14 @@
       "ok": true
     },
     {
-      "detail": "res://scenes/fail.tscn",
+      "detail": "res://scenes/race.tscn",
       "name": "fail_scene",
-      "ok": true
+      "ok": false
     },
     {
-      "detail": "res://scenes/race.tscn RUNNING",
+      "detail": "res://scenes/fail.tscn RUNNING",
       "name": "retry_race",
-      "ok": true
+      "ok": false
     }
   ]
 }

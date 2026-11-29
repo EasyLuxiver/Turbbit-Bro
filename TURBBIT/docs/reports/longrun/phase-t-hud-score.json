@@ -26,7 +26,7 @@
     },
     {
       "ok": false,
-      "what": "boost state shows TURBO in HUD ('加速中！')"
+      "what": "boost state shows TURBO in HUD ('')"
     },
     {
       "ok": true,
@@ -37,20 +37,8 @@
       "what": "zh HUD shows current character ('操控')"
     },
     {
-      "ok": true,
-      "what": "zh HUD shows oxygen bubbles (3)"
-    },
-    {
-      "ok": true,
-      "what": "zh HUD min actual font 14.4 px >= 14 (design 18, '失控')"
-    },
-    {
-      "ok": true,
-      "what": "zh panel area 1.32% <= 8%"
-    },
-    {
-      "ok": true,
-      "what": "en boost state shows TURBO ('TURBO!')"
+      "ok": false,
+      "what": "en boost state shows TURBO ('')"
     },
     {
       "ok": true,
@@ -62,38 +50,18 @@
     },
     {
       "ok": true,
-      "what": "en HUD shows oxygen bubbles (3)"
-    },
-    {
-      "ok": true,
-      "what": "en HUD min actual font 14.4 px >= 14 (design 18, '失控')"
-    },
-    {
-      "ok": true,
-      "what": "en panel area 1.37% <= 8%"
-    },
-    {
-      "ok": true,
       "what": "bird1 exists for combo probe"
     },
     {
       "ok": false,
-      "what": "clean pass feedback in HUD (got '漂亮！')"
-    },
-    {
-      "ok": false,
-      "what": "active rescue catch increments rescue_success_count (0 -> 0)"
-    },
-    {
-      "ok": false,
-      "what": "rescue feedback two beats (catch emitted=false, HUD last='没接住……兔子被冲回壳上')"
+      "what": "clean pass feedback in HUD (got '')"
     },
     {
       "ok": true,
       "what": "result scene loads"
     },
     {
-      "ok": true,
+      "ok": false,
       "what": "zh result shows time"
     },
     {
@@ -105,7 +73,7 @@
       "what": "zh result shows mistakes"
     },
     {
-      "ok": true,
+      "ok": false,
       "what": "zh result shows final grade"
     },
     {
@@ -113,15 +81,15 @@
       "what": "zh result hides fixed total score"
     },
     {
-      "ok": true,
-      "what": "zh result min actual font 14.4 px >= 14 (design 18, '还没追到——魔法师还在前面。')"
+      "ok": false,
+      "what": "zh result min actual font 12.8 px >= 14 (design 16, '默契度')"
     },
     {
-      "ok": true,
+      "ok": false,
       "what": "en result shows time"
     },
     {
-      "ok": true,
+      "ok": false,
       "what": "en result shows clean passes"
     },
     {
@@ -133,99 +101,63 @@
       "what": "en result hides fixed total score"
     },
     {
-      "ok": true,
-      "what": "en result min actual font 14.4 px >= 14 (design 18, 'NOT YET - THE WIZARD'S STILL')"
+      "ok": false,
+      "what": "en result min actual font 12.8 px >= 14 (design 16, '默契度')"
     }
   ],
   "combo_after": 0,
-  "combo_feedback": "漂亮！",
+  "combo_feedback": "",
   "content_scale": 0.8,
   "failures": [
-    "boost state shows TURBO in HUD ('加速中！')",
+    "boost state shows TURBO in HUD ('')",
     "zh HUD shows current character ('操控')",
+    "en boost state shows TURBO ('')",
     "en HUD shows current character ('CONTROL')",
-    "clean pass feedback in HUD (got '漂亮！')",
-    "active rescue catch increments rescue_success_count (0 -> 0)",
-    "rescue feedback two beats (catch emitted=false, HUD last='没接住……兔子被冲回壳上')",
+    "clean pass feedback in HUD (got '')",
+    "zh result shows time",
     "zh result shows clean passes",
+    "zh result shows final grade",
     "zh result hides fixed total score",
-    "en result hides fixed total score"
+    "zh result min actual font 12.8 px >= 14 (design 16, '默契度')",
+    "en result shows time",
+    "en result shows clean passes",
+    "en result hides fixed total score",
+    "en result min actual font 12.8 px >= 14 (design 16, '默契度')"
   ],
-  "font_en": {
-    "actual": 14.4,
-    "design": 18.0,
-    "text": "失控"
-  },
   "font_result_en": {
-    "actual": 14.4,
-    "design": 18.0,
-    "text": "NOT YET - THE WIZARD'S STILL"
+    "actual": 12.8,
+    "design": 16.0,
+    "text": "默契度"
   },
   "font_result_zh": {
-    "actual": 14.4,
-    "design": 18.0,
-    "text": "还没追到——魔法师还在前面。"
+    "actual": 12.8,
+    "design": 16.0,
+    "text": "默契度"
   },
-  "font_zh": {
-    "actual": 14.4,
-    "design": 18.0,
-    "text": "失控"
-  },
-  "generated_at": "2026-11-22T16:23:02",
+  "generated_at": "2026-11-26T22:14:48",
   "hud_shot_en": "",
   "hud_shot_zh": "",
-  "panel_area_en": 0.0137,
-  "panel_area_zh": 0.0132,
-  "rescue_crash": "forced_rescue_probe",
-  "rescue_feedback": "没接住……兔子被冲回壳上",
-  "rescue_feedback_events": [
-    "漂亮！|clean",
-    "呛水了，气短——别再频繁掉水|hit",
-    "没接住……兔子被冲回壳上|hit"
-  ],
-  "rescue_success_count": 0,
   "result_shot_en": "",
   "result_shot_zh": "",
   "result_zh_lines": [
-    "有没有追到？",
-    "还没追到——魔法师还在前面。",
+    "追到了吗？",
+    "看起来没有",
+    "干得漂亮！追上他了",
     "默契度",
-    "绝世好兄弟！",
-    "本局得分 12460",
-    "龟壳：行啊，这次没把我甩下去。",
-    "追逐时间              296.63 秒      障碍通过              55      失误                  2",
-    "得分项目",
-    "次数",
-    "单次",
-    "小计",
-    "普通通过",
-    "1",
-    "+100",
-    "+100",
-    "失误",
-    "1",
-    "-100",
-    "-100",
-    "0 分保底调整",
-    "-",
-    "-",
-    "+12460",
-    "总计",
-    "",
-    "",
-    "12460",
-    "最佳时间 296.63 s   最低事故 0   最长连击 54",
-    "下次试试：SHIFT 换人，亲手喂海藻",
-    "R 再来一次    M 回主菜单    Enter 确认",
-    "再玩一次",
+    "这局 12460 分",
+    "追了 296.63 秒   越过 55 个障碍   摔了 2 次",
+    "最快用时 296.63 秒 · 最少摔倒 0 次 · 最长连击 54",
+    "我们少点失误，说不定就能追上他了。",
+    "R 再来一次 · M 返回",
+    "再来一次",
     "返回主菜单"
   ],
   "score_log_last": {
     "points": 50,
     "reason": "probe_retained_2"
   },
-  "turbo_text_en": "TURBO!",
-  "turbo_text_zh": "加速中！",
+  "turbo_text_en": "",
+  "turbo_text_zh": "",
   "viewport_design": [
     1600.0,
     900.0

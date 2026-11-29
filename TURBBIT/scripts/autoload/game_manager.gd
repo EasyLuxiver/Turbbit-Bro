@@ -31,6 +31,8 @@ const STORY_SCENE := "res://scenes/opening_comic.tscn"
 const TUTORIAL_SCENE := "res://scenes/tutorial.tscn"
 const BEST_PATH := "user://best.json"
 const STORY_PATH := "user://story.json"
+## 开场漫画的版本号：改了内容就 +1，旧存档会重播一次开场。
+const STORY_VERSION := 4
 ## 分数表改版：旧档的 best_score 用的是另一套计分，和新表不可比。
 ## 只丢弃最高分，最佳时间/事故/连胜继续保留。
 const SCORE_MODEL := 2
@@ -48,6 +50,7 @@ var intro_played := false
 var tutorial_done := false
 ## 首次流程（漫画→开场→教学）完整走完后才落盘；中途退出不算完成。
 var story_flow_done := false
+## 主菜单“剧情回顾”：只重播漫画，结束后回主菜单，不动进度。
 ## PHASE-FIX：教学→正赛时让比赛场景从黑场淡入。
 var race_fade_in := false
 var current_control: String = "rabbit"
@@ -129,6 +132,7 @@ var clean_pass_count: int = 0
 var rescue_success_count: int = 0
 ## G16：亲手喂到（操控乌龟时吃到食物）次数。兔子在骑时自动吃的不算。
 var snack_switch_count: int = 0
+## 2026-11-26：饭团改成库存制（0–3），按 E 吃。
 ## 逐笔分数（reason/points），给测量与结算核对用；只保留最近若干笔。
 var score_log: Array = []
 
@@ -183,26 +187,28 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("pause"):
 		toggle_pause()
 	elif event.is_action_pressed("restart"):
-		# 结算界面也承诺 R 重开；阶段 3 的第二次通关就走这条路。
-		if state == GameState.RUNNING or state == GameState.PAUSED \
-				or state == GameState.RESULT or state == GameState.FAILED:
+		# 2026-11-28（制作人）：结算页不响应 R/M，重开与返回只走页面上的按钮。
+		if state == GameState.RUNNING or state == GameState.PAUSED:
 			start_race()
 	elif event.is_action_pressed("menu"):
-		if state == GameState.PAUSED or state == GameState.RESULT 				or state == GameState.FAILED:
+		if state == GameState.PAUSED:
 			go_to_menu()
 
 
+## 每次启动游戏：第一次按 START 固定走「漫画 → 开场动画 → 教学/比赛」。
+## 同一局里重开/回菜单不再重播（opening_flow_done 只在本次运行有效）。
+var opening_flow_done := false
+
+
 func start_game_flow() -> void:
-	if not story_seen:
+	print("FLOW start opening_flow_done=", opening_flow_done,
+		" tutorial_done=", tutorial_done)
+	if not opening_flow_done:
+		opening_flow_done = true
 		state = GameState.MENU
 		get_tree().change_scene_to_file(STORY_SCENE)
 		return
 	if not tutorial_done:
-		# 首次流程：漫画 → 黑场魔法爆裂 → 分镜 → 教学；不插入主菜单。
-		if not intro_played:
-			state = GameState.MENU
-			get_tree().change_scene_to_file("res://scenes/intro.tscn")
-			return
 		start_tutorial()
 		return
 	start_race()
@@ -215,6 +221,60 @@ func start_tutorial() -> void:
 	get_tree().change_scene_to_file(TUTORIAL_SCENE)
 
 
+## 切场景前先在空闲时把 PackedScene 装好，切的时候只做 instantiate。
+static var _packed_cache := {}
+
+
+func prewarm_scene(path: String) -> void:
+	if _packed_cache.has(path):
+		return
+	if OS.has_feature("web"):
+		# Web 单线程构建没有后台加载线程：同步装一次，发生在菜单空闲期。
+		var ps := load(path) as PackedScene
+		if ps != null:
+			_packed_cache[path] = ps
+		return
+	var st := ResourceLoader.load_threaded_get_status(path)
+	if st == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+		ResourceLoader.load_threaded_request(path, "PackedScene", false)
+		return
+	if st == ResourceLoader.THREAD_LOAD_LOADED:
+		_packed_cache[path] = ResourceLoader.load_threaded_get(path)
+
+
+func change_scene(path: String) -> void:
+	# 先压黑再切：加载那一瞬的卡顿被黑场盖住，不再“卡在换场景”。
+	_fade_switch(path)
+
+
+func _fade_switch(path: String) -> void:
+	var tree := get_tree()
+	if tree == null or tree.root == null:
+		return
+	var layer := CanvasLayer.new()
+	layer.layer = 200
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	var rect := ColorRect.new()
+	rect.color = Color(0.02, 0.045, 0.07, 0.0)
+	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(rect)
+	tree.root.add_child(layer)
+	var tw := rect.create_tween()
+	tw.tween_property(rect, "color:a", 1.0, 0.15)
+	await tw.finished
+	if _packed_cache.has(path):
+		tree.change_scene_to_packed(_packed_cache[path])
+	else:
+		tree.change_scene_to_file(path)
+	await tree.process_frame
+	await tree.process_frame
+	var tw2 := rect.create_tween()
+	tw2.tween_property(rect, "color:a", 0.0, 0.18)
+	await tw2.finished
+	layer.queue_free()
+
+
 func start_race() -> void:
 	_reset_run()
 	# 从正式流程进来时故事/教学已经看过；直接重开也跳过它们，避免重复错乱。
@@ -223,19 +283,19 @@ func start_race() -> void:
 	save_story()
 	test_no_best = false
 	state = GameState.RUNNING
-	get_tree().change_scene_to_file(RACE_SCENE)
+	change_scene(RACE_SCENE)
 
 
 func go_to_menu() -> void:
 	AudioManager.stop_all()
 	state = GameState.MENU
-	get_tree().change_scene_to_file(MENU_SCENE)
+	change_scene(MENU_SCENE)
 
 
 func finish_race() -> void:
 	AudioManager.stop_all()
 	state = GameState.RESULT
-	get_tree().change_scene_to_file(RESULT_SCENE)
+	change_scene(RESULT_SCENE)
 
 
 ## FEEL-15：氧气耗尽不是普通结算，也不能写最佳纪录；独立失败画面只允许重开/回菜单。
@@ -255,7 +315,7 @@ func finish_failure(reason: String = "OXYGEN_OUT") -> void:
 	test_no_best = true
 	finished = false
 	state = GameState.FAILED
-	get_tree().change_scene_to_file(FAIL_SCENE)
+	change_scene(FAIL_SCENE)
 
 
 func toggle_control() -> void:
@@ -277,12 +337,14 @@ func toggle_control() -> void:
 	shift_queued = false
 	var from_who := current_control
 	current_control = "rabbit" if current_control == "turtle" else "turtle"
+	# 2026-11-28（制作人）：换人用新 shift 的**前半段**——只有那一下弹橡皮的
+	# “波”，后面的 squeak/亮光不要（已裁成 0.20 s）。
+	AudioManager.play("shift", -8.0, false, 0.94)
 	# FEEL-25：切到抱怨角色只阻止 MISCHIEF，不再瞬间抹掉抱怨状态；
 	# 抱怨窗口自然过期，或由 فعال MISCHIEF 结束清除。
 	has_shifted = true
 	shift_count += 1
 	shift_lock_t = 0.0 if flow_shift_free else SHIFT_LOCK_TIME
-	AudioManager.play("shift", -4.0)
 	shift_shocked.emit(from_who, current_control)
 
 
@@ -298,12 +360,12 @@ func toggle_pause() -> void:
 		state = GameState.PAUSED
 		AudioManager.set_paused(true)
 		MusicManager.set_paused(true)
-		AudioManager.play_or("ui_pause", "ui_confirm", -6.0)
+		AudioManager.play_or("ui_pause", "", -6.0)
 	elif state == GameState.PAUSED:
 		state = GameState.RUNNING
 		AudioManager.set_paused(false)
 		MusicManager.set_paused(false)
-		AudioManager.play_or("ui_resume", "ui_confirm", -6.0)
+		AudioManager.play_or("ui_resume", "", -6.0)
 	# 主菜单的 ESC 由菜单自己处理（弹退出确认），这里不直接退出游戏。
 
 
@@ -565,14 +627,6 @@ func finalize_run() -> void:
 		_save_best()
 
 
-## 兼容旧调用：分数已经是逐笔累计值。
-func compute_score() -> int:
-	return total_score
-
-
-## 满编 55 组全精准 = 44×150 + 3×300 + 8×250 = 9500。
-## PHASE-1：S 不再只看分数。0 事故 + 8000 才是 S；1–2 次最高 A；
-## 3–5 次最高 B。accidents < 0 时保留旧调用（测试/探针只测分数曲线）。
 func grade_for_score(score: int, accidents: int = -1) -> String:
 	if caught_wizard:
 		return "S"
@@ -667,6 +721,12 @@ func _load_story() -> void:
 	tutorial_done = bool(parsed.get("tutorial_done", false))
 	# 只有教学完成才算首次流程完成；旧档没有这个字段时按 tutorial_done 推断。
 	story_flow_done = bool(parsed.get("story_flow_done", tutorial_done))
+	# 制作人 2026-11-24：换了一版开场连环画后，旧档会永远跳过它。
+	# 存档带版本号：版本一变，开场漫画重播一次（教学不会重播）。
+	if int(parsed.get("story_version", 0)) < STORY_VERSION:
+		story_seen = false
+		story_flow_done = false
+		intro_played = false
 
 
 func save_story() -> void:
@@ -680,9 +740,6 @@ func save_story() -> void:
 		"intro_played": intro_played,
 		"tutorial_done": tutorial_done,
 		"story_flow_done": story_flow_done,
+		"story_version": STORY_VERSION,
 	}))
 	file.close()
-
-
-func story_path_absolute() -> String:
-	return ProjectSettings.globalize_path(STORY_PATH)

@@ -6,12 +6,17 @@ extends Node
 const LevelData = preload("res://scripts/systems/level_data.gd")
 const RaceScene = preload("res://scenes/race.tscn")
 
+## 2026-11-28：与 assets/audio/ 现行 28 条一一对应（旧素材已退役）。
 const SFX := [
-	"rabbit_jump_01", "rabbit_jump_02", "rabbit_land", "turtle_leap",
-	"turtle_dive", "turtle_surface", "splash_big_01", "splash_big_02",
-	"catch", "hit_soft_01", "hit_soft_02", "hit_hard",
-	"shark_tell", "shark_bite", "oxygen_low", "shift",
-	"finish", "ui_confirm",
+	"clam_hit", "shark_hit", "log_hit", "wall_hit", "gull_hit",
+	"puffer_hit", "buoy_hit",
+	"rabbit_jump_01", "rabbit_land", "catch", "turtle_leap", "rabbit_crouch",
+	"turtle_dive", "turtle_surface", "turtle_bonk", "stamina_exhausted",
+	"oxygen_low", "hit_hard", "hit_soft_01", "hit_soft_02", "rescue_fail",
+	"splash_big_02", "splash_small", "finish", "result_sting", "fail_sting",
+	"shift",
+	"bird_screech", "bird_dive", "glass_break", "shark_bite", "shark_tell",
+	"ui_move", "ui_pause", "ui_resume",
 ]
 
 ## 还没有内嵌文件、需要她补的事件槽；放外部文件后按钮和游戏钩子会用到。

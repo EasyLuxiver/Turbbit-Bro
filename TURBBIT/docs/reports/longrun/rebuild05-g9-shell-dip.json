@@ -19,7 +19,7 @@
     "turtle_position_unchanged": true,
     "turtle_rect_unchanged": true
   },
-  "generated_at": "2026-11-13T20:23:40",
+  "generated_at": "2026-11-28T00:35:36",
   "pickup": {
     "accident_state": "NONE",
     "accidents": 0,
@@ -38,7 +38,7 @@
     "cleared_after_frames": 16,
     "dip_at_land_frame": 7.0,
     "jumped": true,
-    "land_frame": 64,
+    "land_frame": 58,
     "landed": true,
     "peak_dip_px": 7.0,
     "pickup_count_delta": 1,

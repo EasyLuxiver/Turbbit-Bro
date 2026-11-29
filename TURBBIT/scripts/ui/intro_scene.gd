@@ -12,19 +12,22 @@ const T_HOLD := 0.30
 const T_PAN := 1.80
 const T_SETTLE := 0.45
 ## 码头上的四句短对话；镜头停稳后再开始，最后一句“追上他”落点后起跳。
-const T_TALK := 2.20
+## 制作人 2026-11-25：加了两句台词，落地后不再空等 4.2 s；总长 15.3 → 12.5。
+const T_TALK := 15.0
 const T_WINDUP := 0.28
 const T_TURTLE := 0.55
 const T_WALK := 0.75
 const T_RABBIT_WIND := 0.22
 const T_RABBIT := 0.55
 const T_BOB := 0.45
-const T_HOLD_END := 0.55
+const T_HOLD_END := 0.35
 const T_FADE := 0.45
 const TOTAL := T_OPEN + T_HOLD + T_PAN + T_SETTLE + T_TALK + T_WINDUP + T_TURTLE 	+ T_WALK + T_RABBIT_WIND + T_RABBIT + T_BOB + T_HOLD_END + T_FADE
 const START_X := 400.0
 const SURFACE := 300.0
-const DECK := SURFACE - 62.0
+## 2026-11-26：木栈换成海滩后，角色站在沙滩平台上，不再高出水面 62 px。
+## 6 px 是脚踩在沙面上的余量（沙面线由 race 对齐到 WATER_DRAW_Y）。
+const DECK := SURFACE - 4.0
 
 var race: Node
 var overlay: Control
@@ -35,6 +38,7 @@ var _dust_done := false
 var _turtle_sfx := false
 var _rabbit_sfx := false
 var _rabbit_land_sfx := false
+var _wizard_sfx := false
 var _capture := false
 var _cap_idx := 0
 var _cap_times := [0.35, 1.20, 2.40, 3.20, 4.00, 4.80, 5.60, 7.00]
@@ -46,8 +50,12 @@ var _rabbit_foot_offset := 34.0
 var _ground_aligned := false
 
 
+var _cheer: AudioStreamPlayer
+
+
 func _ready() -> void:
 	MusicManager.play("intro")
+	# 欢呼声改到连环画开头播（声音先行）。
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_capture = OS.get_cmdline_user_args().has("--capture-intro")
 	_probe = OS.get_cmdline_user_args().has("--probe-intro")
@@ -62,6 +70,9 @@ func _ready() -> void:
 	race.test_no_mischief = true
 	race.test_no_showtime = true
 	race.load_level(LevelData.groups(), [])
+	# 2026-11-26（制作人）：开场画面上不要出现赛道障碍（之前 bird1 的海鸥
+	# 一直画在右上角，因为开场只关了碰撞、没关绘制）。直接清空，只此一用。
+	race.hazard_groups.clear()
 	race.world_end = LevelData.WORLD_END
 	if race._hud_layer != null:
 		race._hud_layer.visible = false
@@ -69,6 +80,9 @@ func _ready() -> void:
 	race.turtle.reset(Vector2(START_X - 100.0, DECK - 28.0))
 	race.turtle.base_speed = 0.0
 	race.turtle.speed = 0.0
+	# 码头段乌龟站定待机，不划水；跳出去以后再恢复游泳动画。
+	if race.cutout_rig != null:
+		race.cutout_rig.turtle_still = true
 	race.rabbit.reset()
 	# 站在码头上时不能用 RIDING：拆件 rig 把 RIDING 解释成“坐在壳上”，
 	# 会让兔子先出现在乌龟壳上、再瞬移回码头起跳。IDLE 走真实世界坐标。
@@ -89,19 +103,11 @@ func _ready() -> void:
 
 
 func _align_dock_ground() -> void:
-	if _ground_aligned or race == null or race.cutout_rig == null:
+	if _ground_aligned or race == null:
 		return
-	var rig = race.cutout_rig
-	if rig.sprites == null or rig.sprites.is_empty():
-		return
-	var tp: Vector2 = rig.contact_point("turtle")
-	var rp: Vector2 = rig.contact_point("rabbit")
-	var toff: float = tp.y - race.turtle.position.y
-	var roff: float = rp.y - race.rabbit.position.y
-	if toff <= 0.0 or roff <= 0.0 or toff > 140.0 or roff > 140.0:
-		return
-	_turtle_foot_offset = toff
-	_rabbit_foot_offset = roff
+	# 制作人：不要再读 rig 的 contact_point（新拆件下会把兔子顶到天上）。
+	_turtle_foot_offset = 42.0
+	_rabbit_foot_offset = 50.0
 	race.turtle.position.y = DECK - _turtle_foot_offset
 	race.rabbit.position.y = DECK - _rabbit_foot_offset
 	_ground_aligned = true
@@ -120,11 +126,24 @@ func _process(delta: float) -> void:
 	var open_p := clampf(t / T_OPEN, 0.0, 1.0)
 	overlay.open_p = 1.0 - pow(1.0 - open_p, 3.0)
 	overlay.t = t
+	# 巫师：0.9 s 起从画面左缘外侧飞入，一直往右；镜头同时在往左移，
+	# 所以他相对画面跑得很快——玩家看着他飞走，两兄弟还在原地聊。
+	if t >= 0.9:
+		# 2026-11-28（制作人）：巫师飞行音不要，起飞这一段保持安静。
+		overlay.wizard_world_x = 430.0 + (t - 0.9) * 175.0
+		overlay.wizard_world_y = 4.0 + sin(t * 2.2) * 6.0
+		overlay.wizard_t = t - 0.9
+	else:
+		overlay.wizard_world_x = -1.0e9
 
 	var pan_end := T_OPEN + T_HOLD + T_PAN
 	var pan_p := clampf((t - (T_OPEN + T_HOLD)) / T_PAN, 0.0, 1.0)
 	var e := pan_p * pan_p * (3.0 - 2.0 * pan_p)
-	race.camera.position.x = lerpf(START_X + 900.0, START_X, e)
+	# 2026-11-26（制作人）：镜头停得比角色更靠右，角色落在画面左侧，
+	# 沙滩图才能用接近 1:1 的尺寸整块盖满，左边不再缺一块。
+	# 停位取 720：画面左缘 -80 落在“贴图左缘 -93”和“遮阳伞左缘 -60”之间——
+	# 贴图边缘在画面外，伞完整可见。
+	race.camera.position.x = lerpf(START_X + 900.0, START_X + 320.0, e)
 	race.camera.position.y = SURFACE
 
 	var settle := pan_end + T_SETTLE + T_TALK
@@ -144,7 +163,7 @@ func _process(delta: float) -> void:
 	elif t >= turtle_t0:
 		if not _turtle_sfx:
 			_turtle_sfx = true
-			AudioManager.play("turtle_leap", -4.0)
+			# 制作者 2026-11-25：起跳不出声，入水才是那一下水声。
 		var p := clampf((t - turtle_t0) / T_TURTLE, 0.0, 1.0)
 		var te := p * p * (3.0 - 2.0 * p)
 		turtle_x = lerpf(START_X - 100.0, START_X + 35.0, te)
@@ -158,10 +177,20 @@ func _process(delta: float) -> void:
 				"age": 0.0, "kind": "dust_turtle"})
 		if p >= 1.0 and not _landed:
 			_landed = true
-			AudioManager.play("splash_big_02", -3.0)
+			AudioManager.play("turtle_dive", -9.0)
 			race.set_meta("intro_splash", {"pos": race.turtle.position, "age": 0.0})
 			overlay.puffs.append({"pos": Vector2(race.turtle.position.x, SURFACE),
 				"age": 0.0, "kind": "splash"})
+	# 2026-11-26（制作人）：对白期间只让**龟壳**上下动（整只乌龟不动）。
+	# 偏移交给 cutout_rig 只作用在 t_shell 这一张图上，头/鳍/腿保持原位。
+	var shell_bob := 0.0
+	if overlay != null and overlay.has_method("talk_speaker"):
+		var who_talk: String = String(overlay.talk_speaker())
+		if who_talk != "":
+			var talk_amp := 6.0 if who_talk == "shell" else (5.0 if who_talk == "rabbit" else 3.5)
+			shell_bob = sin(t * 11.0) * talk_amp
+	if race.cutout_rig != null:
+		race.cutout_rig.shell_talk_y = shell_bob
 	race.turtle.position = Vector2(turtle_x, turtle_y)
 	race.turtle.state = "LEAPING" if t >= turtle_t0 and t < turtle_t0 + T_TURTLE 		else "CRUISING"
 
@@ -186,17 +215,19 @@ func _process(delta: float) -> void:
 	elif t >= rabbit_t0:
 		if not _rabbit_sfx:
 			_rabbit_sfx = true
-			AudioManager.play("rabbit_jump_01", -4.0)
+			# 2026-11-28（制作人）：开场兔子跳上壳不需要起跳音——玩家没按任何键，
+			# 和“乌龟起跳不出声”同一条规则，落地那一下才给反馈。
 		var p := clampf((t - rabbit_t0) / T_RABBIT, 0.0, 1.0)
 		var re := p * p * (3.0 - 2.0 * p)
 		var mount: Vector2 = race.turtle.get_mount_point()
 		rabbit_x = lerpf(START_X - 95.0, mount.x, re)
-		rabbit_y = lerpf(DECK - _rabbit_foot_offset, mount.y - 6.0, re) - sin(p * PI) * 92.0
+		rabbit_y = lerpf(DECK - _rabbit_foot_offset, mount.y - 6.0, re) - sin(p * PI) * 58.0
 		race.rabbit.state = "JUMPING" if p < 1.0 else "RIDING"
 		rabbit_on_shell = p >= 1.0
 		if rabbit_on_shell and not _rabbit_land_sfx:
 			_rabbit_land_sfx = true
-			AudioManager.play("rabbit_land", -5.0)
+			# 2026-11-29（制作人）：开场动画“乌龟接住兔子”也要用旧项目的 catch。
+			AudioManager.play("catch", -5.0)
 	race.rabbit.position = Vector2(rabbit_x, rabbit_y)
 
 	# 两人上下晃一下
@@ -242,6 +273,13 @@ func _finish() -> void:
 	if done:
 		return
 	done = true
+	if race != null and race.cutout_rig != null:
+		race.cutout_rig.turtle_still = false
+	# 2026-11-26：结尾不许残留开场台词面板。
+	if overlay != null and is_instance_valid(overlay):
+		overlay.t = 999.0
+	if _cheer != null and is_instance_valid(_cheer):
+		_cheer.stop()
 	GameManager.intro_played = true
 	GameManager.save_story()
 	if _capture:
@@ -255,19 +293,6 @@ func _finish() -> void:
 	GameManager.start_tutorial()
 
 
-func _input(event: InputEvent) -> void:
-	if done:
-		return
-	# 加载/切场景时如果 K 还被按住，重复事件会立刻跳过整段分镜。
-	if t < 0.6:
-		return
-	var skip := false
-	if event is InputEventKey and event.pressed and not event.echo \
-			and (event.keycode == KEY_K or event.physical_keycode == KEY_K):
-		skip = true
-	elif event is InputEventMouseButton and event.pressed \
-			and event.button_index == MOUSE_BUTTON_LEFT:
-		skip = true
-	if skip:
-		get_viewport().set_input_as_handled()
-		_finish()
+func _input(_event: InputEvent) -> void:
+	# 制作人：开场这段对话不允许跳过（很短，看完即可）。
+	pass

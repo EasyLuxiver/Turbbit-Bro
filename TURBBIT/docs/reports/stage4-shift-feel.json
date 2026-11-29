@@ -1,7 +1,7 @@
 {
   "coyote": {
     "early": {
-      "coyote_before": 0.083,
+      "coyote_before": 0.113,
       "jumped": true,
       "still_riding": false,
       "turtle_y": 515.0
@@ -9,7 +9,7 @@
     "late": {
       "coyote_before": 0.0,
       "jumped": false,
-      "still_riding": true,
+      "still_riding": false,
       "turtle_y": 440.0
     }
   },
@@ -18,8 +18,8 @@
     "camera_pulse": 0.11,
     "frames_per_burst": 0,
     "fx_delta": 2,
-    "hud_text": "SHIFT   CONTROL: TURTLE",
-    "jolt_who": "rabbit",
+    "hud_text": "CONTROL",
+    "jolt_who": "turtle",
     "sfx_delta": 0,
     "sfx_muted": true,
     "subscribed": true
@@ -32,17 +32,23 @@
     },
     "far": {
       "age": 0.133,
-      "jumped": false,
+      "jumped": true,
       "log": [
         {
           "action": "up",
           "age": 0.0166666666666667,
           "by": "jump",
           "shifts": 0
+        },
+        {
+          "action": "up",
+          "age": 0.133333333333333,
+          "by": "buffered_jump",
+          "shifts": 0
         }
       ]
     },
-    "land_ticks": 65,
+    "land_ticks": 59,
     "near": {
       "age": 0.1,
       "jumped": true,
@@ -66,13 +72,13 @@
     "fired": false,
     "late_fired": false,
     "log": [],
-    "shifts": 3
+    "shifts": 2
   },
   "rates": {
     "120": {
       "coyote": {
         "early": {
-          "coyote_before": 0.092,
+          "coyote_before": 0.122,
           "jumped": true,
           "still_riding": false,
           "turtle_y": 518.8
@@ -92,17 +98,23 @@
         },
         "far": {
           "age": 0.133,
-          "jumped": false,
+          "jumped": true,
           "log": [
             {
               "action": "up",
               "age": 0.00833333333333333,
               "by": "jump",
               "shifts": 0
+            },
+            {
+              "action": "up",
+              "age": 0.133333333333333,
+              "by": "buffered_jump",
+              "shifts": 0
             }
           ]
         },
-        "land_ticks": 131,
+        "land_ticks": 120,
         "near": {
           "age": 0.1,
           "jumped": true,
@@ -123,14 +135,14 @@
         }
       },
       "same_frame": {
-        "leap": true,
+        "leap": false,
         "old_jumped": false
       }
     },
     "30": {
       "coyote": {
         "early": {
-          "coyote_before": 0.067,
+          "coyote_before": 0.097,
           "jumped": true,
           "still_riding": false,
           "turtle_y": 500.0
@@ -138,7 +150,7 @@
         "late": {
           "coyote_before": 0.0,
           "jumped": false,
-          "still_riding": true,
+          "still_riding": false,
           "turtle_y": 390.0
         }
       },
@@ -150,17 +162,23 @@
         },
         "far": {
           "age": 0.133,
-          "jumped": false,
+          "jumped": true,
           "log": [
             {
               "action": "up",
               "age": 0.0333333333333333,
               "by": "jump",
               "shifts": 0
+            },
+            {
+              "action": "up",
+              "age": 0.133333333333333,
+              "by": "buffered_jump",
+              "shifts": 0
             }
           ]
         },
-        "land_ticks": 32,
+        "land_ticks": 29,
         "near": {
           "age": 0.1,
           "jumped": true,
@@ -181,14 +199,14 @@
         }
       },
       "same_frame": {
-        "leap": true,
+        "leap": false,
         "old_jumped": false
       }
     },
     "60": {
       "coyote": {
         "early": {
-          "coyote_before": 0.083,
+          "coyote_before": 0.113,
           "jumped": true,
           "still_riding": false,
           "turtle_y": 515.0
@@ -196,7 +214,7 @@
         "late": {
           "coyote_before": 0.0,
           "jumped": false,
-          "still_riding": true,
+          "still_riding": false,
           "turtle_y": 440.0
         }
       },
@@ -208,17 +226,23 @@
         },
         "far": {
           "age": 0.133,
-          "jumped": false,
+          "jumped": true,
           "log": [
             {
               "action": "up",
               "age": 0.0166666666666667,
               "by": "jump",
               "shifts": 0
+            },
+            {
+              "action": "up",
+              "age": 0.133333333333333,
+              "by": "buffered_jump",
+              "shifts": 0
             }
           ]
         },
-        "land_ticks": 65,
+        "land_ticks": 59,
         "near": {
           "age": 0.1,
           "jumped": true,
@@ -239,7 +263,7 @@
         }
       },
       "same_frame": {
-        "leap": true,
+        "leap": false,
         "old_jumped": false
       }
     }
@@ -247,12 +271,12 @@
   "shift_action": {
     "mid_air_log": 1,
     "rabbit_to_turtle": {
-      "leap": true,
+      "leap": false,
       "old_jumped": false
     },
     "turtle_to_rabbit": {
-      "jump": true,
-      "old_leaped": false
+      "jump": false,
+      "old_leaped": true
     }
   }
 }

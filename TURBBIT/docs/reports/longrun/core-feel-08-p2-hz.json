@@ -11,22 +11,22 @@
       "pass": false
     },
     {
-      "detail": "[660.0, 660.0, 660.0] px，极差 0.0",
+      "detail": "[714.0, 714.0, 714.0] px，极差 0.0",
       "label": "2 3 s 巡航距离一致（极差 <= 1%）",
-      "pass": true
+      "pass": false
     },
     {
-      "detail": "[104.0, 104.0, 104.0] px（2×amp=104.0）",
+      "detail": "[106.3, 107.0, 105.0] px（2×amp=104.0）",
       "label": "3 动态障碍振幅按周期一致（极差 <= 2 px，达到 2×amp）",
-      "pass": true
+      "pass": false
     },
     {
-      "detail": "STUN_TIME=0.80，[0.83, 0.8, 0.81] s",
+      "detail": "STUN_TIME=0.80，[-1.0, -1.0, -1.0] s",
       "label": "4 轻事故恢复按秒一致（极差 <= 0.1 s，且在 STUN_TIME+0.3 内）",
-      "pass": true
+      "pass": false
     },
     {
-      "detail": "[0.03, 0.02, 0.01] s",
+      "detail": "[-1.0, -1.0, -1.0] s",
       "label": "5 神游恢复按秒一致（极差 <= 0.3 s，4.0–6.5 s）",
       "pass": false
     },
@@ -36,7 +36,7 @@
       "pass": true
     }
   ],
-  "generated_at": "2026-11-15T16:51:42",
+  "generated_at": "2026-11-28T00:45:20",
   "hz_set": [
     30,
     60,
@@ -58,13 +58,13 @@
         "FG_Overhead": -1296.0,
         "Gameplay_Canal": -1200.0
       },
-      "drift_recover_s": 0.03,
+      "drift_recover_s": -1.0,
       "hz": 30,
       "jump_delay_s": 0.0333333333333333,
-      "rock_span_px": 104.0,
+      "rock_span_px": 106.3,
       "step_s": 0.0333,
-      "stun_recover_s": 0.83,
-      "travel_3s_px": 660.0
+      "stun_recover_s": -1.0,
+      "travel_3s_px": 714.0
     },
     {
       "dive_delay_s": 0.0166666666666667,
@@ -76,13 +76,13 @@
         "FG_Overhead": -1296.0,
         "Gameplay_Canal": -1200.0
       },
-      "drift_recover_s": 0.02,
+      "drift_recover_s": -1.0,
       "hz": 60,
       "jump_delay_s": 0.0166666666666667,
-      "rock_span_px": 104.0,
+      "rock_span_px": 107.0,
       "step_s": 0.0167,
-      "stun_recover_s": 0.8,
-      "travel_3s_px": 660.0
+      "stun_recover_s": -1.0,
+      "travel_3s_px": 714.0
     },
     {
       "dive_delay_s": 0.00833333333333333,
@@ -94,17 +94,14 @@
         "FG_Overhead": -1296.0,
         "Gameplay_Canal": -1200.0
       },
-      "drift_recover_s": 0.01,
+      "drift_recover_s": -1.0,
       "hz": 120,
       "jump_delay_s": 0.00833333333333333,
-      "rock_span_px": 104.0,
+      "rock_span_px": 105.0,
       "step_s": 0.0083,
-      "stun_recover_s": 0.81,
-      "travel_3s_px": 660.0
+      "stun_recover_s": -1.0,
+      "travel_3s_px": 714.0
     }
   ],
-  "stun_ref": {
-    "stun_time": 0.8
-  },
   "task": "TBB-CORE-FEEL-08 P2-8"
 }

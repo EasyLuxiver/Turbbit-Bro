@@ -3,7 +3,9 @@ extends Node2D
 ## Bones drive rigid sprites; no facial animation is authored here.
 
 const SCALE := 0.40
-const POSE_PATH := "res://art_source/pose/pose.json"
+const POSE_PATH := "res://art_source/pose/pose4.json"
+## 新兔子是单段手臂、轴心在画布中心：大幅摆臂会脱肩，先压到很小。
+const NEW_RABBIT := true
 
 ## 当前操控角色的边缘高亮：按 alpha 外扩 4 个贴图像素画一圈金边。
 ## 一张材质给同角色的所有拆件共用；切换角色只改 uniform，不重建节点。
@@ -82,16 +84,18 @@ const TEX := {
 	"t_shell": "res://art_source/turtle/龟壳.png",
 	"t_face_eyes": "res://art_source/_review/t_face_eyes_396.png",
 	"t_face_mouth": "res://art_source/_review/t_face_mouth_396.png",
-	"r_leg_l": "res://art_source/rabbit/fd1edfe02dbd5eb64bfe3361b78d5c15.png",
-	"r_leg_r": "res://art_source/rabbit/f00a23c28bb952a17addb17f6d7e9372.png",
-	"r_torso": "res://art_source/rabbit/76b50162b00bbf51041e76383603103c.png",
-	"r_short": "res://art_source/rabbit/632b986aadbba2052a83044deca474d2.png",
-	"r_up_l": "res://art_source/rabbit/d2fe2fe31295a52e8fa6fac430ef928a.png",
-	"r_fore_l": "res://art_source/rabbit/5da4b2d1f229f258b1e60ddab3d98f48.png",
-	"r_up_r": "res://art_source/rabbit/4408b42fae21c30ab2c8f465bf2834e4.png",
-	"r_fore_r": "res://art_source/rabbit/eeb1b9bf26f9ba8d44fe8055eee34622.png",
-	"r_head": "res://art_source/rabbit/8990cba41330cdf843f65e3ad9d8e199.png",
-	"r_face": "res://art_source/rabbit/c6019e81470548884348dfdf8df99879.png",
+	"r_leg_l": "res://assets/art/rabbit_parts/nr_foot_l.png",
+	"r_leg_r": "res://assets/art/rabbit_parts/nr_foot_r.png",
+	"r_torso": "res://assets/art/rabbit_parts/nr_torso.png",
+	"r_short": "res://assets/art/rabbit_parts/nr_short.png",
+	"r_up_l": "res://assets/art/rabbit_parts/nr_arm_l.png",
+	"r_fore_l": "res://assets/art/rabbit_parts/nr_arm_l.png",
+	"r_up_r": "res://assets/art/rabbit_parts/nr_arm_r.png",
+	"r_fore_r": "res://assets/art/rabbit_parts/nr_arm_r.png",
+	"r_head": "res://assets/art/rabbit_parts/nr_head.png",
+	"r_face": "res://assets/art/rabbit_parts/nr_head.png",
+	"r_ear_l": "res://assets/art/rabbit_parts/nr_ear_l.png",
+	"r_ear_r": "res://assets/art/rabbit_parts/nr_ear_r.png",
 }
 
 const PARENT := {
@@ -99,6 +103,7 @@ const PARENT := {
 	"t_face_eyes": "t_head", "t_face_mouth": "t_head",
 	"t_rear_fin": "t_shell", "t_front_fin": "t_shell", "t_tail": "t_shell",
 	"r_head": "r_torso", "r_face": "r_head", "r_short": "r_torso",
+	"r_ear_l": "r_head", "r_ear_r": "r_head",
 	"r_leg_l": "r_short", "r_leg_r": "r_short",
 	"r_up_l": "r_torso", "r_fore_l": "r_up_l",
 	"r_up_r": "r_torso", "r_fore_r": "r_up_r",
@@ -108,6 +113,43 @@ var parts: Dictionary = {}
 var bones: Dictionary = {}
 var sprites: Dictionary = {}
 var base_rot: Dictionary = {}
+var base_pos: Dictionary = {}
+## 制作人 2026-11-24：乌龟游泳用爪子变体轮换（前爪 中/右/左、后爪 中/左/右）。
+var _fin_front_tex: Array[Texture2D] = []
+var _fin_rear_tex: Array[Texture2D] = []
+var _swim_t := 0.0
+## 制作人 2026-11-25：只换两处表情——下潜=憋气，控制兔子时=发呆。
+## 待机脸不动（还是原来的眼睛/嘴）。
+var _expr_spr: Sprite2D
+var _expr_hold_tex: Texture2D
+var _expr_daze_tex: Texture2D
+var _expr_mode := ""
+var _expr_target := ""
+var _expr_t := -1.0
+var _expr_base_scale := 1.0
+## 2026-11-26（制作人）：要“一下就弹过去”的 Q 弹切换，不是一个平滑长大的淡入。
+## 220 ms 三段：70 ms 从 0.62 过冲到 1.16 → 66 ms 回落到 0.97 → 84 ms 定格 1.0。
+## 不做交叉淡化（两张墨线脸叠在一起会重影）。
+const EXPR_SWAP_TIME := 0.22
+## 2026-11-26 尾巴：游动时循环甩尾（1..5 帧 + 微旋），停/撞/跳/开场用原尾。
+var _tail_frames: Array[Texture2D] = []
+var _tail_orig_tex: Texture2D
+## 2026-11-28：整只乌龟水平翻转（救援时要“回头”）。1 = 朝右，-1 = 朝左。
+## 只翻 t_shell 这根根骨，兔子是独立根骨，不会被带着翻。
+var turtle_flip := 1.0
+## 只让龟壳上下动的偏移（开场对白用）；0 = 不动。
+var shell_talk_y := 0.0
+var spr_talk_y := 0.0
+var _tail_t := 0.0
+## 2026-11-26：撞击时把“头”换成撞晕头（带两只转圈眼），身体（腿脚/鳍/尾巴）保持原样。
+var _hit_head_tex: Texture2D
+var _hit_head_prev: Texture2D
+var _hit_look := false
+## 2026-11-26：被晾着多久才开始发呆（秒）。
+var _uncontrolled_t := 0.0
+const DAZE_DELAY := 2.0
+## 开场码头段：乌龟站定不划水（intro_scene 置 true，结束置 false）。
+var turtle_still := false
 var skeleton: Skeleton2D
 var rabbit_root: Bone2D
 var rabbit_base := Vector2.ZERO
@@ -126,6 +168,10 @@ var demo_t := 0.0
 const DEMO_PERIOD := 3.2
 var last_state := ""
 var land_t := -1.0
+var land_vis_off := Vector2.ZERO
+var land_vis_t := -1.0
+var prev_draw_pos := Vector2.ZERO
+var prev_draw_valid := false
 var race: Node = null
 ## 每个角色一份描边材质；_highlight 记住当前高亮的角色与强度，避免每帧重设。
 ## 法线贴图是每个拆件一张，所以材质也必须每件一份；_outline_mat 保留
@@ -153,7 +199,7 @@ func _ready() -> void:
 		_normal_light = 0.0
 	# 制作人 2026-11-22：角色整体偏暗，直接提亮基础色，不靠法线/打光。
 	# 暖色略少、蓝色略多，避免提亮后皮肤发黄、龟壳发灰。
-	modulate = Color(1.16, 1.14, 1.09, 1.0)
+	modulate = Color(1.10, 1.10, 1.10, 1.0)
 	_outline_shader = Shader.new()
 	_outline_shader.code = OUTLINE_SHADER
 	skeleton = Skeleton2D.new()
@@ -162,6 +208,9 @@ func _ready() -> void:
 	add_child(skeleton)
 	_load_pose()
 	_build_all()
+	_build_expression_sprite()
+	_build_hit_head()
+	_build_tail_frames()
 	if rabbit_root != null:
 		rabbit_base = rabbit_root.position
 	if turtle_root != null:
@@ -172,6 +221,234 @@ func _ready() -> void:
 		if String(id).begins_with("r_") and not show_rabbit:
 			sprites[id].visible = false
 	set_process(true)
+
+
+## 表情层：直接挂在 t_head 骨上、和头共用一张 396x378 画布，
+## 换图不会跑位。默认隐藏，只有下潜/发呆两种情况显示。
+func _build_expression_sprite() -> void:
+	if not bones.has("t_head") or not sprites.has("t_head"):
+		return
+	_expr_hold_tex = _tex("res://assets/art/turtle_1124/expr_hold.png")
+	_expr_daze_tex = _tex("res://assets/art/turtle_1124/expr_daze.png")
+	if _expr_hold_tex == null or _expr_daze_tex == null:
+		push_warning("cutout rig: expression textures missing")
+		return
+	var hp: Dictionary = parts["t_head"]
+	var sz := _expr_hold_tex.get_size()
+	var pv: Array = hp["pivot"]
+	_expr_spr = Sprite2D.new()
+	_expr_spr.name = "expr_spr"
+	_expr_spr.centered = true
+	_expr_spr.offset = Vector2(sz.x * 0.5 - float(pv[0]),
+		sz.y * 0.5 - float(pv[1]))
+	_expr_base_scale = float(hp["s"])
+	_expr_spr.scale = Vector2(_expr_base_scale, _expr_base_scale)
+	_expr_spr.z_index = int(sprites["t_head"].z_index) + 1
+	_expr_spr.modulate = Color(1.12, 1.18, 1.10)
+	_expr_spr.visible = false
+	bones["t_head"].add_child(_expr_spr)
+
+
+## 撞晕头：把「乌龟撞晕头 + 左/右眼」按制作人给的相对位置烘进 396x378 的头画布，
+## 只换头、不动身体——腿脚/前鳍/后鳍/尾巴都还是拆件原本那些。
+func _build_hit_head() -> void:
+	if not sprites.has("t_head") or not parts.has("t_head"):
+		return
+	var head: Sprite2D = sprites["t_head"]
+	if head.texture == null:
+		return
+	var base_img: Image = head.texture.get_image()
+	if base_img == null:
+		return
+	base_img.decompress()
+	var base_used := base_img.get_used_rect()
+	var hit_img := _load_image("res://assets/art/turtle_hit/hit_head.png")
+	if hit_img == null or base_used.size.y < 1:
+		return
+	var hit_used := hit_img.get_used_rect()
+	if hit_used.size.y < 1:
+		return
+	var k := float(base_used.size.y) / float(hit_used.size.y)
+	var canvas := base_img.duplicate()
+	canvas.fill(Color(0, 0, 0, 0))
+	var head_crop := hit_img.get_region(hit_used)
+	head_crop.resize(maxi(1, int(head_crop.get_width() * k)),
+		maxi(1, int(head_crop.get_height() * k)), Image.INTERPOLATE_LANCZOS)
+	var origin := base_used.position + Vector2i(
+		int((base_used.size.x - head_crop.get_width()) * 0.5),
+		int((base_used.size.y - head_crop.get_height()) * 0.5))
+	canvas.blend_rect(head_crop,
+		Rect2i(Vector2i.ZERO, head_crop.get_size()), origin)
+	# 眼睛不在头里烘：转圈的两只眼睛由 turtle_state_fx 叠在头骨位置画。
+	_hit_head_tex = ImageTexture.create_from_image(canvas)
+
+
+func _load_image(path: String) -> Image:
+	var tex := load(path) as Texture2D
+	var img: Image = tex.get_image() if tex != null else null
+	if img == null and FileAccess.file_exists(path):
+		img = Image.load_from_file(ProjectSettings.globalize_path(path))
+	if img == null:
+		return null
+	img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	return img
+
+
+## 撞晕外观开关：换头 + 收脸；恢复时把头和脸都还回去。
+func _set_hit_look(on: bool) -> void:
+	if on == _hit_look:
+		return
+	if not sprites.has("t_head"):
+		return
+	var head: Sprite2D = sprites["t_head"]
+	if on:
+		if _hit_head_tex == null:
+			return
+		_hit_head_prev = head.texture
+		head.texture = _hit_head_tex
+		_set_face_visible(false)
+		if _expr_spr != null:
+			_expr_spr.visible = false
+	else:
+		# 撞完先回到正常待机，发呆重新计时 2 s（不立刻又挂发呆脸）。
+		_uncontrolled_t = 0.0
+		if _hit_head_prev != null:
+			head.texture = _hit_head_prev
+		_set_face_visible(_expr_mode == "")
+		if _expr_spr != null:
+			_expr_spr.visible = _expr_mode != ""
+	_hit_look = on
+
+
+## 只换两处：下潜=憋气；当前操控是兔子（乌龟不受控）=发呆。
+## 其他情况把原来的眼睛/嘴还原——待机表情一点不改。
+## 开场码头段（intro_dock）一律不显示表情。
+func _build_tail_frames() -> void:
+	if not sprites.has("t_tail"):
+		return
+	var spr: Sprite2D = sprites["t_tail"]
+	_tail_orig_tex = spr.texture
+	_tail_frames.clear()
+	# 2026-11-27（制作人 + 美术）：不转圈了，改成摆尾。
+	# 4 帧「中 → 左 12° → 中 → 右 12°」，全部绕尾巴根 (296,324) 烘好，
+	# 所以骨架的 pivot 不用动，根也不会再插进壳里。
+	for i in 4:
+		var img := _load_image("res://assets/art/turtle_tail/tail_sway_%02d.png" % i)
+		if img == null:
+			return
+		_tail_frames.append(ImageTexture.create_from_image(img))
+
+
+## 2026-11-27：游动时摆尾（4 帧循环，约 0.17 s 一帧，随速度略快）。
+## 停住 / 起跳 / 腾空 / 撞击硬直 / 开场沙滩一律换回原尾。
+func _update_tail(delta: float) -> void:
+	if not sprites.has("t_tail"):
+		return
+	var spr: Sprite2D = sprites["t_tail"]
+	var base_s := float(parts["t_tail"]["s"])
+	if _tail_frames.size() < 4:
+		if _tail_orig_tex != null:
+			spr.texture = _tail_orig_tex
+		spr.scale = Vector2(base_s, base_s)
+		return
+	var spd := 0.0
+	var blocked := turtle_still
+	if race != null and race.turtle != null:
+		spd = absf(float(race.turtle.speed))
+		blocked = blocked or bool(race.turtle.leap_active) 			or bool(race.turtle.bounce_active) 			or float(race.turtle_hit_fx_t) > 0.0
+	var swim := spd > 20.0 and not blocked
+	if swim:
+		_tail_t += delta * clampf(0.85 + spd / 320.0, 0.85, 1.3)
+		var idx := int(_tail_t / 0.17) % 4
+		spr.texture = _tail_frames[idx]
+	else:
+		_tail_t = 0.0
+		if _tail_orig_tex != null:
+			spr.texture = _tail_orig_tex
+	spr.scale = Vector2(base_s, base_s)
+
+
+func _update_expression(delta: float) -> void:
+	# 2026-11-26：撞晕整身演出期间只换头，普通表情逻辑让位。
+	if race != null and race.turtle != null 			and float(race.turtle_hit_fx_t) > 0.0:
+		_set_hit_look(true)
+		return
+	_set_hit_look(false)
+	if _expr_spr == null:
+		return
+	var want := ""
+	var intro: bool = race != null and race.has_meta("intro_dock") \
+		and bool(race.get_meta("intro_dock", false))
+	if race != null and race.turtle != null and not intro:
+		if bool(race.turtle.diving):
+			_uncontrolled_t = 0.0
+			want = "hold"
+		elif GameManager.current_control == "rabbit":
+			# 2026-11-26（制作人）：开局别立刻发呆——被兔子操控超过 2 s 才挂发呆脸。
+			_uncontrolled_t += delta
+			if _uncontrolled_t >= DAZE_DELAY:
+				want = "daze"
+		else:
+			_uncontrolled_t = 0.0
+	else:
+		_uncontrolled_t = 0.0
+	if want != _expr_target:
+		_expr_target = want
+		_expr_t = 0.0
+		if want != "":
+			# 换新脸：旧脸立刻收起（不叠图），新脸从 0.86 / 0.4 弹出来。
+			_expr_spr.texture = _expr_hold_tex if want == "hold" else _expr_daze_tex
+			_expr_spr.visible = true
+			_set_face_visible(false)
+	if _expr_t < 0.0:
+		return
+	_expr_t += delta
+	var k := clampf(_expr_t / EXPR_SWAP_TIME, 0.0, 1.0)
+	if _expr_target != "":
+		# Q 弹：先过冲再回落，最后定格。0.32/0.62 是时间占比。
+		var s := 1.0
+		if k < 0.32:
+			var e := k / 0.32
+			s = lerpf(0.62, 1.16, 1.0 - pow(1.0 - e, 3.0))
+		elif k < 0.62:
+			s = lerpf(1.16, 0.97, (k - 0.32) / 0.30)
+		else:
+			s = lerpf(0.97, 1.0, (k - 0.62) / 0.38)
+		_expr_spr.scale = Vector2(_expr_base_scale, _expr_base_scale) * s
+		_expr_spr.modulate.a = clampf(k / 0.18, 0.0, 1.0)
+	else:
+		# 收回也走同一套 Q 弹（制作人 2026-11-26）：1.0 → 1.16 → 0.97 → 0.62，
+		# 最后才淡出、把原来的眼睛/嘴放回来。发呆切回待机不再是平板缩没。
+		var s2 := 1.0
+		if k < 0.35:
+			var e2 := k / 0.35
+			s2 = lerpf(1.0, 1.16, 1.0 - pow(1.0 - e2, 3.0))
+		elif k < 0.65:
+			s2 = lerpf(1.16, 0.97, (k - 0.35) / 0.30)
+		else:
+			s2 = lerpf(0.97, 0.62, (k - 0.65) / 0.35)
+		_expr_spr.scale = Vector2(_expr_base_scale, _expr_base_scale) * s2
+		_expr_spr.modulate.a = 1.0 - clampf((k - 0.72) / 0.28, 0.0, 1.0)
+	if k >= 1.0:
+		_expr_t = -1.0
+		_expr_mode = _expr_target
+		if _expr_target == "":
+			_expr_spr.visible = false
+			_set_face_visible(true)
+
+
+func _set_face_visible(v: bool) -> void:
+	for id in ["t_face_eyes", "t_face_mouth"]:
+		if sprites.has(id):
+			sprites[id].visible = v
+
+
+## 整身状态图（下蹲/被撞）显示时，把兔子拆件隐藏；恢复时按 show_rabbit 还原。
+func set_rabbit_parts_visible(v: bool) -> void:
+	for id in sprites:
+		if String(id).begins_with("r_"):
+			sprites[id].visible = v and show_rabbit
 
 
 func _load_pose() -> void:
@@ -194,6 +471,7 @@ func _screen_rot(p: Dictionary) -> float:
 
 
 func _build_all() -> void:
+	_load_fin_variants()
 	var ids := parts.keys()
 	var built := {}
 	var guard := 0
@@ -241,6 +519,7 @@ func _build_one(id: String, built: Dictionary) -> void:
 	elif id == "t_shell":
 		turtle_root = bone
 	base_rot[id] = bone.rotation
+	base_pos[id] = bone.position
 	var tex := _tex(String(TEX[id]))
 	if tex == null:
 		push_error("cutout rig: missing texture " + String(TEX[id]))
@@ -278,6 +557,22 @@ func _build_one(id: String, built: Dictionary) -> void:
 	_part_mats[who].append(mat)
 	bone.add_child(spr)
 	sprites[id] = spr
+
+
+## 爪子变体：前爪 中/右/左，后爪 中/右/左（已烘到旧鳍画布尺寸）。
+func _load_fin_variants() -> void:
+	_fin_front_tex.clear()
+	_fin_rear_tex.clear()
+	for n in ["m", "r", "l"]:
+		var t := _tex("res://assets/art/turtle_1124/fin_front_paw_%s.png" % n)
+		if t != null:
+			_fin_front_tex.append(t)
+	# 2026-11-26（制作人）：前后腿必须同相——之前后爪按 [m,l,r] 装，
+	# 同一 beat 和前爪的 [m,r,l] 正好相反，看起来两条腿在打架。
+	for n in ["m", "r", "l"]:
+		var t2 := _tex("res://assets/art/turtle_1124/fin_rear_foot_%s.png" % n)
+		if t2 != null:
+			_fin_rear_tex.append(t2)
 
 
 func _tex(path: String) -> Texture2D:
@@ -427,10 +722,6 @@ func set_highlight(who: String, strength: float) -> void:
 			mat.set_shader_parameter("outline_alpha", a)
 
 
-func clear_highlight() -> void:
-	set_highlight("", 0.0)
-
-
 func sync_positions(turtle_pos: Vector2, rabbit_pos: Vector2) -> void:
 	# The shell's visual centre in the pose stage is (330,470).
 	var vy := 0.0 if (race != null and bool(race.get_meta("intro_dock", false))) else visual_y
@@ -449,6 +740,10 @@ func sync_positions(turtle_pos: Vector2, rabbit_pos: Vector2) -> void:
 
 func _process(delta: float) -> void:
 	phase += delta * 2.2
+	# 2026-11-26（制作人）：开场说话时只让“龟壳”上下动，不是整只乌龟。
+	spr_talk_y = shell_talk_y
+	if sprites.has("t_shell"):
+		(sprites["t_shell"] as Sprite2D).position = Vector2(0.0, spr_talk_y)
 	if race != null and race.turtle != null and race.rabbit != null:
 		sync_positions(race.turtle.position, race.rabbit.position)
 	# turtle fins/tail only; head/neck and face are deliberately still
@@ -471,6 +766,8 @@ func _process(delta: float) -> void:
 			_drive_demo(fmod(demo_t, DEMO_PERIOD))
 		else:
 			_drive_state(delta)
+	_update_expression(delta)
+	_update_tail(delta)
 
 
 ## Art-preview only: a readable jump -> land -> Q-elastic settle demo.
@@ -520,13 +817,14 @@ func _drive_demo(t: float) -> void:
 		rabbit_root.position = rabbit_base + Vector2(0.0, -air + dip)
 		rabbit_root.scale = Vector2(1.0 + sq * 0.55, 1.0 - sq)
 	if turtle_root != null:
+		turtle_root.scale = Vector2(turtle_flip, 1.0)
 		turtle_root.position = turtle_base + Vector2(0.0, dip)
 	if bones.has("r_head"):
 		bones["r_head"].rotation = base_rot["r_head"] + deg_to_rad(lean)
 	if bones.has("r_up_l"):
-		bones["r_up_l"].rotation = base_rot["r_up_l"] + deg_to_rad(arm * 0.75)
+		bones["r_up_l"].rotation = base_rot["r_up_l"] + deg_to_rad(arm * (0.08 if NEW_RABBIT else 0.75))
 	if bones.has("r_up_r"):
-		bones["r_up_r"].rotation = base_rot["r_up_r"] + deg_to_rad(arm * 0.75)
+		bones["r_up_r"].rotation = base_rot["r_up_r"] + deg_to_rad(arm * (0.08 if NEW_RABBIT else 0.75))
 
 
 ## Real-race state-driven accents. Root position comes from sync_positions;
@@ -562,6 +860,11 @@ func _drive_state(delta: float) -> void:
 		dip = 4.0
 	if st == "RIDING" and (last_state == "JUMPING" or last_state == "FALLING"):
 		land_t = 0.0
+		# 落壳不要瞬吸：记住空中最后一帧的位置，0.18s 内滑回壳面。
+		if prev_draw_valid:
+			# 制作人 2026-11-24：落差太大时只保留 36 px，否则落壳会先在空中停一下。
+			land_vis_off = (prev_draw_pos - rabbit_base).limit_length(36.0)
+			land_vis_t = 0.0
 	if land_t >= 0.0:
 		land_t += delta
 		var k := clampf(land_t / 0.5, 0.0, 1.0)
@@ -582,7 +885,7 @@ func _drive_state(delta: float) -> void:
 	# 兔子腿只做 ±1.2° 轻摆，乌龟前鳍不动、后鳍/尾巴做前进感。
 	var idle_bob := (2.0 * sin(phase) + 0.6 * sin(2.0 * phase + 0.7)) * 2.6
 	var paddle := sin(2.0 * phase + 0.2)
-	var breath := sin(phase + 0.2) * 0.012
+	var breath := sin(phase) * 0.026
 	var bob := idle_bob
 	var leg_l := 2.4 * sin(phase + 0.4)
 	var leg_r := -2.4 * sin(phase + 0.4)
@@ -601,7 +904,19 @@ func _drive_state(delta: float) -> void:
 		var root_pos := rabbit_base
 		if rabbit_anchor_valid and st != "RIDING":
 			root_pos = rabbit_anchor
-		rabbit_root.position = root_pos + Vector2(0.0, dip + bob)
+		if race != null and race.turtle != null and race.turtle.diving:
+			root_pos.y += 25.0
+		var land_off := Vector2.ZERO
+		if land_vis_t >= 0.0:
+			land_vis_t += delta
+			var lk := clampf(land_vis_t / 0.16, 0.0, 1.0)
+			var le := lk * lk * (3.0 - 2.0 * lk)
+			land_off = land_vis_off * (1.0 - le)
+			if lk >= 1.0:
+				land_vis_t = -1.0
+		rabbit_root.position = root_pos + Vector2(0.0, dip + bob) + land_off
+		prev_draw_pos = rabbit_root.position
+		prev_draw_valid = true
 		rabbit_root.rotation = (deg_to_rad(-9.0) if combo_air \
 			else deg_to_rad(0.4 * sin(phase + 0.2))) + surf_tilt * 0.72
 	if turtle_root != null:
@@ -611,12 +926,44 @@ func _drive_state(delta: float) -> void:
 		turtle_root.rotation = base_rot.get("t_shell", 0.0) \
 			+ deg_to_rad(-8.0 if diving else 0.0) + surf_tilt
 		# 待机动画原参数：前鳍静止、后鳍/尾巴轻摆、头颈不动（脸不滑）。
+		# 游泳划水：绕腿根（pose4 的 pivot）快速小幅摆动，2.5 Hz。
+		# 蛙泳：前爪/后爪同相轮换 中→右→中→左→滑行；滑行时头前伸。
+		# 制作人 2026-11-25：开场码头段乌龟不要“游泳”，站定待机（第 0 帧），
+		# 等跳水那一下才动脚。
+		if turtle_still:
+			if _fin_front_tex.size() == 3 and sprites.has("t_front_fin"):
+				sprites["t_front_fin"].texture = _fin_front_tex[0]
+			if _fin_rear_tex.size() == 3 and sprites.has("t_rear_fin"):
+				sprites["t_rear_fin"].texture = _fin_rear_tex[0]
+		elif _fin_front_tex.size() == 3 and _fin_rear_tex.size() == 3:
+			_swim_t += delta
+			var beat_ms := [200, 70, 60, 60, 70, 160, 70, 110, 150, 150, 170, 100]
+			var total := 0
+			for b in beat_ms:
+				total += int(b)
+			var tm := int(fmod(_swim_t * 1000.0, float(total)))
+			var acc := 0
+			var beat := 0
+			for i in beat_ms.size():
+				acc += int(beat_ms[i])
+				if tm < acc:
+					beat = i
+					break
+			var front_idx := [0, 1, 1, 1, 0, 0, 2, 2, 2, 2, 2, 0]
+			var rear_idx := [0, 1, 1, 1, 0, 0, 2, 2, 2, 2, 2, 0]
+			var head_dx := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 2.0, 3.0, 3.5, 3.0, 1.0]
+			if sprites.has("t_front_fin"):
+				sprites["t_front_fin"].texture = _fin_front_tex[front_idx[beat]]
+			if sprites.has("t_rear_fin"):
+				sprites["t_rear_fin"].texture = _fin_rear_tex[rear_idx[beat]]
+			if bones.has("t_head"):
+				var hp: Vector2 = base_pos.get("t_head", Vector2.ZERO)
+				bones["t_head"].position = hp + Vector2(head_dx[beat], 0.0)
 		if bones.has("t_front_fin"):
-			bones["t_front_fin"].rotation = base_rot["t_front_fin"] + deg_to_rad(
-				1.2 * sin(phase + 0.4))
+			bones["t_front_fin"].rotation = base_rot["t_front_fin"]
 		if bones.has("t_rear_fin"):
 			bones["t_rear_fin"].rotation = base_rot["t_rear_fin"] + deg_to_rad(
-				-3.0 * paddle - (6.0 if diving else 0.0))
+				-6.0 if diving else 0.0)
 		if bones.has("t_tail"):
 			bones["t_tail"].rotation = base_rot["t_tail"] + deg_to_rad(
 				7.0 * sin(phase + 1.2))
@@ -627,13 +974,22 @@ func _drive_state(delta: float) -> void:
 			bones["t_neck"].rotation = base_rot["t_neck"]
 	if bones.has("r_head"):
 		bones["r_head"].rotation = base_rot["r_head"] + deg_to_rad(
-			lean + 2.4 * sin(phase + 0.9) + 1.2 * sin(phase * 0.5 + 0.3))
+			lean + 3.0 * sin(phase * 2.0 + 0.9) + 1.2 * sin(phase * 0.5 + 0.3))
+	# 贴纸里最有生气的是耳朵：连续轻摆 + 每 2 秒抖一下（只抖左耳）。
+	var ct := fmod(phase / 2.2, 2.0)
+	var ear_flick := -5.0 * exp(-pow((ct - 1.55) / 0.055, 2.0))
+	if bones.has("r_ear_l"):
+		bones["r_ear_l"].rotation = base_rot["r_ear_l"] + deg_to_rad(
+			4.5 * sin(phase * 2.0 + 0.55) + ear_flick)
+	if bones.has("r_ear_r"):
+		bones["r_ear_r"].rotation = base_rot["r_ear_r"] + deg_to_rad(
+			4.5 * sin(phase * 2.0 + 1.15))
 	if (st == "RIDING" or st == "IDLE") and land_t < 0.0:
-		arm_extra = 2.4 * sin(phase + 0.5)
+		arm_extra = 2.0 * sin(phase * 2.0 + 0.5)
 	if bones.has("r_up_l"):
-		bones["r_up_l"].rotation = base_rot["r_up_l"] + deg_to_rad(arm * 0.75 + arm_extra)
+		bones["r_up_l"].rotation = base_rot["r_up_l"] + deg_to_rad(arm * (0.08 if NEW_RABBIT else 0.75) + arm_extra)
 	if bones.has("r_up_r"):
-		bones["r_up_r"].rotation = base_rot["r_up_r"] + deg_to_rad(arm * 0.75 - arm_extra)
+		bones["r_up_r"].rotation = base_rot["r_up_r"] + deg_to_rad(arm * (0.08 if NEW_RABBIT else 0.75) - arm_extra)
 	if bones.has("r_leg_l"):
 		bones["r_leg_l"].rotation = base_rot["r_leg_l"] + deg_to_rad(leg_l)
 	if bones.has("r_leg_r"):

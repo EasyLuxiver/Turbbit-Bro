@@ -24,10 +24,11 @@ var _tex_shell: Texture2D
 func _ready() -> void:
 	custom_minimum_size = Vector2(36, 36)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_tex_rabbit = _load_round("res://art_source/ui/crops_v2/portrait_rabbit_round.png")
-	_tex_turtle = _load_round("res://art_source/ui/crops_v2/portrait_turtle_round.png")
+	# 制作人 2026-11-24 的头像包：兔头（头巾）/ 龟头（壳背），手绘粗描边。
+	_tex_rabbit = _load_round("res://art_source/ui/avatars_1124/avatar_rabbit.png")
+	_tex_turtle = _load_round("res://art_source/ui/avatars_1124/avatar_turtle.png")
 	# 龟壳说话时用龟壳头像（制作人 2026-11-23）。
-	_tex_shell = _load_round("res://art_source/ui/crops_v2/tutorial_shell.png")
+	_tex_shell = _load_round("res://art_source/ui/avatars_1124/avatar_turtle.png")
 
 
 func _load_round(path: String) -> Texture2D:
@@ -57,7 +58,9 @@ func _draw() -> void:
 	elif role == "turtle":
 		tex = _tex_turtle
 	elif role == "shell":
-		tex = _tex_shell
+		# 2026-11-29（制作人）：龟壳说话一律用兔子头像（和开场/结算页一致），
+		# 不再拿乌龟头像表示“龟壳”这个词。
+		tex = _tex_rabbit
 	if tex != null:
 		# 龟壳图是 139x85 的横图，按比例放进方框，不拉扁。
 		var s2 := minf(size.x, size.y)

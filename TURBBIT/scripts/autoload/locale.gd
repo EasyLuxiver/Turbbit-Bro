@@ -3,6 +3,7 @@ extends Node
 ## 首次启动默认中文，玩家选择写入 user://settings.json 并立即生效。
 ## 所有玩家可见文本一律走这里的稳定 ID，不在场景里散落硬编码字符串。
 
+signal quality_changed(mode: int)
 signal language_changed(language: String)
 
 const SETTINGS_PATH := "user://settings.json"
@@ -11,6 +12,11 @@ const DEFAULT_LANGUAGE := "zh"
 
 var language: String = DEFAULT_LANGUAGE
 var fullscreen := false
+## 画质：0 自动（按帧率降级） / 1 高 / 2 低。设置页「显示」里可切。
+var quality := 0
+## 2026-11-28：音量和画质一样要记住，否则重启回到默认（网页版尤其明显）。
+var sfx_volume := 0.65
+var music_volume := 0.65
 var _web_theme: Theme = null
 var heading_font: Font = null
 
@@ -25,30 +31,45 @@ func _ready() -> void:
 			if code in LANGUAGES:
 				language = code
 	_apply_display()
-	# 制作人 2026-11-21 提供的犬仓丘丸：桌面端作为全局 UI 中文字体。
-	# 授权/许可字段字体里没有写明，先按制作人提供使用并记录为 NOT_VERIFIED。
-	if not OS.has_feature("web"):
-		var bytes := FileAccess.get_file_as_bytes(
-			"res://assets/fonts/GuruQiuWan-subset.ttf")
-		if bytes.size() > 0:
-			var gf := FontFile.new()
-			gf.data = bytes
-			# 书法体只做标题；正文/HUD 用干净默认字体，避免数字和正文难读。
-			heading_font = gf
-	# Web 导出没有系统字体回退，默认字体不含中日韩字形。
-	# 用打包的 Noto Sans SC 子集当默认字体；CanvasLayer 会截断主题继承，
-	# 所以额外给挂在 CanvasLayer 下的根 Control 直接装主题。
-	if OS.has_feature("web"):
-		var font := load("res://assets/fonts/NotoSansSC-Turbbit.otf") as Font
-		if font != null:
-			ThemeDB.fallback_font = font
-			_web_theme = Theme.new()
-			_web_theme.default_font = font
-			get_tree().root.theme = _web_theme
+	# 制作人 2026-11-24 提供的新字体：荆南圆体（KeinannMaruPOP，猫啃网）。
+	# 所有平台统一当默认字体 + 标题字体；Web 没有系统字体回退，必须打包。
+	# CanvasLayer 会截断主题继承，所以额外给 CanvasLayer 下的根 Control 直接装主题。
+	# 2026-11-28（制作人）：之前用的「JP 圆体」子集缺 8 个常用字（闻/饭/团/香/饿/诶/问/质），
+	# 缺字会掉到别的字体上，同一句台词里出现两种笔画。改成用**同一家族的完整版**
+	# けいなんポップ体（20,550 字）切子集：全游戏只有一套字形。
+	# 想换回圆体：把下面这行换回 KeinannMaruPOP-Turbbit.ttf 即可（文件还在）。
+	var font := load("res://assets/fonts/KeinannPOP-Turbbit.ttf") as Font
+	if font != null:
+		# 2026-11-25：荆南圆体是子集，缺字（如「奇」）用思源补上，
+		# 否则新台词会变豆腐块。思源子集是按当前全部文案重新生成的。
+		var noto := load("res://assets/fonts/NotoSansSC-Turbbit.otf") as Font
+		# 2026-11-28（制作人）：「问 / 质」这些字主字体（JP 圆体子集）里没有，
+		# 掉到思源上字形就不一样。这里先挂一层「荆南 pop 补字」（同一设计师），
+		# 只有它也缺的字才轮到思源。
+		if font is FontFile and noto != null:
+			(font as FontFile).fallbacks = [noto]
+		heading_font = font
+		ThemeDB.fallback_font = font
+		_web_theme = Theme.new()
+		_web_theme.default_font = font
+		get_tree().root.theme = _web_theme
+		if not get_tree().node_added.is_connected(_web_node_added):
 			get_tree().node_added.connect(_web_node_added)
 
 
+## 2026-11-28（制作人）：所有 UI 按钮统一给一个点击反馈音（ui_move）。
+func _play_click() -> void:
+	if AudioManager != null and AudioManager.has_method("play"):
+		AudioManager.play("ui_move", -9.0)
+
+
 func _web_node_added(node: Node) -> void:
+	# 所有 Button 都挂点击音，只挂一次。
+	if node is Button:
+		var b := node as Button
+		if not b.has_meta("click_sfx"):
+			b.set_meta("click_sfx", true)
+			b.pressed.connect(_play_click)
 	if _web_theme == null or not (node is Control):
 		return
 	if node.get_parent() is CanvasLayer:
@@ -77,6 +98,30 @@ func toggle_fullscreen() -> void:
 	set_fullscreen(not fullscreen)
 
 
+func set_quality(mode: int) -> void:
+	quality = clampi(mode, 0, 2)
+	_save()
+	quality_changed.emit(quality)
+
+
+func cycle_quality() -> void:
+	set_quality((quality + 1) % 3)
+
+
+func set_sfx_volume(v: float) -> void:
+	sfx_volume = clampf(v, 0.0, 1.0)
+	_save()
+	if AudioManager != null and AudioManager.has_method("set_sfx_volume"):
+		AudioManager.set_sfx_volume(sfx_volume)
+
+
+func set_music_volume(v: float) -> void:
+	music_volume = clampf(v, 0.0, 1.0)
+	_save()
+	if MusicManager != null and MusicManager.has_method("set_music_volume"):
+		MusicManager.set_music_volume(music_volume)
+
+
 func _apply_display() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
@@ -99,11 +144,6 @@ func t(id: String, args: Array = []) -> String:
 func state_name(state: String) -> String:
 	var id := "state." + state
 	return t(id) if STRINGS.has(id) else state
-
-
-func accident_name(reason: String) -> String:
-	var id := "accident." + reason
-	return t(id) if STRINGS.has(id) else reason
 
 
 func grade_title(grade: String) -> String:
@@ -138,13 +178,18 @@ func _load() -> void:
 	if code in LANGUAGES:
 		language = code
 	fullscreen = bool(parsed.get("fullscreen", false))
+	quality = clampi(int(parsed.get("quality", 0)), 0, 2)
+	sfx_volume = clampf(float(parsed.get("sfx_volume", 0.65)), 0.0, 1.0)
+	music_volume = clampf(float(parsed.get("music_volume", 0.65)), 0.0, 1.0)
 
 
 func _save() -> void:
 	var file := FileAccess.open(SETTINGS_PATH, FileAccess.WRITE)
 	if file == null:
 		return
-	file.store_string(JSON.stringify({"language": language, "fullscreen": fullscreen}))
+	file.store_string(JSON.stringify({
+		"language": language, "fullscreen": fullscreen, "quality": quality,
+		"sfx_volume": sfx_volume, "music_volume": music_volume}))
 	file.close()
 
 
@@ -214,10 +259,17 @@ const STRINGS := {
 	"opening.skip": {"zh": "任意键跳过", "en": "PRESS ANY KEY TO SKIP"},
 	"menu.start": {"zh": "回车  -  开始追逐", "en": "ENTER  -  START CHASE"},
 	"menu.settings": {"zh": "设置", "en": "SETTINGS"},
+	"menu.story": {"zh": "剧情回顾", "en": "STORY"},
 	"menu.credits": {"zh": "制作人员名单", "en": "CREDITS"},
 	"menu.quit": {"zh": "退出", "en": "QUIT"},
 	"credits.title": {"zh": "制作人员名单", "en": "CREDITS"},
-	"credits.body": {"zh": "待定", "en": "TO BE ANNOUNCED"},
+	"credits.skip": {"zh": "任意键返回", "en": "PRESS ANY KEY"},
+	"credits.thanks": {"zh": "感谢您的游玩！", "en": "THANKS FOR PLAYING!"},
+	"credits.role.music": {"zh": "音乐", "en": "MUSIC"},
+	"credits.role.obstacle": {"zh": "障碍设计", "en": "LEVEL & OBSTACLE DESIGN"},
+	"credits.role.visual": {"zh": "视觉与 UI", "en": "VISUAL & UI"},
+	"credits.role.character": {"zh": "角色与背景", "en": "CHARACTER & BACKGROUND"},
+	"credits.role.lead": {"zh": "制作人", "en": "PRODUCER"},
 	"menu.language": {"zh": "语言：简体中文", "en": "LANGUAGE: ENGLISH"},
 	# 2026-11-11 补充指令：主菜单必须是可点的按钮，不再只靠快捷键。
 	"menu.start_game": {"zh": "开始追逐", "en": "START THE CHASE"},
@@ -242,23 +294,29 @@ const STRINGS := {
 		"zh": "↑↓ 选择   Enter 确认",
 		"en": "↑↓ SELECT   ENTER CONFIRM"},
 	# FEEL-11：开场连环画 / 教学。
-	"comic.skip": {"zh": "K 跳过", "en": "K SKIP"},
+	"comic.skip": {"zh": "K 跳过全部", "en": "K SKIP ALL"},
 	"comic.skip_next": {
-		"zh": "K 跳过   ·   任意键下一格",
-		"en": "K SKIP   ·   ANY KEY NEXT"},
+		"zh": "K 跳过全部   ·   任意键继续",
+		"en": "K SKIP   ·   ANY KEY CONTINUE"},
 	"comic.1.narr": {
-		"zh": "龟兔赛跑之后，他们成为了最好的朋友，并且名声大噪！",
-		"en": "AFTER THAT RACE, THEY BECAME BEST FRIENDS - AND A FAMOUS DUO!"},
-	"comic.2.combo": {
-		"zh": "“西瓜真好吃，来一个？”
-“你先吃，我躺一会”",
-		"en": "BEACH DAY! I'M EATING EVERYTHING!
-CAN YOU SLOW DOWN?"},
-	"comic.3.combo": {
-		"zh": "“什么东西在天上飞！”
-“我去？！有点意思”",
-		"en": "HUH? WHAT'S FALLING UP THERE?
-WAIT - WHAT IS THAT?!"},
+		"zh": "那场龟兔赛跑之后，他们成了最好的朋友。",
+		"en": "AFTER THAT FAMOUS RACE, THEY BECAME THE BEST OF FRIENDS."},
+	"comic.1.b": {
+		"zh": "这天，两人决定去海边放松一下。",
+		"en": "TODAY, THE TWO DECIDED TO RELAX AT THE BEACH."},
+	"comic.2.narr": {
+		"zh": "阳光正好。乌龟啃着西瓜，兔子躺着晒太阳，假期就该这样。
+远处的天上，一位魔法师踩着飞毯飞过——看样子还在炼药。
+两人见怪不怪：魔法师嘛，总是神神秘秘的。",
+		"en": "PERFECT SUNSHINE. BITT MUNCHED WATERMELON WHILE TUBO SOAKED UP THE SUN.
+FAR AWAY, A WIZARD GLIDED PAST ON A FLYING CARPET, BREWING SOMETHING.
+THEY DIDN'T BLINK. WIZARDS ARE ALWAYS MYSTERIOUS."},
+	"comic.3.narr": {
+		"zh": "可就在魔法师飞过头顶时——",
+		"en": "BUT AS THE WIZARD PASSED OVERHEAD -"},
+	"comic.3.hit": {
+		"zh": "有个东西掉下来了？！",
+		"en": "SOMETHING'S FALLING?!"},
 	"tutorial.title": {"zh": "龟壳", "en": "SHELL"},
 	"tutorial.step1": {"zh": "喂，注意前面呀。", "en": "HEY - WATCH THE FRONT!"},
 	"tutorial.step1_hint": {"zh": "↑ 跳 / ↓ 趴低", "en": "↑ JUMP / ↓ CROUCH"},
@@ -267,17 +325,26 @@ WAIT - WHAT IS THAT?!"},
 	"tutorial.step2_hint": {"zh": "SHIFT → ↑ 跃 / ↓ 潜", "en": "SHIFT → ↑ LEAP / ↓ DIVE"},
 		"tutorial.step3": {"zh": "我们需要来回切换才能避免失控！", "en": "WE HAVE TO KEEP SWAPPING, OR WE LOSE IT!"},
 	"tutorial.step3_hint": {"zh": "↑ 跳 → SHIFT → ↓ 潜", "en": "↑ JUMP → SHIFT → ↓ DIVE"},
-		"tutorial.step4": {"zh": "失控会怎样？
-好像会让我们掉水里！", "en": "WHAT HAPPENS IF WE LOSE IT?
-I THINK WE FALL IN!"},
-		"intro.skip": {"zh": "K 跳过", "en": "K SKIP"},
-	"intro.dock_1": {"zh": "啊，我咋变成龟壳了？！", "en": "OOPS - I'M A SHELL?!"},
-	"intro.dock_2": {"zh": "啊，我咋感觉视角到处乱窜呢？", "en": "WHY IS MY VIEW SPINNING?"},
-	"intro.dock_3": {"zh": "应该是那家伙干的！", "en": "THAT GUY DID THIS!"},
-	"intro.dock_4": {"zh": "追上他！", "en": "AFTER HIM!"},
-		"tutorial.done": {"zh": "追上魔法师之前，别把我摔了。", "en": "UNTIL WE CATCH THAT WIZARD, DON'T DROP ME."},
-	"tutorial.skip": {"zh": "K 跳过教学", "en": "K SKIP TUTORIAL"},
-	"tutorial.fail": {"zh": "噢小心！看前面", "en": "OOPS! WATCH THE FRONT!"},
+		"tutorial.step4_q": {"zh": "失控会怎样？", "en": "WHAT HAPPENS IF WE LOSE IT?"},
+	"tutorial.step4_a": {"zh": "好像会让我们掉水里！", "en": "I THINK WE FALL IN!"},
+		"intro.skip": {"zh": "K 跳过全部", "en": "K SKIP ALL"},
+	"intro.dock_1": {"zh": "啊，我咋变成龟壳了？！", "en": "WAIT — I'M A SHELL?!"},
+	"intro.dock_2": {"zh": "啊，我的龟壳去哪了？好奇怪呀！", "en": "HEY — WHERE'D MY SHELL GO? THAT'S WEIRD!"},
+	"intro.dock_both": {
+		"zh": "你变成龟壳了？！　你变成我了？！",
+		"en": "YOU'RE A SHELL?!  YOU'RE ME?!"},
+	"intro.dock_shift": {
+		"zh": "等等……我好像还能换到你那边去？",
+		"en": "WAIT... I THINK I CAN SWAP INTO YOU?"},
+	"intro.dock_go": {
+		"zh": "我可不想变成这样，应该是那个魔法师干的好事。",
+		"en": "I DON'T WANT TO BE LIKE THIS — THAT MAGICIAN DID IT."},
+	"intro.dock_chase": {
+		"zh": "我想我的壳了，我们快去追上他！",
+		"en": "I MISS MY SHELL — LET'S GO CATCH HIM!"},
+		"tutorial.done": {"zh": "我们好像得小心前面的障碍了！", "en": "WE'D BETTER WATCH OUT FOR THE OBSTACLES AHEAD!"},
+	"tutorial.skip": {"zh": "K 跳过全部", "en": "K SKIP ALL"},
+	"tutorial.fail": {"zh": "哎呀，别急，再来一次。", "en": "OOPS - TAKE IT EASY, TRY AGAIN."},
 	"quit.title": {"zh": "要退出游戏吗？", "en": "QUIT GAME?"},
 	"quit.body": {
 		"zh": "还没冲线，退出后本局进度不会保留。",
@@ -297,6 +364,10 @@ I THINK WE FALL IN!"},
 	"settings.back": {"zh": "ESC / S  -  返回", "en": "ESC / S  -  BACK"},
 	"settings.back_button": {"zh": "返回", "en": "BACK"},
 	"settings.fullscreen_on": {"zh": "全屏：开", "en": "FULLSCREEN: ON"},
+	# 2026-11-27（制作人）：画质开关放在「显示」这一栏，和全屏同一行。
+	"settings.quality_auto": {"zh": "画质：自动", "en": "QUALITY: AUTO"},
+	"settings.quality_high": {"zh": "画质：高", "en": "QUALITY: HIGH"},
+	"settings.quality_low": {"zh": "画质：低", "en": "QUALITY: LOW"},
 	"settings.fullscreen_off": {"zh": "全屏：关", "en": "FULLSCREEN: OFF"},
 	"settings.keys": {
 		"zh": "↑↓ 选择   Enter 确认   L 切换语言",
@@ -320,27 +391,27 @@ I THINK WE FALL IN!"},
 		"zh": "{0} 吃",
 		"en": "{0} EATS"},
 	"hud.snack_cant": {
-		"zh": "够不到 · 回水面或落地再吃",
-		"en": "OUT OF REACH - SURFACE OR LAND"},
+		"zh": "够不到",
+		"en": "OUT OF REACH"},
 	"hud.snack_preview": {
 		"zh": "兔子 ↑ / 乌龟 »",
 		"en": "TUBO ↑ / BITT »"},
 	"hud.zone_num": {"zh": "区域 {0}/3", "en": "ZONE {0}/3"},
-	"hud.zone_1": {"zh": "浅海", "en": "SHALLOW SEA"},
-	"hud.zone_2": {"zh": "码头", "en": "DOCK"},
-	"hud.zone_3": {"zh": "外海", "en": "OPEN SEA"},
-	"hud.chase_remaining": {"zh": "还差 {0} 个", "en": "{0} TO GO"},
-	"hud.chase_caught": {"zh": "追到了！", "en": "CAUGHT HIM!"},
+	"hud.zone_1": {"zh": "海岸", "en": "COAST"},
+	"hud.zone_2": {"zh": "水道", "en": "CANAL"},
+	"hud.zone_3": {"zh": "码头", "en": "DOCKS"},
+	"hud.chase_remaining": {"zh": "码头", "en": "DOCKS"},
+	"hud.chase_caught": {"zh": "码头", "en": "DOCKS"},
 	"hud.progress": {
 		"zh": "赛程 {0}/{1}",
 		"en": "RACE {0}/{1}"},
-	"hud.surface": {"zh": "浮上来了，正在回气", "en": "SURFACE - RECOVERING"},
-	"hud.emergency": {"zh": "紧急上浮", "en": "EMERGENCY ASCENT"},
-	"hud.airborne": {"zh": "空中——氧气不掉", "en": "AIRBORNE - NO DRAIN"},
-	"hud.rescuing": {"zh": "救援中 {0}s · 潜到下面", "en": "RESCUE {0}s · DIVE UNDER"},
-	"hud.rescuing_air": {"zh": "救援中 {0}s - 跃起接住", "en": "RESCUE {0}s - LEAP TO CATCH"},
-	"hud.rescue_return": {"zh": "回壳中 {0}s", "en": "RETURNING {0}s"},
-	"hud.underwater": {"zh": "水下——氧气在掉", "en": "UNDERWATER - DRAINING"},
+	"hud.surface": {"zh": "回气", "en": "BREATHING"},
+	"hud.emergency": {"zh": "回气", "en": "BREATHING"},
+	"hud.airborne": {"zh": "空中", "en": "AIRBORNE"},
+	"hud.rescuing": {"zh": "救援中 {0}s", "en": "RESCUE {0}s"},
+	"hud.rescuing_air": {"zh": "救援中 {0}s", "en": "RESCUE {0}s"},
+	"hud.rescue_return": {"zh": "救援中 {0}s", "en": "RESCUE {0}s"},
+	"hud.underwater": {"zh": "水下", "en": "UNDERWATER"},
 	# 阶段 4 紧凑 HUD：控制权 + 各自状态 + 只在硬直/滑移时出现的晃动条。
 	# Phase G：daze 已封顶且不再判事故，所以这里量的是“现在晃得多厉害”，
 	# 不是“离掉下去还有多远”——旧文案“倾覆风险”会承诺一个不存在的结果。
@@ -361,25 +432,25 @@ I THINK WE FALL IN!"},
 	# CORE-FEEL-07 P1-D：只写“它现在在想别的”不够——用户试玩时看不出神游满值
 	# 到底会怎样。状态行后面直接跟这一刻真正生效的代价（读控制器当前值）。
 	"hud.drift_effect_rabbit": {
-		"zh": "空中修正 {0}% · 落点偏",
-		"en": "AIR {0}% · LANDING OFF"},
+		"zh": "{0}%",
+		"en": "{0}%"},
 	"hud.drift_effect_rabbit_light": {
-		"zh": "空中修正 {0}% · 开始失控",
-		"en": "AIR {0}% · DRIFTING"},
+		"zh": "{0}%",
+		"en": "{0}%"},
 	"hud.drift_effect_turtle": {
-		"zh": "速度 {0}% · 壳在晃",
-		"en": "SPEED {0}% · SHELL WOBBLY"},
+		"zh": "{0}%",
+		"en": "{0}%"},
 	"hud.drift_effect_turtle_light": {
-		"zh": "速度 {0}% · 开始失控",
-		"en": "SPEED {0}% · DRIFTING"},
+		"zh": "{0}%",
+		"en": "{0}%"},
 	# 受控恢复中只报主代价（百分比），并把“回神中”放在数字前：恢复的核心读数
 	# 是“数字在变好”，同时英文面板也塞得下（满值 + 两行状态时面积仍 <= 8%）。
 	"hud.drift_recover_rabbit": {
-		"zh": "回神中 · 空中修正 {0}%",
-		"en": "RECOVER · AIR {0}%"},
+		"zh": "{0}%",
+		"en": "{0}%"},
 	"hud.drift_recover_turtle": {
-		"zh": "回神中 · 速度 {0}%",
-		"en": "RECOVER · SPEED {0}%"},
+		"zh": "{0}%",
+		"en": "{0}%"},
 	"hud.rabbit_risk": {"zh": "在晃 {0}%", "en": "WOBBLE {0}%"},
 	"hud.turtle_risk": {"zh": "在晃 {0}%", "en": "WOBBLE {0}%"},
 	# REBUILD-05 C2：协作时机提示。只在障碍进入 520 px 预警圈时出现，
@@ -393,7 +464,7 @@ I THINK WE FALL IN!"},
 	# 会把壳停在水下 150 px，兔子落壳时擦水白记一次事故，而画面上只有水花差别。
 	# 这条提示只在“兔子还在空中 + 壳还在浮木右侧下潜”时出现，松手就消失。
 	"hud.coop_release": {"zh": "去接兔子", "en": "RELEASE ↓ - SURFACE & CATCH!"},
-	"feedback.waterlogged": {"zh": "呛水了，气短——别再频繁掉水", "en": "WATERLOGGED - DON'T KEEP FALLING IN"},
+	"feedback.waterlogged": {"zh": "呛水了", "en": "SPLUTTER"},
 	# 兄弟情和干净通过合并成一个三格计数。
 	"hud.bond": {"zh": "兄弟配合 {0}/{1}", "en": "BRO COMBO {0}/{1}"},
 	# §七-9：hud.score 已移除——固定数字总分不再出现在玩家界面。
@@ -449,11 +520,11 @@ I THINK WE FALL IN!"},
 	"accident.RABBIT_STUN": {"zh": "硬直", "en": "STUN"},
 
 	# ---- 等级 ----
-	"grade.S": {"zh": "干的漂亮！追上他了", "en": "NICE ONE! WE GOT HIM"},
-	"grade.A": {"zh": "海上冲浪挺有趣", "en": "SURFING'S FUN"},
+	"grade.S": {"zh": "干得漂亮！追上他了", "en": "NICE ONE! WE GOT HIM"},
+	"grade.A": {"zh": "海上冲浪挺有趣", "en": "SURFING'S PRETTY FUN, HUH?"},
 	"grade.B": {"zh": "看来还得加把劲", "en": "GOTTA PUSH HARDER"},
 	"grade.C": {"zh": "这不是我们的实力吧？", "en": "THAT WASN'T US, WAS IT?"},
-	"grade.D": {"zh": "魔法师一去不复返，只留下我暴躁的龟壳哥们", "en": "THE WIZARD'S GONE. LEFT ME WITH A GRUMPY SHELL."},
+	"grade.D": {"zh": "兄弟一去不复返，徒留暴躁小龟壳", "en": "MY BRO'S GONE. ALL I'VE GOT LEFT IS THIS GRUMPY LITTLE SHELL."},
 
 	# ---- 区域 ----
 	# ---- 障碍提示 ----
@@ -535,12 +606,6 @@ I THINK WE FALL IN!"},
 	# ---- 场景文字与提示 ----
 	"world.danger_depth": {"zh": "危险深度", "en": "DANGER DEPTH"},
 	"world.finish": {"zh": "终点", "en": "FINISH"},
-	"world.finish_cousin": {
-		"zh": "龟壳：快追，要看不到他了！",
-		"en": "SHELL: MOVE! THE WIZARD'S GETTING AWAY!"},
-	"world.finish_cheer": {
-		"zh": "龟壳：可以啊你小子！",
-		"en": "SHELL: NICE. YOU DIDN'T DROP ME!"},
 	"world.safe_above": {"zh": "跳上面", "en": "JUMP ABOVE"},
 	"world.safe_below": {"zh": "潜下面", "en": "DIVE BELOW"},
 	"world.current": {"zh": "急流", "en": "CURRENT"},
@@ -557,6 +622,7 @@ I THINK WE FALL IN!"},
 	"pause.title": {"zh": "已暂停", "en": "PAUSED"},
 	"pause.breath": {"zh": "喘口气，兄弟。", "en": "Take a breath, bro."},
 	"pause.resume": {"zh": "继续游戏", "en": "RESUME"},
+	"pause.settings": {"zh": "设置", "en": "SETTINGS"},
 	"pause.restart": {"zh": "重新开始", "en": "RESTART"},
 	"pause.menu": {"zh": "返回主菜单", "en": "MAIN MENU"},
 	"pause.keys": {
@@ -571,7 +637,7 @@ I THINK WE FALL IN!"},
 	"pause.help": {"zh": "帮助 / 操作说明", "en": "HELP / CONTROLS"},
 	"pause.help_title": {"zh": "龟壳的巧思", "en": "THE SHELL'S GUIDE"},
 	"pause.help_page_1": {
-		"zh": "SHIFT切换兔子的意识，但是要注意保持失控条，否则？",
+		"zh": "用SHIFT来切换意识，但是要注意保持失控条，否则？",
 		"en": "PRESS SHIFT TO SWAP BODIES. WHOEVER YOU'RE IN DOES WHAT YOU SAY: I SWIM FORWARD, YOU HANDLE ↑ LEAP / ↓ DIVE. HIS SIDE: ↑ JUMP / ↓ CROUCH."},
 	"pause.help_page_2": {
 		"zh": "不同的障碍躲避的方式不一样，我们可要好好配合",
@@ -580,8 +646,8 @@ I THINK WE FALL IN!"},
 		"zh": "水下会消耗氧气，注意消耗",
 		"en": "AIR DRAINS UNDERWATER - WATCH IT."},
 	"pause.help_page_4": {
-		"zh": "SHIFT能保持我俩不失控",
-		"en": "SHIFT KEEPS US FROM SPIRALLING."},
+		"zh": "下潜的深度是有限的，再深也没办法了。",
+		"en": "I CAN ONLY DIVE SO DEEP - ANY DEEPER AND I JUST CAN'T."},
 	"pause.help_page_5": {
 		"zh": "海藻会让我们跳的更高跑的更快，挺好吃的",
 		"en": "KELP MAKES US JUMP HIGHER AND SWIM FASTER. TASTY, TOO."},
@@ -589,11 +655,8 @@ I THINK WE FALL IN!"},
 		"zh": "顺利越过障碍会增加我俩的默契，让我们能更快追上那个家伙",
 		"en": "CLEAN PASSES AND PRECISE MOVES BUILD OUR SYNC - FILL IT UP AND WE SOMETIMES HIT SHOWTIME."},
 	"pause.help_page_7": {
-		"zh": "落水按space就可以去接兄弟了",
+		"zh": "落水按SPACE就可以去接兄弟了",
 		"en": "IF I FALL IN, PRESS SPACE TO COME GET ME."},
-	"pause.help_page_8": {
-		"zh": "",
-		"en": ""},
 	"world.pause_hint": {
 		"zh": "ESC 继续   SHIFT 换人   R 重开   M 主菜单",
 		"en": "ESC RESUME   SHIFT TRANSFER   R RESTART   M MENU"},
@@ -643,11 +706,11 @@ I THINK WE FALL IN!"},
 	# ---- 阶段 4：干净通过 / BRO PASS / 首次教学 ----
 	"feedback.clean": {"zh": "", "en": ""},
 	"feedback.shark_miss": {"zh": "", "en": ""},
-	"feedback.bro_dive": {"zh": "接的不错！", "en": "BRO DIVE!"},
-	"feedback.bro_ollie": {"zh": "二段跳来了！", "en": "BRO OLLIE!"},
+	"feedback.bro_dive": {"zh": "接的不错！", "en": "NICE CATCH!"},
+	"feedback.bro_ollie": {"zh": "二段跳来了！", "en": "DOUBLE JUMP!"},
 	"feedback.bro_combo": {"zh": "好配合！", "en": "BRO COMBO!"},
 	"feedback.leap": {"zh": "", "en": ""},
-	"feedback.leap_wait": {"zh": "先浮上来再跃起", "en": "SURFACE FIRST, THEN LEAP"},
+	"feedback.leap_wait": {"zh": "", "en": ""},
 	"feedback.turbo": {"zh": "乌龟 加速！", "en": "BITT TURBO! GULP!"},
 	# REBUILD-06 P4：兔子吃到海藻的专属反馈（跳跃强化）。
 	"feedback.snack_rabbit": {
@@ -657,12 +720,29 @@ I THINK WE FALL IN!"},
 	"feedback.turbo_switch": {
 		"zh": "",
 		"en": ""},
-	"feedback.wave_hit": {"zh": "被掀翻了！", "en": "WAVE HIT - SHELL FLIPPED!"},
+	# 2026-11-26（制作人）：饭团改成库存制后的两条反馈 + 教学台词。
+	# 2026-11-26（制作人）：教学窗口里的按键牌。兔子和乌龟的动作分开写：
+	# 兔子是“起跳 / 蹲下”，乌龟是“跃起 / 下潜”，SHIFT 对应“换人”那句台词。
+	"teach.jump": {"zh": "按 ↑ 起跳", "en": "PRESS ↑ JUMP"},
+	"teach.crouch": {"zh": "按 ↓ 蹲下", "en": "PRESS ↓ CROUCH"},
+	"teach.leap": {"zh": "按 ↑ 跃起", "en": "PRESS ↑ LEAP"},
+	"teach.dive": {"zh": "按 ↓ 下潜", "en": "PRESS ↓ DIVE"},
+	"teach.swap": {"zh": "按 SHIFT 切换", "en": "PRESS SHIFT TO SWAP"},
+	# 2026-11-26（制作人）：取消 E 键和库存——吃到立刻生效，谁吃给谁。
+	"feedback.rice_jump": {"zh": "", "en": ""},
+	"feedback.rice_dive": {"zh": "", "en": ""},
+	"bro.rice_turtle": {
+		"zh": "我闻到了前面有饭团的香气，肚子正好饿了。",
+		"en": "I can smell rice balls ahead. Just in time."},
+	"bro.rice_rabbit": {
+		"zh": "好像是诶，我也想吃。",
+		"en": "Really? I want one too."},
+	"feedback.wave_hit": {"zh": "被掀翻了！", "en": "FLIPPED!"},
 	"bro.crouch": {"zh": "快趴下！", "en": "GET DOWN!"},
 	"bro.down": {"zh": "往下！", "en": "GO DOWN!"},
 	"bro.leap": {"zh": "起跳！", "en": "LEAP!"},
 	"bro.bonk": {"zh": "快换人！", "en": "STOP HEADBUTTING IT - SWITCH!"},
-	"sleep.full_rabbit": {"zh": "兔子：现在的视角变成我了！", "en": "TUBO: NOW THE VIEW IS MINE!"},
+	"sleep.full_rabbit": {"zh": "兔子：视角被魔法切换了！", "en": "TUBO: THE MAGIC SWAPPED MY VIEW!"},
 	"sleep.full_turtle": {"zh": "龟壳：快失控啦！", "en": "SHELL: HEY - I'M SPINNING OUT!"},
 	"sleep.grab_ok": {"zh": "抓住了！", "en": "CAUGHT THE SHELL!"},
 		"sleep.telegraph_rabbit": {
@@ -685,23 +765,23 @@ I THINK WE FALL IN!"},
 	# REBUILD-05 G6：会动的障碍首次出现时的一区一次提示。
 	# CORE-FEEL-08 P1-C：浮木随浪走仍用这条；岩/箱按身份各说各的来历。
 	# FEEL-09 P0-A：Z2 的鲨鱼换成水渠鳗鱼，运动提示也要说清水渠里的来历。
-	"feedback.log_smash": {"zh": "浮木碎了", "en": "LOG SMASHED - KEEP GOING!"},
-	"feedback.rescue_ok": {"zh": "接住了！兄弟！", "en": "CAUGHT! BRO!"},
+	"feedback.log_smash": {"zh": "浮木碎了", "en": "LOG SMASHED"},
+	"feedback.rescue_ok": {"zh": "接住了！兄弟！", "en": "CAUGHT, BRO!"},
 	"feedback.rescue_reunion": {
 		"zh": "兔子回来了！",
-		"en": "BRO'S BACK! AIR TOPPED UP"},
+		"en": "TUBO IS BACK!"},
 	"feedback.rescue_miss": {
-		"zh": "没接住……兔子被冲回壳上",
-		"en": "MISSED... TUBO WASHED BACK"},
+		"zh": "没接住……",
+		"en": "MISSED..."},
 	"feedback.rescue_auto_interrupt": {
-		"zh": "兔子 又被冲走了——他还在水里",
-		"en": "TUBO GOT WASHED AWAY - HE'S STILL IN THE WATER"},
+		"zh": "",
+		"en": ""},
 	"feedback.rescue_auto": {
-		"zh": "兔子自己爬回壳上了",
-		"en": "TUBO CLIMBED BACK ON HIS OWN"},
+		"zh": "",
+		"en": ""},
 	"feedback.rescue_auto_fail": {
-		"zh": "龟壳：还够不着",
-		"en": "SHELL: CAN'T REACH - DIVE CLOSER, OR PRESS SPACE!"},
+		"zh": "",
+		"en": ""},
 	# REFINE-06 P1：换手的“开始收心”和“真的回过神”分开报，
 	# 玩家能看出 SHIFT 立刻有用、但恢复需要持续受控。
 	"feedback.shift_take": {
@@ -709,28 +789,28 @@ I THINK WE FALL IN!"},
 		"en": "SHIFT - {0} RECOVERING"},
 	# FEEL-09 P0-C：0.20 s 锁定期间的轻量反馈（不排队、不补发）。
 	"feedback.shift_lock": {
-		"zh": "刚换过人，稍等一下",
-		"en": "JUST SWAPPED - WAIT A BEAT"},
+		"zh": "冷却中",
+		"en": "NOT YET"},
 	# FEEL-11 B3：电流接力。普通换人不给字；只有两边都动了才提示。
 	"feedback.relay_clever": {
-		"zh": "接力漂亮 +50",
-		"en": "NICE RELAY +50"},
+		"zh": "接力漂亮",
+		"en": "NICE RELAY"},
 	"feedback.relay_perfect": {
-		"zh": "完美接力 +100",
-		"en": "PERFECT RELAY +100"},
+		"zh": "完美接力",
+		"en": "PERFECT RELAY"},
 	# FEEL-09 P0-D：Showtime 完成奖励（分 + 实际氧气增量），只在正常完成时出现。
 	"feedback.showtime_reward": {
 		"zh": "漂亮！",
 		"en": "NICE! THAT CLICKED. OXYGEN +{0}"},
 	"feedback.showtime_reward_full": {
 		"zh": "好配合！",
-		"en": "NICE! THAT CLICKED."},
+		"en": "GREAT TEAMWORK!"},
 	"feedback.od_ready_rabbit": {
-		"zh": "兔子 耳朵竖起 —— SHIFT 换走，让它弹！",
-		"en": "TUBO'S EARS ARE UP - SWITCH OFF AND LET HIM SPRING!"},
+		"zh": "",
+		"en": ""},
 	"feedback.od_ready_turtle": {
-		"zh": "乌龟 的龟壳开始旋转 —— SHIFT 换走，让它旋！",
-		"en": "BITT'S SHELL IS SPINNING - SWITCH OFF AND LET HIM SPIN!"},
+		"zh": "",
+		"en": ""},
 	"feedback.od_spring": {"zh": "兔子 弹簧过载！", "en": "TUBO: SPRING OVERLOAD!"},
 	"feedback.od_shell": {"zh": "乌龟 旋壳过载！", "en": "BITT: SHELL OVERDRIVE!"},
 	"feedback.guard_block": {"zh": "挡下了！", "en": "BLOCKED!"},
@@ -749,11 +829,11 @@ I THINK WE FALL IN!"},
 	# CORE-FEEL-08 P0-A：失控时“按了没马上动”要报一次，否则玩家会以为按键坏了。
 	# 每个角色 2.5 s 最多一条；只说“慢半拍”，不报具体毫秒。
 	"feedback.drift_lag_rabbit": {
-		"zh": "龟壳：兔子这边慢半拍，跳会晚一点",
-		"en": "SHELL: TUBO'S SIDE IS A BEAT SLOW - JUMP DELAYED"},
+		"zh": "",
+		"en": ""},
 	"feedback.drift_lag_turtle": {
-		"zh": "龟壳：我这边慢半拍，别急",
-		"en": "SHELL: I'M A BEAT SLOW - HOLD ON"},
+		"zh": "",
+		"en": ""},
 	# 恶作剧阶段的自主动作：BITT 自己趴下一下（安全方向），不是惩罚，是“没在听指挥”。
 	"prompt.jump": {"zh": "↑ 跳跃", "en": "↑ JUMP"},
 	"prompt.crouch": {"zh": "↓ 趴低", "en": "↓ CROUCH"},
@@ -788,22 +868,33 @@ I THINK WE FALL IN!"},
 		"en": ""},
 	"fail.line_bonk": {
 		"zh": "喂，加把劲呀",
-		"en": "HEY - DON'T DROP HERE!"},
+		"en": "HEY — PICK IT UP!"},
 	"fail.line_bonk_turtle": {
 		"zh": "你也不想我一直是个龟壳吧？",
-		"en": "HOLD ON!"},
-	"fail.again": {"zh": "再来一次", "en": "TRY AGAIN"},
-	"fail.menu": {"zh": "回主菜单", "en": "MAIN MENU"},
-	"fail.hint": {"zh": "R / ENTER 再来一次 · M 回主菜单", "en": "R / ENTER RETRY · M MENU"},
-	"result.title": {"zh": "追到了吗？", "en": "DID WE CATCH HIM?"},
-	"result.chase_caught": {"zh": "（龟壳）：追到了！", "en": "(SHELL): GOT HIM!"},
+		"en": "YOU DON'T WANT ME STUCK AS A SHELL FOREVER, DO YOU?"},
+	"fail.again": {"zh": "再来一次", "en": "ONE MORE TIME"},
+	"fail.menu": {"zh": "返回主菜单", "en": "MAIN MENU"},
+	"result.title": {"zh": "我们追到魔法师了吗？", "en": "DID WE CATCH THE WIZARD?"},
+	"result.chase_caught": {"zh": "追到了！", "en": "GOT HIM!"},
+	"result.catch_story": {
+		"zh": "原来那是他不小心掉落的药水。他和我们道了歉，还说要请我们吃最美味的饭团。那好吧，我们就勉为其难地同意吧。",
+		"en": "THE POTION WAS AN ACCIDENT - HE APOLOGISED AND PROMISED US THE BEST RICE BALLS EVER. FINE. WE'LL ALLOW IT."},
+	"zone.name.1": {"zh": "海岸", "en": "COAST"},
+	"zone.name.2": {"zh": "水道", "en": "CANAL"},
+	"zone.name.3": {"zh": "码头", "en": "DOCKS"},
+	"rice.hint": {"zh": "能让我们跑的更快", "en": "MAKES US FASTER"},
+	"tutorial.close": {"zh": "先追上那个魔法师！", "en": "LET'S CATCH THAT WIZARD!"},
+	"shark.cameo": {"zh": "小子，你来错了地盘！", "en": "KID - WRONG TURF!"},
+	"shark.taunt": {"zh": "可以啊居然能走到这里，小弟们给我上！",
+		"en": "NOT BAD, MAKING IT THIS FAR - BOYS, GET THEM!"},
+	"shark.exit": {"zh": "到此为止！", "en": "THIS IS WHERE IT ENDS!"},
 	"result.chase_result": {
-		"zh": "（龟壳）：看起来没有",
-		"en": "(SHELL): DOESN'T LOOK LIKE IT"},
+		"zh": "看起来没有",
+		"en": "DOESN'T LOOK LIKE IT"},
 	"result.sync": {"zh": "默契度", "en": "SYNC"},
 	"result.time": {"zh": "追了 {0} 秒", "en": "{0} s CHASE"},
 	"result.total": {"zh": "这局 {0} 分", "en": "{0} POINTS THIS RUN"},
-	"result.passes": {"zh": "过了 {0} 个", "en": "{0} CLEAN"},
+	"result.passes": {"zh": "越过 {0} 个障碍", "en": "{0} CLEARED"},
 	"result.table_item": {"zh": "得分项目", "en": "ITEM"},
 	"result.table_count": {"zh": "次数", "en": "COUNT"},
 	"result.table_points": {"zh": "单次", "en": "EACH"},
@@ -824,15 +915,15 @@ I THINK WE FALL IN!"},
 
 	# G17：结算页的“下次试试”。只给一条，按 next_try_key() 的优先级挑。
 	"result.try_combo": {
-		"zh": "下次试试：跳起后 SHIFT 下潜（兄弟下潜）",
-		"en": "NEXT TRY: JUMP, THEN SHIFT TO DIVE (BRO DIVE)"},
+		"zh": "",
+		"en": ""},
 	"result.try_snack": {
-		"zh": "下次试试：SHIFT 换人，亲手喂海藻",
-		"en": "NEXT TRY: SHIFT AND FEED THE SEAWEED"},
+		"zh": "",
+		"en": ""},
 	"result.try_line": {"zh": "我们少点失误，说不定就能追上他了。", "en": "FEWER MISTAKES AND WE'LL CATCH HIM."},
 	"result.try_rescue": {
-		"zh": "下次试试：落水时 SHIFT 换人，下潜靠近；SPACE 追",
-		"en": "NEXT TRY: ON A FALL, SHIFT, DIVE CLOSE; SPACE TO LUNGE"},
+		"zh": "",
+		"en": ""},
 	"result.mistakes": {"zh": "摔了 {0} 次", "en": "{0} SPILLS"},
 	"result.next_goal_clean": {
 		"zh": "下一目标：S 需要 0 次失误（本局 {0} 次）",
@@ -841,15 +932,12 @@ I THINK WE FALL IN!"},
 		"zh": "下一目标：S 需要 8000 分以上",
 		"en": "NEXT GOAL: S NEEDS 8000+"},
 	"result.best": {
-		"zh": "最快 {0} 秒 · 最少摔 {1} 次 · 连击 {2}",
+		"zh": "最快用时 {0} 秒 · 最少摔倒 {1} 次 · 最长连击 {2}",
 		"en": "BEST {0} s · FEWEST SPILLS {1} · BEST STREAK {2}"},
 	"result.new_time": {"zh": "新纪录", "en": "NEW RECORD"},
 	"result.new_streak": {"zh": "连击新高", "en": "NEW STREAK"},
-	"result.again": {"zh": "再来", "en": "AGAIN"},
-	"result.menu": {"zh": "调整一下", "en": "MAIN MENU"},
-	"result.retry": {
-		"zh": "R 再来 · M 调整一下",
-		"en": "R AGAIN · M MAIN MENU"},
+	"result.again": {"zh": "再来一次", "en": "AGAIN"},
+	"result.menu": {"zh": "返回主菜单", "en": "MAIN MENU"},
 						"result.cousin_S": {
 		"zh": "龟壳：行啊，这次没把我甩下去。",
 		"en": "SHELL: NICE. YOU DIDN'T DROP ME THIS TIME."},
@@ -866,9 +954,9 @@ I THINK WE FALL IN!"},
 		"zh": "龟壳：先把我捡起来，再谈追不追。",
 		"en": "SHELL: PICK ME UP FIRST. THEN WE TALK."},
 			"feedback.catch_start": {
-		"zh": "乌龟 冲过去接 兔子！",
-		"en": "BITT GOES FOR TUBO!"},
+		"zh": "",
+		"en": ""},
 	"feedback.catch_fail": {
 		"zh": "没接住……",
-		"en": "MISSED THE CATCH..."},
+		"en": "MISSED..."},
 }

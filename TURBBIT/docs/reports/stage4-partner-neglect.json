@@ -9,7 +9,7 @@
     "pose_after_takeover": 0,
     "pose_frames": 0,
     "take_over": true,
-    "ticks": 334,
+    "ticks": 309,
     "was_crouching": true,
     "water_fall": false
   },
@@ -31,7 +31,7 @@
     "pose_after_takeover": 0,
     "pose_frames": 0,
     "take_over": false,
-    "ticks": 355,
+    "ticks": 333,
     "was_crouching": false,
     "water_fall": false
   }

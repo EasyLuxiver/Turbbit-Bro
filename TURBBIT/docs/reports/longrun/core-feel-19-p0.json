@@ -1,17 +1,17 @@
 {
   "checks": [
     {
-      "detail": "龟壳：往下潜，靠近了按 SPACE 接他！",
+      "detail": "龟壳：下潜然后接他！",
       "name": "rescue_prompt_space",
-      "ok": true
+      "ok": false
     },
     {
-      "detail": "true",
+      "detail": "false",
       "name": "space_keycap_visible",
-      "ok": true
+      "ok": false
     },
     {
-      "detail": "掉水里了？SHIFT 换人，往下潜，靠近了按 SPACE 追一把。",
+      "detail": "落水按SPACE就可以去接兄弟了",
       "name": "pause_help_mentions_space",
       "ok": true
     }

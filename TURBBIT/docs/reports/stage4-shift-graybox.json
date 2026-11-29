@@ -14,11 +14,11 @@
   },
   "rabbit_recovery": {
     "accident": "NONE",
-    "frames": 110,
+    "frames": 360,
     "partner_daze": 0.0,
-    "seconds": 1.83,
+    "seconds": 6.0,
     "settle_frames": 0,
-    "turtle_y": 333.9
+    "turtle_y": 334.0
   },
   "rapid_switch": {
     "accident": "NONE",
@@ -63,10 +63,10 @@
   },
   "turtle_recovery": {
     "accident": "NONE",
-    "frames": 110,
+    "frames": 80,
     "partner_daze": 0.0,
-    "seconds": 1.83,
-    "settle_frames": 0,
-    "turtle_y": 334.8
+    "seconds": 1.33,
+    "settle_frames": 12,
+    "turtle_y": 335.9
   }
 }

@@ -1,81 +1,47 @@
 {
   "cases": {
     "c1_rabbit_only": {
-      "beam_end": 9780.0,
-      "beam_left": 9600.0,
+      "beam_end": 0.0,
+      "beam_left": 1000000000.0,
       "end": {
-        "accident": "RABBIT_STUN",
-        "accident_count": 1,
+        "accident": "NONE",
+        "accident_count": 0,
         "control": "turtle",
-        "cooldown": 2.6,
-        "hit_roles": {
-          "beam2": {
-            "rabbit": true
-          }
-        },
+        "cooldown": 0.0,
+        "hit_roles": {},
         "mount": "RIDING",
         "pen": {
           "center_inside_frames": 0,
           "groups": {},
           "max_pen_px": 0.0
         },
-        "rabbit_state": "STUNNED",
+        "rabbit_state": "RIDING",
         "score_log": [
           {
-            "points": -100,
-            "reason": "mistake:RABBIT_STUN"
+            "points": 100,
+            "reason": "clean"
           }
         ],
         "turtle_dunk": 0.0,
         "turtle_leap": false,
-        "turtle_x": 9648.0,
-        "turtle_y": 334.0
-      },
-      "hit": {
-        "accident": "RABBIT_STUN",
-        "accident_count": 1,
-        "control": "turtle",
-        "cooldown": 3.0,
-        "hit_roles": {
-          "beam2": {
-            "rabbit": true
-          }
-        },
-        "mount": "RIDING",
-        "pen": {
-          "center_inside_frames": 0,
-          "groups": {},
-          "max_pen_px": 0.0
-        },
-        "rabbit_state": "STUNNED",
-        "score_log": [
-          {
-            "points": -100,
-            "reason": "mistake:RABBIT_STUN"
-          }
-        ],
-        "turtle_dunk": 0.0,
-        "turtle_leap": false,
-        "turtle_x": 9589.4,
+        "turtle_x": 9962.5,
         "turtle_y": 334.0
       },
       "reasons": [
-        "mistake:RABBIT_STUN"
+        "clean"
       ],
-      "roles": [
-        "rabbit"
-      ],
-      "turtle_entered_beam": true
+      "roles": [],
+      "turtle_entered_beam": false
     },
     "c2_turtle_only": {
       "end": {
         "accident": "NONE",
         "accident_count": 1,
         "control": "turtle",
-        "cooldown": 0.0,
+        "cooldown": 1.6,
         "hit_roles": {
-          "shark1": {
-            "turtle": true
+          "gate2": {
+            "rabbit": true
           }
         },
         "mount": "RIDING",
@@ -88,66 +54,33 @@
         "score_log": [
           {
             "points": -100,
-            "reason": "mistake:TURTLE_WAVE"
+            "reason": "mistake:RABBIT_STUN"
           }
         ],
         "turtle_dunk": 0.0,
         "turtle_leap": false,
-        "turtle_x": 7344.3,
-        "turtle_y": 392.7
-      },
-      "hit": {
-        "accident": "NONE",
-        "accident_count": 1,
-        "control": "turtle",
-        "cooldown": 0.0,
-        "hit_roles": {
-          "shark1": {
-            "turtle": true
-          }
-        },
-        "mount": "RIDING",
-        "pen": {
-          "center_inside_frames": 0,
-          "groups": {},
-          "max_pen_px": 0.0
-        },
-        "rabbit_state": "RIDING",
-        "score_log": [
-          {
-            "points": -100,
-            "reason": "mistake:TURTLE_WAVE"
-          }
-        ],
-        "turtle_dunk": 1.8,
-        "turtle_leap": false,
-        "turtle_x": 7205.0,
+        "turtle_x": 7685.2,
         "turtle_y": 334.0
       },
-      "hit_t": 1.083,
-      "pinned_left_of_shark": true,
+      "pinned_left_of_shark": false,
       "reasons": [
-        "mistake:TURTLE_WAVE"
+        "mistake:RABBIT_STUN"
       ],
-      "released_after_s": 1.7,
-      "released_past_shark": true,
-      "roles": [
-        "turtle"
-      ],
-      "shark_left": 7250.0,
-      "shark_left_end": 7250.0
+      "released_after_s": -1.0,
+      "released_past_shark": false,
+      "roles": [],
+      "shark_left": 4920.0,
+      "shark_left_end": 4920.0
     },
     "c3_both_same_frame": {
-      "contact_gap_s": 1.334,
       "end": {
         "accident": "NONE",
         "accident_count": 1,
         "control": "turtle",
-        "cooldown": 2.0,
+        "cooldown": 0.53,
         "hit_roles": {
-          "log1": {
-            "rabbit": true,
-            "turtle": true
+          "bird2": {
+            "rabbit": true
           }
         },
         "mount": "RIDING",
@@ -159,72 +92,39 @@
         "rabbit_state": "RIDING",
         "score_log": [
           {
+            "points": 100,
+            "reason": "clean"
+          },
+          {
             "points": -100,
-            "reason": "mistake:TURTLE_DIVE_LATE"
+            "reason": "mistake:RABBIT_STUN"
           }
         ],
         "turtle_dunk": 0.0,
         "turtle_leap": false,
-        "turtle_x": 6543.7,
-        "turtle_y": 363.6
+        "turtle_x": 7013.8,
+        "turtle_y": 334.0
       },
-      "first_hit_t": {
-        "rabbit": 2.317,
-        "turtle": 0.983
-      },
-      "hit": {
-        "accident": "RABBIT_STUN",
-        "accident_count": 1,
-        "control": "turtle",
-        "cooldown": 3.0,
-        "hit_roles": {
-          "log1": {
-            "rabbit": true,
-            "turtle": true
-          }
-        },
-        "mount": "RIDING",
-        "pen": {
-          "center_inside_frames": 0,
-          "groups": {},
-          "max_pen_px": 0.0
-        },
-        "rabbit_state": "STUNNED",
-        "score_log": [
-          {
-            "points": -100,
-            "reason": "mistake:TURTLE_DIVE_LATE"
-          }
-        ],
-        "turtle_dunk": 0.47,
-        "turtle_leap": false,
-        "turtle_x": 6388.0,
-        "turtle_y": 439.9
-      },
-      "hit_t": 2.317,
-      "log_left": 6400.0,
+      "first_hit_t": {},
+      "log_left": 4072.2,
       "mistakes": 1,
       "reasons": [
-        "mistake:TURTLE_DIVE_LATE"
+        "clean",
+        "mistake:RABBIT_STUN"
       ],
-      "roles": [
-        "turtle",
-        "rabbit"
-      ],
-      "turtle_blocked_at_entry": true,
-      "turtle_x_at_first_book": 6355.0
+      "roles": [],
+      "turtle_blocked_at_entry": false,
+      "turtle_x_at_first_book": -1.0
     },
     "c4_sequential_same_group": {
-      "both_at": 2.317,
       "end": {
         "accident": "NONE",
         "accident_count": 1,
         "control": "turtle",
-        "cooldown": 1.5,
+        "cooldown": 0.0,
         "hit_roles": {
-          "log1": {
-            "rabbit": true,
-            "turtle": true
+          "bird2": {
+            "rabbit": true
           }
         },
         "mount": "RIDING",
@@ -236,42 +136,41 @@
         "rabbit_state": "RIDING",
         "score_log": [
           {
+            "points": 100,
+            "reason": "clean"
+          },
+          {
             "points": -100,
-            "reason": "mistake:TURTLE_DIVE_LATE"
+            "reason": "mistake:RABBIT_STUN"
           }
         ],
         "turtle_dunk": 0.0,
         "turtle_leap": false,
-        "turtle_x": 6653.7,
-        "turtle_y": 340.4
+        "turtle_x": 7228.1,
+        "turtle_y": 334.0
       },
-      "first_hit_t": {
-        "rabbit": 2.317,
-        "turtle": 0.983
-      },
+      "first_hit_t": {},
       "mistakes": 1,
       "reasons": [
-        "mistake:TURTLE_DIVE_LATE"
+        "clean",
+        "mistake:RABBIT_STUN"
       ],
-      "roles": [
-        "turtle",
-        "rabbit"
-      ]
+      "roles": []
     },
     "c5_contact_while_dunked": {
-      "dunk_at_hit": 1.8,
-      "dunk_at_teleport": 1.8,
-      "dunk_before": 1.8,
+      "dunk_at_hit": 0.0,
+      "dunk_at_teleport": 0.0,
+      "dunk_before": 0.0,
       "end": {
         "accident": "NONE",
         "accident_count": 2,
         "control": "turtle",
         "cooldown": 0.0,
         "hit_roles": {
-          "shark1": {
-            "turtle": true
+          "gate2": {
+            "rabbit": true
           },
-          "wall1": {
+          "shark3": {
             "turtle": true
           }
         },
@@ -285,149 +184,65 @@
         "score_log": [
           {
             "points": -100,
-            "reason": "mistake:TURTLE_WAVE"
+            "reason": "mistake:RABBIT_STUN"
           },
           {
             "points": -100,
             "reason": "mistake:TURTLE_WAVE"
-          }
-        ],
-        "turtle_dunk": 1.3,
-        "turtle_leap": false,
-        "turtle_x": 10815.0,
-        "turtle_y": 418.0
-      },
-      "hit": {
-        "accident": "NONE",
-        "accident_count": 2,
-        "control": "turtle",
-        "cooldown": 0.0,
-        "hit_roles": {
-          "shark1": {
-            "turtle": true
-          },
-          "wall1": {
-            "turtle": true
-          }
-        },
-        "hit_t": 0.433,
-        "mount": "RIDING",
-        "pen": {
-          "center_inside_frames": 0,
-          "groups": {},
-          "max_pen_px": 0.0
-        },
-        "rabbit_state": "RIDING",
-        "score_log": [
-          {
-            "points": -100,
-            "reason": "mistake:TURTLE_WAVE"
-          },
-          {
-            "points": -100,
-            "reason": "mistake:TURTLE_WAVE"
-          }
-        ],
-        "turtle_dunk": 1.8,
-        "turtle_leap": false,
-        "turtle_x": 10815.0,
-        "turtle_y": 373.0
-      },
-      "reasons": [
-        "mistake:TURTLE_WAVE",
-        "mistake:TURTLE_WAVE"
-      ],
-      "roles": [
-        "turtle"
-      ],
-      "turtle_left_of_wall": true
-    },
-    "c6_rescue_success": {
-      "accident_count_after": 1,
-      "after": {
-        "accident": "NONE",
-        "accident_count": 1,
-        "control": "turtle",
-        "cooldown": 0.18,
-        "hit_roles": {},
-        "mount": "RIDING",
-        "pen": {
-          "center_inside_frames": 0,
-          "groups": {},
-          "max_pen_px": 0.0
-        },
-        "rabbit_state": "RIDING",
-        "score_log": [
-          {
-            "points": -100,
-            "reason": "mistake:RABBIT_WATER"
-          },
-          {
-            "points": 50,
-            "reason": "rescue_switch"
           }
         ],
         "turtle_dunk": 0.0,
         "turtle_leap": false,
-        "turtle_x": 8217.7,
-        "turtle_y": 483.9
+        "turtle_x": 11019.0,
+        "turtle_y": 334.0
       },
-      "catch": {
+      "reasons": [
+        "mistake:RABBIT_STUN",
+        "mistake:TURTLE_WAVE"
+      ],
+      "roles": [],
+      "turtle_left_of_wall": false
+    },
+    "c6_rescue_success": {
+      "accident_count_after": 2,
+      "after": {
         "accident": "RABBIT_WATER",
-        "accident_count": 1,
+        "accident_count": 2,
         "control": "turtle",
-        "cooldown": 2.8,
-        "hit_roles": {},
-        "mount": "CARRYING",
+        "cooldown": 0.0,
+        "hit_roles": {
+          "shark3": {
+            "turtle": true
+          }
+        },
+        "mount": "RESCUE_ACTIVE",
         "pen": {
-          "center_inside_frames": 0,
-          "groups": {},
-          "max_pen_px": 0.0
+          "center_inside_frames": 1,
+          "groups": {
+            "c6:shark3": 1
+          },
+          "max_pen_px": 48.95
         },
         "rabbit_state": "FALLING_WATER",
         "score_log": [
           {
             "points": -100,
             "reason": "mistake:RABBIT_WATER"
-          }
-        ],
-        "turtle_dunk": 0.0,
-        "turtle_leap": false,
-        "turtle_x": 7961.2,
-        "turtle_y": 415.8
-      },
-      "done": {
-        "accident": "NONE",
-        "accident_count": 1,
-        "control": "turtle",
-        "cooldown": 1.2,
-        "hit_roles": {},
-        "mount": "RIDING",
-        "pen": {
-          "center_inside_frames": 0,
-          "groups": {},
-          "max_pen_px": 0.0
-        },
-        "rabbit_state": "RIDING",
-        "score_log": [
-          {
-            "points": -100,
-            "reason": "mistake:RABBIT_WATER"
           },
           {
-            "points": 50,
-            "reason": "rescue_switch"
+            "points": -100,
+            "reason": "mistake:TURTLE_WAVE"
           }
         ],
         "turtle_dunk": 0.0,
         "turtle_leap": false,
-        "turtle_x": 7994.0,
-        "turtle_y": 455.4
+        "turtle_x": 11228.1,
+        "turtle_y": 504.0
       },
-      "mistakes_after": 1,
+      "mistakes_after": 2,
       "reasons_after": [
         "mistake:RABBIT_WATER",
-        "rescue_switch"
+        "mistake:TURTLE_WAVE"
       ],
       "trigger": {
         "accident": "RABBIT_WATER",
@@ -450,7 +265,7 @@
         ],
         "turtle_dunk": 0.0,
         "turtle_leap": false,
-        "turtle_x": 7923.7,
+        "turtle_x": 11014.6,
         "turtle_y": 334.0
       },
       "trigger_mistakes": 1,
@@ -459,87 +274,45 @@
     "c7_independent_after_rescue": {
       "accident_count": 2,
       "end": {
-        "accident": "NONE",
+        "accident": "RABBIT_WATER",
         "accident_count": 2,
         "control": "turtle",
         "cooldown": 0.0,
         "hit_roles": {
-          "log3": {
+          "shark3": {
             "turtle": true
           }
         },
-        "mount": "RIDING",
+        "mount": "RESCUE_ACTIVE",
         "pen": {
-          "center_inside_frames": 0,
-          "groups": {},
-          "max_pen_px": 0.0
+          "center_inside_frames": 1,
+          "groups": {
+            "c6:shark3": 1
+          },
+          "max_pen_px": 48.95
         },
-        "rabbit_state": "RIDING",
+        "rabbit_state": "FALLING_WATER",
         "score_log": [
           {
             "points": -100,
             "reason": "mistake:RABBIT_WATER"
           },
           {
-            "points": 50,
-            "reason": "rescue_switch"
-          },
-          {
             "points": -100,
-            "reason": "mistake:TURTLE_DIVE_LATE"
+            "reason": "mistake:TURTLE_WAVE"
           }
         ],
-        "turtle_dunk": 1.47,
+        "turtle_dunk": 0.0,
         "turtle_leap": false,
-        "turtle_x": 30505.0,
-        "turtle_y": 373.9
-      },
-      "hit": {
-        "accident": "NONE",
-        "accident_count": 2,
-        "control": "turtle",
-        "cooldown": 0.0,
-        "hit_roles": {
-          "log3": {
-            "turtle": true
-          }
-        },
-        "hit_t": 0.9,
-        "mount": "RIDING",
-        "pen": {
-          "center_inside_frames": 0,
-          "groups": {},
-          "max_pen_px": 0.0
-        },
-        "rabbit_state": "RIDING",
-        "score_log": [
-          {
-            "points": -100,
-            "reason": "mistake:RABBIT_WATER"
-          },
-          {
-            "points": 50,
-            "reason": "rescue_switch"
-          },
-          {
-            "points": -100,
-            "reason": "mistake:TURTLE_DIVE_LATE"
-          }
-        ],
-        "turtle_dunk": 1.8,
-        "turtle_leap": false,
-        "turtle_x": 30505.0,
-        "turtle_y": 344.3
+        "turtle_x": 30290.0,
+        "turtle_y": 504.0
       },
       "mistakes_total": 2,
       "reasons": [
         "mistake:RABBIT_WATER",
-        "rescue_switch",
-        "mistake:TURTLE_DIVE_LATE"
+        "mistake:TURTLE_WAVE"
       ],
-      "roles": [
-        "turtle"
-      ]
+      "roles": []
     },
     "c8_high_wall": {
       "blocked": {
@@ -548,7 +321,7 @@
         "control": "turtle",
         "cooldown": 0.0,
         "hit_roles": {
-          "wall1": {
+          "shark3": {
             "turtle": true
           }
         },
@@ -565,51 +338,21 @@
             "reason": "mistake:TURTLE_WAVE"
           }
         ],
-        "turtle_dunk": 0.8,
+        "turtle_dunk": 0.0,
         "turtle_leap": false,
-        "turtle_x": 10815.0,
-        "turtle_y": 423.7
+        "turtle_x": 11248.8,
+        "turtle_y": 334.0
       },
       "end": {
-        "accident": "RABBIT_STUN",
-        "accident_count": 1,
-        "control": "turtle",
-        "cooldown": 2.6,
-        "hit_roles": {
-          "wall1": {
-            "rabbit": true,
-            "turtle": true
-          }
-        },
-        "mount": "RIDING",
-        "pen": {
-          "center_inside_frames": 0,
-          "groups": {},
-          "max_pen_px": 0.0
-        },
-        "rabbit_state": "STUNNED",
-        "score_log": [
-          {
-            "points": -100,
-            "reason": "mistake:TURTLE_WAVE"
-          }
-        ],
-        "turtle_dunk": 0.0,
-        "turtle_leap": true,
-        "turtle_x": 10936.0,
-        "turtle_y": 174.8
-      },
-      "hit": {
         "accident": "NONE",
         "accident_count": 1,
         "control": "turtle",
         "cooldown": 0.0,
         "hit_roles": {
-          "wall1": {
+          "shark3": {
             "turtle": true
           }
         },
-        "hit_t": 0.983,
         "mount": "RIDING",
         "pen": {
           "center_inside_frames": 0,
@@ -623,30 +366,29 @@
             "reason": "mistake:TURTLE_WAVE"
           }
         ],
-        "turtle_dunk": 1.8,
-        "turtle_leap": false,
-        "turtle_x": 10815.0,
-        "turtle_y": 334.0
+        "turtle_dunk": 0.0,
+        "turtle_leap": true,
+        "turtle_x": 11253.2,
+        "turtle_y": 328.8
       },
       "passed": {
-        "accident": "RABBIT_STUN",
+        "accident": "NONE",
         "accident_count": 1,
         "control": "turtle",
-        "cooldown": 2.6,
+        "cooldown": 0.0,
         "hit_roles": {
-          "wall1": {
-            "rabbit": true,
+          "shark3": {
             "turtle": true
           }
         },
         "mount": "RIDING",
-        "pass_t": 0.85,
+        "pass_t": 0.017,
         "pen": {
           "center_inside_frames": 0,
           "groups": {},
           "max_pen_px": 0.0
         },
-        "rabbit_state": "STUNNED",
+        "rabbit_state": "RIDING",
         "score_log": [
           {
             "points": -100,
@@ -655,14 +397,16 @@
         ],
         "turtle_dunk": 0.0,
         "turtle_leap": true,
-        "turtle_x": 10936.0,
-        "turtle_y": 174.8
+        "turtle_x": 11253.2,
+        "turtle_y": 328.8
       },
-      "turtle_left_of_wall": true,
-      "wall_end": 10890.0
+      "turtle_left_of_wall": false,
+      "wall_end": 8399.0
     }
   },
-  "generated_at": "2026-11-13T21:33:37",
-  "geometry_mismatches": [],
-  "hazard_geometry_matches_level_data": true
+  "generated_at": "2026-11-28T00:37:39",
+  "geometry_mismatches": [
+    "beam2: 找不到"
+  ],
+  "hazard_geometry_matches_level_data": false
 }

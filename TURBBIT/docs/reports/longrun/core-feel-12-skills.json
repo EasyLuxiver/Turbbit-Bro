@@ -26,14 +26,14 @@
       "ok": true
     },
     {
-      "detail": "turtle x 911 -> 1032",
+      "detail": "turtle x 910 -> 1057",
       "name": "5b_catch_moves_forward",
       "ok": true
     },
     {
-      "detail": "turtle min x 899 -> 851 (final 899)",
+      "detail": "turtle min x 905 -> 905 (final 990)",
       "name": "6_catch_moves_backward",
-      "ok": true
+      "ok": false
     },
     {
       "detail": "active=false",
@@ -41,12 +41,12 @@
       "ok": true
     },
     {
-      "detail": "result=caught mount=CARRYING turtle=(910.9167, 334.0) rabbit=(1220.0, 447.6198) active=false target_y=-1 dist=329",
+      "detail": "result=caught mount=CARRYING turtle=(911.1, 334.0) rabbit=(1220.0, 447.6198) active=false target_y=-1 dist=329",
       "name": "8_catch_success",
       "ok": true
     }
   ],
-  "generated_at": "2026-11-19T20:33:10",
+  "generated_at": "2026-11-28T00:28:39",
   "rows": [
     {
       "case": "guard_removed"
@@ -62,11 +62,11 @@
     },
     {
       "case": "catch_forward",
-      "dx": 121.205993652344
+      "dx": 146.33349609375
     },
     {
       "case": "catch_backward",
-      "dx": -0.2166748046875
+      "dx": 85.5501708984375
     },
     {
       "case": "catch_safe"

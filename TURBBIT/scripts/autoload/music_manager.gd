@@ -8,6 +8,8 @@ var debug_mode := false
 var base_dir := ""
 var _bus := -1
 var _music: AudioStreamPlayer
+var _music_b: AudioStreamPlayer
+var _active_is_a := true
 var _amb_a: AudioStreamPlayer
 var _amb_b: AudioStreamPlayer
 var _current_music := ""
@@ -16,11 +18,33 @@ var _paused := false
 var _preview_player: AudioStreamPlayer
 
 
+const EMBED_DIR := "res://assets/audio/music/"
+const EXTS := [".ogg", ".wav", ".mp3"]
+
+
 func _ready() -> void:
-	if not (bool(ProjectSettings.get_setting("turbbit/audio_debug", false)) 			or OS.get_cmdline_user_args().has("--audio-debug")):
-		set_process(false)
+	# 音乐总线与播放器始终存在：包内音乐（制作人 2026-11-25 起）不用调试开关，
+	# 设置页的音量条也一直能控制它。
+	_ensure_bus()
+	if Locale != null:
+		set_music_volume(Locale.music_volume)
+	_build_players()
+	if bool(ProjectSettings.get_setting("turbbit/audio_debug", false)) 			or OS.get_cmdline_user_args().has("--audio-debug"):
+		enable_debug()
+
+
+func _build_players() -> void:
+	if _music != null:
 		return
-	enable_debug()
+	_music = _player("Music")
+	_music_b = _player("Music")
+	_music_b.volume_db = -40.0
+	_amb_a = _player("Music")
+	_amb_b = _player("Music")
+	_amb_a.volume_db = -18.0
+	_amb_b.volume_db = -18.0
+	_preview_player = _player("Music")
+	_preview_player.volume_db = -8.0
 
 
 func enable_debug() -> void:
@@ -32,14 +56,6 @@ func enable_debug() -> void:
 		docs = ProjectSettings.globalize_path("user://")
 	base_dir = docs.path_join("TURBBIT-Audio")
 	DirAccess.make_dir_recursive_absolute(base_dir.path_join("music"))
-	_ensure_bus()
-	_music = _player("Music")
-	_amb_a = _player("Music")
-	_amb_b = _player("Music")
-	_amb_a.volume_db = -18.0
-	_amb_b.volume_db = -18.0
-	_preview_player = _player("Music")
-	_preview_player.volume_db = -8.0
 
 
 func _ensure_bus() -> void:
@@ -62,28 +78,48 @@ func _player(bus_name: String) -> AudioStreamPlayer:
 
 
 func _find(slot: String) -> String:
-	for ext in [".ogg", ".wav", ".mp3"]:
-		var p: String = base_dir.path_join("music").path_join(slot + ext)
-		if FileAccess.file_exists(p):
-			return p
+	# 调试时外部文件优先（她改完 reload 就能听），否则用包内音乐。
+	if debug_mode and base_dir != "":
+		for ext in EXTS:
+			var p: String = base_dir.path_join("music").path_join(slot + ext)
+			if FileAccess.file_exists(p):
+				return p
+	for ext in EXTS:
+		var r: String = EMBED_DIR + slot + ext
+		# 导出包里的 ogg 是被导入的资源，FileAccess 不一定看得见，
+		# 所以 ResourceLoader.exists 也要认。
+		if FileAccess.file_exists(r) or ResourceLoader.exists(r):
+			return r
 	return ""
 
 
 func _load(path: String, loop: bool) -> AudioStream:
 	var st: AudioStream = null
-	match path.get_extension().to_lower():
-		"ogg":
-			st = AudioStreamOggVorbis.load_from_file(path)
-			if st != null:
-				st.loop = loop
-		"wav":
-			st = AudioStreamWAV.load_from_file(path)
-			if st != null and loop:
-				st.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		"mp3":
-			st = AudioStreamMP3.load_from_file(path)
-			if st != null:
-				st.loop = loop
+	if path.begins_with("res://") and ResourceLoader.exists(path):
+		st = load(path) as AudioStream
+	if st == null:
+		match path.get_extension().to_lower():
+			"ogg":
+				st = AudioStreamOggVorbis.load_from_file(path)
+				if st != null:
+					st.loop = loop
+			"wav":
+				st = AudioStreamWAV.load_from_file(path)
+				if st != null and loop:
+					st.loop_mode = AudioStreamWAV.LOOP_FORWARD
+			"mp3":
+				st = AudioStreamMP3.load_from_file(path)
+				if st != null:
+					st.loop = loop
+	if st != null:
+		# 包内导入资源也要按调用方要求设置循环。
+		if st is AudioStreamOggVorbis:
+			(st as AudioStreamOggVorbis).loop = loop
+		elif st is AudioStreamWAV:
+			(st as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD \
+				if loop else AudioStreamWAV.LOOP_DISABLED
+		elif st is AudioStreamMP3:
+			(st as AudioStreamMP3).loop = loop
 	return st
 
 
@@ -93,31 +129,53 @@ func slot_status(slot: String) -> String:
 	return _find(slot)
 
 
-func play(slot: String) -> void:
-	if not debug_mode or _music == null:
+## 2026-11-29（制作人）：包内 BGM 不能只在调试模式响——外面放好文件就该播。
+## 换曲子用 0.6 s 交叉淡入，换区不断档。
+func play(slot: String, fade: float = 0.6) -> void:
+	if _music == null:
 		return
-	if _current_music == slot and _music.playing:
+	if _current_music == slot and (_music.playing or _music_b.playing):
 		return
-	_current_music = slot
 	var path := _find(slot)
 	if path == "":
-		_music.stop()
+		# 这个槽还没给音乐：把当前曲子淡出，别留一个空播放器。
+		_fade_out_current(fade)
 		return
 	var st := _load(path, true)
 	if st == null:
-		_music.stop()
+		_fade_out_current(fade)
 		return
-	_music.stream = st
-	_music.volume_db = -8.0
-	_music.play()
-	music_started.emit(slot)
+	var next: AudioStreamPlayer = _music_b if _active_is_a else _music
+	var cur: AudioStreamPlayer = _music if _active_is_a else _music_b
+	next.stream = st
+	next.volume_db = -40.0
+	next.play()
 	if _paused:
-		_music.stream_paused = true
+		next.stream_paused = true
+	var tw := create_tween()
+	tw.tween_property(next, "volume_db", -8.0, fade)
+	if cur.playing:
+		var tw2 := create_tween()
+		tw2.tween_property(cur, "volume_db", -40.0, fade)
+		tw2.tween_callback(cur.stop)
+	_active_is_a = not _active_is_a
+	_current_music = slot
+	music_started.emit(slot)
+
+
+## 慢慢收掉当前音乐（没有对应槽位时用）。
+func _fade_out_current(fade: float) -> void:
+	if _current_music == "":
+		return
+	_current_music = ""
+	for pl in [_music, _music_b]:
+		if pl != null and pl.playing:
+			var tw := create_tween()
+			tw.tween_property(pl, "volume_db", -40.0, fade)
+			tw.tween_callback(pl.stop)
 
 
 func play_zone(zid: int) -> void:
-	if not debug_mode:
-		return
 	play("zone%d" % zid)
 	var amb: Array[String] = []
 	match zid:
@@ -147,7 +205,7 @@ func preview(slot: String) -> void:
 
 
 func play_ambience(slots: Array[String]) -> void:
-	if not debug_mode or _amb_a == null:
+	if _amb_a == null:
 		return
 	if slots == _current_amb:
 		return
@@ -183,6 +241,8 @@ func stop_all() -> void:
 	_current_amb.clear()
 	if _music != null:
 		_music.stop()
+	if _music_b != null:
+		_music_b.stop()
 	if _amb_a != null:
 		_amb_a.stop()
 	if _amb_b != null:
@@ -191,14 +251,15 @@ func stop_all() -> void:
 
 func set_paused(p: bool) -> void:
 	_paused = p
-	for pl in [_music, _amb_a, _amb_b]:
+	for pl in [_music, _music_b, _amb_a, _amb_b]:
 		if pl != null and pl.stream != null:
 			pl.stream_paused = p
 
 
 func set_music_volume(v: float) -> void:
 	if _bus >= 0:
-		AudioServer.set_bus_volume_db(_bus, linear_to_db(maxf(v, 0.001)))
+		AudioServer.set_bus_volume_db(_bus,
+			lerpf(-40.0, 4.0, clampf(v, 0.0, 1.0)))
 
 
 ## 调试面板用：立即重载文件（她改完音乐后不用重启）。

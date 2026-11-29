@@ -57,39 +57,6 @@ func tick_rescue_active(delta: float) -> bool:
 	return rescue_timer <= 0.0
 
 
-## 救援接住的几何：相对壳上落点的位置 + 相对速度。
-## 兔子在水里 340 起、45 px/s 下沉；巡航落点 276 -> 约 1.4 s 后差 124（超出 95，够不着），
-## 满潜落点 426 -> 正在水里就够得着。有效区比普通接人 120/-60~90 略放大。
-func can_rescue_catch(rabbit_pos: Vector2, mount_point: Vector2,
-		rabbit_vel: Vector2 = Vector2.ZERO, turtle_speed: float = 0.0,
-		prev_rabbit: Vector2 = Vector2.INF) -> bool:
-	if state != "RESCUE_ACTIVE":
-		return false
-	# 相对速度：乌龟相对兔子还在接近才算“靠近”。兔子被甩到壳后时不接。
-	if turtle_speed - rabbit_vel.x < Tuning.RESCUE_CLOSING_MIN:
-		return false
-	if _in_catch_box(rabbit_pos, mount_point):
-		return true
-	# 低帧率的一帧可能跨过整个窗口（30 Hz 时一次约 8 px，但暴跌/加速时更大），
-	# 所以在上一帧到这一帧的线段上补一次扫掠检测，这是“短暂容错窗口”的实体。
-	if prev_rabbit != Vector2.INF:
-		for i in 6:
-			var t := (float(i) + 1.0) / 7.0
-			if _in_catch_box(prev_rabbit.lerp(rabbit_pos, t), mount_point):
-				return true
-	return false
-
-
-func _in_catch_box(rabbit_pos: Vector2, mount_point: Vector2) -> bool:
-	var dx := absf(rabbit_pos.x - mount_point.x)
-	var dy := rabbit_pos.y - mount_point.y
-	return dx <= Tuning.RESCUE_CATCH_DX \
-		and dy >= Tuning.RESCUE_CATCH_DY_MIN and dy <= Tuning.RESCUE_CATCH_DY_MAX
-
-
-## 主动水救援：只有兔子身体真正碰到龟壳才接住。
-## 大框只负责“乌龟有没有在接近”，不能替玩家把兔子提前吸上来。
-## 低帧率时用上一帧到这一帧的线段补扫，避免一帧跨过壳沿。
 func can_rescue_touch(rabbit_rect: Rect2, turtle_rect: Rect2,
 		rabbit_vel: Vector2 = Vector2.ZERO, turtle_speed: float = 0.0,
 		prev_rabbit: Vector2 = Vector2.INF) -> bool:
@@ -112,28 +79,6 @@ func can_rescue_touch(rabbit_rect: Rect2, turtle_rect: Rect2,
 	return false
 
 
-## 轻微吸附：只在更外一圈、且真的近的时候朝壳拉一点。
-## 巡航高度（落点差 139）在吸附圈外，所以它不能替代下潜。
-func rescue_suction_offset(rabbit_pos: Vector2, mount_point: Vector2,
-		delta: float) -> Vector2:
-	if state != "RESCUE_ACTIVE":
-		return Vector2.ZERO
-	var dx := absf(rabbit_pos.x - mount_point.x)
-	var dy := rabbit_pos.y - mount_point.y
-	if dx > Tuning.RESCUE_SUCTION_DX or dy > Tuning.RESCUE_SUCTION_DY_MAX \
-			or dy < Tuning.RESCUE_SUCTION_DY_MIN:
-		return Vector2.ZERO
-	var to_mount := mount_point - rabbit_pos
-	var dist := to_mount.length()
-	if dist < 1.0:
-		return Vector2.ZERO
-	var step := minf(Tuning.RESCUE_SUCTION_SPEED * delta, dist)
-	# FEEL-44：救援吸附只拉横向，不把水里的兔子绑在乌龟的上下深度上。
-	# 兔子已经落水，应该自己漂/沉；乌龟的上浮下潜只改变自己的位置。
-	return Vector2(signf(to_mount.x) * step, 0.0)
-
-
-## 方案 2 原型：空中救援。兔子从上方落下，乌龟必须正在跃起，壳顶才有高度。
 func mark_rescue_air(seconds: float) -> void:
 	state = "RESCUE_AIR"
 	rescue_timer = seconds

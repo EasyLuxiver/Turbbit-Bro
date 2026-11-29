@@ -11,7 +11,7 @@
       "hud_visible": false
     },
     "turtle_hit": {
-      "accident_state": "RABBIT_STUN",
+      "accident_state": "NONE",
       "accidents": 1,
       "control": "turtle",
       "got_hint": false,
@@ -21,7 +21,7 @@
       "hud_visible": false
     },
     "turtle_hit_again": {
-      "accident_state": "RABBIT_STUN",
+      "accident_state": "NONE",
       "accidents": 1,
       "control": "turtle",
       "got_hint": false,
@@ -36,14 +36,14 @@
     "turtle control: hint text is 龟壳：切过去，只有他能躲。",
     "turtle control: HUD hint label shows it ()"
   ],
-  "generated_at": "2026-11-21T23:21:18",
+  "generated_at": "2026-11-28T00:35:05",
   "hint_text_en": "SHELL: SWAP - ONLY HE CAN DODGE.",
   "hint_text_zh": "龟壳：切过去，只有他能躲。",
   "language": "zh",
   "widest_lesson": {
-    "key": "lesson.beam",
+    "key": "lesson.log",
     "lang": "en",
     "limit": 1568.0,
-    "px": 217.0
+    "px": 263.0
   }
 }

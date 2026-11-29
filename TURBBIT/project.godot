@@ -13,7 +13,7 @@ config_version=5
 config/name="Turbbit Bro!"
 run/main_scene="res://scenes/opening_comic.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
-config/icon="res://icon.svg"
+config/icon="res://assets/icon/icon_1024.png"
 
 [autoload]
 

@@ -4,12 +4,20 @@ extends Control
 
 const BroPortraitScript = preload("res://scripts/ui/bro_portrait.gd")
 const SURFACE := 300.0
+## 制作人 2026-11-25：先「丢壳」再「壳里是兔子」，头像一律按画面里的身体走。
+## 2026-11-28（制作人）：1.5 s 一句太快，玩家读不完；改成 2.6 s 一句。
+## 另外「我咋变成龟壳了」这句现在是**龟壳**在说（兔子变成了壳），
+## 用兔子头像作提示，和教学里「龟壳说话」的表示一致。
 const DOCK_TALK := [
-	{"key": "intro.dock_1", "who": "rabbit", "t": 3.00},
-	{"key": "intro.dock_2", "who": "turtle", "t": 3.55},
-	{"key": "intro.dock_3", "who": "shell", "t": 4.10},
-	{"key": "intro.dock_4", "who": "shell", "t": 4.65},
+	{"key": "intro.dock_2", "who": "rabbit", "t": 2.40},
+	{"key": "intro.dock_1", "who": "shell", "t": 5.00},
+	{"key": "intro.dock_both", "who": "both", "t": 7.60},
+	{"key": "intro.dock_shift", "who": "turtle", "t": 10.20},
+	{"key": "intro.dock_go", "who": "rabbit", "t": 12.80},
+	{"key": "intro.dock_chase", "who": "turtle", "t": 15.40},
 ]
+## 最后一句说完马上跳水（intro_scene 的 T_TALK 结束点 8.45），板子留到 9.3 收。
+const TALK_HIDE := 16.80
 
 var race: Node
 var puffs: Array = []
@@ -23,12 +31,26 @@ var _talk_label: Label
 var _talk_rabbit: Control
 var _talk_turtle: Control
 var _talk_shell: TextureRect
+## 2026-11-28（制作人）：兔子说话时，旁边再挂一个小乌龟头像——
+## 表示“乌龟现在在兔子身体里”。谁说话用谁的头像，这个只是补充提示。
+var _talk_badge: Control
 var _talk_who := ""
+var _sb_neutral: StyleBoxFlat
+var _sb_rabbit: StyleBoxFlat
+var _sb_turtle: StyleBoxFlat
+var _talk_floor := -1
 var _talk_key := ""
 var _hint_rabbit_tex: Texture2D
+## 2026-11-26（制作人）：开场巫师从左飞进、往右飞走，镜头仍往左移。
+## 坐标由 intro_scene 每帧写；< -1e8 表示不画。
+var wizard_world_x := -1.0e9
+var wizard_world_y := 58.0
+var wizard_t := 0.0
+var _wizard_frames: Array[Texture2D] = []
 
 
 func _ready() -> void:
+	_load_wizard_frames()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_skip = Label.new()
@@ -41,55 +63,81 @@ func _ready() -> void:
 	_skip.add_theme_constant_override("shadow_offset_x", 2)
 	_skip.add_theme_constant_override("shadow_offset_y", 2)
 	_skip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_skip.visible = false  # 制作人：这段对话不允许跳过，也不显示提示
 	add_child(_skip)
 	_build_talk()
 
 
-func _build_talk() -> void:
-	_talk_panel = PanelContainer.new()
+func _make_box(fill: Color, line: Color, width: int) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.985, 0.965, 0.91, 0.97)
-	sb.border_color = Color(0.18, 0.14, 0.10, 0.92)
-	sb.set_border_width_all(1)
+	sb.bg_color = fill
+	sb.border_color = line
+	sb.set_border_width_all(width)
 	sb.set_corner_radius_all(0)
 	sb.content_margin_left = 16
 	sb.content_margin_right = 18
 	sb.content_margin_top = 8
 	sb.content_margin_bottom = 8
-	_talk_panel.add_theme_stylebox_override("panel", sb)
+	return sb
+
+
+func _build_talk() -> void:
+	_talk_panel = PanelContainer.new()
+	# 制作人 2026-11-25：底色区分说话的人——兔子橙（发带色）、乌龟青。
+	# 头像按“身体”显示，颜色按“谁在说”，两者合起来才不会认错人。
+	_sb_neutral = _make_box(Color(0.985, 0.965, 0.91, 0.97),
+		Color(0.18, 0.14, 0.10, 0.92), 1)
+	_sb_rabbit = _make_box(Color(0.99, 0.87, 0.74, 0.98),
+		Color(0.90, 0.48, 0.14, 1.0), 3)
+	_sb_turtle = _make_box(Color(0.79, 0.92, 0.94, 0.98),
+		Color(0.12, 0.52, 0.60, 1.0), 3)
+	_talk_panel.add_theme_stylebox_override("panel", _sb_neutral)
 	_talk_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_talk_panel.visible = false
 	add_child(_talk_panel)
-	_hint_rabbit_tex = load("res://art_source/ui/crops_v2/portrait_rabbit_round.png") as Texture2D
+	_hint_rabbit_tex = load(
+		"res://art_source/ui/avatars_1124/avatar_rabbit.png") as Texture2D
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
+	row.add_theme_constant_override("separation", 10)
 	_talk_panel.add_child(row)
 	var holder := Control.new()
-	holder.custom_minimum_size = Vector2(48, 48)
+	holder.custom_minimum_size = Vector2(46, 46)
 	row.add_child(holder)
 	_talk_rabbit = BroPortraitScript.new()
 	_talk_rabbit.role = "rabbit"
-	_talk_rabbit.custom_minimum_size = Vector2(48, 48)
+	_talk_rabbit.custom_minimum_size = Vector2(46, 46)
 	_talk_rabbit.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	holder.add_child(_talk_rabbit)
 	_talk_turtle = BroPortraitScript.new()
 	_talk_turtle.role = "turtle"
-	_talk_turtle.custom_minimum_size = Vector2(48, 48)
+	_talk_turtle.custom_minimum_size = Vector2(46, 46)
 	_talk_turtle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	holder.add_child(_talk_turtle)
 	_talk_shell = TextureRect.new()
-	_talk_shell.custom_minimum_size = Vector2(48, 48)
+	_talk_shell.custom_minimum_size = Vector2(46, 46)
 	_talk_shell.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_talk_shell.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_talk_shell.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_talk_shell.texture = load("res://art_source/ui/crops_v2/tutorial_shell.png") as Texture2D
+	# 2026-11-28（制作人）：龟壳说的是“兔子变成壳了”，所以提示头像是兔子。
+	_talk_shell.texture = load("res://art_source/ui/avatars_1124/avatar_rabbit.png") as Texture2D
 	holder.add_child(_talk_shell)
+	_talk_badge = BroPortraitScript.new()
+	# 2026-11-28（制作人）：小标记就是“壳里的兔子”，所以它是兔子头像，
+	# 兔子/龟壳说话时亮起。
+	_talk_badge.role = "rabbit"
+	_talk_badge.custom_minimum_size = Vector2(22, 22)
+	_talk_badge.position = Vector2(26.0, 26.0)
+	_talk_badge.size = Vector2(22, 22)
+	holder.add_child(_talk_badge)
 	_talk_label = Label.new()
 	_talk_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_talk_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_talk_label.add_theme_font_size_override("font_size", 24)
+	_talk_label.add_theme_font_size_override("font_size", 30)
 	_talk_label.add_theme_color_override("font_color", Color(0.20, 0.14, 0.08))
-	var font := load("res://assets/fonts/NotoSansSC-Turbbit.otf") as Font
+	# 2026-11-28：统一用完整版荆南（全游戏一套字形），别再单独加载圆体子集。
+	var font: Font = Locale.heading_font
+	if font == null:
+		font = load("res://assets/fonts/KeinannPOP-Turbbit.ttf") as Font
 	if font != null:
 		_talk_label.add_theme_font_override("font", font)
 	_talk_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -100,7 +148,8 @@ func _process(delta: float) -> void:
 	t += delta
 	var vp := size if size.x > 1.0 else get_viewport().get_visible_rect().size
 	_skip.size = Vector2(190, 34)
-	_skip.position = Vector2(vp.x - 206, 18)
+	# 贴近底部对话框的右上角。
+	_skip.position = Vector2((vp.x + 640.0) * 0.5 - 190.0, vp.y - 164.0)
 	_skip.modulate.a = 0.55 + 0.25 * absf(sin(t * 2.0))
 	_update_talk(vp)
 	for i in range(puffs.size() - 1, -1, -1):
@@ -112,25 +161,75 @@ func _process(delta: float) -> void:
 
 func _update_talk(vp: Vector2) -> void:
 	var line: Dictionary = {}
-	for row in DOCK_TALK:
-		if t >= float(row["t"]):
-			line = row
-	if line.is_empty() or t >= 5.20:
+	var idx := -1
+	for i in DOCK_TALK.size():
+		if t >= float(DOCK_TALK[i]["t"]):
+			idx = i
+			line = DOCK_TALK[i]
+	if _talk_floor > idx:
+		line = DOCK_TALK[mini(_talk_floor, DOCK_TALK.size() - 1)]
+	if line.is_empty() or t >= TALK_HIDE:
 		_talk_panel.visible = false
 		return
 	_talk_panel.visible = true
-	_talk_panel.position = Vector2((vp.x - 640.0) * 0.5, vp.y - 132.0)
-	_talk_panel.size = Vector2(640, 72)
+	# 新台词 22 字会折成两行（26 px × 2 + 边距 ≈ 84），板子给到 96 不裁字。
+	_talk_panel.position = Vector2((vp.x - 760.0) * 0.5, vp.y - 172.0)
+	_talk_panel.size = Vector2(760, 112)
 	var who := String(line["who"])
 	var key := String(line["key"])
 	if who != _talk_who:
 		_talk_who = who
-		_talk_rabbit.visible = who == "rabbit"
-		_talk_turtle.visible = who == "turtle"
+		_talk_rabbit.visible = who in ["rabbit", "both"]
+		_talk_turtle.visible = who in ["turtle", "both"]
 		_talk_shell.visible = who == "shell"
+		# 2026-11-29（制作人）：标记移到世界里（贴在龟壳旁），板上不再叠一个。
+		_talk_badge.visible = false
+		# 谁在说就用谁的底色；两人同时说是中性米色。
+		_talk_panel.add_theme_stylebox_override("panel",
+			_sb_rabbit if who == "rabbit" else
+			_sb_turtle if who == "turtle" else _sb_neutral)
+		# 异口同声：两个头像并排（兔子左、乌龟右），不再完全重叠。
+		if who == "both":
+			_talk_rabbit.position = Vector2(0, 4)
+			_talk_rabbit.size = Vector2(32, 32)
+			_talk_turtle.position = Vector2(14, 9)
+			_talk_turtle.size = Vector2(32, 32)
+			_pop_portrait(_talk_rabbit)
+			_pop_portrait(_talk_turtle)
+		else:
+			_talk_rabbit.position = Vector2.ZERO
+			_talk_rabbit.size = Vector2(46, 46)
+			_talk_turtle.position = Vector2.ZERO
+			_talk_turtle.size = Vector2(46, 46)
+			_pop_portrait(_talk_rabbit if who == "rabbit" else _talk_turtle)
+	# 异口同声用柔和的红色。
+	_talk_label.add_theme_color_override("font_color",
+		Color(0.90, 0.40, 0.36) if who == "both" else Color(0.20, 0.14, 0.08))
 	if key != _talk_key:
 		_talk_key = key
 		_talk_label.text = Locale.t(key)
+		# 空台词不占一帧：直接收起板子，避免出现一个没字的对话。
+		if _talk_label.text.strip_edges() == "":
+			_talk_panel.visible = false
+			return
+
+
+## 当前是谁在说话（台词板挂着的时候）。给 intro_scene 做“说话”的小动作。
+func talk_speaker() -> String:
+	if _talk_panel == null or not is_instance_valid(_talk_panel):
+		return ""
+	if not _talk_panel.visible:
+		return ""
+	return _talk_who
+
+
+func _pop_portrait(p: Control) -> void:
+	if p == null or not is_instance_valid(p):
+		return
+	p.pivot_offset = p.size * 0.5
+	p.scale = Vector2(1.12, 1.12)
+	var tw := create_tween()
+	tw.tween_property(p, "scale", Vector2.ONE, 0.18) 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 
 func _draw() -> void:
@@ -138,6 +237,9 @@ func _draw() -> void:
 	var cam := Vector2.ZERO
 	if race != null and race.camera != null:
 		cam = race.camera.position
+	_draw_wizard(vp, cam)
+	# 2026-11-29（制作人）：只保留对话框里的那一个头像——世界里再挂一个
+	# 会同时出现两个兔子。底部台词统一收进框里。
 	# 黑缝
 	var half: float = vp.y * 0.5 * (1.0 - open_p)
 	if half > 0.5:
@@ -211,6 +313,24 @@ func _draw_puff(vp: Vector2, cam: Vector2, puff: Dictionary) -> void:
 			Color(0.36, 0.27, 0.17, 0.45 * (1.0 - k)))
 
 
+## 2026-11-29（制作人）：贴着龟壳的兔子小标记——只要兔子（或壳代兔子）在说话
+## 就亮着，整段开场都在，不再只闪一下。
+func _draw_shell_badge(vp: Vector2, cam: Vector2) -> void:
+	if race == null or race.turtle == null or _talk_shell == null:
+		return
+	if _talk_who != "rabbit" and _talk_who != "shell":
+		return
+	if _talk_panel == null or not _talk_panel.visible:
+		return
+	if _talk_shell.texture == null:
+		return
+	var p := _world_to_screen(race.turtle.position + Vector2(46.0, -58.0), vp, cam)
+	var s := 30.0
+	draw_circle(p, s * 0.62, Color(0.03, 0.06, 0.09, 0.55))
+	draw_texture_rect(_talk_shell.texture,
+		Rect2(p - Vector2(s, s) * 0.5, Vector2(s, s)), false)
+
+
 func _world_to_screen(p: Vector2, vp: Vector2, cam: Vector2) -> Vector2:
 	return p - cam + vp * 0.5
 
@@ -257,3 +377,31 @@ func _draw_splash(vp: Vector2, cam: Vector2, data: Dictionary) -> void:
 		draw_circle(p + Vector2(cos(a), sin(a)) * d, 3.6 * (1.0 - k),
 			Color(0.85, 0.97, 1.0, 0.8 * (1.0 - k)))
 	draw_arc(p, 20.0 + k * 40.0, PI, TAU, 18, Color(0.85, 0.97, 1.0, 0.6 * (1.0 - k)), 2.0)
+
+
+## 巫师 8 帧：走运行时加载（新图还没进导入缓存时 preload 会解析失败）。
+func _load_wizard_frames() -> void:
+	_wizard_frames.clear()
+	for i in 8:
+		var path := "res://assets/art/wizard/wiz_%02d.png" % i
+		var tex := load(path) as Texture2D
+		if tex == null:
+			var img := Image.load_from_file(ProjectSettings.globalize_path(path))
+			if img == null:
+				continue
+			tex = ImageTexture.create_from_image(img)
+		_wizard_frames.append(tex)
+
+
+## 10 fps 循环；世界坐标 → 屏幕坐标，跟着相机走（所以镜头左移时他相对更快地飞走）。
+func _draw_wizard(vp: Vector2, cam: Vector2) -> void:
+	if wizard_world_x < -1.0e8 or _wizard_frames.is_empty():
+		return
+	var p := _world_to_screen(Vector2(wizard_world_x, wizard_world_y), vp, cam)
+	var idx := int(wizard_t * 10.0) % _wizard_frames.size()
+	var tex: Texture2D = _wizard_frames[idx]
+	var w := 320.0
+	var h := w * float(tex.get_height()) / float(tex.get_width())
+	if p.x < -w or p.x > vp.x + w:
+		return
+	draw_texture_rect(tex, Rect2(p.x - w * 0.5, p.y - h * 0.5, w, h), false)

@@ -6,6 +6,7 @@ extends CanvasLayer
 
 const UiTheme = preload("res://scripts/ui/ui_theme.gd")
 const BroPortraitScript = preload("res://scripts/ui/bro_portrait.gd")
+const SettingsPanelScript = preload("res://scripts/ui/settings_panel.gd")
 
 const OPT_UNSEL := Color(1.0, 0.96, 0.88)
 const OPT_SEL := Color(1.0, 0.82, 0.42)
@@ -22,6 +23,8 @@ var _help_prev: Button
 var _help_next: Button
 var _was_paused := false
 var _hud: Control
+var _settings_panel: Control
+var _settings_open := false
 
 
 func _ready() -> void:
@@ -53,6 +56,8 @@ func _process(_delta: float) -> void:
 func _locale_changed(_code: String = "") -> void:
 	if visible:
 		_rebuild()
+		if _settings_open and _root != null and is_instance_valid(_root):
+			_root.visible = false
 
 
 func _rebuild() -> void:
@@ -68,6 +73,7 @@ func _rebuild() -> void:
 	_root = layer
 
 	var shade := ColorRect.new()
+	layer.visible = not _settings_open
 	# 游戏画面半透明可见；不做纸面板，保持和主菜单一致的“场景 + 文字”。
 	shade.color = Color(0.01, 0.02, 0.03, 0.66)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -91,11 +97,13 @@ func _rebuild() -> void:
 	box.add_child(_spacer(18))
 	_resume_button = _text_button(box, Locale.t("pause.resume"),
 		func() -> void: GameManager.toggle_pause(), true)
+	var settings := _text_button(box, Locale.t("pause.settings"),
+		func() -> void: _open_settings())
 	var restart := _text_button(box, Locale.t("pause.restart"),
 		func() -> void: GameManager.start_race())
 	var menu := _text_button(box, Locale.t("pause.menu"),
 		func() -> void: GameManager.go_to_menu())
-	var main_buttons := [_resume_button, restart, menu]
+	var main_buttons := [_resume_button, settings, restart, menu]
 	for i in main_buttons.size():
 		var prev: Button = main_buttons[(i - 1 + main_buttons.size()) % main_buttons.size()]
 		var nxt: Button = main_buttons[(i + 1) % main_buttons.size()]
@@ -103,14 +111,14 @@ func _rebuild() -> void:
 		main_buttons[i].focus_neighbor_bottom = main_buttons[i].get_path_to(nxt)
 	# FEEL-09 P1-A：帮助直接铺在暂停页，随时可重看，不新增按钮。
 	box.add_child(_spacer(24))
-	# 暂停提示是龟壳在讲：标题左边放龟壳头像（制作人 2026-11-23）。
+	# 制作人 2026-11-24：标题旁边也换成乌龟头像（新头像包），不再用旧龟壳图。
 	var help_row := HBoxContainer.new()
 	help_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	help_row.add_theme_constant_override("separation", 10)
 	box.add_child(help_row)
 	var help_icon = BroPortraitScript.new()
-	help_icon.role = "shell"
-	help_icon.custom_minimum_size = Vector2(52, 34)
+	help_icon.role = "turtle"
+	help_icon.custom_minimum_size = Vector2(46, 46)
 	help_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	help_row.add_child(help_icon)
 	var help_title := _label(Locale.t("pause.help_title"), 24, UiTheme.GOLD)
@@ -134,6 +142,27 @@ func _rebuild() -> void:
 	box.add_child(_spacer(16))
 	box.add_child(_label(Locale.t("pause.keys"), 19,
 		Color(0.90, 0.88, 0.82, 0.78)))
+
+
+## 暂停里打开设置：用主菜单同款设置面板，盖在暂停菜单上；关掉回到暂停。
+func _open_settings() -> void:
+	if _settings_panel != null and is_instance_valid(_settings_panel):
+		return
+	_settings_open = true
+	# 设置打开时把暂停菜单藏掉：语言切换会重建暂停根节点，
+	# 新根节点会排在设置面板上面，看起来就是“弹出了两个暂停菜单”。
+	if _root != null and is_instance_valid(_root):
+		_root.visible = false
+	_settings_panel = SettingsPanelScript.new()
+	_settings_panel.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_settings_panel)
+	_settings_panel.closed.connect(func() -> void:
+		if _settings_panel != null and is_instance_valid(_settings_panel):
+			_settings_panel.queue_free()
+		_settings_panel = null
+		_settings_open = false
+		if _root != null and is_instance_valid(_root):
+			_root.visible = GameManager.state == GameManager.GameState.PAUSED)
 
 
 func _label(text: String, font_size: int, color: Color) -> Label:

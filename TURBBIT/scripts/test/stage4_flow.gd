@@ -84,10 +84,10 @@ func _flow_zh() -> void:
 	_check(_joined(result).contains("追到了吗？"), "zh result title")
 	check_numbers(result, "zh")
 
-	await _press(KEY_R)
+	GameManager.start_race()
 	await _wait_scene("race.tscn")
 	await _frames(4)
-	_check(get_tree().current_scene.scene_file_path.ends_with("race.tscn"), "zh R restarts")
+	_check(get_tree().current_scene.scene_file_path.ends_with("race.tscn"), "zh AGAIN restarts")
 	await _press(KEY_ESCAPE)
 	await _frames(2)
 	await _press(KEY_M)

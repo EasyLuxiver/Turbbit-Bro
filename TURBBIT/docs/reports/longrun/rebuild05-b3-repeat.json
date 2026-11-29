@@ -2,94 +2,94 @@
   "cases": {
     "log1": {
       "hold_to_end": {
-        "accidents": 1,
-        "end_x": 6654.2,
+        "accidents": 0,
+        "end_x": 4332.5,
         "pass": true,
-        "rabbit_clear": 74.0,
+        "rabbit_clear": 224.3,
         "rate": 60.0,
         "release": 1000000.0,
-        "seconds": 1.88,
-        "state": "pass_wet",
-        "turtle_clear": 44.8
+        "seconds": 1.73,
+        "state": "pass",
+        "turtle_clear": 66.7
       },
       "pass_all": true,
       "runs": [
         {
           "accidents": 0,
-          "end_x": 6654.3,
+          "end_x": 4332.5,
           "pass": true,
-          "rabbit_clear": 74.0,
+          "rabbit_clear": 224.3,
           "rate": 60.0,
           "release": 40.0,
-          "seconds": 1.88,
+          "seconds": 1.73,
           "state": "pass",
-          "turtle_clear": 44.6
+          "turtle_clear": 66.5
         },
         {
           "accidents": 0,
-          "end_x": 6654.3,
+          "end_x": 4332.5,
           "pass": true,
-          "rabbit_clear": 74.0,
+          "rabbit_clear": 224.3,
           "rate": 60.0,
           "release": 40.0,
-          "seconds": 1.88,
+          "seconds": 1.73,
           "state": "pass",
-          "turtle_clear": 44.6
+          "turtle_clear": 66.5
         },
         {
           "accidents": 0,
-          "end_x": 6654.3,
+          "end_x": 4332.5,
           "pass": true,
-          "rabbit_clear": 74.0,
+          "rabbit_clear": 224.3,
           "rate": 60.0,
           "release": 40.0,
-          "seconds": 1.88,
+          "seconds": 1.73,
           "state": "pass",
-          "turtle_clear": 44.6
+          "turtle_clear": 66.5
         },
         {
           "accidents": 0,
-          "end_x": 6654.3,
+          "end_x": 4332.5,
           "pass": true,
-          "rabbit_clear": 74.0,
+          "rabbit_clear": 224.3,
           "rate": 60.0,
           "release": 40.0,
-          "seconds": 1.88,
+          "seconds": 1.73,
           "state": "pass",
-          "turtle_clear": 44.6
+          "turtle_clear": 66.5
         },
         {
           "accidents": 0,
-          "end_x": 6654.3,
+          "end_x": 4332.5,
           "pass": true,
-          "rabbit_clear": 74.0,
+          "rabbit_clear": 224.3,
           "rate": 60.0,
           "release": 40.0,
-          "seconds": 1.88,
+          "seconds": 1.73,
           "state": "pass",
-          "turtle_clear": 44.6
+          "turtle_clear": 66.5
         },
         {
           "accidents": 0,
-          "end_x": 6658.0,
+          "end_x": 4332.5,
           "pass": true,
-          "rabbit_clear": 69.3,
+          "rabbit_clear": 215.5,
           "rate": 30.0,
           "release": 40.0,
-          "seconds": 1.9,
+          "seconds": 1.73,
           "state": "pass",
-          "turtle_clear": 45.0
+          "turtle_clear": 67.3
         },
         {
           "accidents": 0,
-          "end_x": 6652.5,
+          "end_x": 4332.5,
           "pass": true,
-          "rabbit_clear": 76.8,
+          "rabbit_clear": 228.7,
           "rate": 120.0,
           "release": 40.0,
-          "seconds": 1.87,
+          "seconds": 1.73,
           "state": "pass",
-          "turtle_clear": 44.5
+          "turtle_clear": 66.2
         }
       ],
       "state_counts": {
@@ -98,94 +98,94 @@
     },
     "log3": {
       "hold_to_end": {
-        "accidents": 1,
-        "end_x": 30805.9,
+        "accidents": 0,
+        "end_x": 24354.4,
         "pass": true,
-        "rabbit_clear": 75.8,
+        "rabbit_clear": 224.3,
         "rate": 60.0,
         "release": 1000000.0,
-        "seconds": 1.73,
-        "state": "pass_wet",
-        "turtle_clear": 44.1
+        "seconds": 1.6,
+        "state": "pass",
+        "turtle_clear": 80.5
       },
       "pass_all": true,
       "runs": [
         {
           "accidents": 0,
-          "end_x": 30806.0,
+          "end_x": 24354.4,
           "pass": true,
-          "rabbit_clear": 75.8,
+          "rabbit_clear": 224.3,
           "rate": 60.0,
           "release": 40.0,
-          "seconds": 1.73,
+          "seconds": 1.6,
           "state": "pass",
-          "turtle_clear": 43.7
+          "turtle_clear": 80.1
         },
         {
           "accidents": 0,
-          "end_x": 30806.0,
+          "end_x": 24354.4,
           "pass": true,
-          "rabbit_clear": 75.8,
+          "rabbit_clear": 224.3,
           "rate": 60.0,
           "release": 40.0,
-          "seconds": 1.73,
+          "seconds": 1.6,
           "state": "pass",
-          "turtle_clear": 43.7
+          "turtle_clear": 80.1
         },
         {
           "accidents": 0,
-          "end_x": 30806.0,
+          "end_x": 24354.4,
           "pass": true,
-          "rabbit_clear": 75.8,
+          "rabbit_clear": 224.3,
           "rate": 60.0,
           "release": 40.0,
-          "seconds": 1.73,
+          "seconds": 1.6,
           "state": "pass",
-          "turtle_clear": 43.7
+          "turtle_clear": 80.1
         },
         {
           "accidents": 0,
-          "end_x": 30806.0,
+          "end_x": 24354.4,
           "pass": true,
-          "rabbit_clear": 75.8,
+          "rabbit_clear": 224.3,
           "rate": 60.0,
           "release": 40.0,
-          "seconds": 1.73,
+          "seconds": 1.6,
           "state": "pass",
-          "turtle_clear": 43.7
+          "turtle_clear": 80.1
         },
         {
           "accidents": 0,
-          "end_x": 30806.0,
+          "end_x": 24354.4,
           "pass": true,
-          "rabbit_clear": 75.8,
+          "rabbit_clear": 224.3,
           "rate": 60.0,
           "release": 40.0,
-          "seconds": 1.73,
+          "seconds": 1.6,
           "state": "pass",
-          "turtle_clear": 43.7
+          "turtle_clear": 80.1
         },
         {
           "accidents": 0,
-          "end_x": 30806.0,
+          "end_x": 24354.4,
           "pass": true,
-          "rabbit_clear": 70.5,
+          "rabbit_clear": 215.5,
           "rate": 30.0,
           "release": 40.0,
-          "seconds": 1.73,
+          "seconds": 1.6,
           "state": "pass",
-          "turtle_clear": 44.3
+          "turtle_clear": 81.1
         },
         {
           "accidents": 0,
-          "end_x": 30804.0,
+          "end_x": 24352.2,
           "pass": true,
-          "rabbit_clear": 78.4,
+          "rabbit_clear": 228.7,
           "rate": 120.0,
           "release": 40.0,
-          "seconds": 1.72,
+          "seconds": 1.59,
           "state": "pass",
-          "turtle_clear": 43.6
+          "turtle_clear": 79.9
         }
       ],
       "state_counts": {
@@ -194,94 +194,94 @@
     },
     "log8": {
       "hold_to_end": {
-        "accidents": 1,
-        "end_x": 64815.8,
+        "accidents": 0,
+        "end_x": 53408.8,
         "pass": true,
-        "rabbit_clear": 75.8,
+        "rabbit_clear": 224.3,
         "rate": 60.0,
         "release": 1000000.0,
-        "seconds": 1.6,
-        "state": "pass_wet",
-        "turtle_clear": 43.0
+        "seconds": 1.47,
+        "state": "pass",
+        "turtle_clear": 79.0
       },
       "pass_all": true,
       "runs": [
         {
           "accidents": 0,
-          "end_x": 64815.9,
+          "end_x": 53408.8,
           "pass": true,
-          "rabbit_clear": 75.8,
+          "rabbit_clear": 224.3,
           "rate": 60.0,
           "release": 40.0,
-          "seconds": 1.6,
+          "seconds": 1.47,
           "state": "pass",
-          "turtle_clear": 42.8
+          "turtle_clear": 78.5
         },
         {
           "accidents": 0,
-          "end_x": 64815.9,
+          "end_x": 53408.8,
           "pass": true,
-          "rabbit_clear": 75.8,
+          "rabbit_clear": 224.3,
           "rate": 60.0,
           "release": 40.0,
-          "seconds": 1.6,
+          "seconds": 1.47,
           "state": "pass",
-          "turtle_clear": 42.8
+          "turtle_clear": 78.5
         },
         {
           "accidents": 0,
-          "end_x": 64815.9,
+          "end_x": 53408.8,
           "pass": true,
-          "rabbit_clear": 75.8,
+          "rabbit_clear": 224.3,
           "rate": 60.0,
           "release": 40.0,
-          "seconds": 1.6,
+          "seconds": 1.47,
           "state": "pass",
-          "turtle_clear": 42.8
+          "turtle_clear": 78.5
         },
         {
           "accidents": 0,
-          "end_x": 64815.9,
+          "end_x": 53408.8,
           "pass": true,
-          "rabbit_clear": 75.8,
+          "rabbit_clear": 224.3,
           "rate": 60.0,
           "release": 40.0,
-          "seconds": 1.6,
+          "seconds": 1.47,
           "state": "pass",
-          "turtle_clear": 42.8
+          "turtle_clear": 78.5
         },
         {
           "accidents": 0,
-          "end_x": 64815.9,
+          "end_x": 53408.8,
           "pass": true,
-          "rabbit_clear": 75.8,
+          "rabbit_clear": 224.3,
           "rate": 60.0,
           "release": 40.0,
-          "seconds": 1.6,
+          "seconds": 1.47,
           "state": "pass",
-          "turtle_clear": 42.8
+          "turtle_clear": 78.5
         },
         {
           "accidents": 0,
-          "end_x": 64816.1,
+          "end_x": 53408.8,
           "pass": true,
-          "rabbit_clear": 70.5,
+          "rabbit_clear": 215.5,
           "rate": 30.0,
           "release": 40.0,
-          "seconds": 1.6,
+          "seconds": 1.47,
           "state": "pass",
-          "turtle_clear": 43.6
+          "turtle_clear": 79.9
         },
         {
           "accidents": 0,
-          "end_x": 64814.1,
+          "end_x": 53410.8,
           "pass": true,
-          "rabbit_clear": 78.4,
+          "rabbit_clear": 228.7,
           "rate": 120.0,
           "release": 40.0,
-          "seconds": 1.59,
+          "seconds": 1.47,
           "state": "pass",
-          "turtle_clear": 42.6
+          "turtle_clear": 78.3
         }
       ],
       "state_counts": {
@@ -289,7 +289,7 @@
       }
     }
   },
-  "generated_at": "2026-11-13T13:29:21",
+  "generated_at": "2026-11-28T00:34:02",
   "standard": {
     "lead_px": 160.0,
     "release_px_past_group_end": 40.0,

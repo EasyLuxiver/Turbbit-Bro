@@ -11,7 +11,7 @@
       "ok": true
     },
     {
-      "detail": "dx=216",
+      "detail": "dx=234",
       "name": "arena_moves_forward",
       "ok": true
     },
@@ -21,9 +21,9 @@
       "ok": true
     },
     {
-      "detail": "kind=LOW_BIRD spawned=true hit=true",
+      "detail": "kind=LOW_BIRD spawned=true hit=false",
       "name": "spawn_LOW_BIRD",
-      "ok": true
+      "ok": false
     },
     {
       "detail": "kind=LOW_BEAM spawned=true hit=true",
@@ -41,9 +41,9 @@
       "ok": true
     },
     {
-      "detail": "kind=SHARK spawned=true hit=true",
+      "detail": "kind=SHARK spawned=true hit=false",
       "name": "spawn_SHARK",
-      "ok": true
+      "ok": false
     },
     {
       "detail": "kind=HIGH_WALL spawned=true hit=true",
@@ -76,14 +76,9 @@
       "ok": true
     },
     {
-      "detail": "[\"leader\", \"fat\", \"thin\"]",
+      "detail": "[\"thin\", \"fat\", \"pack\"]",
       "name": "shark6_all_three_attack",
-      "ok": true
-    },
-    {
-      "detail": "groups=1",
-      "name": "mouse_spawn_button",
-      "ok": true
+      "ok": false
     },
     {
       "detail": "best byte-identical",

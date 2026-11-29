@@ -20,22 +20,8 @@ const STAMINA_MAX := 100.0
 ## 只在操控兔子时回格（把下潜绑回换人循环）。
 const DIVE_CHARGES := 3
 const DIVE_TIME := 1.70
-const DIVE_LOCK_TIME := 0.35
-const CHARGE_REGEN_TIME := 1.0
 ## 三格分档消耗：满格最慢、两格加快、一格最快。总时长仍约 7.5 s。
-const STAMINA_DRAIN_FULL := 10.0
-const STAMINA_DRAIN_MID := 16.0
-const STAMINA_DRAIN_LOW := 24.0
-const STAMINA_DRAIN_CRITICAL := 32.0
 ## 透支：最多欠 25 格；透支期间按满体力性能，浮在水面时慢慢还。
-const STAMINA_DEBT_MAX := 25.0
-const STAMINA_DEBT_DRAIN := 32.0
-const STAMINA_DEBT_REPAY := 5.0
-const STAMINA_DRAIN := 24.0
-const STAMINA_RECOVER := 40.0
-const STAMINA_RECOVER_MIN := 10.0
-const STAMINA_EXHAUST_LOCK := 1.5
-const STAMINA_SLOW_SCALE := 0.3
 const STAMINA_RAMP_TIME := 1.2
 
 var stamina := STAMINA_MAX
@@ -52,6 +38,8 @@ var stamina_speed_scale := 1.0
 var stamina_stopped := false
 var dive_charges := DIVE_CHARGES
 var dive_t := 0.0
+## 2026-11-26：乌龟吃到饭团后的“下潜更快”窗口（秒）。只放大下潜速度，不改深度。
+var dive_boost_t := 0.0
 var surface_lock_t := 0.0
 var regen_t := 0.0
 var dive_armed := true
@@ -78,11 +66,13 @@ var _vy := 0.0
 ## 出水回收窗口剩余时间（秒）。
 var _surface_exit_t := 0.0
 ## 兔子滞空期间壳不沉：兔子只是跳起来了，不是不管乌龟。
-var hold_depth := false
 ## 主动跃起（↑）：带动整组向上跳，躲水下攻击。一次性，落回巡航水深。
 var leap_active := false
 var leap_timer := 0.0
 var leap_cooldown := 0.0
+var bounce_active := false
+var bounce_t := 0.0
+var bounce_from_y := 0.0
 var leap_count := 0
 ## 主动下潜（↓）：按住下到巡航水深以下，松开/通过后自动上浮。
 ## 不是事故状态，也不累积失衡。
@@ -131,9 +121,12 @@ func reset(start_pos: Vector2) -> void:
 	control_hold = 0.0
 	_sink_speed = 0.0
 	_vy = 0.0
+	dive_boost_t = 0.0
 	leap_active = false
 	leap_timer = 0.0
 	leap_cooldown = 0.0
+	bounce_active = false
+	bounce_t = 0.0
 	leap_count = 0
 	diving = false
 	stamina = STAMINA_MAX
@@ -254,8 +247,10 @@ func _tick_surfboard(delta: float, controlled: bool, boosting: bool,
 			start_leap()
 		elif leap_pending:
 			vertical = -1.0
-	if shell_blocked and not leap_pending:
-		# 壳被顶住时不继续主动下潜；让体力恢复，避免和实体推出每帧互推。
+	if shell_blocked and not leap_pending and vertical < 0.0:
+		# 2026-11-28（制作人）：壳被顶住时原来把纵向输入整个清零，
+		# 于是河蚌/水门的正解——下潜——也被吞掉，乌龟就永远卡在障碍前面。
+		# 只拦“往上顶”，下潜照常（实体推出只作用在 x，不会互推）。
 		vertical = 0.0
 
 	# 速度：自动巡航。旧 BroBrain 掉速已停用，速度只受 TURBO/碰撞/救援状态影响。
@@ -276,6 +271,22 @@ func _tick_surfboard(delta: float, controlled: bool, boosting: bool,
 			daze_time = maxf(daze_time - Tuning.CONTROL_RECOVER_RATE * delta, 0.0)
 	else:
 		control_hold = 0.0
+
+	# 河豚弹跳：从碰到那一刻的高度起抛，比主动跃起更高；壳体上的兔子跟着走。
+	if bounce_active:
+		bounce_t += delta
+		var bp := clampf(bounce_t / Tuning.BOUNCE_TIME, 0.0, 1.0)
+		position.y = bounce_from_y - sin(PI * bp) * Tuning.BOUNCE_HEIGHT
+		_vy = -cos(PI * bp) * PI * Tuning.BOUNCE_HEIGHT / Tuning.BOUNCE_TIME
+		speed = base_speed
+		diving = false
+		state = "LEAPING"
+		if bp >= 1.0:
+			bounce_active = false
+			bounce_t = 0.0
+			_vy = 0.0
+			state = "CRUISING"
+		return
 
 	# 主动跃起：整组上抛，兔子被带动，不需要重复跳。结束后回巡航水深。
 	if leap_active:
@@ -319,6 +330,9 @@ func _tick_surfboard(delta: float, controlled: bool, boosting: bool,
 	stamina_recovering = false
 	stamina_requires_release = false
 	var dive_speed_scale := 1.0
+	if dive_boost_t > 0.0:
+		dive_speed_scale = 1.8
+		dive_boost_t = maxf(dive_boost_t - delta, 0.0)
 	var depth_scale := 1.0
 	stamina_speed_scale = 1.0
 	if diving:
@@ -435,7 +449,8 @@ func can_leap() -> bool:
 	# FEEL-25：水下不能直接起跳；必须先浮回巡航水面。
 	if position.y > Tuning.NEUTRAL_DEPTH + 20.0:
 		return false
-	return not accident and not leap_active and leap_cooldown <= 0.0
+	return not accident and not leap_active and not bounce_active \
+		and leap_cooldown <= 0.0
 
 
 func start_leap() -> bool:
@@ -485,17 +500,6 @@ func cancel_dive() -> void:
 ## 换手时清掉“上一手留下的下潜尾”，不动当前下潜判定。
 func clear_standby_dive() -> void:
 	standby_dive_t = 0.0
-
-
-## 吃海藻：体力直接回满（制作人）。
-## 恢复速度曲线（制作人定）：0→5、40→10、80→15、100→18 每秒。
-## 分段线性；0 点 5/s 是体验下限，再低会变成“等体力”而不是玩游戏。
-func _stamina_recover_rate(frac: float) -> float:
-	if frac <= 0.4:
-		return 5.0 + (10.0 - 5.0) * (frac / 0.4)
-	if frac <= 0.8:
-		return 10.0 + (15.0 - 10.0) * ((frac - 0.4) / 0.4)
-	return 15.0 + (18.0 - 15.0) * ((frac - 0.8) / 0.2)
 
 
 func refill_stamina() -> void:
@@ -551,10 +555,6 @@ func phase_label() -> String:
 			return "TOO DEEP"
 		_:
 			return "CRITICAL"
-
-
-func is_in_danger() -> bool:
-	return daze_time >= Tuning.SINK_DANGER_TIME
 
 
 func is_at_surface() -> bool:

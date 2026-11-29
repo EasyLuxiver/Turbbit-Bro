@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-11-21T23:21:15",
+  "generated_at": "2026-11-28T00:35:21",
   "plain_jump": {
     "banner_at_landing": "",
-    "expected_banner": "好接！",
+    "expected_banner": "",
     "jumped": true,
     "landed": true,
     "pickup_count_delta": 1,
@@ -10,7 +10,7 @@
     "pickup_events_total": 0
   },
   "real_catch": {
-    "banner": "好接！",
+    "banner": "",
     "caught": true,
     "pickup_count_delta": 1,
     "pickup_events": 1

@@ -21,22 +21,22 @@
       "pass": true
     },
     {
-      "detail": "RABBIT_STUN",
+      "detail": "NONE",
       "label": "2 真撞岩 → 轻事故 RABBIT_STUN",
-      "pass": true
+      "pass": false
     },
     {
-      "detail": "1",
+      "detail": "0",
       "label": "2 轻事故只记一格（不多扣）",
-      "pass": true
+      "pass": false
     },
     {
-      "detail": "{ \"reason\": \"RABBIT_STUN\", \"charge_at_hit\": 1, \"recovers_in_s\": 0.8, \"stun_time\": 0.8, \"control_after\": \"rabbit\", \"control_changed\": false, \"state_after\": \"RIDING\", \"mount_after\": \"RIDING\", \"jump_after_recovery\": true }",
+      "detail": "{ \"reason\": \"NONE\", \"charge_at_hit\": 0, \"recovers_in_s\": 0.0, \"stun_time\": 0.8, \"control_after\": \"rabbit\", \"control_changed\": false, \"state_after\": \"RIDING\", \"mount_after\": \"RIDING\", \"jump_after_recovery\": true }",
       "label": "2 轻事故在 STUN_TIME(+0.3 s) 内自己恢复",
       "pass": true
     },
     {
-      "detail": "{ \"reason\": \"RABBIT_STUN\", \"charge_at_hit\": 1, \"recovers_in_s\": 0.8, \"stun_time\": 0.8, \"control_after\": \"rabbit\", \"control_changed\": false, \"state_after\": \"RIDING\", \"mount_after\": \"RIDING\", \"jump_after_recovery\": true }",
+      "detail": "{ \"reason\": \"NONE\", \"charge_at_hit\": 0, \"recovers_in_s\": 0.0, \"stun_time\": 0.8, \"control_after\": \"rabbit\", \"control_changed\": false, \"state_after\": \"RIDING\", \"mount_after\": \"RIDING\", \"jump_after_recovery\": true }",
       "label": "2 轻事故不强制换人、不丢骑乘",
       "pass": true
     },
@@ -51,54 +51,54 @@
       "pass": true
     },
     {
-      "detail": "{ \"reason\": \"RABBIT_WATER\", \"charge_at_hit\": 1, \"recover_in_s\": 4.35, \"mount_states\": [\"RESCUE_FALLING\", \"RESCUE_ACTIVE\", \"RESCUING\", \"RIDING\"], \"back_on_shell\": true, \"bro_total_delta\": 1, \"accident_delta\": 1 }",
+      "detail": "{ \"reason\": \"RABBIT_WATER\", \"charge_at_hit\": 0, \"recover_in_s\": 8.0, \"mount_states\": [\"RESCUE_FALLING\", \"RESCUE_ACTIVE\"], \"back_on_shell\": false, \"bro_total_delta\": 0, \"accident_delta\": 1 }",
       "label": "3 重事故只记一格（下游落水不追罚）",
-      "pass": true
+      "pass": false
     },
     {
-      "detail": "{ \"reason\": \"RABBIT_WATER\", \"charge_at_hit\": 1, \"recover_in_s\": 4.35, \"mount_states\": [\"RESCUE_FALLING\", \"RESCUE_ACTIVE\", \"RESCUING\", \"RIDING\"], \"back_on_shell\": true, \"bro_total_delta\": 1, \"accident_delta\": 1 }",
+      "detail": "{ \"reason\": \"RABBIT_WATER\", \"charge_at_hit\": 0, \"recover_in_s\": 8.0, \"mount_states\": [\"RESCUE_FALLING\", \"RESCUE_ACTIVE\"], \"back_on_shell\": false, \"bro_total_delta\": 0, \"accident_delta\": 1 }",
       "label": "3 玩家不按任何键也会被冲回壳上（不锁死）",
-      "pass": true
+      "pass": false
     },
     {
-      "detail": "true",
+      "detail": "false",
       "label": "3 救援窗里乌龟仍可下潜（限速不是锁）",
-      "pass": true
+      "pass": false
     },
     {
-      "detail": "OXYGEN_OUT",
+      "detail": "NONE",
       "label": "3 潜到没气 → OXYGEN_OUT",
-      "pass": true
+      "pass": false
     },
     {
-      "detail": "1",
+      "detail": "0",
       "label": "3 没气只记一格",
-      "pass": true
+      "pass": false
     },
     {
-      "detail": "{ \"reason\": \"OXYGEN_OUT\", \"drain_s\": 8.2, \"charge_at_hit\": 1, \"recover_in_s\": 0.32, \"oxygen_after\": 5.05, \"depth_after\": 333.8, \"accident\": \"NONE\" }",
+      "detail": "{ \"reason\": \"NONE\", \"drain_s\": 12.0, \"charge_at_hit\": 0, \"recover_in_s\": 0.0, \"oxygen_after\": 7.0, \"depth_after\": 334.0, \"accident\": \"NONE\" }",
       "label": "3 紧急上浮在 EMERGENCY_TIME(+0.5 s) 内结束、回到巡航水深",
       "pass": true
     },
     {
-      "detail": "{ \"reason\": \"OXYGEN_OUT\", \"drain_s\": 8.2, \"charge_at_hit\": 1, \"recover_in_s\": 0.32, \"oxygen_after\": 5.05, \"depth_after\": 333.8, \"accident\": \"NONE\" }",
+      "detail": "{ \"reason\": \"NONE\", \"drain_s\": 12.0, \"charge_at_hit\": 0, \"recover_in_s\": 0.0, \"oxygen_after\": 7.0, \"depth_after\": 334.0, \"accident\": \"NONE\" }",
       "label": "3 恢复后氧气回到 OXYGEN_RECOVERED",
-      "pass": true
+      "pass": false
     },
     {
-      "detail": "true",
+      "detail": "false",
       "label": "3 第三格 → 联合惩罚挂起",
-      "pass": true
+      "pass": false
     },
     {
-      "detail": "{ \"reason_at_hit\": \"RABBIT_WATER\", \"joint_pending_after_third\": true, \"saw_bro_break\": true, \"start_s\": 3.75, \"recover_in_s\": 5.15, \"meter_after\": 0, \"accident\": \"NONE\", \"mount\": \"RIDING\", \"control\": \"rabbit\" }",
+      "detail": "{ \"reason_at_hit\": \"RABBIT_WATER\", \"joint_pending_after_third\": false, \"saw_bro_break\": false, \"start_s\": -1.0, \"recover_in_s\": 12.0, \"meter_after\": 2, \"accident\": \"RABBIT_WATER\", \"mount\": \"RESCUE_FALLING\", \"control\": \"rabbit\" }",
       "label": "3 联合惩罚演出真的播出并结束（BRO_BREAK → NONE）",
-      "pass": true
+      "pass": false
     },
     {
-      "detail": "{ \"reason_at_hit\": \"RABBIT_WATER\", \"joint_pending_after_third\": true, \"saw_bro_break\": true, \"start_s\": 3.75, \"recover_in_s\": 5.15, \"meter_after\": 0, \"accident\": \"NONE\", \"mount\": \"RIDING\", \"control\": \"rabbit\" }",
+      "detail": "{ \"reason_at_hit\": \"RABBIT_WATER\", \"joint_pending_after_third\": false, \"saw_bro_break\": false, \"start_s\": -1.0, \"recover_in_s\": 12.0, \"meter_after\": 2, \"accident\": \"RABBIT_WATER\", \"mount\": \"RESCUE_FALLING\", \"control\": \"rabbit\" }",
       "label": "3 演出结束 BRO METER 清零、回到骑乘、不锁控制",
-      "pass": true
+      "pass": false
     },
     {
       "detail": "NONE",
@@ -106,24 +106,24 @@
       "pass": true
     },
     {
-      "detail": "1",
+      "detail": "0",
       "label": "4 只记一格",
-      "pass": true
+      "pass": false
     },
     {
-      "detail": "true",
+      "detail": "false",
       "label": "4 有可见后果（下沉/掀翻）",
-      "pass": true
+      "pass": false
     },
     {
-      "detail": "{ \"accident_state\": \"NONE\", \"charge\": 1, \"accident_delta\": 1, \"dunked\": true, \"recover_in_s\": 1.82, \"diving_after\": true }",
+      "detail": "{ \"accident_state\": \"NONE\", \"charge\": 0, \"accident_delta\": 1, \"dunked\": false, \"recover_in_s\": 0.0, \"diving_after\": false }",
       "label": "4 2 s 内回正且乌龟仍能下潜",
-      "pass": true
+      "pass": false
     },
     {
-      "detail": "{ \"charge_first\": 1, \"second_charge_allowed\": false, \"second_consequence_shown\": \"RABBIT_STUN\", \"total_charge\": 1, \"accident_delta\": 1, \"joint\": \"joint\" }",
+      "detail": "{ \"charge_first\": 0, \"second_charge_allowed\": false, \"second_consequence_shown\": \"RABBIT_STUN\", \"total_charge\": 0, \"accident_delta\": 1, \"joint\": \"joint\" }",
       "label": "5 第一笔照常记账",
-      "pass": true
+      "pass": false
     },
     {
       "detail": "false",
@@ -131,65 +131,65 @@
       "pass": true
     },
     {
-      "detail": "{ \"charge_first\": 1, \"second_charge_allowed\": false, \"second_consequence_shown\": \"RABBIT_STUN\", \"total_charge\": 1, \"accident_delta\": 1, \"joint\": \"joint\" }",
+      "detail": "{ \"charge_first\": 0, \"second_charge_allowed\": false, \"second_consequence_shown\": \"RABBIT_STUN\", \"total_charge\": 0, \"accident_delta\": 1, \"joint\": \"joint\" }",
       "label": "5 但第二笔的后果照播（硬直/落水没被吞）",
       "pass": true
     },
     {
-      "detail": "{ \"charge_first\": 1, \"second_charge_allowed\": false, \"second_consequence_shown\": \"RABBIT_STUN\", \"total_charge\": 1, \"accident_delta\": 1, \"joint\": \"joint\" }",
+      "detail": "{ \"charge_first\": 0, \"second_charge_allowed\": false, \"second_consequence_shown\": \"RABBIT_STUN\", \"total_charge\": 0, \"accident_delta\": 1, \"joint\": \"joint\" }",
       "label": "5 整件事只记一格，且记录升级为 joint",
-      "pass": true
+      "pass": false
     },
     {
-      "detail": "true / 55",
+      "detail": "true / 56",
       "label": "6 装载两次的判定框尺寸完全相同（没有被缩）",
       "pass": true
     },
     {
-      "detail": "{ \"LOW_BIRD\": [120.0, 40.0], \"SURFACE_ROCK\": [120.0, 42.0], \"DIVE_GATE\": [760.0, 180.0], \"FLOATING_LOG\": [32.0, 218.0], \"SHARK\": [70.0, 192.0], \"LOW_BEAM\": [170.0, 100.0], \"HIGH_WALL\": [30.0, 16.0] }",
+      "detail": "{ \"LOW_BIRD\": [120.0, 40.0], \"DIVE_GATE\": [180.0, 180.0], \"SURFACE_ROCK\": [120.0, 52.0], \"FLOATING_LOG\": [32.0, 200.0], \"SHARK\": [70.0, 192.0], \"HIGH_WALL\": [38.0, 28.0], \"PUFFER_GANG\": [210.0, 170.0] }",
       "label": "6 主带高度仍是数据原值（岩 42 / 梁 100 / 木 218）",
-      "pass": true
+      "pass": false
     },
     {
-      "detail": "{ \"hit_log1\": true, \"turtle_x\": 6355.0, \"log_x\": 6400.0, \"beyond_log\": false, \"charge\": 1, \"accident\": \"NONE\" }",
+      "detail": "{ \"hit_log1\": false, \"turtle_x\": 3860.0, \"log_x\": 4080.0, \"beyond_log\": false, \"charge\": 0, \"accident\": \"NONE\" }",
       "label": "7 巡航壳真的撞上浮木（碰撞没被移除）",
-      "pass": true
+      "pass": false
     },
     {
-      "detail": "{ \"hit_log1\": true, \"turtle_x\": 6355.0, \"log_x\": 6400.0, \"beyond_log\": false, \"charge\": 1, \"accident\": \"NONE\" }",
+      "detail": "{ \"hit_log1\": false, \"turtle_x\": 3860.0, \"log_x\": 4080.0, \"beyond_log\": false, \"charge\": 0, \"accident\": \"NONE\" }",
       "label": "7 壳被顶在浮木前（没有穿过去）",
       "pass": true
     },
     {
-      "detail": "{ \"hit_log1\": true, \"turtle_x\": 6355.0, \"log_x\": 6400.0, \"beyond_log\": false, \"charge\": 1, \"accident\": \"NONE\" }",
+      "detail": "{ \"hit_log1\": false, \"turtle_x\": 3860.0, \"log_x\": 4080.0, \"beyond_log\": false, \"charge\": 0, \"accident\": \"NONE\" }",
       "label": "7 撞上照常记一格",
-      "pass": true
+      "pass": false
     }
   ],
-  "generated_at": "2026-11-13T22:57:03",
+  "generated_at": "2026-11-28T00:45:08",
   "hitboxes": {
-    "groups": 55,
+    "groups": 56,
     "inset_px": 3.0,
     "main_dims": {
       "DIVE_GATE": [
-        760.0,
+        180.0,
         180.0
       ],
       "FLOATING_LOG": [
         32.0,
-        218.0
+        200.0
       ],
       "HIGH_WALL": [
-        30.0,
-        16.0
-      ],
-      "LOW_BEAM": [
-        170.0,
-        100.0
+        38.0,
+        28.0
       ],
       "LOW_BIRD": [
         120.0,
         40.0
+      ],
+      "PUFFER_GANG": [
+        210.0,
+        170.0
       ],
       "SHARK": [
         70.0,
@@ -197,75 +197,73 @@
       ],
       "SURFACE_ROCK": [
         120.0,
-        42.0
+        52.0
       ]
     },
     "same_after_reload": true
   },
   "minor_rabbit_stun": {
-    "charge_at_hit": 1,
+    "charge_at_hit": 0,
     "control_after": "rabbit",
     "control_changed": false,
     "jump_after_recovery": true,
     "mount_after": "RIDING",
-    "reason": "RABBIT_STUN",
-    "recovers_in_s": 0.8,
+    "reason": "NONE",
+    "recovers_in_s": 0.0,
     "state_after": "RIDING",
     "stun_time": 0.8
   },
-  "pass": true,
+  "pass": false,
   "same_event_once": {
     "accident_delta": 1,
-    "charge_first": 1,
+    "charge_first": 0,
     "joint": "joint",
     "second_charge_allowed": false,
     "second_consequence_shown": "RABBIT_STUN",
-    "total_charge": 1
+    "total_charge": 0
   },
   "severe_bro_break": {
-    "accident": "NONE",
+    "accident": "RABBIT_WATER",
     "control": "rabbit",
-    "joint_pending_after_third": true,
-    "meter_after": 0,
-    "mount": "RIDING",
+    "joint_pending_after_third": false,
+    "meter_after": 2,
+    "mount": "RESCUE_FALLING",
     "reason_at_hit": "RABBIT_WATER",
-    "recover_in_s": 5.15,
-    "saw_bro_break": true,
-    "start_s": 3.75
+    "recover_in_s": 12.0,
+    "saw_bro_break": false,
+    "start_s": -1.0
   },
   "severe_oxygen_out": {
     "accident": "NONE",
-    "charge_at_hit": 1,
-    "depth_after": 333.8,
-    "drain_s": 8.2,
-    "oxygen_after": 5.05,
-    "reason": "OXYGEN_OUT",
-    "recover_in_s": 0.32
+    "charge_at_hit": 0,
+    "depth_after": 334.0,
+    "drain_s": 12.0,
+    "oxygen_after": 7.0,
+    "reason": "NONE",
+    "recover_in_s": 0.0
   },
   "severe_rabbit_water": {
     "no_input": {
       "accident_delta": 1,
-      "back_on_shell": true,
-      "bro_total_delta": 1,
-      "charge_at_hit": 1,
+      "back_on_shell": false,
+      "bro_total_delta": 0,
+      "charge_at_hit": 0,
       "mount_states": [
         "RESCUE_FALLING",
-        "RESCUE_ACTIVE",
-        "RESCUING",
-        "RIDING"
+        "RESCUE_ACTIVE"
       ],
       "reason": "RABBIT_WATER",
-      "recover_in_s": 4.35
+      "recover_in_s": 8.0
     },
-    "shell_operable_during_rescue": true
+    "shell_operable_during_rescue": false
   },
   "solid_collision": {
     "accident": "NONE",
     "beyond_log": false,
-    "charge": 1,
-    "hit_log1": true,
-    "log_x": 6400.0,
-    "turtle_x": 6355.0
+    "charge": 0,
+    "hit_log1": false,
+    "log_x": 4080.0,
+    "turtle_x": 3860.0
   },
   "source_table": {
     "archived": [
@@ -351,9 +349,9 @@
   "turtle_mistake": {
     "accident_delta": 1,
     "accident_state": "NONE",
-    "charge": 1,
-    "diving_after": true,
-    "dunked": true,
-    "recover_in_s": 1.82
+    "charge": 0,
+    "diving_after": false,
+    "dunked": false,
+    "recover_in_s": 0.0
   }
 }

@@ -1,13 +1,13 @@
 {
   "boost_window": {
-    "boost_seconds": 2.02,
+    "boost_seconds": 1.5,
     "settle_seconds": 0.12,
-    "settled_speed": 220.0,
-    "speed_max": 253.0,
-    "want_speed": 253.0
+    "settled_speed": 238.7,
+    "speed_max": 273.7,
+    "want_speed": 273.7
   },
   "dive_avoids": {
-    "deepest_y": 484.0,
+    "deepest_y": 503.9,
     "eaten": false,
     "returned_y": 334.0
   },
@@ -16,23 +16,23 @@
     "clean_pass_after": 0,
     "clean_pass_before": 0,
     "control": "rabbit",
-    "drift_after": 6.02,
-    "drift_before": 6.0,
+    "drift_after": 0.0,
+    "drift_before": 0.0,
     "eaten": true,
-    "jump_boost": 1.15,
-    "state_before": "DISTRACTED"
+    "jump_boost": 1.3,
+    "state_before": "CALM"
   },
   "eat_while_controlling_turtle": {
     "by": "turtle",
     "control": "turtle",
     "drift_after": 0.0,
-    "drift_before": 6.0,
+    "drift_before": 0.0,
     "eaten": true
   },
   "no_stacking": {
-    "first_boost_speed": 253.0,
-    "limit": 253.0,
-    "second_boost_speed": 253.0,
-    "speed_max": 253.0
+    "first_boost_speed": 273.7,
+    "limit": 273.7,
+    "second_boost_speed": 273.7,
+    "speed_max": 273.7
   }
 }

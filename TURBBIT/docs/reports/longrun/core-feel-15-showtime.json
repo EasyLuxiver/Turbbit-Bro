@@ -11,7 +11,7 @@
       "ok": true
     },
     {
-      "detail": "state=SHOWTIME spin=1.50",
+      "detail": "state=SHOWTIME spin=0.60",
       "name": "rabbit still performing",
       "ok": true
     },
@@ -26,7 +26,7 @@
       "ok": true
     },
     {
-      "detail": "ended after 104 frames",
+      "detail": "ended after 37 frames",
       "name": "showtime completes",
       "ok": true
     },

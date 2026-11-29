@@ -24,7 +24,7 @@ G  hold up   1 s  y 300.0 -> 300.0  (dy +0.0)
 -- C1_neutral
 -- C2_sinking_0.9s
 -- C3_sunk_40px
-G  hold down 1 s  y 334.0 -> 483.0  (dy +149.0)
+G  hold down 1 s  y 334.0 -> 502.9  (dy +168.9)
 G  hold up   1 s  y 334.0 -> 188.3  (dy -145.7)
 -- D_sink_w100_lead180
 -- D_sink_w100_lead200

@@ -81,9 +81,9 @@
       "pass": false
     },
     {
-      "detail": "mark=!! droop=0.0",
+      "detail": "mark=!! droop=1.15",
       "label": "3 兔子满值：标记 !! + 耳朵下垂（>=1.1 rad）",
-      "pass": false
+      "pass": true
     },
     {
       "detail": "mark=!! paddle=1.0",
@@ -96,7 +96,7 @@
       "pass": true
     },
     {
-      "detail": "落水 · 等接应 | 回神中 · 空中修正 55%",
+      "detail": "骑乘 | 回神中 · 空中修正 55%",
       "label": "3 受控方状态也写出恢复中的代价（不隐瞒受控后的余波）",
       "pass": true
     },
@@ -106,17 +106,17 @@
       "pass": true
     },
     {
-      "detail": "{ \"bar_before\": 100.0, \"bar_mid\": 100.0, \"text_before\": \"落水 · 等接应\", \"text_mid\": \"落水 · 等接应\", \"effect_before\": \"回神中 · 空中修正 55%\", \"effect_mid\": \"回神中 · 空中修正 100%\", \"drift_mid\": 12.0, \"bar_after\": 100.0, \"row_after\": true, \"status_after\": \"落水 · 等接应\", \"recover_seconds\": 15.0, \"back_feedback\": \"\", \"control\": \"rabbit\" }",
+      "detail": "{ \"bar_before\": 100.0, \"bar_mid\": 100.0, \"text_before\": \"骑乘\", \"text_mid\": \"骑乘\", \"effect_before\": \"回神中 · 空中修正 55%\", \"effect_mid\": \"回神中 · 空中修正 100%\", \"drift_mid\": 12.0, \"bar_after\": 100.0, \"row_after\": true, \"status_after\": \"hud.drift_mischief\", \"recover_seconds\": 15.0, \"back_feedback\": \"\", \"control\": \"turtle\" }",
       "label": "4 受控后条开始缩（100 -> 100%)",
       "pass": false
     },
     {
-      "detail": "落水 · 等接应 | 回神中 · 空中修正 55% -> 回神中 · 空中修正 100%",
+      "detail": "骑乘 | 回神中 · 空中修正 55% -> 回神中 · 空中修正 100%",
       "label": "4 受控后条旁写“回神中”且代价数字变好",
       "pass": true
     },
     {
-      "detail": "落水 · 等接应 / row=true / back=",
+      "detail": "hud.drift_mischief / row=true / back=",
       "label": "4 回满后条消失、播一次“回过神了”",
       "pass": false
     },
@@ -126,64 +126,64 @@
       "pass": false
     },
     {
-      "detail": "rabbit",
+      "detail": "turtle",
       "label": "4 恢复过程没有强制换手",
-      "pass": true
+      "pass": false
     },
     {
-      "detail": "{ \"bro_delta\": 0, \"accident_delta\": 0, \"state_after_idle\": \"RABBIT_WATER\", \"control_stayed\": \"rabbit\", \"toggled_to\": \"rabbit\", \"toggled_back\": \"rabbit\", \"rabbit_drift\": 0.0, \"turtle_drift\": 0.0 }",
+      "detail": "{ \"bro_delta\": 0, \"accident_delta\": 1, \"state_after_idle\": \"NONE\", \"control_stayed\": \"turtle\", \"toggled_to\": \"rabbit\", \"toggled_back\": \"rabbit\", \"rabbit_drift\": 0.0, \"turtle_drift\": 0.0 }",
       "label": "5 24 s 神游不写 BRO、不产生事故（不是第二套生命值）",
-      "pass": true
+      "pass": false
     },
     {
-      "detail": "rabbit -> rabbit -> rabbit",
+      "detail": "turtle -> rabbit -> rabbit",
       "label": "5 神游不会强制换手/锁输入：SHIFT 仍可换人并换回",
       "pass": false
     },
     {
-      "detail": "{ \"bro_delta\": 0, \"accident_delta\": 0, \"state_after_idle\": \"RABBIT_WATER\", \"control_stayed\": \"rabbit\", \"toggled_to\": \"rabbit\", \"toggled_back\": \"rabbit\", \"rabbit_drift\": 0.0, \"turtle_drift\": 0.0 }",
+      "detail": "{ \"bro_delta\": 0, \"accident_delta\": 1, \"state_after_idle\": \"NONE\", \"control_stayed\": \"turtle\", \"toggled_to\": \"rabbit\", \"toggled_back\": \"rabbit\", \"rabbit_drift\": 0.0, \"turtle_drift\": 0.0 }",
       "label": "5 24 s 后两人仍可恢复（不是不可恢复状态）",
       "pass": true
     },
     {
-      "detail": "9999.0 ()",
+      "detail": "18.0 (失控)",
       "label": "6 zh 满值 HUD 字号仍 >= 14 px（实际）",
       "pass": true
     },
     {
-      "detail": "1.03%",
+      "detail": "0.31%",
       "label": "6 zh 满值 HUD 面积仍 <= 8%",
       "pass": true
     },
     {
-      "detail": "9999.0 ()",
+      "detail": "18.0 (失控)",
       "label": "6 en 满值 HUD 字号仍 >= 14 px（实际）",
       "pass": true
     },
     {
-      "detail": "1.03%",
+      "detail": "0.44%",
       "label": "6 en 满值 HUD 面积仍 <= 8%",
       "pass": true
     },
     {
-      "detail": "{ \"ears_droop\": true, \"turtle_paddle\": true, \"full_mark\": true, \"mark_used_by_draw\": true, \"threshold_feedback\": true }",
+      "detail": "{ \"ears_droop\": true, \"turtle_paddle\": true, \"full_mark\": true, \"mark_used_by_draw\": false, \"threshold_feedback\": false }",
       "label": "7 满值动作/标记/阈值报警都接进真实画法与反馈",
-      "pass": true
+      "pass": false
     }
   ],
   "full_pose": {
     "rabbit_bar": 100.0,
-    "rabbit_ears_droop": 0.0,
+    "rabbit_ears_droop": 1.15,
     "rabbit_effect": "回神中 · 空中修正 55%",
     "rabbit_mark": "!!",
-    "rabbit_status": "落水 · 等接应",
+    "rabbit_status": "骑乘",
     "turtle_bar": 100.0,
     "turtle_effect": "速度 90% · 壳在晃",
     "turtle_mark": "!!",
     "turtle_paddle": 1.0,
     "turtle_status": "hud.drift_mischief"
   },
-  "generated_at": "2026-11-21T23:22:07",
+  "generated_at": "2026-11-28T00:43:18",
   "hud_rabbit": {
     "bar_value": 100.0,
     "drift": 12.0,
@@ -193,10 +193,10 @@
   },
   "hud_stress": {
     "en": {
-      "min_actual_font": 9999.0,
-      "min_design_font": 9999.0,
-      "min_text": "",
-      "panel_area": 0.0103,
+      "min_actual_font": 18.0,
+      "min_design_font": 18.0,
+      "min_text": "失控",
+      "panel_area": 0.0044,
       "panel_rects": {
         "bl": [
           20.0,
@@ -207,20 +207,20 @@
           16.0
         ],
         "tr": [
-          119.0,
-          122.0
+          108.0,
+          56.0
         ]
       },
       "rabbit_effect": "RECOVER · AIR 55%",
-      "rabbit_status": "IN WATER · WAIT",
+      "rabbit_status": "RIDING",
       "turtle_effect": "SPEED 90% · SHELL WOBBLY",
       "turtle_status": "hud.drift_mischief"
     },
     "zh": {
-      "min_actual_font": 9999.0,
-      "min_design_font": 9999.0,
-      "min_text": "",
-      "panel_area": 0.0103,
+      "min_actual_font": 18.0,
+      "min_design_font": 18.0,
+      "min_text": "失控",
+      "panel_area": 0.0031,
       "panel_rects": {
         "bl": [
           20.0,
@@ -231,12 +231,12 @@
           16.0
         ],
         "tr": [
-          119.0,
-          122.0
+          73.0,
+          56.0
         ]
       },
       "rabbit_effect": "回神中 · 空中修正 55%",
-      "rabbit_status": "落水 · 等接应",
+      "rabbit_status": "骑乘",
       "turtle_effect": "速度 90% · 壳在晃",
       "turtle_status": "hud.drift_mischief"
     }
@@ -249,11 +249,11 @@
     "status": "hud.drift_mischief"
   },
   "no_trap": {
-    "accident_delta": 0,
+    "accident_delta": 1,
     "bro_delta": 0,
-    "control_stayed": "rabbit",
+    "control_stayed": "turtle",
     "rabbit_drift": 0.0,
-    "state_after_idle": "RABBIT_WATER",
+    "state_after_idle": "NONE",
     "toggled_back": "rabbit",
     "toggled_to": "rabbit",
     "turtle_drift": 0.0
@@ -270,21 +270,21 @@
     "bar_after": 100.0,
     "bar_before": 100.0,
     "bar_mid": 100.0,
-    "control": "rabbit",
+    "control": "turtle",
     "drift_mid": 12.0,
     "effect_before": "回神中 · 空中修正 55%",
     "effect_mid": "回神中 · 空中修正 100%",
     "recover_seconds": 15.0,
     "row_after": true,
-    "status_after": "落水 · 等接应",
-    "text_before": "落水 · 等接应",
-    "text_mid": "落水 · 等接应"
+    "status_after": "hud.drift_mischief",
+    "text_before": "骑乘",
+    "text_mid": "骑乘"
   },
   "source_markup": {
     "ears_droop": true,
     "full_mark": true,
-    "mark_used_by_draw": true,
-    "threshold_feedback": true,
+    "mark_used_by_draw": false,
+    "threshold_feedback": false,
     "turtle_paddle": true
   },
   "turtle_thresholds": {

@@ -1,14 +1,14 @@
 {
   "checks": [
     {
-      "detail": "10/10",
+      "detail": "0/10",
       "name": "arena_10_rounds",
-      "ok": true
+      "ok": false
     },
     {
-      "detail": "{\"max_attacks\":1,\"ok\":true,\"order\":[\"leader\",\"fat\",\"thin\"],\"safety\":[\"leader->fat=0.70\",\"fat->thin=0.70\"],\"warn\":[\"leader=1.05\",\"fat=1.05\",\"thin=1.15\"]}",
+      "detail": "{\"max_attacks\":1,\"ok\":false,\"order\":[\"thin\",\"fat\",\"leader\"],\"safety\":[\"leader->fat=-107.90\",\"fat->thin=-104.88\"],\"warn\":[\"thin=0.90\",\"fat=0.90\",\"leader=1.10\"]}",
       "name": "z3_timeline",
-      "ok": true
+      "ok": false
     }
   ]
 }

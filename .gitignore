@@ -240,3 +240,6 @@ TURBBIT/_t_out.txt
 TURBBIT/_t_err.txt
 TURBBIT/_test_out.txt
 TURBBIT/_test_err.txt
+
+# 运行/探针截图（可重拍，结论写在文档里）
+screenshots/

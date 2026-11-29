@@ -1,11 +1,11 @@
 {
   "checks": [
     {
-      "label": "A 连续兔子专属：rock3/beam2 都通过（[\"bird2\", \"beam1\", \"shark3\", \"beam3\"]）",
+      "label": "A 连续兔子专属：rock3/beam2 都通过（[\"wall1\", \"beam1\", \"shark3\", \"beam3\"]）",
       "ok": false
     },
     {
-      "label": "A 两连没有撞（hits=4）",
+      "label": "A 两连没有撞（hits=2）",
       "ok": false
     },
     {
@@ -17,11 +17,11 @@
       "ok": true
     },
     {
-      "label": "B 连续乌龟专属：wall1/gate2 都通过（[\"bird2\", \"beam1\", \"shark3\", \"beam3\"]）",
+      "label": "B 连续乌龟专属：wall1/gate2 都通过（[\"wall1\", \"beam1\", \"shark3\", \"beam3\"]）",
       "ok": false
     },
     {
-      "label": "B 整段没有撞（hits=4, mistakes=4）",
+      "label": "B 整段没有撞（hits=2, mistakes=2）",
       "ok": false
     },
     {
@@ -41,7 +41,7 @@
       "ok": false
     },
     {
-      "label": "B 全程无事故（accidents=6）",
+      "label": "B 全程无事故（accidents=2）",
       "ok": false
     },
     {
@@ -49,7 +49,7 @@
       "ok": false
     },
     {
-      "label": "C 整段没有撞（hits=1, mistakes=2）",
+      "label": "C 整段没有撞（hits=1, mistakes=3）",
       "ok": false
     },
     {
@@ -121,79 +121,55 @@
       "ok": false
     }
   ],
-  "generated_at": "2026-11-19T21:28:49",
+  "generated_at": "2026-11-28T00:36:42",
   "note": "动态平衡矩阵：真实 race.tscn、真实按键、固定提前量；自动驾驶代理，不是真人试玩。",
   "runs": {
     "ab": {
       "accidents": [
         {
           "from": "NONE",
-          "t": 1.68,
+          "t": 18.92,
           "to": "RABBIT_STUN",
-          "x": 8270.3
+          "x": 12232.3
         },
         {
           "from": "RABBIT_STUN",
-          "t": 2.48,
+          "t": 19.72,
           "to": "NONE",
-          "x": 8387.8
-        },
-        {
-          "from": "NONE",
-          "t": 5.78,
-          "to": "RABBIT_STUN",
-          "x": 9108.1
-        },
-        {
-          "from": "RABBIT_STUN",
-          "t": 6.58,
-          "to": "NONE",
-          "x": 9225.6
-        },
-        {
-          "from": "NONE",
-          "t": 16.48,
-          "to": "RABBIT_STUN",
-          "x": 11154.0
-        },
-        {
-          "from": "RABBIT_STUN",
-          "t": 17.28,
-          "to": "NONE",
-          "x": 11271.6
+          "x": 12349.9
         }
       ],
       "entries": {
         "gate2": {
           "control": "turtle",
-          "entry_lead_px": -471.0,
+          "entry_lead_px": -467.7,
           "group": "gate2",
-          "kind": "DIVE_GATE",
+          "kind": "LOW_BIRD",
           "partner_drift": 0.0,
           "partner_state": "CALM",
           "rabbit": {
             "brain": "CALM",
             "drift": 0.0,
             "state": "RIDING",
-            "x": 7911.0,
+            "x": 7907.7,
             "y": 276.0
           },
           "required": "dive",
           "start": 7440.0,
-          "t": 0.05,
+          "t": 0.03,
           "turtle": {
             "brain": "CALM",
             "drift": 0.0,
-            "speed": 220.0,
+            "speed": 234.0,
             "speed_scale": 1.0,
             "state": "CRUISING",
-            "x": 7911.0,
+            "x": 7907.7,
             "y": 334.0
           }
         },
         "wall1": {
-          "control": "turtle",
-          "entry_lead_px": -1311.0,
+          "control": "rabbit",
+          "entry_lead_px": 59.1,
           "group": "wall1",
           "kind": "HIGH_WALL",
           "partner_drift": 0.0,
@@ -201,148 +177,122 @@
           "rabbit": {
             "brain": "CALM",
             "drift": 0.0,
-            "state": "RIDING",
-            "x": 7911.0,
-            "y": 276.0
+            "state": "JUMPING",
+            "x": 8242.2,
+            "y": 132.7
           },
           "required": "leap+stomp",
-          "start": 6600.0,
-          "t": 0.05,
+          "start": 8296.0,
+          "t": 1.42,
           "turtle": {
             "brain": "CALM",
             "drift": 0.0,
-            "speed": 220.0,
+            "speed": 238.0,
             "speed_scale": 1.0,
-            "state": "CRUISING",
-            "x": 7911.0,
-            "y": 334.0
+            "state": "LEAPING",
+            "x": 8236.9,
+            "y": 203.9
           }
         }
       },
       "events": [],
       "feedback": [
         {
-          "kind": "hit",
-          "t": 12.4,
-          "text": "鲨鱼从下面来的 - 壳翻了！"
+          "kind": "pop",
+          "t": 0.93,
+          "text": ""
+        },
+        {
+          "kind": "pop",
+          "t": 1.77,
+          "text": "饭团：下一跳更高！"
+        },
+        {
+          "kind": "bro",
+          "t": 2.67,
+          "text": "二段跳来了！"
+        },
+        {
+          "kind": "clean",
+          "t": 6.05,
+          "text": ""
         },
         {
           "kind": "hit",
-          "t": 12.4,
-          "text": "咚！乌龟被弹回来了（1/6）"
+          "t": 13.52,
+          "text": "被掀翻了！"
         },
         {
           "kind": "hit",
-          "t": 17.27,
-          "text": "兔子开始走神……"
+          "t": 13.52,
+          "text": "乌龟撞上去了！"
+        },
+        {
+          "kind": "clean",
+          "t": 17.35,
+          "text": ""
         },
         {
           "kind": "hit",
-          "t": 17.92,
-          "text": "漏电！意识被电回来了！"
+          "t": 17.58,
+          "text": "龟壳：兔子要失控啦！"
         },
         {
           "kind": "hit",
-          "t": 21.2,
-          "text": "咚！乌龟被弹回来了（2/6）"
+          "t": 18.23,
+          "text": "小心前面，现在帮不了你！"
         },
         {
-          "kind": "hit",
-          "t": 21.2,
-          "text": "乌龟 撞上浮标/木箱！"
+          "kind": "bro",
+          "t": 18.3,
+          "text": "抓住了！"
         }
       ],
       "hits": [
-        {
-          "group": "bird2",
-          "rabbit": {
-            "brain": "CALM",
-            "drift": 0.0,
-            "state": "STUNNED",
-            "x": 8270.3,
-            "y": 276.0
-          },
-          "roles": [
-            "rabbit"
-          ],
-          "t": 1.68,
-          "turtle": {
-            "brain": "CALM",
-            "drift": 0.0,
-            "speed": 132.0,
-            "speed_scale": 1.0,
-            "state": "CRUISING",
-            "x": 8270.3,
-            "y": 334.0
-          }
-        },
-        {
-          "group": "beam1",
-          "rabbit": {
-            "brain": "CALM",
-            "drift": 0.0,
-            "state": "STUNNED",
-            "x": 9108.1,
-            "y": 276.0
-          },
-          "roles": [
-            "rabbit"
-          ],
-          "t": 5.78,
-          "turtle": {
-            "brain": "CALM",
-            "drift": 0.0,
-            "speed": 132.0,
-            "speed_scale": 1.0,
-            "state": "CRUISING",
-            "x": 9108.1,
-            "y": 334.0
-          }
-        },
         {
           "group": "shark3",
           "rabbit": {
             "brain": "CALM",
             "drift": 0.0,
             "state": "RIDING",
-            "x": 10548.6,
+            "x": 11228.0,
             "y": 276.0
           },
           "roles": [
             "turtle"
           ],
-          "t": 12.42,
+          "t": 13.53,
           "turtle": {
             "brain": "CALM",
             "drift": 0.0,
             "speed": 0.0,
             "speed_scale": 1.0,
             "state": "SINKING",
-            "x": 10548.6,
+            "x": 11228.0,
             "y": 334.0
           }
         },
         {
-          "group": "beam3",
+          "group": "rock4",
           "rabbit": {
             "brain": "CALM",
             "drift": 0.0,
             "state": "STUNNED",
-            "x": 11154.0,
-            "y": 276.0
+            "x": 12232.3,
+            "y": 322.4
           },
           "roles": [
             "rabbit"
           ],
-          "t": 16.48,
+          "t": 18.92,
           "turtle": {
             "brain": "CALM",
             "drift": 0.0,
-            "speed": 144.0,
+            "speed": 155.4,
             "speed_scale": 1.0,
-            "state": "CRUISING",
-            "x": 11154.0,
-            "y": 334.0
+            "state": "DUNKED",
+            "x": 12232.3,
+            "y": 380.4
           }
         }
       ],
@@ -353,139 +303,59 @@
           "rabbit": {
             "brain": "CALM",
             "drift": 0.0,
-            "state": "STUNNED",
-            "x": 8270.3,
-            "y": 276.0
-          },
-          "reason": "mistake:RABBIT_STUN",
-          "t": 1.68,
-          "turtle": {
-            "brain": "CALM",
-            "drift": 0.0,
-            "speed": 132.0,
-            "speed_scale": 1.0,
-            "state": "CRUISING",
-            "x": 8270.3,
-            "y": 334.0
-          },
-          "x": 8270.3
-        },
-        {
-          "control": "turtle",
-          "points": -100,
-          "rabbit": {
-            "brain": "CALM",
-            "drift": 0.0,
-            "state": "STUNNED",
-            "x": 9108.1,
-            "y": 276.0
-          },
-          "reason": "mistake:RABBIT_STUN",
-          "t": 5.78,
-          "turtle": {
-            "brain": "CALM",
-            "drift": 0.0,
-            "speed": 132.0,
-            "speed_scale": 1.0,
-            "state": "CRUISING",
-            "x": 9108.1,
-            "y": 334.0
-          },
-          "x": 9108.1
-        },
-        {
-          "control": "turtle",
-          "points": -100,
-          "rabbit": {
-            "brain": "CALM",
-            "drift": 0.0,
             "state": "RIDING",
-            "x": 10548.6,
+            "x": 11228.0,
             "y": 276.0
           },
           "reason": "mistake:TURTLE_WAVE",
-          "t": 12.42,
+          "t": 13.53,
           "turtle": {
             "brain": "CALM",
             "drift": 0.0,
             "speed": 0.0,
             "speed_scale": 1.0,
             "state": "SINKING",
-            "x": 10548.6,
+            "x": 11228.0,
             "y": 334.0
           },
-          "x": 10548.6
+          "x": 11228.0
         },
         {
-          "control": "turtle",
+          "control": "rabbit",
           "points": -100,
           "rabbit": {
             "brain": "CALM",
             "drift": 0.0,
             "state": "STUNNED",
-            "x": 11154.0,
-            "y": 276.0
+            "x": 12232.3,
+            "y": 322.4
           },
           "reason": "mistake:RABBIT_STUN",
-          "t": 16.48,
+          "t": 18.92,
           "turtle": {
             "brain": "CALM",
             "drift": 0.0,
-            "speed": 144.0,
+            "speed": 155.4,
             "speed_scale": 1.0,
-            "state": "CRUISING",
-            "x": 11154.0,
-            "y": 334.0
+            "state": "DUNKED",
+            "x": 12232.3,
+            "y": 380.4
           },
-          "x": 11154.0
+          "x": 12232.3
         }
       ],
       "score_log": [
         {
-          "control": "turtle",
-          "points": -100,
-          "rabbit": {
-            "brain": "CALM",
-            "drift": 0.0,
-            "state": "STUNNED",
-            "x": 8270.3,
-            "y": 276.0
-          },
-          "reason": "mistake:RABBIT_STUN",
-          "t": 1.68,
-          "turtle": {
-            "brain": "CALM",
-            "drift": 0.0,
-            "speed": 132.0,
-            "speed_scale": 1.0,
-            "state": "CRUISING",
-            "x": 8270.3,
-            "y": 334.0
-          },
-          "x": 8270.3
+          "points": 300,
+          "reason": "bro_ollie",
+          "t": 2.68,
+          "x": 8546.7
         },
         {
-          "control": "turtle",
-          "points": -100,
-          "rabbit": {
-            "brain": "CALM",
-            "drift": 0.0,
-            "state": "STUNNED",
-            "x": 9108.1,
-            "y": 276.0
-          },
-          "reason": "mistake:RABBIT_STUN",
-          "t": 5.78,
-          "turtle": {
-            "brain": "CALM",
-            "drift": 0.0,
-            "speed": 132.0,
-            "speed_scale": 1.0,
-            "state": "CRUISING",
-            "x": 9108.1,
-            "y": 334.0
-          },
-          "x": 9108.1
+          "points": 100,
+          "reason": "clean",
+          "t": 6.07,
+          "x": 9351.9
         },
         {
           "control": "turtle",
@@ -494,44 +364,50 @@
             "brain": "CALM",
             "drift": 0.0,
             "state": "RIDING",
-            "x": 10548.6,
+            "x": 11228.0,
             "y": 276.0
           },
           "reason": "mistake:TURTLE_WAVE",
-          "t": 12.42,
+          "t": 13.53,
           "turtle": {
             "brain": "CALM",
             "drift": 0.0,
             "speed": 0.0,
             "speed_scale": 1.0,
             "state": "SINKING",
-            "x": 10548.6,
+            "x": 11228.0,
             "y": 334.0
           },
-          "x": 10548.6
+          "x": 11228.0
         },
         {
-          "control": "turtle",
+          "points": 100,
+          "reason": "clean",
+          "t": 17.37,
+          "x": 11830.8
+        },
+        {
+          "control": "rabbit",
           "points": -100,
           "rabbit": {
             "brain": "CALM",
             "drift": 0.0,
             "state": "STUNNED",
-            "x": 11154.0,
-            "y": 276.0
+            "x": 12232.3,
+            "y": 322.4
           },
           "reason": "mistake:RABBIT_STUN",
-          "t": 16.48,
+          "t": 18.92,
           "turtle": {
             "brain": "CALM",
             "drift": 0.0,
-            "speed": 144.0,
+            "speed": 155.4,
             "speed_scale": 1.0,
-            "state": "CRUISING",
-            "x": 11154.0,
-            "y": 334.0
+            "state": "DUNKED",
+            "x": 12232.3,
+            "y": 380.4
           },
-          "x": 11154.0
+          "x": 12232.3
         }
       ],
       "segments": {
@@ -552,42 +428,42 @@
             "brain": "CALM",
             "drift": 0.0,
             "state": "RIDING",
-            "x": 7907.3,
+            "x": 7907.7,
             "y": 276.0
           },
           "t": 0.03,
           "turtle": {
             "brain": "CALM",
             "drift": 0.0,
-            "speed": 220.0,
+            "speed": 234.0,
             "speed_scale": 1.0,
             "state": "CRUISING",
-            "x": 7907.3,
+            "x": 7907.7,
             "y": 334.0
           },
-          "x": 7907.3
+          "x": 7907.7
         },
         "B_start_drift": {
           "rabbit": {
             "brain": "CALM",
             "drift": 0.0,
             "state": "RIDING",
-            "x": 7907.3,
+            "x": 7907.7,
             "y": 276.0
           },
           "t": 0.03,
           "turtle": {
             "brain": "CALM",
             "drift": 0.0,
-            "speed": 220.0,
+            "speed": 234.0,
             "speed_scale": 1.0,
             "state": "CRUISING",
-            "x": 7907.3,
+            "x": 7907.7,
             "y": 334.0
           }
         },
         "B_turtle_only": {
-          "accident_count": 4,
+          "accident_count": 2,
           "bro_meter": 0,
           "control": "rabbit",
           "end_drift": {
@@ -603,20 +479,20 @@
             "brain": "CALM",
             "drift": 0.0,
             "state": "RIDING",
-            "x": 12403.3,
-            "y": 276.0
+            "x": 12392.2,
+            "y": 279.8
           },
-          "t": 23.43,
+          "t": 19.97,
           "turtle": {
             "brain": "CALM",
             "drift": 0.0,
-            "speed": 240.0,
+            "speed": 252.0,
             "speed_scale": 1.0,
-            "state": "CRUISING",
-            "x": 12403.3,
-            "y": 334.0
+            "state": "SURFACING",
+            "x": 12400.6,
+            "y": 337.8
           },
-          "x": 12403.3
+          "x": 12400.6
         }
       },
       "shift_traces": [
@@ -926,6 +802,481 @@
           ],
           "t0": 0.0333333333333333,
           "who": "turtle"
+        },
+        {
+          "drift0": 0.0,
+          "samples": [
+            [
+              0.02,
+              0.0
+            ],
+            [
+              0.03,
+              0.0
+            ],
+            [
+              0.05,
+              0.0
+            ],
+            [
+              0.07,
+              0.0
+            ],
+            [
+              0.08,
+              0.0
+            ],
+            [
+              0.1,
+              0.0
+            ],
+            [
+              0.12,
+              0.0
+            ],
+            [
+              0.13,
+              0.0
+            ],
+            [
+              0.15,
+              0.0
+            ],
+            [
+              0.17,
+              0.0
+            ],
+            [
+              0.18,
+              0.0
+            ],
+            [
+              0.2,
+              0.0
+            ],
+            [
+              0.22,
+              0.0
+            ],
+            [
+              0.23,
+              0.0
+            ],
+            [
+              0.25,
+              0.0
+            ],
+            [
+              0.27,
+              0.0
+            ],
+            [
+              0.28,
+              0.0
+            ],
+            [
+              0.3,
+              0.0
+            ],
+            [
+              0.32,
+              0.0
+            ],
+            [
+              0.33,
+              0.0
+            ],
+            [
+              0.35,
+              0.0
+            ],
+            [
+              0.37,
+              0.0
+            ],
+            [
+              0.38,
+              0.0
+            ],
+            [
+              0.4,
+              0.0
+            ],
+            [
+              0.42,
+              0.0
+            ],
+            [
+              0.43,
+              0.0
+            ],
+            [
+              0.45,
+              0.0
+            ],
+            [
+              0.47,
+              0.0
+            ],
+            [
+              0.48,
+              0.0
+            ],
+            [
+              0.5,
+              0.0
+            ],
+            [
+              0.52,
+              0.0
+            ],
+            [
+              0.53,
+              0.0
+            ],
+            [
+              0.55,
+              0.0
+            ],
+            [
+              0.57,
+              0.0
+            ],
+            [
+              0.58,
+              0.0
+            ],
+            [
+              0.6,
+              0.0
+            ],
+            [
+              0.62,
+              0.0
+            ],
+            [
+              0.63,
+              0.0
+            ],
+            [
+              0.65,
+              0.0
+            ],
+            [
+              0.67,
+              0.0
+            ]
+          ],
+          "t0": 1.38333333333333,
+          "truncated": true,
+          "who": "rabbit"
+        },
+        {
+          "drift0": 0.0,
+          "samples": [
+            [
+              0.02,
+              0.0
+            ],
+            [
+              0.03,
+              0.0
+            ],
+            [
+              0.05,
+              0.0
+            ],
+            [
+              0.07,
+              0.0
+            ],
+            [
+              0.08,
+              0.0
+            ],
+            [
+              0.1,
+              0.0
+            ],
+            [
+              0.12,
+              0.0
+            ],
+            [
+              0.13,
+              0.0
+            ],
+            [
+              0.15,
+              0.0
+            ],
+            [
+              0.17,
+              0.0
+            ],
+            [
+              0.18,
+              0.0
+            ],
+            [
+              0.2,
+              0.0
+            ],
+            [
+              0.22,
+              0.0
+            ],
+            [
+              0.23,
+              0.0
+            ],
+            [
+              0.25,
+              0.0
+            ],
+            [
+              0.27,
+              0.0
+            ],
+            [
+              0.28,
+              0.0
+            ],
+            [
+              0.3,
+              0.0
+            ],
+            [
+              0.32,
+              0.0
+            ],
+            [
+              0.33,
+              0.0
+            ],
+            [
+              0.35,
+              0.0
+            ],
+            [
+              0.37,
+              0.0
+            ],
+            [
+              0.38,
+              0.0
+            ],
+            [
+              0.4,
+              0.0
+            ],
+            [
+              0.42,
+              0.0
+            ],
+            [
+              0.43,
+              0.0
+            ],
+            [
+              0.45,
+              0.0
+            ],
+            [
+              0.47,
+              0.0
+            ],
+            [
+              0.48,
+              0.0
+            ],
+            [
+              0.5,
+              0.0
+            ],
+            [
+              0.52,
+              0.0
+            ],
+            [
+              0.53,
+              0.0
+            ],
+            [
+              0.55,
+              0.0
+            ],
+            [
+              0.57,
+              0.0
+            ],
+            [
+              0.58,
+              0.0
+            ],
+            [
+              0.6,
+              0.0
+            ],
+            [
+              0.62,
+              0.0
+            ],
+            [
+              0.63,
+              0.0
+            ],
+            [
+              0.65,
+              0.0
+            ],
+            [
+              0.67,
+              0.0
+            ],
+            [
+              0.68,
+              0.0
+            ],
+            [
+              0.7,
+              0.0
+            ],
+            [
+              0.72,
+              0.0
+            ],
+            [
+              0.73,
+              0.0
+            ],
+            [
+              0.75,
+              0.0
+            ],
+            [
+              0.77,
+              0.0
+            ],
+            [
+              0.78,
+              0.0
+            ],
+            [
+              0.8,
+              0.0
+            ],
+            [
+              0.82,
+              0.0
+            ],
+            [
+              0.83,
+              0.0
+            ],
+            [
+              0.85,
+              0.0
+            ],
+            [
+              0.87,
+              0.0
+            ],
+            [
+              0.88,
+              0.0
+            ],
+            [
+              0.9,
+              0.0
+            ],
+            [
+              0.92,
+              0.0
+            ],
+            [
+              0.93,
+              0.0
+            ],
+            [
+              0.95,
+              0.0
+            ],
+            [
+              0.97,
+              0.0
+            ],
+            [
+              0.98,
+              0.0
+            ],
+            [
+              1.0,
+              0.0
+            ],
+            [
+              1.02,
+              0.0
+            ],
+            [
+              1.03,
+              0.0
+            ],
+            [
+              1.05,
+              0.0
+            ],
+            [
+              1.07,
+              0.0
+            ],
+            [
+              1.08,
+              0.0
+            ],
+            [
+              1.1,
+              0.0
+            ],
+            [
+              1.12,
+              0.0
+            ],
+            [
+              1.13,
+              0.0
+            ],
+            [
+              1.15,
+              0.0
+            ],
+            [
+              1.17,
+              0.0
+            ],
+            [
+              1.18,
+              0.0
+            ],
+            [
+              1.2,
+              0.0
+            ],
+            [
+              1.22,
+              0.0
+            ],
+            [
+              1.23,
+              0.0
+            ],
+            [
+              1.25,
+              0.0
+            ]
+          ],
+          "t0": 2.05,
+          "who": "turtle"
         }
       ],
       "shifts": [
@@ -936,164 +1287,146 @@
               "brain": "CALM",
               "drift": 0.0,
               "state": "RIDING",
-              "x": 7907.3,
+              "x": 7907.7,
               "y": 276.0
             },
             "t": 0.03,
             "turtle": {
               "brain": "CALM",
               "drift": 0.0,
-              "speed": 220.0,
+              "speed": 234.0,
               "speed_scale": 1.0,
               "state": "CRUISING",
-              "x": 7907.3,
+              "x": 7907.7,
               "y": 334.0
             }
           },
           "from": "rabbit",
           "t": 0.03,
           "to": "turtle",
-          "x": 7907.3
+          "x": 7907.7
+        },
+        {
+          "before": {
+            "control": "rabbit",
+            "rabbit": {
+              "brain": "CALM",
+              "drift": 0.0,
+              "state": "RIDING",
+              "x": 8229.0,
+              "y": 152.3
+            },
+            "t": 1.38,
+            "turtle": {
+              "brain": "CALM",
+              "drift": 0.0,
+              "speed": 238.0,
+              "speed_scale": 1.0,
+              "state": "LEAPING",
+              "x": 8229.0,
+              "y": 210.3
+            }
+          },
+          "from": "turtle",
+          "t": 1.38,
+          "to": "rabbit",
+          "x": 8229.0
+        },
+        {
+          "before": {
+            "control": "turtle",
+            "rabbit": {
+              "brain": "CALM",
+              "drift": 0.0,
+              "state": "FALLING",
+              "x": 8397.6,
+              "y": -31.7
+            },
+            "t": 2.05,
+            "turtle": {
+              "brain": "CALM",
+              "drift": 0.0,
+              "speed": 238.0,
+              "speed_scale": 1.0,
+              "state": "LEAPING",
+              "x": 8387.7,
+              "y": 203.9
+            }
+          },
+          "from": "rabbit",
+          "t": 2.05,
+          "to": "turtle",
+          "x": 8387.7
         }
       ],
       "tail": {
         "accident_detail": [
           {
             "from": "NONE",
-            "t": 1.68,
+            "t": 18.92,
             "to": "RABBIT_STUN",
-            "x": 8270.3
+            "x": 12232.3
           },
           {
             "from": "RABBIT_STUN",
-            "t": 2.48,
+            "t": 19.72,
             "to": "NONE",
-            "x": 8387.8
-          },
-          {
-            "from": "NONE",
-            "t": 5.78,
-            "to": "RABBIT_STUN",
-            "x": 9108.1
-          },
-          {
-            "from": "RABBIT_STUN",
-            "t": 6.58,
-            "to": "NONE",
-            "x": 9225.6
-          },
-          {
-            "from": "NONE",
-            "t": 16.48,
-            "to": "RABBIT_STUN",
-            "x": 11154.0
-          },
-          {
-            "from": "RABBIT_STUN",
-            "t": 17.28,
-            "to": "NONE",
-            "x": 11271.6
+            "x": 12349.9
           }
         ],
-        "accidents": 6,
-        "hits": 4,
+        "accidents": 2,
+        "hits": 2,
         "hits_detail": [
-          {
-            "group": "bird2",
-            "rabbit": {
-              "brain": "CALM",
-              "drift": 0.0,
-              "state": "STUNNED",
-              "x": 8270.3,
-              "y": 276.0
-            },
-            "roles": [
-              "rabbit"
-            ],
-            "t": 1.68,
-            "turtle": {
-              "brain": "CALM",
-              "drift": 0.0,
-              "speed": 132.0,
-              "speed_scale": 1.0,
-              "state": "CRUISING",
-              "x": 8270.3,
-              "y": 334.0
-            }
-          },
-          {
-            "group": "beam1",
-            "rabbit": {
-              "brain": "CALM",
-              "drift": 0.0,
-              "state": "STUNNED",
-              "x": 9108.1,
-              "y": 276.0
-            },
-            "roles": [
-              "rabbit"
-            ],
-            "t": 5.78,
-            "turtle": {
-              "brain": "CALM",
-              "drift": 0.0,
-              "speed": 132.0,
-              "speed_scale": 1.0,
-              "state": "CRUISING",
-              "x": 9108.1,
-              "y": 334.0
-            }
-          },
           {
             "group": "shark3",
             "rabbit": {
               "brain": "CALM",
               "drift": 0.0,
               "state": "RIDING",
-              "x": 10548.6,
+              "x": 11228.0,
               "y": 276.0
             },
             "roles": [
               "turtle"
             ],
-            "t": 12.42,
+            "t": 13.53,
             "turtle": {
               "brain": "CALM",
               "drift": 0.0,
               "speed": 0.0,
               "speed_scale": 1.0,
               "state": "SINKING",
-              "x": 10548.6,
+              "x": 11228.0,
               "y": 334.0
             }
           },
           {
-            "group": "beam3",
+            "group": "rock4",
             "rabbit": {
               "brain": "CALM",
               "drift": 0.0,
               "state": "STUNNED",
-              "x": 11154.0,
-              "y": 276.0
+              "x": 12232.3,
+              "y": 322.4
             },
             "roles": [
               "rabbit"
             ],
-            "t": 16.48,
+            "t": 18.92,
             "turtle": {
               "brain": "CALM",
               "drift": 0.0,
-              "speed": 144.0,
+              "speed": 155.4,
               "speed_scale": 1.0,
-              "state": "CRUISING",
-              "x": 11154.0,
-              "y": 334.0
+              "state": "DUNKED",
+              "x": 12232.3,
+              "y": 380.4
             }
           }
         ],
-        "mistakes": 4,
+        "mistakes": 2,
         "passed_groups": [
-          "bird2",
+          "wall1",
           "beam1",
           "shark3",
           "beam3"
@@ -1105,7 +1438,7 @@
       "entries": {
         "gate1": {
           "control": "turtle",
-          "entry_lead_px": -1087.3,
+          "entry_lead_px": -1087.7,
           "group": "gate1",
           "kind": "DIVE_GATE",
           "partner_drift": 0.0,
@@ -1114,7 +1447,7 @@
             "brain": "CALM",
             "drift": 0.0,
             "state": "RIDING",
-            "x": 3487.3,
+            "x": 3487.7,
             "y": 276.0
           },
           "required": "dive",
@@ -1123,16 +1456,16 @@
           "turtle": {
             "brain": "CALM",
             "drift": 0.0,
-            "speed": 220.0,
+            "speed": 234.0,
             "speed_scale": 1.0,
             "state": "CRUISING",
-            "x": 3487.3,
+            "x": 3487.7,
             "y": 334.0
           }
         },
         "log1": {
           "control": "turtle",
-          "entry_lead_px": 134.3,
+          "entry_lead_px": 132.2,
           "group": "log1",
           "kind": "FLOATING_LOG",
           "partner_drift": 0.0,
@@ -1141,25 +1474,25 @@
             "brain": "CALM",
             "drift": 0.0,
             "state": "RIDING",
-            "x": 3945.7,
+            "x": 3947.8,
             "y": 270.8
           },
           "required": "jump+shift+dive",
           "start": 4080.0,
-          "t": 2.12,
+          "t": 1.97,
           "turtle": {
             "brain": "CALM",
             "drift": 0.0,
-            "speed": 220.0,
+            "speed": 238.0,
             "speed_scale": 1.0,
             "state": "LEAPING",
-            "x": 3945.7,
+            "x": 3947.8,
             "y": 328.8
           }
         },
         "rock2": {
           "control": "turtle",
-          "entry_lead_px": -247.3,
+          "entry_lead_px": -247.7,
           "group": "rock2",
           "kind": "SURFACE_ROCK",
           "partner_drift": 0.0,
@@ -1168,7 +1501,7 @@
             "brain": "CALM",
             "drift": 0.0,
             "state": "RIDING",
-            "x": 3487.3,
+            "x": 3487.7,
             "y": 276.0
           },
           "required": "jump",
@@ -1177,10 +1510,10 @@
           "turtle": {
             "brain": "CALM",
             "drift": 0.0,
-            "speed": 220.0,
+            "speed": 234.0,
             "speed_scale": 1.0,
             "state": "CRUISING",
-            "x": 3487.3,
+            "x": 3487.7,
             "y": 334.0
           }
         }
@@ -1189,48 +1522,68 @@
       "feedback": [
         {
           "kind": "pop",
-          "t": 2.1,
-          "text": "跃起！"
+          "t": 1.95,
+          "text": ""
         },
         {
           "kind": "hit",
-          "t": 2.48,
-          "text": "下潜太晚 - 壳撞上浮木！"
+          "t": 2.25,
+          "text": "被掀翻了！"
         },
         {
           "kind": "hit",
-          "t": 2.48,
-          "text": "咚！乌龟被弹回来了（3/6）"
+          "t": 2.25,
+          "text": "乌龟撞上去了！"
         },
         {
           "kind": "hit",
-          "t": 3.6,
-          "text": "下潜太晚 - 壳撞上浮木！"
+          "t": 3.32,
+          "text": "被掀翻了！"
         },
         {
           "kind": "hit",
-          "t": 3.6,
-          "text": "咚！乌龟被弹回来了（4/6）"
+          "t": 3.32,
+          "text": "乌龟撞上去了！"
         },
         {
           "kind": "hit",
-          "t": 4.97,
-          "text": "下潜太晚 - 壳撞上浮木！"
+          "t": 4.65,
+          "text": "被掀翻了！"
         },
         {
           "kind": "hit",
-          "t": 4.97,
-          "text": "咚！乌龟被弹回来了（5/6）"
+          "t": 4.65,
+          "text": "乌龟撞上去了！"
         },
         {
           "kind": "hit",
-          "t": 6.33,
-          "text": "下潜太晚 - 壳撞上浮木！"
+          "t": 6.0,
+          "text": "被掀翻了！"
         },
         {
           "kind": "hit",
-          "t": 6.33,
-          "text": "咚！乌龟被弹回来了（6/6）"
+          "t": 6.0,
+          "text": "乌龟撞上去了！"
+        },
+        {
+          "kind": "hit",
+          "t": 7.33,
+          "text": "被掀翻了！"
+        },
+        {
+          "kind": "hit",
+          "t": 7.33,
+          "text": "乌龟撞上去了！"
+        },
+        {
+          "kind": "hit",
+          "t": 8.67,
+          "text": "被掀翻了！"
+        },
+        {
+          "kind": "hit",
+          "t": 8.67,
+          "text": "乌龟撞上去了！"
         }
       ],
       "hits": [
@@ -1240,21 +1593,21 @@
             "brain": "CALM",
             "drift": 0.0,
             "state": "RIDING",
-            "x": 4030.0,
-            "y": 162.9
+            "x": 4019.2,
+            "y": 182.8
           },
           "roles": [
             "turtle"
           ],
-          "t": 2.5,
+          "t": 2.27,
           "turtle": {
             "brain": "CALM",
             "drift": 0.0,
             "speed": 0.0,
             "speed_scale": 1.0,
             "state": "SINKING",
-            "x": 4030.0,
-            "y": 220.9
+            "x": 4019.2,
+            "y": 240.8
           }
         }
       ],
@@ -1266,21 +1619,21 @@
             "brain": "CALM",
             "drift": 0.0,
             "state": "RIDING",
-            "x": 4030.0,
-            "y": 162.9
+            "x": 4019.2,
+            "y": 182.8
           },
           "reason": "mistake:TURTLE_DIVE_LATE",
-          "t": 2.5,
+          "t": 2.27,
           "turtle": {
             "brain": "CALM",
             "drift": 0.0,
             "speed": 0.0,
             "speed_scale": 1.0,
             "state": "SINKING",
-            "x": 4030.0,
-            "y": 220.9
+            "x": 4019.2,
+            "y": 240.8
           },
-          "x": 4030.0
+          "x": 4019.2
         },
         {
           "control": "turtle",
@@ -1289,21 +1642,44 @@
             "brain": "CALM",
             "drift": 0.0,
             "state": "RIDING",
-            "x": 4029.9,
+            "x": 4018.7,
             "y": 276.0
           },
           "reason": "mistake:TURTLE_DIVE_LATE",
-          "t": 4.98,
+          "t": 4.67,
           "turtle": {
             "brain": "CALM",
             "drift": 0.0,
             "speed": 0.0,
             "speed_scale": 1.0,
             "state": "SINKING",
-            "x": 4029.9,
+            "x": 4018.7,
             "y": 334.0
           },
-          "x": 4029.9
+          "x": 4018.7
+        },
+        {
+          "control": "turtle",
+          "points": -100,
+          "rabbit": {
+            "brain": "CALM",
+            "drift": 0.0,
+            "state": "RIDING",
+            "x": 4020.1,
+            "y": 276.0
+          },
+          "reason": "mistake:TURTLE_DIVE_LATE",
+          "t": 7.35,
+          "turtle": {
+            "brain": "CALM",
+            "drift": 0.0,
+            "speed": 0.0,
+            "speed_scale": 1.0,
+            "state": "SINKING",
+            "x": 4020.1,
+            "y": 334.0
+          },
+          "x": 4020.1
         }
       ],
       "score_log": [
@@ -1314,21 +1690,21 @@
             "brain": "CALM",
             "drift": 0.0,
             "state": "RIDING",
-            "x": 4030.0,
-            "y": 162.9
+            "x": 4019.2,
+            "y": 182.8
           },
           "reason": "mistake:TURTLE_DIVE_LATE",
-          "t": 2.5,
+          "t": 2.27,
           "turtle": {
             "brain": "CALM",
             "drift": 0.0,
             "speed": 0.0,
             "speed_scale": 1.0,
             "state": "SINKING",
-            "x": 4030.0,
-            "y": 220.9
+            "x": 4019.2,
+            "y": 240.8
           },
-          "x": 4030.0
+          "x": 4019.2
         },
         {
           "control": "turtle",
@@ -1337,26 +1713,49 @@
             "brain": "CALM",
             "drift": 0.0,
             "state": "RIDING",
-            "x": 4029.9,
+            "x": 4018.7,
             "y": 276.0
           },
           "reason": "mistake:TURTLE_DIVE_LATE",
-          "t": 4.98,
+          "t": 4.67,
           "turtle": {
             "brain": "CALM",
             "drift": 0.0,
             "speed": 0.0,
             "speed_scale": 1.0,
             "state": "SINKING",
-            "x": 4029.9,
+            "x": 4018.7,
             "y": 334.0
           },
-          "x": 4029.9
+          "x": 4018.7
+        },
+        {
+          "control": "turtle",
+          "points": -100,
+          "rabbit": {
+            "brain": "CALM",
+            "drift": 0.0,
+            "state": "RIDING",
+            "x": 4020.1,
+            "y": 276.0
+          },
+          "reason": "mistake:TURTLE_DIVE_LATE",
+          "t": 7.35,
+          "turtle": {
+            "brain": "CALM",
+            "drift": 0.0,
+            "speed": 0.0,
+            "speed_scale": 1.0,
+            "state": "SINKING",
+            "x": 4020.1,
+            "y": 334.0
+          },
+          "x": 4020.1
         }
       ],
       "segments": {
         "C_alternating": {
-          "accident_count": 2,
+          "accident_count": 3,
           "bro_meter": 0,
           "control": "turtle",
           "groups": [
@@ -1370,7 +1769,7 @@
             "brain": "CALM",
             "drift": 0.0,
             "state": "RIDING",
-            "x": 4029.4,
+            "x": 4018.9,
             "y": 276.0
           },
           "t": 26.02,
@@ -1380,10 +1779,10 @@
             "speed": 0.0,
             "speed_scale": 1.0,
             "state": "SINKING",
-            "x": 4029.4,
+            "x": 4018.9,
             "y": 334.0
           },
-          "x": 4029.4
+          "x": 4018.9
         }
       },
       "shift_traces": [],
@@ -1399,25 +1798,25 @@
               "brain": "CALM",
               "drift": 0.0,
               "state": "RIDING",
-              "x": 4030.0,
-              "y": 162.9
+              "x": 4019.2,
+              "y": 182.8
             },
             "roles": [
               "turtle"
             ],
-            "t": 2.5,
+            "t": 2.27,
             "turtle": {
               "brain": "CALM",
               "drift": 0.0,
               "speed": 0.0,
               "speed_scale": 1.0,
               "state": "SINKING",
-              "x": 4030.0,
-              "y": 220.9
+              "x": 4019.2,
+              "y": 240.8
             }
           }
         ],
-        "mistakes": 2,
+        "mistakes": 3,
         "passed_groups": []
       }
     },
@@ -1428,13 +1827,13 @@
       "feedback": [
         {
           "kind": "hit",
-          "t": 1.35,
-          "text": "下潜太晚 - 壳撞上浮木！"
+          "t": 1.33,
+          "text": "被掀翻了！"
         },
         {
           "kind": "hit",
-          "t": 1.35,
-          "text": "咚！乌龟被弹回来了（6/6）"
+          "t": 1.33,
+          "text": "乌龟撞上去了！"
         }
       ],
       "hits": [
@@ -1444,20 +1843,20 @@
             "brain": "CALM",
             "drift": 0.0,
             "state": "RIDING",
-            "x": 4029.0,
+            "x": 4021.6,
             "y": 276.0
           },
           "roles": [
             "turtle"
           ],
-          "t": 1.37,
+          "t": 1.35,
           "turtle": {
             "brain": "CALM",
-            "drift": 0.0,
+            "drift": 1.35,
             "speed": 0.0,
             "speed_scale": 1.0,
             "state": "SINKING",
-            "x": 4029.0,
+            "x": 4021.6,
             "y": 334.0
           }
         }
@@ -1470,21 +1869,21 @@
             "brain": "CALM",
             "drift": 0.0,
             "state": "RIDING",
-            "x": 4029.0,
+            "x": 4021.6,
             "y": 276.0
           },
           "reason": "mistake:TURTLE_DIVE_LATE",
-          "t": 1.37,
+          "t": 1.35,
           "turtle": {
             "brain": "CALM",
-            "drift": 0.0,
+            "drift": 1.35,
             "speed": 0.0,
             "speed_scale": 1.0,
             "state": "SINKING",
-            "x": 4029.0,
+            "x": 4021.6,
             "y": 334.0
           },
-          "x": 4029.0
+          "x": 4021.6
         }
       ],
       "score_log": [
@@ -1495,21 +1894,21 @@
             "brain": "CALM",
             "drift": 0.0,
             "state": "RIDING",
-            "x": 4029.0,
+            "x": 4021.6,
             "y": 276.0
           },
           "reason": "mistake:TURTLE_DIVE_LATE",
-          "t": 1.37,
+          "t": 1.35,
           "turtle": {
             "brain": "CALM",
-            "drift": 0.0,
+            "drift": 1.35,
             "speed": 0.0,
             "speed_scale": 1.0,
             "state": "SINKING",
-            "x": 4029.0,
+            "x": 4021.6,
             "y": 334.0
           },
-          "x": 4029.0
+          "x": 4021.6
         }
       ],
       "segments": {
@@ -1527,20 +1926,20 @@
             "brain": "CALM",
             "drift": 0.0,
             "state": "RIDING",
-            "x": 4029.0,
+            "x": 4021.6,
             "y": 276.0
           },
           "t": 34.02,
           "turtle": {
             "brain": "CALM",
-            "drift": 0.0,
+            "drift": 1.35,
             "speed": 0.0,
             "speed_scale": 1.0,
             "state": "SINKING",
-            "x": 4029.0,
+            "x": 4021.6,
             "y": 334.0
           },
-          "x": 4029.0
+          "x": 4021.6
         },
         "E_recovery": {
           "accident_count": 1,
@@ -1559,7 +1958,7 @@
           "t": 34.02,
           "turtle": {
             "brain": "CALM",
-            "drift": 0.0,
+            "drift": 1.35,
             "speed": 0.0,
             "speed_scale": 1.0,
             "state": "SINKING",
@@ -1585,20 +1984,20 @@
               "brain": "CALM",
               "drift": 0.0,
               "state": "RIDING",
-              "x": 4029.0,
+              "x": 4021.6,
               "y": 276.0
             },
             "roles": [
               "turtle"
             ],
-            "t": 1.37,
+            "t": 1.35,
             "turtle": {
               "brain": "CALM",
-              "drift": 0.0,
+              "drift": 1.35,
               "speed": 0.0,
               "speed_scale": 1.0,
               "state": "SINKING",
-              "x": 4029.0,
+              "x": 4021.6,
               "y": 334.0
             }
           }
@@ -1613,17 +2012,17 @@
     "checks": 30,
     "failed": 24,
     "failures": [
-      "A 连续兔子专属：rock3/beam2 都通过（[\"bird2\", \"beam1\", \"shark3\", \"beam3\"]）",
-      "A 两连没有撞（hits=4）",
+      "A 连续兔子专属：rock3/beam2 都通过（[\"wall1\", \"beam1\", \"shark3\", \"beam3\"]）",
+      "A 两连没有撞（hits=2）",
       "A 不切乌龟时它的神游确实在升级（[]，末段 drift=0.00）",
-      "B 连续乌龟专属：wall1/gate2 都通过（[\"bird2\", \"beam1\", \"shark3\", \"beam3\"]）",
-      "B 整段没有撞（hits=4, mistakes=4）",
+      "B 连续乌龟专属：wall1/gate2 都通过（[\"wall1\", \"beam1\", \"shark3\", \"beam3\"]）",
+      "B 整段没有撞（hits=2, mistakes=2）",
       "B 切手时乌龟带着 A 留下的神游（CALM drift=0.00）",
       "B 切手后到 gate2 已在恢复（乌龟 drift 0.00→0.00）",
       "B 伙伴失控中仍完成组合：墙前兔子是 CALM（drift=0.00）且墙过了",
-      "B 全程无事故（accidents=6）",
+      "B 全程无事故（accidents=2）",
       "C 交替：gate1/rock2/log1/shark1 都通过（[]）",
-      "C 整段没有撞（hits=1, mistakes=2）",
+      "C 整段没有撞（hits=1, mistakes=3）",
       "C 交替：龟→兔、兔→龟两次换手都发生（0 次）",
       "C 浮木组合：进组时控兔子起跳（control=turtle, rabbit=RIDING）",
       "C 浮木组合：起跳后在浮木前切到乌龟（记录到 shift）",

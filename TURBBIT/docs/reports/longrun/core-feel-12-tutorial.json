@@ -3,17 +3,17 @@
     {
       "detail": "line/hint step1",
       "name": "step1_prompt",
-      "ok": true
+      "ok": false
     },
     {
       "detail": "line step2, no step1",
       "name": "step2_replaces_step1",
-      "ok": true
+      "ok": false
     },
     {
-      "detail": "step=1 (expect 2)",
+      "detail": "step=2 (expect 2)",
       "name": "early_action_advances",
-      "ok": false
+      "ok": true
     },
     {
       "detail": "line step3 stable",

@@ -21,12 +21,12 @@
       "flip_move_px": -66.8,
       "flip_t_at_hit": 0.0,
       "mount_end": "RIDING",
-      "speed_at_cruise": 220.0,
+      "speed_at_cruise": 238.0,
       "state_at_cruise": "CRUISING",
       "turtle_accident": false,
       "turtle_accident_end": false,
-      "turtle_base_speed": 220.0,
-      "turtle_speed_end": 220.0,
+      "turtle_base_speed": 238.0,
+      "turtle_speed_end": 238.0,
       "turtle_state_end": "CRUISING"
     },
     "flip_no_clip": {
@@ -34,16 +34,16 @@
       "flip_frames": 53,
       "frames": 72,
       "intersect_frames": 0,
-      "log_left_x": 4080.0,
+      "log_left_x": 4072.2,
       "log_rect": [
-        4080.0,
-        192.0,
-        4112.0,
-        407.0
+        4072.2,
+        198.2,
+        4119.8,
+        413.2
       ],
-      "max_shell_right_x": 4077.7,
-      "turtle_x": 3988.9,
-      "turtle_y": 333.1
+      "max_shell_right_x": 4069.9,
+      "turtle_x": 3985.0,
+      "turtle_y": 333.3
     },
     "formal_track": {
       "final_accident_state": "NONE",
@@ -54,9 +54,9 @@
       "flip_state": "CRUISING",
       "flip_time_s": 5.02,
       "flip_triggered": false,
-      "rabbit_water_t": 0.98,
+      "rabbit_water_t": 0.3,
       "rabbit_water_triggered": true,
-      "rescue_after_water_s": 1.67,
+      "rescue_after_water_s": 2.73,
       "rescue_caught": true,
       "rescue_success_count": 1
     },
@@ -82,7 +82,7 @@
       "fall_frames": 0,
       "last_reason": "caught",
       "last_result": "caught",
-      "max_implied_speed": 935.7,
+      "max_implied_speed": 949.5,
       "mount_state": "RIDING",
       "rabbit_state": "RIDING",
       "recovered_frame": 14,
@@ -93,14 +93,14 @@
           0.17,
           "CARRYING",
           [
-            5023.81982421875,
+            5025.72412109375,
             292.3427734375
           ],
           [
-            5036.58203125,
+            5038.83447265625,
             334.0
           ],
-          220.0
+          238.0
         ]
       ],
       "water_frames": 0
@@ -119,6 +119,6 @@
     "formal: flip does not freeze play (moved -67 px while flipped)",
     "formal: flip ends within 1.0 s (5.02 s)"
   ],
-  "generated_at": "2026-11-22T15:54:16",
+  "generated_at": "2026-11-28T00:30:01",
   "note": "P5 角色反馈：直接跑正式 race.gd 的落水/救援与浪击掀翻；引擎输入代理，不是真人试玩。"
 }
