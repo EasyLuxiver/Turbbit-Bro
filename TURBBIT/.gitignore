@@ -31,3 +31,6 @@ node_modules/
 
 # 试听用的临时素材（原文件在 assets/ / audio_final/）
 _audition/
+
+# 编辑器插件（开发工具，与游戏无关，不进公开仓库）
+addons/godot_mcp/

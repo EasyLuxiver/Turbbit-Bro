@@ -1,0 +1,36 @@
+TURBBIT BRO!
+Copyright (c) 2026 TURBBIT BRO! Team
+All rights reserved / 保留所有权利
+
+本文件适用于本仓库中 TURBBIT/ 目录下的作品，包括源代码、美术、音频、文本
+及其他全部内容（以下简称“本作品”）。
+
+允许：
+- 查看本仓库的内容；
+- 下载并游玩本项目发布的游戏。
+
+未经版权所有者事先书面许可，不得：
+- 复制、修改、再分发本作品的任何部分；
+- 将本作品的代码、美术或音频用于其他项目或衍生作品；
+- 将本作品或其素材用于商业用途。
+
+第三方组件（Godot Engine、字体等）遵循各自协议，见 TURBBIT/THIRD_PARTY.md。
+
+---
+
+This work (everything under the TURBBIT/ directory: source code, artwork, audio,
+text and other assets) is created by the TURBBIT BRO! Team.
+
+All rights reserved.
+
+You may:
+- view the contents of this repository;
+- download and play the released game.
+
+You may not, without prior written permission from the copyright holders:
+- copy, modify or redistribute any part of this work;
+- use its code, artwork or audio in other projects or derivative works;
+- use this work or its assets commercially.
+
+Third-party components (Godot Engine, fonts, etc.) remain under their own
+licenses; see TURBBIT/THIRD_PARTY.md.

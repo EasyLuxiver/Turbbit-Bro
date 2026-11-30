@@ -1,0 +1,13 @@
+荆南圆体 KeinannMaruPOP（子集）
+来源：https://yattyann.booth.pm/items/7090983
+协议：SIL Open Font License 1.1
+
+本项目使用 fontTools 生成的字体子集（只保留游戏用到的字形），未修改字形设计。
+完整协议文本见同目录 `OFL.txt`（SIL Open Font License 1.1）。
+
+要点（以 OFL 1.1 原文为准）：
+- 个人或企业均可免费商用，无需付费，无需标明原作者；
+- 可自由传播、分享，可安装于系统/软件/APP，可与软件捆绑再分发；
+- 可修改，但修改后的字体必须以同一 OFL 1.1 协议公开；
+- 禁止单独出售字体文件（OTF/TTF）；
+- 不得用于违法行为。
