@@ -74,6 +74,10 @@ var oxygen_phase: String = "SAFE"
 var turtle_speed: float = 220.0
 var accident_state: String = "NONE"
 var accident_count: int = 0
+## 2026-11-30（制作人）：给制作人员名单的成绩单——按“障碍 / 落水 / 缺氧”粗分。
+var hit_obstacle := 0
+var hit_water := 0
+var hit_oxygen := 0
 var pickup_count: int = 0
 var slide_progress: float = 0.0
 var pickup_window: bool = false
@@ -385,6 +389,9 @@ func _reset_run() -> void:
 	turtle_speed = 220.0
 	accident_state = "NONE"
 	accident_count = 0
+	hit_obstacle = 0
+	hit_water = 0
+	hit_oxygen = 0
 	caught_wizard = false
 	pickup_count = 0
 	slide_progress = 0.0
@@ -463,6 +470,13 @@ func note_mistake(reason: String, role: String = "") -> void:
 		who = _role_for_reason(reason)
 	last_mistake_role = who
 	accident_count += 1
+	match reason:
+		"RABBIT_WATER", "RABBIT_AIR":
+			hit_water += 1
+		"OXYGEN_OUT":
+			hit_oxygen += 1
+		_:
+			hit_obstacle += 1
 	perfect_streak = 0
 	add_score(-100, "mistake:" + reason)
 	if who not in ["rabbit", "turtle"]:

@@ -1,0 +1,39 @@
+﻿TURBBIT BRO! - 当前游戏在用的音效清单（2026-11-30）
+共 32 条。文件名格式：序号_中文名（用途）.wav
+全部来自 assets/audio/，是游戏里实际会触发的音效。
+请音乐同学试听，判断哪条需要重做或调整。
+
+序号  中文名  |  游戏内事件ID  |  用在哪
+------------------------------------------------------------
+01  撞河蚌  |  clam_hit  |  乌龟潜下时撞到河蚌闸
+02  撞墙  |  wall_hit  |  乌龟跃起撞到高墙
+03  撞浮木  |  log_hit  |  乌龟撞到浮木
+04  撞浮标  |  buoy_hit  |  乌龟撞到水面浮标
+05  撞河豚  |  puffer_hit  |  兔子撞到普通河豚
+06  河豚群重击  |  hit_hard  |  撞进暴躁河豚群
+07  鲨鱼咬  |  shark_hit  |  单只鲨鱼或鲨群咬中
+08  撞海鸥  |  gull_hit  |  兔子撞到海鸥
+09  海鸥尖叫  |  bird_screech  |  海鸥俯冲前预警
+10  轻撞一  |  hit_soft_01  |  兔子短硬直
+11  轻撞二  |  hit_soft_02  |  无材质音的软闷撞
+12  乌龟撞晕  |  turtle_bonk  |  壳顶障碍的卡通闷响
+13  救援失败  |  rescue_fail  |  没接住兔子
+14  接住兔子  |  catch  |  乌龟接住兔子落壳
+15  落壳闷响  |  rabbit_land  |  兔子落回壳上或下蹲
+16  落水大水花  |  splash_big_02  |  兔子掉进水里
+17  小水花  |  splash_small  |  上岸或落地
+18  乌龟下潜  |  turtle_dive  |  按↓入水
+19  乌龟上浮  |  turtle_surface  |  松开↓浮出水面
+20  兔子起跳  |  rabbit_jump_01  |  Q弹起跳水声
+21  起跳嘿声  |  turtle_leap  |  兔子或乌龟起跳的人声
+22  换人  |  shift  |  SHIFT 切换角色
+23  体力耗尽  |  stamina_exhausted  |  乌龟力竭
+24  氧气告急  |  oxygen_low  |  氧气进入低值
+25  药水摔碎  |  glass_break  |  连环画瓶子摔碎
+26  冲过终点  |  finish  |  抵达终点
+27  结算提示  |  result_sting  |  结算页开场
+28  失败提示  |  fail_sting  |  失败页开场
+29  菜单移动  |  ui_move  |  菜单上下移动
+30  暂停  |  ui_pause  |  打开暂停
+31  继续  |  ui_resume  |  关闭暂停
+32  鲨鱼瞄准  |  shark_tell  |  预留，目前只做淡出

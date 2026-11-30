@@ -140,6 +140,18 @@ const KIND_SPEC := {
 # Phase V（P1-4）把 Z1 的组合提前到 log1=6400（首次协同 ≈27.3 s），
 # 后面的单角色间距全部保持 ≥3.5 s 基线（最小 818 px = 3.72 s）。
 # 单角色最小尾端间距 900 px（Z1 4.09 s / Z2 4.25 s / Z3 3.85 s），都高于 3.5 s 基线。
+## 2026-11-30（制作人）：理论满分——每组按最优动作 + 全部接力 + 3 次合拍。
+static func max_score() -> int:
+	var total := 0
+	var relays := 0
+	for g in groups():
+		var k := String(g.get("kind", ""))
+		total += 300 if k == "HIGH_WALL" else (250 if k == "FLOATING_LOG" else 150)
+		if bool(g.get("relay", false)):
+			relays += 1
+	return total + relays * 100 + 300
+
+
 const GROUPS := [
 	# ---- Zone 1：教学。----
 	# P1-4（TBB-SHIFT-FEEL-03）：首 35 s 的节奏由“站位”决定，不加大字教学。

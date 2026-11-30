@@ -3,6 +3,7 @@ extends Control
 ## 中央是“兔子举着乌龟、身上沾着史莱姆药水”的场景，中央偏下是纯文字菜单。
 ## 不使用矩形按钮/面板作为主菜单；设置/退出确认沿用已有纸面子页。
 
+const LevelDataScript = preload("res://scripts/systems/level_data.gd")
 const UiTheme = preload("res://scripts/ui/ui_theme.gd")
 const BrushOption = preload("res://scripts/ui/brush_option_button.gd")
 const SettingsPanelScript = preload("res://scripts/ui/settings_panel.gd")
@@ -12,7 +13,7 @@ const OPT_UNSEL := Color(1.0, 0.96, 0.88)
 const OPT_SEL := Color(1.0, 0.82, 0.42)
 const OPT_DARK := Color(0.16, 0.09, 0.05)
 ## 2026-11-28（制作人）：电影式谢幕。纯文字、中英双行，从屏幕下方向上滚。
-const CREDIT_ROLL_TIME := 26.0
+const CREDIT_ROLL_TIME := 34.0
 ## 2026-11-28（制作人）：语言是中文就显示中文、是英文就显示英文——
 ## 不是中英同时出现。职位名走 Locale，名字本身不翻译。
 const CREDITS := [
@@ -430,6 +431,19 @@ func _press_scale(b: Button, s: float) -> void:
 
 ## 2026-11-28（制作人）：电影式谢幕——纯文字、中英双行，整列从屏幕下方向上滚。
 ## 不引入任何素材：只画字，字体沿用游戏的荆南圆体。
+## 数字加千分位，名单里读起来轻一点。
+func _fmt_num(v: int) -> String:
+	var t := str(v)
+	var out := ""
+	var c := 0
+	for i in range(t.length() - 1, -1, -1):
+		out = t[i] + out
+		c += 1
+		if c % 3 == 0 and i > 0:
+			out = "," + out
+	return out
+
+
 func _build_credits_roll(layer: Control) -> void:
 	var vp := get_viewport_rect().size
 	var shade := ColorRect.new()
@@ -465,6 +479,26 @@ func _build_credits_roll(layer: Control) -> void:
 	_roll_line("", 10, Color.TRANSPARENT, 10)
 	_roll_line(Locale.t("credits.thanks"), 30,
 		Color(1.0, 0.85, 0.35), 24)
+	# 2026-11-30（制作人）：名单最后放本次冒险的成绩单——和结算页不重复：
+	# 这里只给“撞了哪类 / 历史最高 / 满分还差多少”。
+	_roll_line("", 10, Color.TRANSPARENT, 26)
+	_roll_line(Locale.t("credits.stats_header"), 26,
+		Color(1.0, 0.85, 0.35), 16)
+	# 2026-11-30（制作人）：哎哟喂 N 次 / 喝了 N 口海水，不做零失误特殊台词。
+	_roll_line(Locale.t("credits.stats_ouch",
+		[str(GameManager.hit_obstacle)]), 24, Color(0.92, 0.96, 1.0), 12)
+	_roll_line(Locale.t("credits.stats_water",
+		[str(GameManager.hit_water)]), 24, Color(0.92, 0.96, 1.0), 12)
+	if GameManager.hit_oxygen > 0:
+		_roll_line(Locale.t("credits.stats_oxygen",
+			[str(GameManager.hit_oxygen)]), 22, Color(0.92, 0.96, 1.0), 12)
+	_roll_line(Locale.t("credits.stats_best",
+		[_fmt_num(maxi(GameManager.best_score, 0))]),
+		24, Color(0.92, 0.96, 1.0), 12)
+	var max_score: int = LevelDataScript.max_score()
+	_roll_line(Locale.t("credits.stats_max", [_fmt_num(max_score),
+		_fmt_num(maxi(max_score - maxi(GameManager.best_score, 0), 0))]),
+		24, Color(1.0, 0.85, 0.35), 16)
 
 	# 固定不动的返回提示（不进滚动列）。
 	var hint := Label.new()
@@ -504,7 +538,8 @@ func _tick_credits_roll(delta: float) -> void:
 	var vh: float = _credits_view.size.y
 	var ch: float = _credits_col.size.y
 	var p := clampf(_credits_t / CREDIT_ROLL_TIME, 0.0, 1.0)
-	_credits_col.position.y = vh - (vh + ch) * p
+	# 2026-11-30（制作人）：滚完时让“本次冒险”块留在画面里，而不是全部滚出去。
+	_credits_col.position.y = lerpf(vh, vh * 0.22 - ch, p)
 
 
 func _on_credits() -> void:

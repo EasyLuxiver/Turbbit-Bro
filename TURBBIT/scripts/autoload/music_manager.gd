@@ -10,6 +10,10 @@ var _bus := -1
 var _music: AudioStreamPlayer
 var _music_b: AudioStreamPlayer
 var _active_is_a := true
+## 2026-11-30（制作人）：音乐用“尾部交叉淡入”循环——她的剪辑尾巴带淡出，
+## 直接 loop 会每 60 多秒断一次；这里在结尾前 1.2 s 起第二条，叠进去。
+var _loop_active := false
+const LOOP_XFADE := 1.2
 var _amb_a: AudioStreamPlayer
 var _amb_b: AudioStreamPlayer
 var _current_music := ""
@@ -20,6 +24,28 @@ var _preview_player: AudioStreamPlayer
 
 const EMBED_DIR := "res://assets/audio/music/"
 const EXTS := [".ogg", ".wav", ".mp3"]
+
+
+func _process(_delta: float) -> void:
+	if not _loop_active or _paused:
+		return
+	var cur: AudioStreamPlayer = _music if _active_is_a else _music_b
+	if cur.stream == null or not cur.playing:
+		return
+	var left := cur.stream.get_length() - cur.get_playback_position()
+	if left <= LOOP_XFADE and left > 0.05:
+		var nxt: AudioStreamPlayer = _music_b if _active_is_a else _music
+		nxt.stream = cur.stream
+		nxt.volume_db = -40.0
+		nxt.play()
+		if _paused:
+			nxt.stream_paused = true
+		var tw := create_tween()
+		tw.tween_property(nxt, "volume_db", -8.0, LOOP_XFADE)
+		var tw2 := create_tween()
+		tw2.tween_property(cur, "volume_db", -40.0, LOOP_XFADE)
+		tw2.tween_callback(cur.stop)
+		_active_is_a = not _active_is_a
 
 
 func _ready() -> void:
@@ -136,12 +162,27 @@ func play(slot: String, fade: float = 0.6) -> void:
 		return
 	if _current_music == slot and (_music.playing or _music_b.playing):
 		return
+	# 2026-11-30（制作人）：缺的槽先找替身——intro/tutorial 用 comic，
+	# 分区用正赛主曲，避免“进场景突然没音乐”。
+	var resolved := slot
 	var path := _find(slot)
+	if path == "":
+		var alt := ""
+		match slot:
+			"intro", "tutorial":
+				alt = "comic"
+			"zone1", "zone2", "zone3":
+				alt = "race"
+		if alt != "":
+			path = _find(alt)
+			if path != "":
+				resolved = alt
 	if path == "":
 		# 这个槽还没给音乐：把当前曲子淡出，别留一个空播放器。
 		_fade_out_current(fade)
 		return
-	var st := _load(path, true)
+	# 音乐不做内置 loop，改由 _process 在结尾前交叉淡入。
+	var st := _load(path, false)
 	if st == null:
 		_fade_out_current(fade)
 		return
@@ -159,7 +200,8 @@ func play(slot: String, fade: float = 0.6) -> void:
 		tw2.tween_property(cur, "volume_db", -40.0, fade)
 		tw2.tween_callback(cur.stop)
 	_active_is_a = not _active_is_a
-	_current_music = slot
+	_current_music = resolved
+	_loop_active = true
 	music_started.emit(slot)
 
 
@@ -176,7 +218,11 @@ func _fade_out_current(fade: float) -> void:
 
 
 func play_zone(zid: int) -> void:
-	play("zone%d" % zid)
+	# 没有分区变奏时，用正赛主曲兜底。
+	var slot := "zone%d" % zid
+	if _find(slot) == "" and _find("race") != "":
+		slot = "race"
+	play(slot)
 	var amb: Array[String] = []
 	match zid:
 		1:
