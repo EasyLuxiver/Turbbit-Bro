@@ -9,7 +9,7 @@ const Tuning = preload("res://scripts/systems/tuning.gd")
 const GRAVITY := 1640.0
 ## 2026-11-28（制作人）：跳得太高（236 px ≈ 4 个体高），收到 190 px。
 ## 二段跳（乌龟跃起 + 兔子跳）仍然够得到章鱼触手上方的饭团，单跳仍然够不到。
-const JUMP_VELOCITY := -790.0
+const JUMP_VELOCITY := -760.0
 const AIR_ACCEL := 600.0
 ## FEEL-AIR：空中水平上限。基线 150（地面 220 的 68%）"推不动"；
 ## 制作人要求做 150/165/175 三档 A/B，默认取中间 165，race 用 --air=N 覆盖。
@@ -28,6 +28,8 @@ var slide := 0.0
 var air_base := 0.0
 ## P4：兔子自己吃到海藻后的跳跃初速倍率；窗口结束由 race 复位为 1.0。
 var jump_boost := 1.0
+## 2026-12-01：这一跳是否用掉了饭团加成（拖尾用绿色、变长）。
+var last_launch_boosted := false
 ## 表现标记：这一跳是不是 BRO OLLIE 的蹬踏二段（kick_velocity != 0）。
 ## 只给拆件动画读，不参与物理/判定。
 var combo_kick := false
@@ -248,6 +250,7 @@ func launch(mount_point: Vector2, turtle_speed: float,
 	var normal_launch := is_zero_approx(kick_velocity)
 	combo_kick = not normal_launch
 	var boost := jump_boost
+	last_launch_boosted = normal_launch and boost > 1.01
 	if normal_launch and snack_jump_pending:
 		snack_jump_pending = false
 		jump_boost = 1.0
@@ -257,7 +260,12 @@ func launch(mount_point: Vector2, turtle_speed: float,
 	air_base = turtle_speed
 	if is_zero_approx(kick_velocity):
 		kick_velocity = JUMP_VELOCITY * boost * height_scale
-	velocity = Vector2(turtle_speed + 90.0, kick_velocity)
+	# 2026-12-01（制作人）：前冲收到 +70（原来 +230 太远，壳接不住）；
+	# 矮跳（浮木 BRO DIVE）按高度反比补回来，跳跃距离不被缩短。
+	var fwd := 70.0
+	if height_scale < 0.999:
+		fwd = 70.0 / maxf(height_scale, 0.45)
+	velocity = Vector2(turtle_speed + fwd, kick_velocity)
 	air_speed_cap = INF
 
 

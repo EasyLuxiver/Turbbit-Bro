@@ -2,6 +2,7 @@ extends Node2D
 ## 兔子头顶的三颗氧气气泡。单独一层（z=41），压在憋气整身图（z=35）
 ## 和潜水正片叠底（z=39）之上，否则一憋气就看不见。
 var race: Node
+var _was_on := false
 
 
 func _ready() -> void:
@@ -10,7 +11,12 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	queue_redraw()
+	if race == null or not is_instance_valid(race):
+		return
+	var on: bool = race.has_method("oxygen_bubbles_visible") 		and race.oxygen_bubbles_visible()
+	if on or on != _was_on:
+		_was_on = on
+		queue_redraw()
 
 
 func _draw() -> void:

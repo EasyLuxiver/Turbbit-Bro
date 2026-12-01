@@ -125,6 +125,17 @@ var prompt_panel: PanelContainer
 var bro_portrait: Control
 var bro_say_label: Label
 var bro_say_t := 0.0
+## 2026-12-01（制作人）：台词不许“随便乱触发、快速闪过”。
+## 最短可读时长 2.8 s；播放不满 1 s 时新台词排队，不直接顶掉；同句 6 s 只出现一次。
+const SAY_MIN_HOLD := 1.0
+const SAY_DEDUPE_MS := 6000
+const SAY_SHORT := 2.8
+const SAY_LONG := 3.6
+var _say_dur := 2.8
+var _say_pending := ""
+var _say_pending_who := ""
+var _say_last_text := ""
+var _say_last_ms := -100000
 var hint_label: Label
 var prompt_label: Label
 var prompt_row: HBoxContainer
@@ -267,17 +278,16 @@ func _ready() -> void:
 	feedback_panel = _plain_panel()
 	_bottom_center.add_child(feedback_panel)
 	feedback_panel.add_child(feedback_row)
-	feedback_portrait = BroPortraitScript.new()
-	feedback_portrait.custom_minimum_size = Vector2(30, 30)
-	feedback_portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	feedback_row.add_child(feedback_portrait)
+	# 2026-12-01（制作人）：反馈文字里的角色词会自动出头像，这里不再额外放一个，
+	# 否则一条消息会出现两个兔子。
+	feedback_portrait = null
 	# 这两个 Label 只保留 .text/.visible 给旧测试查；显示走下面的头像行。
 	_api_box = VBoxContainer.new()
 	_api_box.visible = false
 	add_child(_api_box)
 	feedback_label = _label(_api_box, 26, GOLD)
 	feedback_label.visible = false
-	stamina_hint_label = _label(_bottom_center, 20, MUTED, true)
+	stamina_hint_label = _label(_bottom_center, 20, Color(1.0, 0.96, 0.84), true)
 	stamina_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_style_overlay_label(stamina_hint_label, 20)
 	stamina_hint_label.visible = false
@@ -285,14 +295,13 @@ func _ready() -> void:
 	# 不再是一行裸字压在水面上。
 	bro_panel = PanelContainer.new()
 	var bro_sb := StyleBoxFlat.new()
-	bro_sb.bg_color = Color(0.99, 0.96, 0.88, 0.94)
-	bro_sb.border_color = Color(0.30, 0.22, 0.14, 0.92)
-	bro_sb.set_border_width_all(2)
-	bro_sb.set_corner_radius_all(14)
-	bro_sb.content_margin_left = 14
-	bro_sb.content_margin_right = 16
-	bro_sb.content_margin_top = 6
-	bro_sb.content_margin_bottom = 6
+	# 和对白/反馈/提示统一：深色半透明底，不是奶油白底。
+	bro_sb.bg_color = Color(0.04, 0.07, 0.10, 0.42)
+	bro_sb.set_corner_radius_all(10)
+	bro_sb.content_margin_left = 10
+	bro_sb.content_margin_right = 10
+	bro_sb.content_margin_top = 3
+	bro_sb.content_margin_bottom = 3
 	bro_panel.add_theme_stylebox_override("panel", bro_sb)
 	bro_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_bottom_center.add_child(bro_panel)
@@ -300,17 +309,18 @@ func _ready() -> void:
 	bro_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	bro_row.add_theme_constant_override("separation", 8)
 	bro_panel.add_child(bro_row)
+	# 2026-12-01（制作人）：底部台词统一不带头像（避免两个兔子同时出现）。
 	bro_portrait = BroPortraitScript.new()
-	bro_row.add_child(bro_portrait)
+	bro_portrait.visible = false
 	bro_say_label = _label(bro_row, 24, TEXT, true)
 	# 奶油底上用深色字，不再描白边。
 	if Locale.heading_font != null:
 		bro_say_label.add_theme_font_override("font", Locale.heading_font)
 	bro_say_label.add_theme_color_override("font_color",
-		Color(0.22, 0.14, 0.08))
+		Color(1.0, 0.96, 0.84))
 	bro_say_label.add_theme_color_override("font_outline_color",
-		Color(0.0, 0.0, 0.0, 0.0))
-	bro_say_label.add_theme_constant_override("outline_size", 0)
+		Color(0.02, 0.012, 0.006, 0.98))
+	bro_say_label.add_theme_constant_override("outline_size", 7)
 	bro_row.visible = false
 	bro_panel.visible = false
 	# 按键图标行：SHIFT / ↑ / ↓。只在有指令提示时出现，按文案高亮。
@@ -332,9 +342,7 @@ func _ready() -> void:
 	_bottom_center.add_child(hint_panel)
 	hint_panel.add_child(hint_row)
 	hint_portrait = BroPortraitScript.new()
-	hint_portrait.custom_minimum_size = Vector2(22, 22)
-	hint_portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hint_row.add_child(hint_portrait)
+	hint_portrait.visible = false
 	hint_label = _label(_api_box, 18, MUTED)
 	hint_label.visible = false
 	prompt_row = HBoxContainer.new()
@@ -390,6 +398,11 @@ func _process(delta: float) -> void:
 			bro_row.visible = false
 			if bro_panel != null:
 				bro_panel.visible = false
+			if _say_pending != "":
+				var pw := _say_pending_who
+				var pt := _say_pending
+				_say_pending = ""
+				_show_say(pw, pt, Time.get_ticks_msec())
 	if race == null or not is_instance_valid(race):
 		return
 	if race.turtle == null or race.rabbit == null:
@@ -501,7 +514,9 @@ func _refresh() -> void:
 	# ---- 底部中央：反馈 / 一次性教学 / 提示 ----
 	feedback_label.visible = feedback_timer > 0.0
 	feedback_label.text = feedback_text
-	feedback_row.visible = feedback_label.visible
+	# 2026-12-01（制作人）：对白在显示时，不再同时弹即时反馈——避免两个头像叠在一起。
+	var dialogue_on: bool = bro_panel != null and bro_panel.visible
+	feedback_row.visible = feedback_label.visible and not dialogue_on
 	if feedback_panel != null:
 		feedback_panel.visible = feedback_row.visible
 	if feedback_row.visible:
@@ -862,14 +877,16 @@ func _style_overlay_label(label: Label, min_size := 22) -> void:
 	# 底部文字压在水面/天上：统一犬仓字体 + 黑色描边，不再用奶油描边。
 	label.add_theme_color_override("font_outline_color",
 		Color(0.02, 0.012, 0.006, 0.98))
-	label.add_theme_constant_override("outline_size", 5)
+	label.add_theme_constant_override("outline_size", 7)
 	label.add_theme_constant_override("shadow_offset_x", 0)
 	label.add_theme_constant_override("shadow_offset_y", 0)
 
 
 func _render_role_row(row: HBoxContainer, text: String, font_size: int,
 		color: Color, icon_px: float) -> void:
-	# 2026-11-29（制作人）：底部即时反馈/提示不用白底——亮字 + 黑描边。
+	# 2026-12-01（制作人）：底部三类文字统一——只用文字，不把角色名换成头像。
+	# 之前这里会把“兔子/乌龟/龟壳”自动做成图标，导致同一条消息里出现两个头像，
+	# 而且和对白行长得不一样。
 	color = Color(1.0, 0.96, 0.84)
 	if String(row.get_meta("src", "")) == text and Color(row.get_meta("col", Color())) == color:
 		return
@@ -878,22 +895,12 @@ func _render_role_row(row: HBoxContainer, text: String, font_size: int,
 	for c in row.get_children():
 		row.remove_child(c)
 		c.queue_free()
-	for seg in _role_segments(text):
-		if String(seg[0]) == "icon":
-			var portrait = BroPortraitScript.new()
-			# 龟壳头像是 139x85 的横图：方框会把它压得很小，给宽一点的框。
-			if String(seg[1]) == "shell":
-				portrait.custom_minimum_size = Vector2(icon_px * 1.6, icon_px * 1.15)
-			else:
-				portrait.custom_minimum_size = Vector2(icon_px, icon_px)
-			portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-			portrait.role = String(seg[1])
-			row.add_child(portrait)
-		else:
-			var label := _label(row, font_size, color, true)
-			label.text = String(seg[1])
-			label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			_style_overlay_label(label, font_size)
+	if text.strip_edges() == "":
+		return
+	var label := _label(row, font_size, color, true)
+	label.text = text
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_style_overlay_label(label, font_size)
 
 
 func _feedback_color(kind: String) -> Color:
@@ -969,7 +976,8 @@ func _cream_panel() -> PanelContainer:
 func _plain_panel() -> PanelContainer:
 	var p := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0, 0, 0, 0)
+	sb.bg_color = Color(0.04, 0.07, 0.10, 0.42)
+	sb.set_corner_radius_all(10)
 	sb.content_margin_left = 6
 	sb.content_margin_right = 6
 	sb.content_margin_top = 2
@@ -989,7 +997,26 @@ func _on_bro_say(who: String, text: String) -> void:
 		if bro_panel != null:
 			bro_panel.visible = false
 		bro_say_t = 0.0
+		_say_pending = ""
+		_say_pending_who = ""
 		return
+	# 2026-12-01（制作人）：同一句 6 s 内不重复弹。
+	var now := Time.get_ticks_msec()
+	if text == _say_last_text and now - _say_last_ms < SAY_DEDUPE_MS:
+		return
+	# 正在播的台词不满 1 s 时先排队，不把玩家还没看到的句子顶走。
+	if bro_say_t > 0.0 and bro_say_t > _say_dur - SAY_MIN_HOLD:
+		_say_pending = text
+		_say_pending_who = who
+		return
+	_show_say(who, text, now)
+
+
+func _show_say(who: String, text: String, now: int) -> void:
+	_say_pending = ""
+	_say_pending_who = ""
+	_say_last_text = text
+	_say_last_ms = now
 	# 乌龟台词是“龟壳”在说话：用龟壳头像，不用乌龟脸。
 	bro_portrait.role = "shell" if who == "turtle" else who
 	bro_say_label.text = text
@@ -997,9 +1024,15 @@ func _on_bro_say(who: String, text: String) -> void:
 	if bro_panel != null:
 		bro_panel.visible = true
 		bro_panel.modulate.a = 1.0
+	# 对白优先：立刻收掉即时反馈，避免两个头像同时出现。
+	feedback_text = ""
+	feedback_timer = 0.0
+	if feedback_panel != null:
+		feedback_panel.visible = false
 	# 2026-11-29（制作人）：「被魔法切换了」这句要多停一会儿。
 	var long_line := text.contains("魔法") or text.contains("MAGIC")
-	bro_say_t = 3.6 if long_line else 2.2
+	_say_dur = SAY_LONG if long_line else SAY_SHORT
+	bro_say_t = _say_dur
 
 
 ## 2026-11-29（制作人）：失控条满了就“爆开”——紫色药水特效。
@@ -1072,6 +1105,11 @@ func _on_feedback(text: String, kind: String) -> void:
 
 
 func _on_prompt(text: String) -> void:
+	# 2026-12-01（制作人）：空提示不显示（救场提示已按制作人要求删除）。
+	if text.strip_edges() == "":
+		prompt_text = ""
+		prompt_timer = 0.0
+		return
 	prompt_text = _at_most_two_lines(text)
 	# FEEL-09 P1-A：SHIFT / 连招提示在 1100 px 外就触发，3 s 会在障碍前
 	# 2 s 就消失。给需要跨到障碍前的提示 5 s，单动作提示仍 3 s。

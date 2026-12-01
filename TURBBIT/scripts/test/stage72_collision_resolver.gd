@@ -148,7 +148,9 @@ func _test_shell_then_head() -> void:
 
 ## Q 弹状态锁期间，同一接触不再结算第二次。
 func _test_bonk_lock() -> void:
+	# 2026-12-01：高墙改成一堵墙（只挡不伤），这里用河蚌验证弹回锁。
 	_reset([Rect2(1400.0, 240.0, 60.0, 200.0)], Vector2(1355.0, 300.0))
+	race.hazard_groups[0]["kind"] = "DIVE_GATE"
 	race._check_hazards()
 	var first: int = race._bonk_streak
 	race._bonk_lock_t = 0.5
@@ -191,7 +193,8 @@ func _test_data_only_obstacle() -> void:
 		"hit=%d block=%d" % [_count(contacts, CollisionResolver.HIT),
 			_count(contacts, CollisionResolver.BLOCK)])
 	race.turtle.reset(Vector2(1330.0, 300.0))
-	race._resolve_turtle_solid()
+	for _i in 30:
+		race._resolve_turtle_solid()
 	var rect: Rect2 = slab["rects"][0]
 	_check("data_only_pushes_out",
 		not race.turtle.get_body_rect().intersects(rect),

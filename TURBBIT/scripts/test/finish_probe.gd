@@ -13,9 +13,15 @@ func _ready() -> void:
 	get_tree().root.add_child(race)
 	await get_tree().process_frame
 	await get_tree().process_frame
+	GameManager.test_no_best = true
 	GameManager.state = GameManager.GameState.RUNNING
 	GameManager.accident_state = "NONE"
 	race.world_end = LevelDataScript.WORLD_END
+	# 探针直接跳到终点，剧情节拍不该在这里触发。
+	race._cameo_done = true
+	race._wizard_beat_done = true
+	race._rice_hint_done = true
+	race._bubble_t = 0.0
 	race.turtle.reset(Vector2(LevelDataScript.WORLD_END - 260.0, 300.0))
 	race.rabbit.position = race.turtle.get_mount_point()
 	for i in 420:

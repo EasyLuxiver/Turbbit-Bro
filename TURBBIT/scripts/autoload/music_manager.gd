@@ -160,8 +160,6 @@ func slot_status(slot: String) -> String:
 func play(slot: String, fade: float = 0.6) -> void:
 	if _music == null:
 		return
-	if _current_music == slot and (_music.playing or _music_b.playing):
-		return
 	# 2026-11-30（制作人）：缺的槽先找替身——intro/tutorial 用 comic，
 	# 分区用正赛主曲，避免“进场景突然没音乐”。
 	var resolved := slot
@@ -177,6 +175,11 @@ func play(slot: String, fade: float = 0.6) -> void:
 			path = _find(alt)
 			if path != "":
 				resolved = alt
+	# 2026-12-01（制作人）：去重必须用“解析后的槽”。原来拿原始槽名比较，
+	# intro/tutorial 回退到 comic 时会把同一条曲子从 0 重开——听感就是
+	# “突然停下、又放了一下”。
+	if _current_music == resolved and (_music.playing or _music_b.playing):
+		return
 	if path == "":
 		# 这个槽还没给音乐：把当前曲子淡出，别留一个空播放器。
 		_fade_out_current(fade)

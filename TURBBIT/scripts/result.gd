@@ -26,6 +26,7 @@ var _try_label: Label
 var _wizard_frames: Array[Texture2D] = []
 var _wizard_rect: TextureRect
 var _story_label: Label
+var _time_label: Label
 var _wizard_glow: Control
 var _wizard_fly := false
 var _wiz_t := 0.0
@@ -58,7 +59,6 @@ func _draw_wizard_glow() -> void:
 func _ready() -> void:
 	BrushOption.reset()
 	MusicManager.play("result")
-	AudioManager.play_or("result_sting", "", -3.0)
 	_bg_tex = load("res://art_source/scene/generated/z1_islands_333333.png") as Texture2D
 	queue_redraw()
 	_build_ui()
@@ -213,6 +213,9 @@ func _build_ui() -> void:
 	_story_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_story_label.visible = false
 	box.add_child(_story_label)
+	_time_label = _label(22, INK)
+	_time_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_time_label)
 	_try_label = _label(20, INK)
 	box.add_child(_try_label)
 	# 2026-11-28（制作人）：结算页不要“R 再来一次 · M 返回”这行字，
@@ -259,6 +262,8 @@ func _refresh() -> void:
 	_grade_label.add_theme_color_override("font_color", INK)
 	if _badge != null:
 		_badge.queue_redraw()
+	var tsec := int(GameManager.finish_time)
+	var time_line := Locale.t("result.time_line", [str(tsec / 60), str(tsec % 60)])
 	_chase_label.text = Locale.t("result.chase_caught" if GameManager.caught_wizard
 		else "result.chase_result")
 	if _story_label != null:
@@ -274,6 +279,9 @@ func _refresh() -> void:
 		if _wizard_rect.visible:
 			_wizard_rect.texture = _wizard_frames[0]
 	_total_label.text = Locale.t("result.total", ["%d" % GameManager.total_score])
+	if _time_label != null:
+		var ts := int(GameManager.finish_time)
+		_time_label.text = Locale.t("result.time_line", [str(ts / 60), str(ts % 60)])
 	_stats_label.text = "   ".join(PackedStringArray([
 		Locale.t("result.time", ["%6.2f" % GameManager.finish_time]),
 		Locale.t("result.passes", ["%d" % GameManager.clean_pass_count]),

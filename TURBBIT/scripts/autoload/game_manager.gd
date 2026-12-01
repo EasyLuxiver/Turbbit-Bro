@@ -280,6 +280,10 @@ func _fade_switch(path: String) -> void:
 
 
 func start_race() -> void:
+	# 2026-12-01（制作人）：从暂停菜单重开也要恢复音频——否则新场景的音乐
+	# 是"播放中但被暂停"，听感就是"BGM 没了"。
+	MusicManager.set_paused(false)
+	AudioManager.set_paused(false)
 	_reset_run()
 	# 从正式流程进来时故事/教学已经看过；直接重开也跳过它们，避免重复错乱。
 	story_seen = true
@@ -310,7 +314,7 @@ func finish_failure(reason: String = "OXYGEN_OUT") -> void:
 		oxygen = Tuning.OXYGEN_MAX
 		return
 	AudioManager.stop_all()
-	AudioManager.play("hit_hard", -4.0)
+	# 2026-12-01（制作人）：失败页结算不要旧的触发音效。
 	if state == GameState.FAILED:
 		return
 	failure_reason = reason
@@ -330,7 +334,9 @@ func toggle_control() -> void:
 		return
 	# 主动救援是唯一允许在事故中换人的状态：玩家必须切到乌龟把兔子接上来。
 	if accident_state != "NONE" and accident_state != "RABBIT_WATER" \
-			and accident_state != "RABBIT_AIR":
+			and accident_state != "RABBIT_AIR" \
+			and accident_state != "RABBIT_SLIP" \
+			and accident_state != "TURTLE_REEF":
 		return
 	# FEEL-09 P0-C：成功换手后 0.20 s 锁定。锁定期内不排队、不延迟补发；
 	# 给一条轻量反馈，避免玩家以为按键丢了。

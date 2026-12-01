@@ -17,7 +17,6 @@ var _brush_buttons: Array[Button] = []
 func _ready() -> void:
 	BrushOption.reset()
 	MusicManager.play("fail")
-	AudioManager.play("fail_sting", -3.0)
 	queue_redraw()
 	var args := OS.get_cmdline_user_args()
 	# 截图用：允许指定失败原因/角色，不改变正式流程。

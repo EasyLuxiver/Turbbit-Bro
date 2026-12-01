@@ -40,7 +40,7 @@ func _ready() -> void:
 	_check_log_pass()
 	_check_no_invisible()
 	_check_drift_saturates()
-	_check_obstacle_matrix()
+	await _check_obstacle_matrix()
 	_check_puffer_bounce()
 	_check_wizard_lead()
 	_check_sfx_health()
@@ -63,8 +63,9 @@ func _check_sweep_gulls() -> void:
 		if String(g["kind"]) == "LOW_BIRD" \
 				and String(g.get("identity", "")) == "sweep_gull":
 			sweeps.append(g)
-	if sweeps.size() != 7:
-		failures.append("sweep gulls %d, expected 7" % sweeps.size())
+	# 2026-12-01（制作人）：不要横冲海鸥，全改成普通俯冲海鸥。
+	if sweeps.size() != 0:
+		failures.append("sweep gulls %d, expected 0 (removed)" % sweeps.size())
 	if race._art_gull_frames.is_empty():
 		failures.append("gull frames missing (gull art not loaded)")
 	for g in sweeps:
@@ -130,6 +131,7 @@ func _check_bubble() -> void:
 	race.rice_arm_t = 0.0
 	race.rabbit.position = Vector2(bx, bubble_y + 46.0)
 	race.rabbit.state = "JUMPING"
+	await get_tree().process_frame
 	race._update_rice_bubbles(0.0)
 	if race._rice_bubble_taken.has(0):
 		failures.append("bubble taken without the turtle-leap arm")
@@ -188,11 +190,15 @@ func _check_obstacle_matrix() -> void:
 		if g.is_empty():
 			failures.append("matrix: no %s group" % c["kind"])
 			continue
-		var wrong_hit: bool = _matrix_hit(g, String(c["who"]), String(c["wrong"]))
-		var right_hit: bool = _matrix_hit(g, String(c["who"]), String(c["right"]))
+		var wrong_hit: bool = await _matrix_hit(g, String(c["who"]), String(c["wrong"]))
+		var right_hit: bool = await _matrix_hit(g, String(c["who"]), String(c["right"]))
 		print("MATRIX %-13s wrong=%-5s right=%-5s" % [c["kind"],
 			str(wrong_hit), str(right_hit)])
-		if not wrong_hit:
+		# 2026-12-01（制作人）：章鱼触手改成一堵墙——只挡不伤，撞上不该有 HIT。
+		if String(c["kind"]) == "HIGH_WALL":
+			if wrong_hit:
+				failures.append("matrix: HIGH_WALL should block, not hit")
+		elif not wrong_hit:
 			failures.append("matrix: %s does not hit the wrong action" % c["kind"])
 		if right_hit:
 			failures.append("matrix: %s also hits the right action" % c["kind"])
@@ -205,6 +211,11 @@ func _matrix_hit(g: Dictionary, who: String, pose: String) -> bool:
 	race._bonk_lock_t = 0.0
 	race._bonk_anim_active = false
 	race._bonk_key = ""
+	# 2026-12-01：探针会瞬移穿墙，墙的"已翻越"状态要清掉再测。
+	if race.get("_wall_cleared") != null:
+		race._wall_cleared.clear()
+	if race.get("_bird_strike_lock") != null:
+		race._bird_strike_lock.clear()
 	GameManager.accident_state = "NONE"
 	race.hazard_cooldown = 0.0
 	var rect: Rect2 = race.hazard_rect_live(g, 0)
@@ -219,10 +230,15 @@ func _matrix_hit(g: Dictionary, who: String, pose: String) -> bool:
 	race.turtle.leap_active = false
 	race.rabbit.state = "IDLE"
 	race.rabbit.position = Vector2(cx + 900.0, 120.0)
+	# 海鸟的相位按时间推进：先让一帧过去，再把乌龟按住不动。
+	if String(g["kind"]) == "LOW_BIRD":
+		await get_tree().process_frame
+		race.turtle.reset(Vector2(cx + away, Tuning.NEUTRAL_DEPTH))
+		race.turtle.leap_active = false
 	if who == "rabbit":
 		var body: Rect2 = rect
 		if String(g["kind"]) == "LOW_BIRD":
-			body = race.bird_drawn_rect(g)
+			body = race._gull_art_rect(g)
 		race.rabbit.position = Vector2(body.get_center().x,
 			body.get_center().y + 8.0)
 		race.rabbit.state = "CROUCHING" if pose == "CROUCHING" else "IDLE"
@@ -258,8 +274,9 @@ func _check_wizard_lead() -> void:
 	print("WIZDBG pack=%.0f early=%.3f late=%.3f" % [pack_x, w1, w2])
 	if w1 - p1 < 0.10:
 		failures.append("wizard lead before shark pack is only %.2f" % (w1 - p1))
-	if w2 > 0.99:
-		failures.append("wizard reaches the end too early (%.2f)" % w2)
+	# 2026-12-01（制作人）：魔法师要一直跑到终点，不能提前停住。
+	if w2 < 0.95:
+		failures.append("wizard stops before the finish (%.2f)" % w2)
 
 
 ## 河豚：骑壳撞上不能弹（会穿过去 + 鬼畜刷音效），空中碰到必须弹一次。
@@ -279,7 +296,8 @@ func _check_puffer_bounce() -> void:
 	race._bounce_cd = 0.0
 	race._bonk_lock_t = 0.0
 	var rect: Rect2 = race.hazard_rect_live(g, 0)
-	var hit: Rect2 = race._puffer_hit_rect(rect)
+	var pc: Dictionary = race._puffer_circle(rect)
+	var hit: Rect2 = pc.get("vis", Rect2())
 	var cx := hit.get_center().x
 	# 1) 骑乘：不该被弹起
 	race._puffer_bounce_cd = 0.0
@@ -508,6 +526,7 @@ func _check_pack_feedback() -> void:
 	race.turtle.reset(Vector2(rect.get_center().x, 620.0))
 	race._check_shark_attacks(1.0 / 60.0)
 	race.turtle.reset(Vector2(rect.get_center().x, Tuning.NEUTRAL_DEPTH))
+	await get_tree().process_frame
 	race._check_shark_attacks(1.0 / 60.0)
 	var hit: bool = bool(a.get("hit_logged", false))
 	print("PACKDBG body=%s rect=%s bite_checked=%s hit=%s" % [
@@ -528,6 +547,10 @@ func _check_gang_required() -> void:
 		return
 	race._gang_sink.clear()
 	race._gang_hit_once.clear()
+	race._bonk_anim_active = false
+	race._bonk_key = ""
+	race._bounce_cd = 0.0
+	race._bonk_lock_t = 0.0
 	race.hit_roles.clear()
 	race.destroyed_groups.clear()
 	var rect: Rect2 = race.hazard_rect_live(g, 0)
@@ -535,12 +558,22 @@ func _check_gang_required() -> void:
 		Tuning.NEUTRAL_DEPTH)
 	race.rabbit.position = race.turtle.get_mount_point()
 	race.turtle.leap_active = false
+	race.turtle.speed = 0.0
+	race.turtle.base_speed = 0.0
+	# 2026-12-01：判定读“画出来的身体”，要等浮头出场动画走完（约 0.5 s）
+	# 再判，否则鱼还沉在判定带下面。
+	for i in 40:
+		await get_tree().physics_frame
 	race._check_hazards()
 	await _frames(2)
 	for rgg in race.hazard_groups:
 		if String(rgg.get("group", "")) == "gang1":
 			print("GANGDBG-internal rects=", rgg["rects"],
 				" live=", race.hazard_rect_live(rgg, 0))
+	print("GANGDBG art=", race._gang_art_rect, " used=", race._puffer_used,
+		" sink=", race._gang_sink.get("gang1", "none"))
+	print("GANGDBG drawn=", race._gang_drawn.get("gang1", {}).get("rects"),
+		" body_inset=", race._inset(race.turtle.get_body_rect(), 4.0))
 	print("GANGDBG rect=", rect, " body=", race.turtle.get_body_rect(),
 		" state=", GameManager.state,
 		" accident=", GameManager.accident_state,
@@ -554,7 +587,9 @@ func _check_gang_required() -> void:
 		" state=", GameManager.state, " acc=", GameManager.accident_state,
 		" once=", race._gang_hit_once.keys(), " sink=", race._gang_sink.keys(),
 		" sleep_phase=", race._sleep_phase, " no_haz=", race.test_disable_hazards)
-	if not race._gang_sink.has("gang1"):
+	# 2026-12-01：下沉动画结束后 _gang_sink 会被清掉；命中记在 _gang_hit_once / destroyed。
+	if not (race._gang_sink.has("gang1") or race._gang_hit_once.has("gang1")
+			or race.destroyed_groups.has("gang1")):
 		failures.append("gang1 did not hit a cruising turtle")
 
 

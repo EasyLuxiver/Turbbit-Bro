@@ -28,6 +28,10 @@ func _ready() -> void:
 	img.save_png(dir.path_join("hud_say.png"))
 	print("HUDSAY saved")
 	# 2026-11-29：再截一条普通反馈（撞了一下），确认底部台词统一样式。
+	# 先把对白收掉，否则反馈会被“对白优先”规则压住。
+	GameManager.bro_say.emit("", "")
+	for i in 4:
+		await get_tree().process_frame
 	GameManager.feedback.emit("被掀翻了！", "hit")
 	for i in 6:
 		await get_tree().process_frame

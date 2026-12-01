@@ -71,7 +71,9 @@ func detect_turtle(obstacles: Array, ctx: Dictionary) -> Array:
 						bool(bar.get("solid_lock", true))))
 				elif response == RESP_BLOCK_FULL:
 					var full := _full_correction(body_r, body, rect,
-						bool(o.get("belly_exit", false)))
+						bool(o.get("belly_exit", false)),
+						float(ctx.get("vx", 0.0)),
+						bool(o.get("top_exit", false)))
 					records.append(_make(int(full["type"]), o, String(full["part"]),
 						rect, full["normal"], full["point"], full["correction"],
 						bool(full.get("solid_lock", true))))
@@ -143,16 +145,34 @@ func detect_rabbit_solid(obstacles: Array, ctx: Dictionary) -> Array:
 
 ## BLOCK_FULL：墙/闸/礁石。默认只做水平推出；腹部在障碍下沿时沿下表面滑出。
 func _full_correction(body_r: Rect2, body: Rect2, rect: Rect2,
-		belly_exit: bool) -> Dictionary:
+		belly_exit: bool, vx: float = 0.0, top_exit: bool = false) -> Dictionary:
 	var c := body_r.get_center()
 	var full := body.size
+	# 2026-12-01（制作人）：从上方压到障碍（例如跳上河蚌）时，往上滑出，
+	# 不再横向卡住；只对配了 top_exit 的类型生效（河蚌），
+	# 高墙的墙身不参与，避免巡航壳"爬"上墙顶。
+	if top_exit and c.y <= rect.get_center().y:
+		return {
+			"type": SLIDE, "part": "shell", "normal": Vector2.UP,
+			"point": Vector2(c.x, rect.position.y), "solid_lock": false,
+			"correction": Vector2(0.0,
+				rect.position.y - full.y * 0.5 - 3.0 - c.y),
+		}
 	if belly_exit and c.y > rect.get_center().y:
 		return {
 			"type": SLIDE, "part": "belly", "normal": Vector2.DOWN,
 			"point": Vector2(c.x, rect.end.y), "solid_lock": false,
 			"correction": Vector2(0.0, rect.end.y + full.y * 0.5 + 3.0 - c.y),
 		}
-	if c.x <= rect.get_center().x:
+	# 2026-12-01（制作人）：横向推回必须按“来的方向”，不能按中心在框左/右。
+	# 高速进入时中心一过中点就变成往前推，乌龟会被一帧推穿障碍（实测 92 px）。
+	if vx < -1.0:
+		return {
+			"type": BLOCK, "part": "shell", "normal": Vector2.RIGHT,
+			"point": Vector2(rect.end.x, c.y), "solid_lock": true,
+			"correction": Vector2(rect.end.x + full.x * 0.5 + 3.0 - c.x, 0.0),
+		}
+	if vx > 1.0 or c.x <= rect.get_center().x:
 		return {
 			"type": BLOCK, "part": "shell", "normal": Vector2.LEFT,
 			"point": Vector2(rect.position.x, c.y), "solid_lock": true,

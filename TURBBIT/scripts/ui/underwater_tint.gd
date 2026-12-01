@@ -3,6 +3,7 @@ extends Node2D
 ## 上缘跟水线浪形走，向下和向两侧渐隐，不再是一块硬边长条。
 
 var race: Node
+var _acc := 0.0
 
 
 func _ready() -> void:
@@ -13,8 +14,12 @@ func _ready() -> void:
 	material = m
 
 
-func _process(_delta: float) -> void:
-	queue_redraw()
+func _process(delta: float) -> void:
+	# 2026-12-01：水线浪很慢，30 Hz 重画足够，省一半重画开销。
+	_acc += delta
+	if _acc >= 1.0 / 30.0:
+		_acc = 0.0
+		queue_redraw()
 
 
 func _draw() -> void:

@@ -124,8 +124,8 @@ const KIND_SPEC := {
 		"hint": "PUFFER GANG", "action": "TURTLE LEAP",
 		"lesson": "PUFFER GANG - LEAP OVER THEM"},
 	"HIGH_WALL": {"y": 86.0, "h": 400.0, "w": 200.0,
-		"hint": "HIGH WALL", "action": "LEAP + KICK",
-		"lesson": "HIGH WALL - LEAP, SWITCH, KICK"},
+		"hint": "HIGH WALL", "action": "LEAP",
+		"lesson": "HIGH WALL - TAKE THE TURTLE AND LEAP"},
 }
 
 # 55 组。节奏按“一次只教一个东西 → 开始连换 → 收紧”排：
@@ -207,8 +207,7 @@ const GROUPS := [
 	# FEEL-09 优化：7.23 s 的空档超过“最长 6 s”门槛，bird2 回到 13280；
 	# 两拍变成 5.82 / 5.77 s，仍保留方向切换，但不再有 7 s 无事可做。
 	{"group": "wall1", "zone": 1, "kind": "HIGH_WALL", "x": 8280.0, "w": 200.0},
-	{"group": "beam1", "zone": 1, "kind": "LOW_BIRD", "x": 9100.0, "w": 170.0,
-		"identity": "sweep_gull"},
+	{"group": "beam1", "zone": 1, "kind": "LOW_BIRD", "x": 9100.0, "w": 170.0},
 	# 2026-11-29（制作人）：Z1→Z2 之间 2.1 s 空档太长，补一根低梁。
 	{"group": "beam10", "zone": 1, "kind": "SURFACE_ROCK", "x": 9800.0, "w": 120.0},
 
@@ -224,7 +223,7 @@ const GROUPS := [
 	# FEEL-09 优化：beam3 从 17000 提前到 16880，beam3→rock4 由 2.50 s 拉到
 	# 3.71 s，满足“单角色障碍至少 3.5 s”的门槛；rock4 是动态障碍，不动它的 x。
 	{"group": "beam3", "zone": 2, "kind": "LOW_BIRD", "x": 11580.0, "w": 170.0,
-		"identity": "sweep_gull", "combo": "shark3_beam3"},
+		"combo": "shark3_beam3"},
 	# REBUILD-05 G：进 Z2 第一组岩也改成潮汐岩（同 52 px / 3.6 s）。
 	# 这样“进 Z2 就看得见东西在动”，不是先走五组静态再碰到第一块会动的岩。
 	{"group": "rock4", "zone": 2, "kind": "SURFACE_ROCK", "x": 12250.4, "w": 120.0,
@@ -251,7 +250,7 @@ const GROUPS := [
 	{"group": "rock5", "zone": 2, "kind": "SURFACE_ROCK", "x": 17480.0, "w": 130.0,
 		"identity": "sea_rock"},
 	{"group": "beam4", "zone": 2, "kind": "LOW_BIRD", "x": 18433.2, "w": 180.0,
-		"identity": "sweep_gull", "dual": true, "combo": "beam4_dual"},
+		"dual": true, "combo": "beam4_dual"},
 	{"group": "wall2", "zone": 2, "kind": "HIGH_WALL", "x": 19503.7, "w": 200.0},
 	{"group": "rock6", "zone": 2, "kind": "SURFACE_ROCK", "x": 20579.0, "w": 140.0,
 		"no_anti_dive": true, "dual": true},
@@ -265,7 +264,7 @@ const GROUPS := [
 	# 2026-11-29（制作人）：rock7 名字是岩，之前其实是 LOW_BIRD——改回水面岩。
 	{"group": "rock7", "zone": 2, "kind": "SURFACE_ROCK", "x": 25367.6, "w": 120.0},
 	{"group": "beam5", "zone": 2, "kind": "LOW_BIRD", "x": 26464.7, "w": 170.0,
-		"identity": "sweep_gull", "dual": true, "combo": "beam5_dual"},
+		"dual": true, "combo": "beam5_dual"},
 	# REBUILD-06 P3 原型：水下伏击鲨的样板组（Z2 第一只）。
 	# 潜伏时整条鱼在 528～720，正常巡航/下潜都碰不到；进入 0.95 s 航程
 	# 亮 0.55 s 预警，然后冲到水面压 1.4 s。跃起仍是保底解，退避后壳自动放行。
@@ -294,16 +293,12 @@ const GROUPS := [
 	# PHASE-4：beam6 在 37953，实际仍在 Z2 区间（Z3 从 39000 开始）。
 	# 保留它作为 Z3 前的最后一拍，但 zone 标为 2，避免“区域外障碍”与提前提速。
 	{"group": "rock16", "zone": 2, "kind": "SURFACE_ROCK", "x": 32150.0, "w": 110.0},
-	{"group": "beam6", "zone": 2, "kind": "LOW_BIRD", "x": 32900.0, "w": 180.0,
-		"identity": "sweep_gull"},
+	{"group": "beam6", "zone": 2, "kind": "LOW_BIRD", "x": 32900.0, "w": 180.0},
 	{"group": "shark6", "zone": 3, "kind": "SHARK", "x": 35600.0, "w": 70.0,
 		"motion": {"name": "ambush_shark"}},
 	# P6（2026-11-13）：Z3 第三组岩加入潮汐（同 52 px / 3.6 s）。Z3 的高操作占比
 	# 原来被 Z2 压过（0.50 < 0.58），且这几个静态岩连着梁/拱做成整段“站着按键”。
 	# 它不在食物锚点链上（锚点是 shark8/beam8/shark9/gate8），动的是 y 轴，不影响食物。
-	{"group": "rock8", "zone": 3, "kind": "SURFACE_ROCK", "x": 36600.0, "w": 130.0,
-		"identity": "buoy", "dual": true,
-		"motion": {"name": "tide_rock", "axis": "y", "amp": 52.0, "period": 3.6, "phase": 0.31}},
 	{"group": "gate6", "zone": 3, "kind": "DIVE_GATE", "x": 37153.3, "w": 180.0,
 		"relay": true},
 	# REBUILD-05 G22：Z3 的这组浮木也随浪涌走（与 log6/log2 同规格 −18 ± 22 px / 5.0 s，
@@ -317,7 +312,7 @@ const GROUPS := [
 		"combo": "log5_bird6", "relay": true, "dual": true},
 	{"group": "wall3", "zone": 3, "kind": "HIGH_WALL", "x": 39137.3, "w": 200.0},
 	{"group": "beam7", "zone": 3, "kind": "LOW_BIRD", "x": 39826.4, "w": 170.0,
-		"identity": "sweep_gull", "combo": "wall3_beam7"},
+		"combo": "wall3_beam7"},
 	# REBUILD-05 F：Z3 第二组潮汐岩（同规格）。这组比样板宽 20 px，
 	# 跳跃在 8 个相位都验过；它不是食物锚点（锚点是 shark9）。
 	{"group": "rock9", "zone": 3, "kind": "SURFACE_ROCK", "x": 40894.0, "w": 140.0, "identity": "buoy",
@@ -348,8 +343,7 @@ const GROUPS := [
 		"motion": {"name": "ambush_shark", "lunge": 1.0, "retreat": 0.35}},
 	{"group": "bird7", "zone": 3, "kind": "LOW_BIRD", "x": 45990.0, "w": 110.0},
 	{"group": "gate9", "zone": 3, "kind": "DIVE_GATE", "x": 46610.0, "w": 180.0},
-	{"group": "beam8", "zone": 3, "kind": "LOW_BIRD", "x": 47241.6, "w": 180.0,
-		"identity": "sweep_gull"},
+	{"group": "beam8", "zone": 3, "kind": "LOW_BIRD", "x": 47241.6, "w": 180.0},
 	# 2026-11-29（制作人）：beam8→log7 之间 1.2 s 空档补一块水面岩。
 	{"group": "rock18", "zone": 3, "kind": "DIVE_GATE", "x": 47700.0, "w": 180.0},
 	{"group": "log7", "zone": 3, "kind": "FLOATING_LOG", "x": 48439.0, "w": 32.0},
@@ -405,7 +399,7 @@ const RHYTHM_SEGMENTS := [
 	{"id": "B2", "type": "B", "name": "DIVE CHAIN", "name_zh": "下潜连招",
 		"groups": ["log4", "gate5"]},
 	{"id": "A5", "type": "A", "name": "MUSCLE SINGLES", "name_zh": "三区单点",
-		"groups": ["shark6", "beam6", "rock8", "gate6", "log5", "bird6", "wall3",
+		"groups": ["shark6", "beam6", "gate6", "log5", "bird6", "wall3",
 			"beam7", "rock9"]},
 	{"id": "D1", "type": "D", "name": "LONG TUNNEL", "name_zh": "长隧道",
 		"groups": ["gate7", "log6"]},
@@ -458,8 +452,8 @@ const PROTO_GROUPS := [
 	# “低跃从楣下钻过”的封口线：兔头顶 136 时壳底已低于墙身顶 240。
 	{"group": "proto_wall", "zone": 1, "kind": "HIGH_WALL",
 		"rects": [Rect2(9000, 86, 30, 16), Rect2(9000, 206, 30, 280)],
-		"hint": "HIGH WALL", "action": "LEAP + KICK",
-		"lesson": "HIGH WALL - LEAP, SWITCH, KICK"},
+		"hint": "HIGH WALL", "action": "LEAP",
+		"lesson": "HIGH WALL - TAKE THE TURTLE AND LEAP"},
 ]
 const PROTO_END := 10100.0
 
@@ -603,13 +597,7 @@ static func build_group(spec: Dictionary) -> Dictionary:
 	# 这一段不是把主判定带放大——它对应画出来的下潜轨迹和翅膀扫过的空间：
 	# 站立/跳跃/跃起都会撞进去，趴低从它下方过，乌龟下潜从水下过（见文件头）。
 	if kind == "LOW_BIRD":
-		if identity == "sweep_gull":
-			# 2026-11-26：横冲海鸥顶替原来的螃蟹木塔——同一条兔子层、
-			# 同一个答案（下蹲），但它是从右边直线冲过来，画面更活。
-			# 判定带沿用原来低梁那一段（130～215），不额外加俯冲空域。
-			rects = [Rect2(gx, 130.0, w, 85.0)]
-		else:
-			rects.append(Rect2(gx, 96.0, w, 104.0))
+		rects.append(Rect2(gx, 96.0, w, 104.0))
 	# 岩/梁的水下反下潜段：只罩住“下潜后的兔子”，壳从它上下两侧过（见文件头注释）。
 	# FEEL-22：浮标/吊装货箱/漂流货箱的水下碰撞段无法在画面上解释成同一个物体，
 	# 先删除这三类身份的反下潜段；碰撞只保留可见主物体。
@@ -637,10 +625,26 @@ static func build_group(spec: Dictionary) -> Dictionary:
 	}
 
 
+## 2026-12-01（制作人）：全流程节奏收紧——相邻两组之间的空档最多 1200 px
+## （约 4.6 s @260）。连招/双人组本身的间距都远小于它，不会被改动；
+## 只收掉稀疏段里的长空档。区域边界两侧本来就有意留空，不受影响。
+const MAX_GROUP_GAP := 1200.0
+
+
 static func groups() -> Array:
 	var out := []
+	var prev_end := -1.0e9
 	for spec in GROUPS:
-		out.append(build_group(spec))
+		var s: Dictionary = spec.duplicate()
+		var gx := float(s.get("x", 0.0))
+		var gw := float(s.get("w", 0.0))
+		if prev_end > -1.0e8:
+			var gap := gx - prev_end
+			if gap > MAX_GROUP_GAP:
+				s["x"] = prev_end + MAX_GROUP_GAP
+				gx = float(s["x"])
+		out.append(build_group(s))
+		prev_end = maxf(prev_end, gx + gw)
 	return out
 
 

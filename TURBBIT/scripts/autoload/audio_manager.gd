@@ -231,7 +231,7 @@ func reload_external() -> void:
 
 ## 同一 id 50 ms 内不重复播，避免一帧多事件叠成噪声。
 ## 游戏内 SFX 统一再降 4 dB；UI 音保持原样。
-const MASTER_DB := -4.0
+const MASTER_DB := -9.0
 ## 按 ID 的固定变调（旧 hit_soft_02 的复用技巧已随素材退役，保留空表给后续）。
 
 

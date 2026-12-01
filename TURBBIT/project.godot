@@ -35,4 +35,6 @@ enabled=PackedStringArray("res://addons/godot_mcp/plugin.cfg")
 
 [rendering]
 
+textures/vram_compression/import_etc2_astc=true
+
 environment/defaults/default_clear_color=Color(0.04, 0.12, 0.2, 1)

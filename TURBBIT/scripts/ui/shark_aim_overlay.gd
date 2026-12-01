@@ -4,6 +4,7 @@ extends Node2D
 ## 2026-11-29（制作人）：瞄准圈要闪；越接近出手闪得越急，最后一下闪得更重，
 ## 预示“要出手了”。
 var race: Node
+var _was_on := false
 
 
 func _ready() -> void:
@@ -12,7 +13,18 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	queue_redraw()
+	if race == null or not is_instance_valid(race):
+		return
+	var actors: Array = race.get("_pack_actors")
+	var on := false
+	if actors != null:
+		for a in actors:
+			if String(a.get("phase", "")) == "WARN":
+				on = true
+				break
+	if on or on != _was_on:
+		_was_on = on
+		queue_redraw()
 
 
 func _draw() -> void:

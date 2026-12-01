@@ -79,7 +79,7 @@ func _check_level_data() -> void:
 	var groups: Array = LevelDataScript.groups()
 	# 2026-11-26：Z2 加入两组暴躁河豚黑帮（PUFFER_GANG），54 → 56。
 	# 区域切换两侧必须留空（制作人：切换时场上不要有障碍），所以边界不加组。
-	_check(groups.size() == 71, "71 hazard groups (%d)" % groups.size())
+	_check(groups.size() == 70, "70 hazard groups (%d)" % groups.size())
 	var counts := {1: 0, 2: 0, 3: 0}
 	var kinds_by_zone := {1: {}, 2: {}, 3: {}}
 	var all_kinds := {}
@@ -103,8 +103,8 @@ func _check_level_data() -> void:
 		prev_start = start
 		if g["rects"].is_empty() or not g.has("hint") or not g.has("action"):
 			rects_ok = false
-	_check(counts[1] == 12 and counts[2] == 28 and counts[3] == 31,
-		"groups per zone 12 / 28 / 31 (%s)" % str(counts))
+	_check(counts[1] == 12 and counts[2] == 28 and counts[3] == 30,
+		"groups per zone 12 / 28 / 30 (%s)" % str(counts))
 	_check(zone_ok, "every group lies inside its declared zone")
 	_check(sorted_ok, "groups are sorted by start x")
 	_check(rects_ok, "every group has rects / hint / action")

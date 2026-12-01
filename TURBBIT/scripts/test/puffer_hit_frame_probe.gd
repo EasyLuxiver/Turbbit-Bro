@@ -47,6 +47,12 @@ func _ready() -> void:
 	get_viewport().get_texture().get_image().save_png(
 		dir.path_join("shark_hit_frame.png"))
 	var key := String(g.get("group", ""))
+	var pd = race._puffer_drawn.get(key, {})
+	print("PHIT gap turtle_x=", race.turtle.position.x,
+		" rabbit=", race.rabbit.get_body_rect(),
+		" turtle=", race.turtle.get_body_rect(),
+		" puffer=", (pd.get("rect", Rect2()) if pd != null else Rect2()),
+		" hit_roles=", race.hit_roles)
 	print("PHIT frame=", _hit_frame, " key=", key,
 		" turtle=", race.turtle.get_body_rect(),
 		" dash=", race._single_shark_dash_rect(g, race.hazard_rect_live(g, 0)),

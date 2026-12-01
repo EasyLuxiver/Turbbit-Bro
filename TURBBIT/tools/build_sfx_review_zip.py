@@ -2,7 +2,7 @@
 import os, shutil, zipfile
 
 SRC = 'assets/audio'
-OUT = 'deliver/sfx_review_2026-11-30'
+OUT = 'deliver/sfx_review_2026-11-30_v2'
 os.makedirs(OUT, exist_ok=True)
 
 items = [
@@ -41,7 +41,10 @@ items = [
 ]
 
 readme = [
-    "TURBBIT BRO! - 当前游戏在用的音效清单（2026-11-30）",
+    "TURBBIT BRO! - 当前游戏在用的音效清单（2026-11-30 v2）",
+    "本版更新：12 条撞击音效统一为卡通柔和版",
+    "  规格：0.30 s / 12 ms 平滑起音 / 140 ms 余弦柔尾 / 5 kHz 低通 / 峰值 0.85",
+    "  覆盖：撞河蚌 撞墙 撞浮木 撞浮标 撞河豚 撞海鸥 河豚群 鲨鱼咬 撞晕 轻撞一 轻撞二 落壳",
     "共 %d 条。文件名格式：序号_中文名（用途）.wav" % len(items),
     "全部来自 assets/audio/，是游戏里实际会触发的音效。",
     "请音乐同学试听，判断哪条需要重做或调整。",
@@ -62,7 +65,7 @@ for i, (sid, name, use) in enumerate(items, 1):
 with open(os.path.join(OUT, "说明.txt"), 'w', encoding='utf-8-sig') as f:
     f.write("\n".join(readme))
 
-zpath = 'deliver/音效试听_2026-11-30.zip'
+zpath = 'deliver/音效试听_2026-11-30_v2.zip'
 with zipfile.ZipFile(zpath, 'w', zipfile.ZIP_DEFLATED) as z:
     for f in sorted(os.listdir(OUT)):
         z.write(os.path.join(OUT, f), f)

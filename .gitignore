@@ -246,3 +246,8 @@ screenshots/
 
 # 字体核查临时目录
 _tmp_fontcheck/
+
+# 2026-12-01: 临时交付/音频工作目录，不进仓库
+TURBBIT/deliver/
+TURBBIT/audio_final/
+TURBBIT/build/

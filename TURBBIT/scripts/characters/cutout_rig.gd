@@ -112,6 +112,15 @@ const PARENT := {
 var parts: Dictionary = {}
 var bones: Dictionary = {}
 var sprites: Dictionary = {}
+## 参与判定的“身体”拆件（细长附属物不算，避免判定大于体感）。
+const BODY_PARTS := {
+	"t_": ["t_shell", "t_neck", "t_head", "t_face_eyes", "t_face_mouth"],
+	"r_": ["r_torso", "r_head", "r_face", "r_leg_l", "r_leg_r", "r_short"],
+}
+## 2026-12-01（制作人）：判定 = 画出来的身体。
+## 每个拆件在启动时算一次不透明范围（归一化），之后每帧并集成世界矩形。
+var _used_frac := {}
+var _body_union := {}
 var base_rot: Dictionary = {}
 var base_pos: Dictionary = {}
 ## 制作人 2026-11-24：乌龟游泳用爪子变体轮换（前爪 中/右/左、后爪 中/左/右）。
@@ -710,16 +719,31 @@ func contact_point(who: String) -> Vector2:
 
 
 ## 当前操控角色描边。strength 0..1；切换瞬间 race 会给 1.0，之后回落到常亮值。
-func set_highlight(who: String, strength: float) -> void:
-	if who == _highlight_who and absf(strength - _highlight_alpha) < 0.01:
-		return
-	_highlight_who = who
-	_highlight_alpha = strength
+## 2026-12-01（制作人）：描边支持按角色上色——当前操控=金色，饭团加成=绿色。
+## map: {"turtle": {"alpha": 0.4, "color": Color(...)}, "rabbit": {...}}
+const HL_GOLD := Color(1.0, 0.82, 0.30)
+var _hl_state := {}
+
+
+func set_highlights(map: Dictionary) -> void:
 	for key in _part_mats:
-		var a := strength if String(key) == who else 0.0
+		var rec: Dictionary = map.get(String(key), {})
+		var a := float(rec.get("alpha", 0.0))
+		var col: Color = rec.get("color", HL_GOLD)
+		var prev: Dictionary = _hl_state.get(String(key), {})
+		var pa := float(prev.get("alpha", -1.0))
+		var pc: Color = prev.get("color", HL_GOLD)
+		if absf(a - pa) < 0.01 and col.is_equal_approx(pc):
+			continue
+		_hl_state[String(key)] = {"alpha": a, "color": col}
 		for mat in _part_mats[key]:
-			mat.set_shader_parameter("outline_width", 4.0 + 2.0 * strength)
+			mat.set_shader_parameter("outline_width", 4.0 + 2.0 * a)
 			mat.set_shader_parameter("outline_alpha", a)
+			mat.set_shader_parameter("outline_color", col)
+
+
+func set_highlight(who: String, strength: float) -> void:
+	set_highlights({who: {"alpha": strength, "color": HL_GOLD}})
 
 
 func sync_positions(turtle_pos: Vector2, rabbit_pos: Vector2) -> void:
@@ -738,7 +762,58 @@ func sync_positions(turtle_pos: Vector2, rabbit_pos: Vector2) -> void:
 		rabbit_root.position = rabbit_anchor
 
 
+## 取某个拆件贴图的不透明范围（归一化 0..1），只算一次。
+func _used_of(id: String) -> Rect2:
+	if _used_frac.has(id):
+		return _used_frac[id]
+	var frac := Rect2(0, 0, 1, 1)
+	var spr = sprites.get(id)
+	if spr != null and spr.texture != null:
+		var img: Image = spr.texture.get_image()
+		if img != null and not img.is_empty():
+			var u := img.get_used_rect()
+			var sz := Vector2(img.get_size())
+			if u.size.x > 0 and u.size.y > 0:
+				frac = Rect2(Vector2(u.position) / sz, Vector2(u.size) / sz)
+	_used_frac[id] = frac
+	return frac
+
+
+## 前缀 "t_" = 乌龟，"r_" = 兔子；返回这一帧画出来的世界并集。
+func body_union(prefix: String) -> Rect2:
+	if _body_union.has(prefix):
+		return _body_union[prefix]
+	var out := Rect2()
+	var first := true
+	# 只取“身体质量”，不取细长的耳朵/尾巴，否则判定会凭空变大。
+	var allow: Array = BODY_PARTS.get(prefix, [])
+	for id in sprites.keys():
+		var sid := String(id)
+		if not sid.begins_with(prefix):
+			continue
+		if not allow.is_empty() and not allow.has(sid):
+			continue
+		var spr = sprites[id]
+		if spr == null or spr.texture == null:
+			continue
+		var f := _used_of(sid)
+		var tr: Rect2 = spr.get_rect()
+		var sub := Rect2(tr.position + f.position * tr.size, f.size * tr.size)
+		var gt: Transform2D = spr.global_transform
+		var c0: Vector2 = gt * sub.position
+		var c1: Vector2 = gt * sub.end
+		var wr := Rect2(c0, c1 - c0)
+		out = wr if first else out.merge(wr)
+		first = false
+	if first:
+		out = Rect2()
+	_body_union[prefix] = out
+	return out
+
+
 func _process(delta: float) -> void:
+	# 每帧只算一次玩家“画出来的身体”。
+	_body_union.clear()
 	phase += delta * 2.2
 	# 2026-11-26（制作人）：开场说话时只让“龟壳”上下动，不是整只乌龟。
 	spr_talk_y = shell_talk_y

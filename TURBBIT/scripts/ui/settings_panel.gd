@@ -21,10 +21,10 @@ const SFX_BAR := Rect2(703, 260, 747, 38)
 const MUSIC_BAR := Rect2(703, 451, 747, 38)
 const AL := Rect2(730, 616, 59, 79)
 const AR := Rect2(1407, 622, 65, 77)
-const ROW_SHIFT := 196.0
+const ROW_SHIFT := 176.0
 ## 画质是显示栏下面的第三行：箭头尺寸和左右位置与语言/全屏完全一致。
 ## 行距只能给 170（标准 196）：面板底图下沿在 1061，再往下箭头就出框了。
-const QROW_Y := 982.0
+const QROW_Y := 902.0
 const QAL := Rect2(AL.position.x, QROW_Y, AL.size.x, AL.size.y)
 const QAR := Rect2(AR.position.x, QROW_Y, AR.size.x, AR.size.y)
 const LANG_LABEL := Rect2(422, 575, 184, 154)
@@ -111,27 +111,30 @@ func _layout() -> void:
 	var vp := size
 	if vp.x < 2.0:
 		return
-	var sc := vp.x / 1920.0
+	# 2026-12-01（制作人）：整面板按“宽高都放得下”的比例缩放，并居中；
+	# 之前只按宽度缩放，1080p 下最下面一行会超出屏幕。
+	var sc := minf(vp.x / 1920.0, vp.y / 1080.0)
+	var off := (vp - Vector2(1920.0, 1080.0) * sc) * 0.5
 	for b in _buttons:
 		var r: Rect2 = b.get_meta("art_rect")
-		b.position = r.position * sc
+		b.position = r.position * sc + off
 		b.size = r.size * sc
 	# 滑块的命中区要包含条上方的滑块本体（否则拖不到头，只能点条）。
 	var lift := ArtSlider.KNOB_LIFT
 	if _sfx_slider != null:
 		_sfx_slider.position = Vector2(SFX_BAR.position.x,
-			SFX_BAR.position.y - lift) * sc
+			SFX_BAR.position.y - lift) * sc + off
 		_sfx_slider.size = Vector2(SFX_BAR.size.x,
 			SFX_BAR.size.y + lift) * sc
 	if _music_slider != null:
 		_music_slider.position = Vector2(MUSIC_BAR.position.x,
-			MUSIC_BAR.position.y - lift) * sc
+			MUSIC_BAR.position.y - lift) * sc + off
 		_music_slider.size = Vector2(MUSIC_BAR.size.x,
 			MUSIC_BAR.size.y + lift) * sc
-	_place_label(_lang_value, Vector2(1098, 656) * sc, 34 * sc)
+	_place_label(_lang_value, Vector2(1098, 656) * sc + off, 34 * sc)
 	# 全屏值上移一点，画质值落在同一栏下方，两行居中对齐。
-	_place_label(_disp_value, Vector2(1098, 838) * sc, 30 * sc)
-	_place_label(_quality_value, Vector2(1098, QROW_Y + 30.0) * sc, 30 * sc)
+	_place_label(_disp_value, Vector2(1098, 818) * sc + off, 30 * sc)
+	_place_label(_quality_value, Vector2(1098, QROW_Y + 30.0) * sc + off, 30 * sc)
 	_update_values()
 
 

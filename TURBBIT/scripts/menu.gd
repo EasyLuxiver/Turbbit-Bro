@@ -37,6 +37,8 @@ var _t := 0.0
 var _credits_view: Control
 var _credits_col: VBoxContainer
 var _credits_t := 0.0
+## 玩家用滚轮翻过之后，自动滚动停住（可以慢慢看）。
+var _credits_manual := false
 var _bg_tex: Texture2D
 ## 制作人 2026-11-23：主菜单换成 home.zip 的分层整图。
 var _home_sky: Texture2D
@@ -47,7 +49,6 @@ var _home_bottle: Texture2D
 var _home_blob: Texture2D
 var _start_btn: Button
 var _option_buttons: Array[Button] = []
-var _menu_gulls: Array = []
 var _layers_ready := false
 var _rig: Node2D
 var _badge: TextureRect
@@ -106,21 +107,35 @@ func _tex(path: String) -> Texture2D:
 
 func _process(delta: float) -> void:
 	_t += delta
+	# 2026-12-01（制作人）：鼠标视差——整块画面跟着鼠标轻微移动，
+	# 三层不同幅度，读作“镜头活着”，但没有任何物件错位。
+	var vp_now := get_viewport_rect().size
+	var mp := get_viewport().get_mouse_position()
+	var target := Vector2((mp.x / maxf(vp_now.x, 1.0) - 0.5) * 2.0,
+		(mp.y / maxf(vp_now.y, 1.0) - 0.5) * 2.0)
+	_par = _par.lerp(Vector2(clampf(target.x, -1.0, 1.0),
+		clampf(target.y, -1.0, 1.0)), clampf(3.0 * delta, 0.0, 1.0))
 	if _credits_open:
 		_tick_credits_roll(delta)
 	if _menu_shown():
 		_layout_main(get_viewport_rect().size)
+	# 2026-12-01（制作人）：桌面端菜单卡顿来自“每帧同步加载一张大贴图”。
+	# 只在 Web（没有线程加载）保留预热；桌面改用线程预加载场景，菜单不再顿。
 	if not _race_warm_done:
-		_race_warm_done = RaceScript.warm_textures_step(1)
+		if OS.has_feature("web"):
+			_race_warm_done = RaceScript.warm_textures_step(1)
+		else:
+			_race_warm_done = true
 		if _race_warm_done:
-			# 贴图热完之后再热 race 场景本体；Web 没有线程，只能同步热一次
-			# （发生在菜单空闲期，比切场景那一瞬卡住要好）。
 			GameManager.prewarm_scene(GameManager.RACE_SCENE)
 	queue_redraw()
 
 
 func _menu_shown() -> bool:
 	return not _settings_open and not _credits_open and not _quit_confirm_open
+
+
+var _par := Vector2.ZERO
 
 
 func _draw() -> void:
@@ -135,39 +150,20 @@ func _draw() -> void:
 	if _home_sky != null:
 		var drift := sin(_t * 0.045) * 7.0 + fmod(_t * 1.3, 14.0) - 7.0
 		draw_texture_rect(_home_sky,
-			Rect2(Vector2(-10.0 + drift, -4.0) * sc, full * sc + Vector2(20, 8) * sc),
-			false)
+			Rect2(Vector2(-10.0 + drift - _par.x * 3.0, -4.0 - _par.y * 2.0) * sc,
+				full * sc + Vector2(22, 10) * sc), false)
+	var par_depth := [_par.x * 5.0, _par.x * 8.0, _par.x * 11.0]
+	var li := 0
 	for tex in [_home_mid, _home_ground, _home_vignette]:
 		if tex == null:
+			li += 1
 			continue
-		draw_texture_rect(tex, Rect2(Vector2.ZERO, full * sc), false)
-	# 远处两三只海鸥慢慢飞过（游戏里现成的海鸥帧，不新增素材）。
-	if _menu_gulls.is_empty():
-		for i in 3:
-			var gp := "res://assets/art/gull_1124_%02d_aligned.png" % (i + 1)
-			var gt: Texture2D = null
-			if ResourceLoader.exists(gp):
-				gt = load(gp) as Texture2D
-			elif FileAccess.file_exists(gp):
-				var gimg := Image.load_from_file(ProjectSettings.globalize_path(gp))
-				if gimg != null:
-					gt = ImageTexture.create_from_image(gimg)
-			if gt != null:
-				_menu_gulls.append(gt)
-	for gi in 3:
-		if _menu_gulls.is_empty():
-			break
-		var gsd := float(gi) * 0.37
-		var gspeed := 16.0 + gsd * 10.0
-		var gx := 2150.0 - fmod(_t * gspeed + gsd * 2050.0, 2300.0)
-		var gy := 150.0 + gsd * 150.0 + sin(_t * 0.55 + gsd * 6.0) * 9.0
-		var flap := int(_t * (2.0 + gsd * 1.4) + gsd * 3.0) % _menu_gulls.size()
-		var gtex: Texture2D = _menu_gulls[flap]
-		var gs := (66.0 + gsd * 44.0) * sc
-		var gh := gs * float(gtex.get_height()) / float(gtex.get_width())
-		draw_texture_rect(gtex,
-			Rect2((gx - gs * 0.5) * sc, (gy - gh * 0.5) * sc, gs * sc, gh * sc),
-			false, Color(1, 1, 1, 0.88))
+		var dx: float = par_depth[li]
+		var dy: float = _par.y * (3.0 + float(li) * 2.0)
+		li += 1
+		draw_texture_rect(tex,
+			Rect2(Vector2(-12.0 + dx, -12.0 + dy) * sc,
+				full * sc + Vector2(24, 24) * sc), false)
 	# 空气里的浮尘/花粉：向上飘 + 轻微左右摆，出画就从底部再来。
 	for i in 34:
 		var seed := fmod(float(i) * 0.6180339, 1.0)
@@ -236,8 +232,8 @@ func _draw() -> void:
 		# 制作人 2026-11-24：整瓶旋转/缩放像在“晃镜头”，改成自然的轻微浮动。
 		# 药瓶是刚体：只上下漂 + 极小的左右摆，不做呼吸缩放。
 		# 2026-11-26 制作人：药水瓶动得不明显，加大浮动幅度（约 2 倍）和一点点摆角。
-		var off := Vector2(sin(_t * 0.55 + 0.4) * 4.0, sin(_t * 0.95) * 13.0)
-		var rot := sin(_t * 0.55 + 0.9) * 0.026
+		var off := Vector2.ZERO
+		var rot := 0.0
 		var sca := 1.0
 		draw_set_transform(c * sc + off * sc, rot, Vector2(sca, sca) * sc)
 		draw_texture_rect(_home_bottle, Rect2(-c, full), false)
@@ -262,8 +258,8 @@ func _draw() -> void:
 		var c2 := Vector2(978.5, 345.0)
 		var hover := _start_btn != null and is_instance_valid(_start_btn) 			and _start_btn.has_focus()
 		# 药水云是软的：轻微呼吸 + 慢漂，幅度不超过 2%，不要整块摇摆。
-		var off2 := Vector2(sin(_t * 0.42 + 0.9) * 4.0, sin(_t * 0.78 + 0.6) * 9.0)
-		var rot2 := sin(_t * 0.42) * 0.012
+		var off2 := Vector2(sin(_t * 0.42 + 0.9) * 2.0, sin(_t * 0.78 + 0.6) * 4.0)
+		var rot2 := sin(_t * 0.42) * 0.006
 		var sca2 := (1.09 if hover else 1.06) + 0.030 * sin(_t * 1.1)
 		var col := Color(1.06, 1.04, 1.04, 1.0) if hover else Color(1, 1, 1, 1)
 		draw_set_transform(c2 * sc + off2 * sc, rot2, Vector2(sca2, sca2) * sc)
@@ -456,8 +452,16 @@ func _build_credits_roll(layer: Control) -> void:
 	_credits_view.clip_contents = true
 	_credits_view.mouse_filter = Control.MOUSE_FILTER_STOP
 	_credits_view.gui_input.connect(func(e: InputEvent) -> void:
-		if e is InputEventMouseButton and e.pressed:
-			_on_back_credits())
+		if not (e is InputEventMouseButton) or not e.pressed:
+			return
+		var mb := e as InputEventMouseButton
+		# 2026-12-01（制作人）：滚轮可回看名单；只有左键才返回主菜单。
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			_on_back_credits()
+		elif mb.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			var dir := -1.0 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0
+			_credits_t = clampf(_credits_t + dir * 1.2, 0.0, CREDIT_ROLL_TIME)
+			_credits_manual = true)
 	layer.add_child(_credits_view)
 	_credits_col = VBoxContainer.new()
 	var col_w: float = minf(vp.x * 0.72, 980.0)
@@ -533,7 +537,8 @@ func _roll_line(text: String, font_size: int, col: Color,
 func _tick_credits_roll(delta: float) -> void:
 	if _credits_col == null or _credits_view == null:
 		return
-	_credits_t += delta
+	if not _credits_manual:
+		_credits_t += delta
 	_credits_col.reset_size()
 	var vh: float = _credits_view.size.y
 	var ch: float = _credits_col.size.y
@@ -544,6 +549,7 @@ func _tick_credits_roll(delta: float) -> void:
 
 func _on_credits() -> void:
 	_credits_t = 0.0
+	_credits_manual = false
 	_credits_open = true
 	_focus_index = 0
 	_refresh()

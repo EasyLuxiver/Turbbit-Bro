@@ -54,6 +54,7 @@ var _cheer: AudioStreamPlayer
 
 
 func _ready() -> void:
+	# 2026-12-01：开场沿用连环画的同一首（intro 回退到 comic，不会重开）
 	MusicManager.play("intro")
 	# 欢呼声改到连环画开头播（声音先行）。
 	process_mode = Node.PROCESS_MODE_ALWAYS

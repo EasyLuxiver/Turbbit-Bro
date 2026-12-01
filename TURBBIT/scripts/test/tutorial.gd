@@ -39,6 +39,8 @@ var _line: Label
 var _hint: Label
 var _fail: Label
 var _step_label: Label
+var _rabbit_p: Control
+var _turtle_p: Control
 var _panel: PanelContainer
 var _skip_button: Button
 var _panel_node: Control
@@ -46,7 +48,8 @@ var _overlay: CanvasLayer
 
 
 func _ready() -> void:
-	MusicManager.play("tutorial")
+	# 2026-12-01（制作人）：教学就在正赛里，不要再切曲子——否则正赛 BGM
+	# 刚起就被换掉，听感是“放了一下又停”。
 	if GameManager.intro_played and not OS.get_cmdline_user_args().has("--capture"):
 		_fade_in_from_black()
 	GameManager.test_no_best = true
@@ -123,6 +126,7 @@ func _process(delta: float) -> void:
 			_qa_wait = false
 			_line_full = Locale.t("tutorial.step4_a")
 			_line_t = 0.0
+			_set_speaker("rabbit")
 			# 答话换人：行弹一下，读作“龟壳开口了”。
 			_line.pivot_offset = _line.size * 0.5
 			_line.scale = Vector2(1.06, 1.06)
@@ -177,7 +181,9 @@ func _set_step(s: int) -> void:
 	GameManager.prompt.emit("")
 	GameManager.hint.emit("")
 	_step_label.text = ""
-	_title.text = Locale.t("tutorial.title")
+	_step_label.visible = false
+	_title.text = ""
+	_title.visible = false
 	# 三格提示的最后一格（第三拍）用红色 + 轻微震动；前两格保持中性。
 	var danger := s == 2
 	_line.add_theme_color_override("font_color",
@@ -185,6 +191,7 @@ func _set_step(s: int) -> void:
 	_line_full = ""
 	_line_t = 0.0
 	_line.text = ""
+	_set_speaker("turtle")
 	_hint.visible = true
 	_hint.add_theme_color_override("font_color",
 		Color(0.72, 0.10, 0.08) if danger else Color(0.18, 0.38, 0.36))
@@ -225,6 +232,14 @@ func _shake_panel() -> void:
 
 ## 大表哥的提示必须跟着“现在控的是谁”走；否则玩家已经在 BITT 上，
 ## 底栏还在教 TUBO 的键。
+## 谁说话就显示谁的头像（龟壳=乌龟，回答=兔子）。
+func _set_speaker(who: String) -> void:
+	if _rabbit_p != null:
+		_rabbit_p.visible = who == "rabbit"
+	if _turtle_p != null:
+		_turtle_p.visible = who == "turtle"
+
+
 func _refresh_hint() -> void:
 	if _hint == null:
 		return
@@ -311,11 +326,18 @@ func _build_overlay() -> void:
 	var paren_l := UiTheme.make_label("(", 30, Color(0.40, 0.30, 0.18))
 	paren_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	portraits.add_child(paren_l)
-	var rabbit_portrait = BroPortraitScript.new()
-	rabbit_portrait.role = "rabbit"
-	rabbit_portrait.custom_minimum_size = Vector2(42, 42)
-	rabbit_portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	portraits.add_child(rabbit_portrait)
+	# 2026-12-01（制作人）：两个人对话要换头像——兔子 / 乌龟各一个，谁说话显示谁。
+	_rabbit_p = BroPortraitScript.new()
+	_rabbit_p.role = "rabbit"
+	_rabbit_p.custom_minimum_size = Vector2(42, 42)
+	_rabbit_p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	portraits.add_child(_rabbit_p)
+	_turtle_p = BroPortraitScript.new()
+	_turtle_p.role = "turtle"
+	_turtle_p.custom_minimum_size = Vector2(42, 42)
+	_turtle_p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_turtle_p.visible = false
+	portraits.add_child(_turtle_p)
 	var paren_r := UiTheme.make_label(")", 30, Color(0.40, 0.30, 0.18))
 	paren_r.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	portraits.add_child(paren_r)
@@ -361,6 +383,7 @@ func _build_overlay() -> void:
 	_fail.add_theme_stylebox_override("normal", fail_sb)
 	box.add_child(_fail)
 	_step_label = UiTheme.make_label("", 14, Color(0.62, 0.78, 0.86))
+	_step_label.visible = false
 	_step_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	box.add_child(_step_label)
 	# 制作人 2026-11-22：K 跳过只要文字，不要纸键帽/底板。
@@ -474,6 +497,13 @@ func _finish() -> void:
 	_line.text = ""
 	_hint.text = ""
 	_step_label.text = ""
+	# 2026-12-01（制作人）：教学结束后不要留一个空对话框。
+	if _panel != null:
+		_panel.visible = false
+	_hint.visible = false
+	_fail.visible = false
+	_set_speaker("")
+	_step_label.visible = false
 	# 用 _process 计时，headless/手动步进也能稳定走完过渡。
 	_handoff_t = 1.4
 
@@ -527,11 +557,30 @@ func _capture() -> void:
 	await get_tree().create_timer(1.0).timeout
 	var dir := ProjectSettings.globalize_path("res://docs/reports/longrun/feel11")
 	DirAccess.make_dir_recursive_absolute(dir)
+	if _panel != null:
+		_panel.visible = true
+	await get_tree().process_frame
 	get_viewport().get_texture().get_image().save_png(
 		dir.path_join("tutorial-step1.png"))
+	print("CAPTURE step1 rabbit=", _rabbit_p.visible, " turtle=", _turtle_p.visible,
+		" title='", _title.text, "' title_visible=", _title.visible)
 	_set_step(2)
 	await get_tree().create_timer(0.4).timeout
 	get_viewport().get_texture().get_image().save_png(
 		dir.path_join("tutorial-step3.png"))
+	# 2026-12-01（制作人）：一问一答要换头像——问答走同一条流程，这里等答话切人。
+	_set_step(3)
+	_qa_t = 0.0
+	_qa_wait = true
+	await get_tree().create_timer(1.5).timeout
+	get_viewport().get_texture().get_image().save_png(
+		dir.path_join("tutorial-step4.png"))
+	print("CAPTURE step4 rabbit=", _rabbit_p.visible, " turtle=", _turtle_p.visible,
+		" line='", _line.text, "'")
+	# 收尾态：对话框必须整个收起，不能留空框。
+	_finish()
+	await get_tree().process_frame
+	print("CAPTURE finish panel_visible=", _panel.visible if _panel != null else "null",
+		" rabbit=", _rabbit_p.visible, " turtle=", _turtle_p.visible)
 	print("CAPTURE tutorial")
 	get_tree().quit(0)

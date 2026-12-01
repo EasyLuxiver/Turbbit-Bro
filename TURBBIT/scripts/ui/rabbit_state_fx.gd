@@ -19,6 +19,7 @@ var _fx_off := Vector2.ZERO
 var _shown := ""
 var _switch_t := 99.0
 var _rig_hidden := false
+var _last_want := ""
 
 
 func _ready() -> void:
@@ -94,7 +95,10 @@ func _process(delta: float) -> void:
 		_rig_hidden = hide_rig
 		if race.cutout_rig.has_method("set_rabbit_parts_visible"):
 			race.cutout_rig.set_rabbit_parts_visible(not hide_rig)
-	queue_redraw()
+	# 2026-12-01：只在有整身图或刚切到空的这一帧重画，空闲时不再每帧重画。
+	if want != "" or _last_want != "":
+		queue_redraw()
+	_last_want = want
 
 
 func _draw() -> void:
