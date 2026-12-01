@@ -296,12 +296,18 @@ func start_race() -> void:
 
 func go_to_menu() -> void:
 	AudioManager.stop_all()
+	# 2026-12-02（制作人）：从暂停菜单回主菜单必须解除音频暂停，
+	# 否则菜单 play("menu") 的新音乐会一启动就被冻住——菜单/设置/名单全静音。
+	MusicManager.set_paused(false)
+	AudioManager.set_paused(false)
 	state = GameState.MENU
 	change_scene(MENU_SCENE)
 
 
 func finish_race() -> void:
 	AudioManager.stop_all()
+	MusicManager.set_paused(false)
+	AudioManager.set_paused(false)
 	state = GameState.RESULT
 	change_scene(RESULT_SCENE)
 
@@ -314,6 +320,8 @@ func finish_failure(reason: String = "OXYGEN_OUT") -> void:
 		oxygen = Tuning.OXYGEN_MAX
 		return
 	AudioManager.stop_all()
+	MusicManager.set_paused(false)
+	AudioManager.set_paused(false)
 	# 2026-12-01（制作人）：失败页结算不要旧的触发音效。
 	if state == GameState.FAILED:
 		return
@@ -369,12 +377,12 @@ func toggle_pause() -> void:
 	if state == GameState.RUNNING:
 		state = GameState.PAUSED
 		AudioManager.set_paused(true)
-		MusicManager.set_paused(true)
+		# 2026-12-02（制作人）：暂停/设置继续放正赛音乐——否则拖音乐音量
+		# 条完全听不出变化；暂停页和设置页复用当前区域的音乐。
 		AudioManager.play_or("ui_pause", "", -6.0)
 	elif state == GameState.PAUSED:
 		state = GameState.RUNNING
 		AudioManager.set_paused(false)
-		MusicManager.set_paused(false)
 		AudioManager.play_or("ui_resume", "", -6.0)
 	# 主菜单的 ESC 由菜单自己处理（弹退出确认），这里不直接退出游戏。
 

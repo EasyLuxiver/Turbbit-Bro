@@ -47,10 +47,16 @@ func _ready() -> void:
 	add_child(_sfx_slider)
 	_sfx_slider.changed.connect(func(v: float) -> void:
 		Locale.set_sfx_volume(v))
+	# 2026-12-02（制作人）：松手音效反馈——音乐条本身有 BGM 在响，
+	# 音效条靠这一声确认调到了多大。
+	_sfx_slider.released.connect(func(_v: float) -> void:
+		AudioManager.play("ui_move", -9.0))
 	_music_slider = ArtSlider.new()
 	add_child(_music_slider)
 	_music_slider.changed.connect(func(v: float) -> void:
 		Locale.set_music_volume(v))
+	_music_slider.released.connect(func(_v: float) -> void:
+		AudioManager.play("ui_move", -9.0))
 	_sfx_slider.set_silent(_bus_linear("SFX"))
 	_music_slider.set_silent(_bus_linear("Music"))
 	_lang_value = _value_label()
@@ -80,9 +86,11 @@ func _bus_linear(name: String) -> float:
 	var i := AudioServer.get_bus_index(name)
 	if i < 0:
 		return 0.65
-	var top := 6.0 if name == "SFX" else 4.0
-	return clampf((AudioServer.get_bus_volume_db(i) + 40.0) / (40.0 + top),
-		0.0, 1.0)
+	# 2026-12-02（制作人）：Music 总线映射改成 -30..0 dB（见 MusicManager），
+	# 滑块反推必须同步，否则初始位置和满格都显示错。
+	if name == "SFX":
+		return clampf((AudioServer.get_bus_volume_db(i) + 40.0) / 46.0, 0.0, 1.0)
+	return clampf((AudioServer.get_bus_volume_db(i) + 30.0) / 30.0, 0.0, 1.0)
 
 
 func _value_label() -> Label:

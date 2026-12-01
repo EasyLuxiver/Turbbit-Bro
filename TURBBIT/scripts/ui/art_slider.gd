@@ -2,6 +2,8 @@ extends Control
 ## 设置页的音量滑条：条和滑块都用制作人的设置包素材，拖动条区域改值。
 
 signal changed(v: float)
+## 2026-12-02（制作人）：拖动松手给一个反馈音，玩家才知道音量设到了多大。
+signal released(v: float)
 
 const BAR := preload("res://assets/menu/settings/bar.png")
 const KNOB := preload("res://assets/menu/settings/knob.png")
@@ -43,9 +45,12 @@ func _draw() -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		var was_dragging := _dragging
 		_dragging = event.pressed
 		if _dragging:
 			_set_from_x(event.position.x)
+		elif was_dragging:
+			released.emit(value)
 		accept_event()
 	elif event is InputEventMouseMotion and _dragging:
 		_set_from_x(event.position.x)

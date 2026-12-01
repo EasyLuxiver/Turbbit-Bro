@@ -41,7 +41,7 @@ func _process(_delta: float) -> void:
 		if _paused:
 			nxt.stream_paused = true
 		var tw := create_tween()
-		tw.tween_property(nxt, "volume_db", -8.0, LOOP_XFADE)
+		tw.tween_property(nxt, "volume_db", 0.0, LOOP_XFADE)
 		var tw2 := create_tween()
 		tw2.tween_property(cur, "volume_db", -40.0, LOOP_XFADE)
 		tw2.tween_callback(cur.stop)
@@ -197,7 +197,7 @@ func play(slot: String, fade: float = 0.6) -> void:
 	if _paused:
 		next.stream_paused = true
 	var tw := create_tween()
-	tw.tween_property(next, "volume_db", -8.0, fade)
+	tw.tween_property(next, "volume_db", 0.0, fade)
 	if cur.playing:
 		var tw2 := create_tween()
 		tw2.tween_property(cur, "volume_db", -40.0, fade)
@@ -307,8 +307,10 @@ func set_paused(p: bool) -> void:
 
 func set_music_volume(v: float) -> void:
 	if _bus >= 0:
+		# 2026-12-02（制作人）：播放器不再额外压 -8 dB，音量统一交给总线；
+		# 总线满格改到 0 dB 防止削波（原来 +4）。
 		AudioServer.set_bus_volume_db(_bus,
-			lerpf(-40.0, 4.0, clampf(v, 0.0, 1.0)))
+			lerpf(-30.0, 0.0, clampf(v, 0.0, 1.0)))
 
 
 ## 调试面板用：立即重载文件（她改完音乐后不用重启）。
