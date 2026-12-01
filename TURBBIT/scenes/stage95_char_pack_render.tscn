@@ -1,6 +1,0 @@
-[gd_scene load_steps=2 format=3]
-
-[ext_resource type="Script" path="res://scripts/test/stage95_char_pack_render.gd" id="1"]
-
-[node name="Stage95CharPackRender" type="Node"]
-script = ExtResource("1")

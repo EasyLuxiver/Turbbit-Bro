@@ -1,6 +1,0 @@
-[gd_scene load_steps=2 format=3]
-
-[ext_resource type="Script" path="res://scripts/test/stage69_stamina_hud.gd" id="1"]
-
-[node name="Stage69StaminaHud" type="Node"]
-script = ExtResource("1")

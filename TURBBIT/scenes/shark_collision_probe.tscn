@@ -1,6 +1,0 @@
-[gd_scene load_steps=2 format=3]
-
-[ext_resource type="Script" path="res://scripts/test/shark_collision_probe.gd" id="1_scp"]
-
-[node name="SharkCollisionProbe" type="Node"]
-script = ExtResource("1_scp")

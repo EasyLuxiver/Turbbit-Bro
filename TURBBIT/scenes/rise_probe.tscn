@@ -1,6 +1,0 @@
-[gd_scene load_steps=2 format=3]
-
-[ext_resource type="Script" path="res://scripts/test/rise_probe.gd" id="1_rp"]
-
-[node name="RiseProbe" type="Node"]
-script = ExtResource("1_rp")
