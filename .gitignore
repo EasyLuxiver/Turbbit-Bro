@@ -251,3 +251,7 @@ _tmp_fontcheck/
 TURBBIT/deliver/
 TURBBIT/audio_final/
 TURBBIT/build/
+
+# 2026-12-02: web 调试脚本/本地服务器，不进仓库
+TURBBIT/_web_*.js
+TURBBIT/_serve*.py
