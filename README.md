@@ -43,9 +43,8 @@ Godot 4.7 → 打开 TURBBIT/project.godot → F5
 | 路径 | 内容 |
 |---|---|
 | `TURBBIT/` | 游戏工程（场景、脚本、美术、音频、导出预设） |
-| `TURBBIT/LESSONS/` | 制作规则与检查（本仓库自己的流程） |
-| `TURBBIT/docs/` | 阶段报告与设计记录 |
-| 根目录其他 `.md` | 项目早期的设计案与工作区复盘（历史资料） |
+| `TURBBIT/LICENSE` | 授权（All Rights Reserved） |
+| `TURBBIT/THIRD_PARTY.md` | 第三方字体/依赖说明 |
 
 ## 授权
 
