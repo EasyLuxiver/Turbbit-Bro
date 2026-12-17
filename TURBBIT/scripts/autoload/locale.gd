@@ -844,8 +844,12 @@ THEY DIDN'T BLINK. WIZARDS ARE ALWAYS MYSTERIOUS."},
 	# 恶作剧阶段的自主动作：BITT 自己趴下一下（安全方向），不是惩罚，是“没在听指挥”。
 	"prompt.jump": {"zh": "↑ 跳跃", "en": "↑ JUMP"},
 	"prompt.crouch": {"zh": "↓ 趴低", "en": "↓ CROUCH"},
-	"prompt.rescue_simple": {"zh": "", "en": ""},
-	"prompt.rescue_dive": {"zh": "", "en": ""},
+	"prompt.rescue_simple": {
+		"zh": "SHIFT 换到乌龟，潜到他下面",
+		"en": "SHIFT to the turtle — dive under him"},
+	"prompt.rescue_dive": {
+		"zh": "按住 ↓ 潜到他下面",
+		"en": "Hold ↓ — dive under him"},
 	# REBUILD-05 F：首次教学提示要看“你现在控的是谁”。玩家先按过 SHIFT 再遇到
 	# 第一组时，旧文案会让他按错人（比如已控乌龟，还叫他“SHIFT + ↓”）。
 	# 兔子专属的障碍：提示先换回兔子；乌龟专属的：去掉多余的 SHIFT。

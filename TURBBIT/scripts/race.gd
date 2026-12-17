@@ -12,6 +12,7 @@ const BroBrainScript = preload("res://scripts/systems/bro_brain.gd")
 const HUDScript = preload("res://scripts/ui/hud.gd")
 const PauseMenuScript = preload("res://scripts/ui/pause_menu.gd")
 const ShiftFXScript = preload("res://scripts/ui/shift_fx.gd")
+const ControlMarkerScript = preload("res://scripts/ui/control_marker.gd")
 const OpeningScript = preload("res://scripts/ui/opening.gd")
 const InputResolverScript = preload("res://scripts/systems/input_resolver.gd")
 const CollisionResolverScript = preload("res://scripts/systems/collision_resolver.gd")
@@ -1132,6 +1133,11 @@ func _ready() -> void:
 	shift_fx.name = "ShiftFX"
 	shift_fx.race = self
 	fx_layer.add_child(shift_fx)
+	# 当前操控指示：被控角色头顶的小三角（2026-12-18，按 itch 反馈补）。
+	var control_marker = ControlMarkerScript.new()
+	control_marker.name = "ControlMarker"
+	control_marker.race = self
+	fx_layer.add_child(control_marker)
 	GameManager.feedback.connect(_on_audio_feedback)
 	GameManager.shift_shocked.connect(shift_fx.on_shift_shocked)
 	GameManager.shift_shocked.connect(_on_shift_take)
@@ -3829,7 +3835,11 @@ func _collect_collision_obstacles() -> Array:
 				# 覆盖浮标/河蚌/章鱼触手，不再只限力竭或河蚌。
 				"belly_exit": bool(resp.get("belly_exit", false)),
 				"top_exit": bool(resp.get("top_exit", false)),
-				"rabbit_solid": bool(resp.get("rabbit_solid", false)),
+				# 2026-12-18（itch 反馈）：浮标随浪起伏 52 px，兔子落上去后状态已不是
+				# JUMPING，实体推出会把他横向推回龟背，读作“强制弹回”。
+				# 这里不判兔子实体，改由下面的“溜冰顶面”每帧吸附；站不住就是掉水里。
+				"rabbit_solid": bool(resp.get("rabbit_solid", false)) \
+					and String(g.get("identity", "")) != "buoy",
 				"top_priority": bool(resp.get("top_priority", false)),
 			})
 	return out
@@ -4083,11 +4093,13 @@ func _check_hazards() -> void:
 					# 保持速度滑过去，到对侧自然掉；不弹、不卡。
 					var buoy_skate := false
 					if sea_id == "buoy" and rabbit_can_hit and i == 0 \
-							and rabbit.state in ["JUMPING", "FALLING"] \
 							and not turtle.leap_active:
 						var brb: Rect2 = rabbit.get_body_rect()
 						var btop := rect.position.y
-						if brb.end.x > rect.position.x + 6.0 \
+						# 只接“从上方来”的接触：兔子中心还在浮标中线以上。
+						# 从下面顶上来不算落顶，否则会被吸到顶上穿模。
+						if brb.get_center().y <= rect.get_center().y \
+								and brb.end.x > rect.position.x + 6.0 \
 								and brb.position.x < rect.end.x - 6.0 \
 								and brb.position.y < rect.end.y \
 								and brb.end.y >= btop - 18.0:

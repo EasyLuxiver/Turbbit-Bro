@@ -33,8 +33,8 @@ func _load(path: String) -> Texture2D:
 
 
 func set_state(v: float, d: float, color: Color) -> void:
-	# 只把“持续下降”当成警告；一次小抖动不闪。
-	if _last_value >= 0.0 and v < _last_value - 0.15:
+	# 只在“变满”（走向失控）时闪一下；回落不闪。
+	if _last_value >= 0.0 and v > _last_value + 0.15:
 		_drain_flash = 0.45
 	_last_value = v
 	value = v
@@ -45,8 +45,8 @@ func set_state(v: float, d: float, color: Color) -> void:
 
 func _process(delta: float) -> void:
 	_drain_flash = maxf(_drain_flash - delta, 0.0)
-	# 低量/欠债/下降时才有动画；其它时候不每帧重绘。
-	if _drain_flash > 0.0 or debt > 0.0 or value <= max_value / 3.0:
+	# 只在“快满/欠债/正在上涨”时才每帧重绘；平稳时不重绘。
+	if _drain_flash > 0.0 or debt > 0.0 or value >= max_value * 0.7:
 		queue_redraw()
 
 
@@ -91,11 +91,19 @@ func _draw_art(w: float, h: float) -> void:
 					draw_line(Vector2(x0, r.end.y), Vector2(x1, r.position.y),
 						Color(1.0, 0.30, 0.22, 0.42), 1.4)
 				x += 7.0
-	# 见底/正在下降：只在底边做一条柔和的琥珀色呼吸线，不套红框。
+	# 方向标记：左侧空、右侧满，满格才是出事。
+	# 70% 处一条固定刻度线，越过它才报警；右端一个恒定小三角，读作“危险在这一头”。
+	var warn_x := inner.position.x + inner.size.x * 0.70
+	draw_line(Vector2(warn_x, inner.position.y), Vector2(warn_x, inner.end.y),
+		Color(0.90, 0.26, 0.18, 0.50), 1.2)
+	var tip_x := w - 5.0
+	draw_colored_polygon(PackedVector2Array([
+		Vector2(tip_x - 3.4, 1.4), Vector2(tip_x + 1.2, h * 0.5),
+		Vector2(tip_x - 3.4, h - 1.4)]), Color(0.92, 0.30, 0.22, 0.80))
 	var pulse := 0.55 + 0.45 * absf(sin(Time.get_ticks_msec() * 0.009))
-	if _drain_flash > 0.0 or frac <= 0.3334:
+	if frac >= 0.70 or _drain_flash > 0.0:
 		draw_line(Vector2(5.0, h - 1.2), Vector2(w - 5.0, h - 1.2),
-			Color(1.0, 0.62, 0.22, 0.34 * pulse), 1.8)
+			Color(1.0, 0.42, 0.22, 0.52 * pulse), 2.0)
 
 
 func _draw_fallback(w: float, h: float) -> void:
